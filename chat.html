@@ -102,6 +102,7 @@
     <!-- منطقة الدردشة -->
     <div class="chat-area hidden-mobile" id="chatArea">
         <div class="chat-header" id="chatHeader">
+            <img id="activeFriendAvatar" src="" class="avatar" style="width:42px; height:42px; display:none;" alt="">
             <button class="mobile-back" id="mobileBackBtn" onclick="closeMobileChat()">→</button>
             <div class="chat-header-info">
                 <h4 id="activeFriendName">مرحباً بك في محادثات LEB-Book</h4>
@@ -214,8 +215,12 @@
                 const userDoc = await db.collection('users').doc(friendId).get();
                 const userData = userDoc.exists ? userDoc.data() : friendSubData;
                 
-                const name = userData.name || userData.displayName || userData.fullName || friendSubData.name || "مستخدم LEB-Book";
-                const photo = userData.photoURL || userData.avatar || userData.profilePic || friendSubData.photoURL || "https://i.pravatar.cc/100";
+                const name = userData.name || friendSubData.name || "مستخدم LEB-Book";
+const fallbackAvatar = `https://ui-avatars.com{encodeURIComponent(name)}&background=1877f2&color=fff&bold=true`;
+const photo = (userData.profilePicture && userData.profilePicture.trim() !== "") 
+    ? userData.profilePicture 
+    : (friendSubData.profilePicture || fallbackAvatar);
+<img src="${photo}" onerror="this.src='${fallbackAvatar}'" class="avatar" alt="${name}">
 
                 const item = document.createElement('div');
                 item.className = `friend-item ${activeFriendId === friendId ? 'active' : ''}`;
@@ -286,6 +291,10 @@
 
     // 5. فتح نافذة المحادثة مع الصديق
     function openChat(friendId, name, photo) {
+        const headerAvatar = document.getElementById('activeFriendAvatar');
+         headerAvatar.src = photo;
+         headerAvatar.style.display = 'block';
+
         activeFriendId = friendId;
         currentChatId = [currentUser.uid, friendId].sort().join('_');
 
