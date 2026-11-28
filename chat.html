@@ -159,22 +159,41 @@
     }
 
     // نغمة إشعار مدمجة تعمل برمجياً دون ملفات خارجية
+       // محرك صوت مشترك لتجنب حظر المتصفح
+    let audioCtx = null;
+    function unlockAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+    }
+    // فك حظر الصوت عند أول نقرة أو ضغطة زر داخل الشات
+    document.addEventListener('click', unlockAudio, { once: true });
+    document.addEventListener('keydown', unlockAudio, { once: true });
+
     function playNotificationTone() {
         try {
-            const ctx = new (window.AudioContext || window.webkitAudioContext)();
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
+            unlockAudio();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
             osc.type = 'sine';
-            osc.frequency.setValueAtTime(587.33, ctx.currentTime);
-            osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.12);
-            gain.gain.setValueAtTime(0.15, ctx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+            osc.frequency.setValueAtTime(880, audioCtx.currentTime); // نغمة واضحة (A5)
+            osc.frequency.exponentialRampToValueAtTime(1100, audioCtx.currentTime + 0.12);
+            
+            gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+            
             osc.connect(gain);
-            gain.connect(ctx.destination);
+            gain.connect(audioCtx.destination);
             osc.start();
-            osc.stop(ctx.currentTime + 0.3);
-        } catch (e) {}
+            osc.stop(audioCtx.currentTime + 0.25);
+        } catch (e) {
+            console.log("بانتظار تفاعل المستخدم لتفعيل الصوت");
+        }
     }
+
 
     // 2. التحقق من تسجيل الدخول
     auth.onAuthStateChanged(user => {
