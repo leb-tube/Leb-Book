@@ -107,6 +107,7 @@
                 <span id="activeFriendStatus">اختر صديقاً من القائمة لبدء المراسلة</span>
             </div>
         </div>
+        <button id="clearChatBtn" onclick="clearCurrentChat()" style="display:none; background:#fee2e2; color:#dc2626; border:none; padding:8px 14px; border-radius:8px; cursor:pointer; font-weight:bold; font-size:13px;">🗑️ مسح المحادثة</button>
         <div class="messages-box" id="messagesBox">
             <div class="empty-state">
                 <h3>💬 ابدأ محادثة جديدة</h3>
@@ -352,6 +353,8 @@
                 });
                 messagesBox.scrollTop = messagesBox.scrollHeight;
             });
+        document.getElementById('clearChatBtn').style.display = 'block';
+
     }
 
     // 6. إرسال رسالة جديدة
@@ -385,6 +388,18 @@
             }
         });
     }
+    async function clearCurrentChat() {
+    if (!currentChatId) return;
+    if (!confirm("هل أنت متأكد من مسح جميع الرسائل في هذه المحادثة؟")) return;
+
+    const messagesRef = db.collection('chats').doc(currentChatId).collection('messages');
+    const snapshot = await messagesRef.get();
+    
+    const batch = db.batch();
+    snapshot.forEach(doc => batch.delete(doc.ref));
+    await batch.commit();
+}
+
 </script>
 </body>
 </html>
