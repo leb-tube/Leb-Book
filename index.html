@@ -7297,44 +7297,57 @@ stopAllMedia() {
         }
     }
 
-       async loadUserPhotos() {
+     async loadUserPhotos() {
     try {
-        const userData = window.authSystem.getUserData();
+        const userData = window.authSystem?.getUserData();
         const photosContainer = document.getElementById('userPhotos');
         if (!photosContainer) return;
 
         photosContainer.innerHTML = '';
-        
-        // جلب جميع الصور من الألبومات المختلفة
         let allUserPhotos = [];
-        
-        if (userData && userData.albums) {
+
+        // 1. جلب الصور من الألبومات أو مصفوفة photos
+        if (userData?.albums) {
             userData.albums.forEach(album => {
-                if (album.photos && album.photos.length > 0) {
-                    album.photos.forEach(photo => {
+                if (Array.isArray(album.photos) && album.photos.length > 0) {
+                    album.photos.forEach((photo, idx) => {
                         allUserPhotos.push({
                             url: photo.url || photo,
-                            type: album.type || 'album',
-                            albumName: album.name
+                            type: album.type || 'photo',
+                            index: idx,
+                            albumName: album.name || 'ألبوم'
                         });
                     });
                 }
             });
+        } else if (Array.isArray(userData?.photos)) {
+            userData.photos.forEach((url, idx) => {
+                if (url) {
+                    allUserPhotos.push({
+                        url: url,
+                        type: 'photo',
+                        index: idx,
+                        albumName: 'صوري'
+                    });
+                }
+            });
         }
-        
-        // إضافة الصورة الشخصية والغلاف إذا كانت موجودة
+
+        // 2. إضافة الصورة الشخصية والغلاف
         if (userData?.profilePicture) {
             allUserPhotos.push({
                 url: userData.profilePicture,
                 type: 'profile',
+                index: -1,
                 albumName: 'الصورة الشخصية'
             });
         }
-        
+
         if (userData?.coverPicture) {
             allUserPhotos.push({
                 url: userData.coverPicture,
                 type: 'cover',
+                index: -2,
                 albumName: 'صورة الغلاف'
             });
         }
@@ -7344,69 +7357,63 @@ stopAllMedia() {
             return;
         }
 
-        // عرض أول 6 صور
         const photosToShow = allUserPhotos.slice(0, 6);
-        photosToShow.forEach((photo, index) => {
+        photosToShow.forEach((photo) => {
+            // إنشاء الحاوية الأب التي تجمع الصورة وزر الحذف معاً
+            const container = document.createElement('div');
+            container.style.cssText = 'position: relative; display: inline-block; overflow: hidden;';
+
             const img = document.createElement('img');
             img.className = 'lazyload';
             img.setAttribute('data-src', photo.url);
+            if (!window.lazyLoader) img.src = photo.url;
             img.alt = `صورة من ${photo.albumName}`;
+            img.style.cursor = 'pointer';
+
             img.onclick = () => {
-                if (photo.type === 'profile' || photo.type === 'cover') {
-                    // إظهار خيارات الحذف للصور الشخصية والغلاف
-                    this.showPhotoOptions(photo.url, photo.type, index);
+                if ((photo.type === 'profile' || photo.type === 'cover') && typeof this.showPhotoOptions === 'function') {
+                    this.showPhotoOptions(photo.url, photo.type, photo.index);
                 } else {
                     window.open(photo.url, '_blank');
                 }
             };
-            
-            // إضافة زر الحذف للصور الشخصية والغلاف
+
+            container.appendChild(img);
+
+            // إضافة زر الحذف للصور الشخصية والغلاف (أو أي صورة حسب رغبتك)
             if (photo.type === 'profile' || photo.type === 'cover') {
-                img.style.position = 'relative';
-                img.style.cursor = 'pointer';
-                
                 const deleteBtn = document.createElement('div');
                 deleteBtn.className = 'delete-photo-btn';
                 deleteBtn.innerHTML = '<i class="fas fa-trash"></i>';
-                deleteBtn.style.position = 'absolute';
-                deleteBtn.style.top = '5px';
-                deleteBtn.style.left = '5px';
-                deleteBtn.style.background = 'rgba(255, 68, 68, 0.9)';
-                deleteBtn.style.color = 'white';
-                deleteBtn.style.width = '25px';
-                deleteBtn.style.height = '25px';
-                deleteBtn.style.borderRadius = '50%';
-                deleteBtn.style.display = 'flex';
-                deleteBtn.style.alignItems = 'center';
-                deleteBtn.style.justifyContent = 'center';
-                deleteBtn.style.fontSize = '12px';
-                deleteBtn.style.cursor = 'pointer';
-                deleteBtn.style.opacity = '0';
-                deleteBtn.style.transition = 'opacity 0.3s';
-                
+                deleteBtn.title = `حذف ${photo.albumName}`;
+                deleteBtn.style.cssText = `
+                    position: absolute; top: 5px; left: 5px; z-index: 10;
+                    background: rgba(255, 68, 68, 0.9); color: white;
+                    width: 25px; height: 25px; border-radius: 50%;
+                    display: flex; align-items: center; justify-content: center;
+                    font-size: 12px; cursor: pointer; opacity: 0;
+                    transition: opacity 0.2s ease, transform 0.2s ease;
+                `;
+
                 deleteBtn.onclick = (e) => {
                     e.stopPropagation();
-                    this.deletePhotoFromSidebar(photo.url, photo.type);
+                    this.deletePhotoFromSidebar(photo.url, photo.type, photo.index);
                 };
-                
-                img.onmouseenter = () => {
+
+                // ربط الماوس بالحاوية (container) وليس بالصورة (img) لمنع الاهتزاز
+                container.addEventListener('mouseenter', () => {
                     deleteBtn.style.opacity = '1';
-                };
-                
-                img.onmouseleave = () => {
+                });
+
+                container.addEventListener('mouseleave', () => {
                     deleteBtn.style.opacity = '0';
-                };
-                
-                const container = document.createElement('div');
-                container.style.position = 'relative';
-                container.style.display = 'inline-block';
-                container.appendChild(img);
+                });
+
                 container.appendChild(deleteBtn);
-                photosContainer.appendChild(container);
-            } else {
-                photosContainer.appendChild(img);
             }
-            
+
+            photosContainer.appendChild(container);
+
             if (window.lazyLoader) {
                 window.lazyLoader.observe(img);
             }
@@ -7415,6 +7422,7 @@ stopAllMedia() {
         console.error('Error loading user photos:', error);
     }
 }
+
 // دالة جديدة لعرض خيارات الصورة
 showPhotoOptions(photoUrl, photoType, index) {
     const options = document.createElement('div');
@@ -7466,8 +7474,7 @@ resetCoverPictureUI() {
 }
 
 // ====== الدالة الموحّدة لحذف أي صورة ======
-
-async deletePhoto(photoIndex, photoType = 'photo') {
+async deletePhoto(photoIndex, photoType = 'photo', photoUrl = null) {
     const label = photoType === 'profile' ? 'الصورة الشخصية'
                 : photoType === 'cover'   ? 'صورة الغلاف'
                 :                            'هذه الصورة';
@@ -7484,31 +7491,42 @@ async deletePhoto(photoIndex, photoType = 'photo') {
         if (photoType === 'profile') {
             await db.collection('users').doc(user.uid).update({ profilePicture: '' });
             userData.profilePicture = '';
+            window.authSystem.saveUserData?.(userData); // حفظ محلي
             this.resetProfilePictureUI();
             this.showMessage('تم حذف الصورة الشخصية بنجاح', 'success');
 
         } else if (photoType === 'cover') {
             await db.collection('users').doc(user.uid).update({ coverPicture: '' });
             userData.coverPicture = '';
+            window.authSystem.saveUserData?.(userData); // حفظ محلي
             this.resetCoverPictureUI();
             this.showMessage('تم حذف صورة الغلاف بنجاح', 'success');
 
         } else {
             const updatedPhotos = [...(userData.photos || [])];
-            if (!Number.isInteger(photoIndex) || photoIndex < 0 || photoIndex >= updatedPhotos.length) {
+
+            // استخدام الفهرس، أو البحث بالرابط إذا كان الفهرس غير متوفر
+            let targetIndex = photoIndex;
+            if ((!Number.isInteger(targetIndex) || targetIndex < 0) && photoUrl) {
+                targetIndex = updatedPhotos.indexOf(photoUrl);
+            }
+
+            if (targetIndex < 0 || targetIndex >= updatedPhotos.length) {
                 this.showMessage('الصورة غير موجودة أو تم حذفها مسبقاً', 'error');
                 return;
             }
-            updatedPhotos.splice(photoIndex, 1);
+
+            updatedPhotos.splice(targetIndex, 1);
             await db.collection('users').doc(user.uid).update({ photos: updatedPhotos });
             userData.photos = updatedPhotos;
             window.authSystem.saveUserData?.(userData);
             this.showMessage('تم حذف الصورة بنجاح', 'success');
         }
 
-        // إعادة تحميل العرض
-        this.loadAllPhotos();
-        this.loadRecentPhotos();
+        // تحديث الأقسام الثلاثة معاً (صفحة الصور + السايد بار الأيسر + السايد بار الأيمن)
+        if (typeof this.loadAllPhotos === 'function') this.loadAllPhotos();
+        if (typeof this.loadRecentPhotos === 'function') this.loadRecentPhotos();
+        if (typeof this.loadUserPhotos === 'function') this.loadUserPhotos();
 
     } catch (error) {
         console.error('Error deleting photo:', error);
@@ -7516,10 +7534,9 @@ async deletePhoto(photoIndex, photoType = 'photo') {
     }
 }
 
-// ====== غلاف متوافق للخلف (Sidebar) ======
-// يُستدعى من الشريط الجانبي، ويُفوّض المنطق للدالة الموحّدة أعلاه
-async deletePhotoFromSidebar(_photoUrl, photoType, index = null) {
-    return this.deletePhoto(index, photoType);
+// ====== غلاف متوافق للخلف (Sidebar الأيمن) ======
+async deletePhotoFromSidebar(photoUrl, photoType = 'photo', index = null) {
+    return this.deletePhoto(index, photoType || 'photo', photoUrl);
 }
 
 // ====== تحميل الصور الحديثة (الشريط الجانبي) ======
@@ -7573,10 +7590,10 @@ async loadRecentPhotos() {
                 transition: 'opacity 0.3s'
             });
 
-            // index هنا يطابق الفهرس الأصلي لأننا نأخذ أول 6 عناصر
+            // نمرّر الفهرس والرابط معاً لمزيد من الأمان
             deleteBtn.onclick = (e) => {
                 e.stopPropagation();
-                this.deletePhoto(index, 'photo');
+                this.deletePhoto(index, 'photo', photoUrl);
             };
 
             container.appendChild(img);
@@ -7691,9 +7708,10 @@ async loadAllPhotos() {
                 transition: 'opacity 0.3s'
             });
 
+            // نمرّر أيضاً الرابط كاحتياط ثانٍ
             deleteBtn.onclick = (e) => {
                 e.stopPropagation();
-                this.deletePhoto(photo.index, photo.type);
+                this.deletePhoto(photo.index, photo.type, photo.url);
             };
 
             photoDiv.appendChild(img);
@@ -7722,7 +7740,7 @@ showMessage(message, type = 'info') {
     setTimeout(() => statusElement.remove(), 3000);
 }
 
-     
+} // ← قوس إغلاق الكلاس
 //===============================================================================
     // نظام إدارة الصفحات
     class PageManager {
