@@ -92,7 +92,7 @@
     <div class="sidebar" id="sidebar">
         <div class="sidebar-header">
             <h3>المحادثات</h3>
-            <a href="index.html" class="back-btn">الرئيسية ↩</a>
+           
         </div>
         <div class="friends-list" id="friendsList">
             <p style="text-align:center; color:#65676b; margin-top:20px;">جاري تحميل الأصدقاء...</p>
@@ -163,12 +163,12 @@
     }
 
     // 2. التحقق من تسجيل الدخول وتفعيل نظام الحالة (Online/Offline)
-    auth.onAuthStateChanged(user => {
+       auth.onAuthStateChanged(user => {
         if (!user) {
-            alert("يرجى تسجيل الدخول أولاً!");
-            window.location.href = "index.html";
+            document.body.innerHTML = '<div style="display:flex;height:100vh;align-items:center;justify-content:center;font-family:sans-serif;text-align:center;"><h3>🔒 يرجى تسجيل الدخول في LEB-Book أولاً لاستخدام المحادثات.</h3></div>';
             return;
         }
+
         currentUser = user;
         setupPresence(user.uid);
         loadFriendsAutomatically(user.uid);
