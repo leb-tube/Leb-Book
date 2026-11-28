@@ -7449,9 +7449,12 @@ showPhotoOptions(photoUrl, photoType, index) {
 
 //poooop//
 
-
 async deletePhoto(photoIndex, photoType = null) {
-    if (!confirm('هل أنت متأكد من حذف هذه الصورة؟')) return;
+    const confirmMsg = photoType === 'profile' ? 'هل أنت متأكد من حذف الصورة الشخصية؟' :
+                       photoType === 'cover' ? 'هل أنت متأكد من حذف صورة الغلاف؟' :
+                       'هل أنت متأكد من حذف هذه الصورة؟';
+                       
+    if (!confirm(confirmMsg)) return;
     
     try {
         const user = window.authSystem?.currentUser;
@@ -7460,54 +7463,44 @@ async deletePhoto(photoIndex, photoType = null) {
         const userData = window.authSystem.getUserData();
         if (!userData) return;
         
-        let updatedPhotos = [...(userData.photos || [])];
-        
+        const defaultImage = 'https://i.pravatar.cc/300'; // أو مسار صورتك المحلية
+
         if (photoType === 'profile') {
-            // حذف الصورة الشخصية
-            await db.collection('users').doc(user.uid).update({
-                profilePicture: ''
-            });
+            await db.collection('users').doc(user.uid).update({ profilePicture: '' });
             
-            // تحديث الواجهة
-            const defaultImage = 'https://i.pravatar.cc/300';
+            // تحديث البيانات المحلية (هذا ما كان ينقصك)
+            userData.profilePicture = '';
+            window.authSystem.saveUserData(userData);
+            
             document.getElementById('headerProfilePic').src = defaultImage;
             document.getElementById('mainProfilePic').src = defaultImage;
             document.getElementById('postProfilePic').src = defaultImage;
-            
             this.showMessage('تم حذف الصورة الشخصية بنجاح', 'success');
             
         } else if (photoType === 'cover') {
-            // حذف صورة الغلاف
-            await db.collection('users').doc(user.uid).update({
-                coverPicture: ''
-            });
+            await db.collection('users').doc(user.uid).update({ coverPicture: '' });
             
-            // تحديث الواجهة
+            // تحديث البيانات المحلية
+            userData.coverPicture = '';
+            window.authSystem.saveUserData(userData);
+            
             document.getElementById('coverPhoto').style.backgroundImage = '';
             document.getElementById('removeCoverBtn').style.display = 'none';
-            
             this.showMessage('تم حذف صورة الغلاف بنجاح', 'success');
             
         } else {
-            // حذف صورة عادية من مصفوفة photos
+            let updatedPhotos = [...(userData.photos || [])];
             if (photoIndex >= 0 && photoIndex < updatedPhotos.length) {
-                const photoUrl = updatedPhotos[photoIndex];
                 updatedPhotos.splice(photoIndex, 1);
+                await db.collection('users').doc(user.uid).update({ photos: updatedPhotos });
                 
-                // تحديث قاعدة البيانات
-                await db.collection('users').doc(user.uid).update({
-                    photos: updatedPhotos
-                });
-                
-                // تحديث البيانات المحلية
                 userData.photos = updatedPhotos;
                 window.authSystem.saveUserData(userData);
-                
                 this.showMessage('تم حذف الصورة بنجاح', 'success');
             }
         }
         
-        // إعادة تحميل الصور
+        // إعادة تحميل جميع القوائم
         this.loadAllPhotos();
         this.loadUserPhotos();
         this.loadRecentPhotos();
@@ -7515,125 +7508,6 @@ async deletePhoto(photoIndex, photoType = null) {
     } catch (error) {
         console.error('Error deleting photo:', error);
         this.showMessage('حدث خطأ أثناء حذف الصورة', 'error');
-    }
-}
-     async loadAllPhotos() {
-    try {
-        const container = document.getElementById('photosGrid');
-        if (!container) return;
-
-        container.innerHTML = '<p style="text-align: center; padding: 20px; color: #65676b;">جاري تحميل الصور...</p>';
-
-        const userData = window.authSystem.getUserData();
-        let allPhotos = [];
-
-        // جمع الصور من مصفوفة photos
-        if (userData?.photos && userData.photos.length > 0) {
-            allPhotos = userData.photos.map((url, index) => ({
-                url: url,
-                thumbnail: url,
-                index: index,
-                type: 'photo',
-                description: `صورة ${index + 1}`
-            }));
-        }
-
-        // إضافة الصورة الشخصية والغلاف
-        if (userData?.profilePicture) {
-            allPhotos.unshift({
-                url: userData.profilePicture,
-                thumbnail: userData.profilePicture,
-                index: -1,
-                type: 'profile',
-                description: 'الصورة الشخصية'
-            });
-        }
-
-        if (userData?.coverPicture) {
-            allPhotos.unshift({
-                url: userData.coverPicture,
-                thumbnail: userData.coverPicture,
-                index: -2,
-                type: 'cover',
-                description: 'صورة الغلاف'
-            });
-        }
-
-        if (allPhotos.length === 0) {
-            container.innerHTML = `
-                <div style="text-align: center; padding: 50px 20px; color: #65676b;">
-                    <svg style="width: 60px; height: 60px; color: #e4e6eb; margin-bottom: 20px;">
-                        <use href="#images-icon"/>
-                    </svg>
-                    <p style="font-size: 18px; margin-bottom: 10px;">لا توجد صور</p>
-                    <p>ابدأ برفع صور جديدة!</p>
-                </div>`;
-            return;
-        }
-
-        container.innerHTML = '';
-        allPhotos.forEach((photo, index) => {
-            const photoDiv = document.createElement('div');
-            photoDiv.className = 'photo-card';
-            photoDiv.style.position = 'relative';
-
-            const img = document.createElement('img');
-            img.className = 'lazyload';
-            img.setAttribute('data-src', photo.thumbnail);
-            img.alt = photo.description;
-            img.style.width = '100%';
-            img.style.height = '200px';
-            img.style.objectFit = 'cover';
-            img.style.borderRadius = '8px';
-            img.onclick = () => window.open(photo.url, '_blank');
-
-            // زر الحذف
-            const deleteBtn = document.createElement('button');
-            deleteBtn.className = 'delete-photo-btn';
-            deleteBtn.innerHTML = '<i class="fas fa-trash"></i>';
-            deleteBtn.title = 'حذف الصورة';
-            deleteBtn.style.position = 'absolute';
-            deleteBtn.style.top = '10px';
-            deleteBtn.style.right = '10px';
-            deleteBtn.style.background = 'rgba(255, 68, 68, 0.9)';
-            deleteBtn.style.color = 'white';
-            deleteBtn.style.border = 'none';
-            deleteBtn.style.borderRadius = '50%';
-            deleteBtn.style.width = '32px';
-            deleteBtn.style.height = '32px';
-            deleteBtn.style.display = 'flex';
-            deleteBtn.style.alignItems = 'center';
-            deleteBtn.style.justifyContent = 'center';
-            deleteBtn.style.cursor = 'pointer';
-             deleteBtn.style.opacity = '0';
-            deleteBtn.style.transition = 'opacity 0.3s';
-            
-            deleteBtn.onclick = (e) => {
-                e.stopPropagation();
-                this.deletePhoto(photo.index, photo.type);
-            };
-
-            photoDiv.appendChild(img);
-            photoDiv.appendChild(deleteBtn);
-            
-            // إظهار زر الحذف عند التحويم
-            photoDiv.addEventListener('mouseenter', () => {
-                deleteBtn.style.opacity = '1';
-            });
-            
-            photoDiv.addEventListener('mouseleave', () => {
-                deleteBtn.style.opacity = '0';
-            });
-            
-            container.appendChild(photoDiv);
-            
-            if (window.lazyLoader) {
-                window.lazyLoader.observe(img);
-            }
-        });
-
-    } catch (error) {
-        console.error('Error loading all photos:', error);
     }
 }
 
