@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LEB-Book Chat - المحادثات</title>
+    <!-- استدعاء مكتبات Firebase المتوافقة مع موقعك -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+    <style>
+        :root {
+            --primary: #1877f2;
+            --primary-hover: #166fe5;
+            --bg-main: #f0f2f5;
+            --bg-chat: #ffffff;
+            --msg-sent: #1877f2;
+            --msg-received: #e4e6eb;
+            --online: #31a24c;
+            --text-dark: #050505;
+            --text-muted: #65676b;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
+        body { background-color: var(--bg-main); height: 100vh; display: flex; justify-content: center; align-items: center; }
+        
+        .chat-container { width: 96%; max-width: 1200px; height: 92vh; background: var(--bg-chat); border-radius: 16px; box-shadow: 0 8px 28px rgba(0,0,0,0.12); display: flex; overflow: hidden; }
+        
+        /* القائمة الجانبية */
+        .sidebar { width: 340px; border-left: 1px solid #e5e7eb; display: flex; flex-direction: column; background: #fff; }
+        .sidebar-header { padding: 20px; border-bottom: 1px solid #f0f2f5; display: flex; justify-content: space-between; align-items: center; }
+        .sidebar-header h3 { font-size: 20px; color: var(--text-dark); }
+        .back-btn { text-decoration: none; color: var(--primary); font-size: 14px; font-weight: 600; background: #e7f3ff; padding: 6px 12px; border-radius: 8px; transition: 0.2s; }
+        .back-btn:hover { background: #dbeafe; }
+
+        .friends-list { flex: 1; overflow-y: auto; padding: 10px; }
+        .friend-item { display: flex; align-items: center; padding: 12px; border-radius: 12px; cursor: pointer; transition: 0.2s; margin-bottom: 4px; }
+        .friend-item:hover { background: #f2f3f5; }
+        .friend-item.active { background: #e7f3ff; }
+        
+        .avatar-wrapper { position: relative; margin-left: 12px; flex-shrink: 0; }
+        .avatar { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 1px solid #eee; }
+        .status-dot { width: 13px; height: 13px; border-radius: 50%; background: #bcc0c4; position: absolute; bottom: 2px; right: 2px; border: 2px solid #fff; transition: 0.3s; }
+        .status-dot.online { background: var(--online); }
+        
+        .friend-info { flex: 1; overflow: hidden; }
+        .friend-name { font-weight: 600; color: var(--text-dark); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .friend-status-text { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+        .unread-badge { background: #e41e3f; color: white; font-size: 11px; min-width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-weight: bold; padding: 0 6px; }
+
+        /* منطقة المحادثة */
+        .chat-area { flex: 1; display: flex; flex-direction: column; background: #f8f9fa; }
+        .chat-header { padding: 14px 24px; background: #fff; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; gap: 12px; min-height: 70px; }
+        .mobile-back { display: none; background: #f0f2f5; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-weight: bold; color: var(--text-dark); }
+        .chat-header-info h4 { font-size: 16px; color: var(--text-dark); }
+        .chat-header-info span { font-size: 12px; color: var(--text-muted); }
+
+        .messages-box { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .empty-state { margin: auto; text-align: center; color: var(--text-muted); padding: 20px; }
+        
+        .message { max-width: 68%; padding: 10px 16px; border-radius: 18px; font-size: 15px; line-height: 1.45; word-wrap: break-word; position: relative; }
+        .message.sent { align-self: flex-start; background: var(--msg-sent); color: white; border-bottom-right-radius: 4px; }
+        .message.received { align-self: flex-end; background: var(--msg-received); color: var(--text-dark); border-bottom-left-radius: 4px; }
+        .msg-time { font-size: 10px; opacity: 0.75; display: block; margin-top: 4px; text-align: left; }
+        
+        /* تنسيق الروابط والوسائط */
+        .message img.embedded-media { max-width: 100%; max-height: 280px; border-radius: 10px; margin-top: 8px; display: block; cursor: pointer; }
+        .message video.embedded-media { max-width: 100%; max-height: 280px; border-radius: 10px; margin-top: 8px; display: block; }
+        .message a { color: inherit; text-decoration: underline; font-weight: 600; word-break: break-all; }
+
+        /* شريط الإدخال */
+        .input-area { padding: 14px 20px; background: #fff; border-top: 1px solid #e5e7eb; display: flex; gap: 10px; align-items: center; }
+        .input-area input { flex: 1; padding: 12px 18px; border: 1px solid #ddd; border-radius: 24px; outline: none; font-size: 15px; background: #f0f2f5; transition: 0.2s; }
+        .input-area input:focus { background: #fff; border-color: var(--primary); }
+        .input-area button { background: var(--primary); color: white; border: none; padding: 12px 24px; border-radius: 24px; cursor: pointer; font-weight: bold; font-size: 15px; transition: 0.2s; }
+        .input-area button:hover { background: var(--primary-hover); }
+
+        @media (max-width: 768px) {
+            .chat-container { width: 100%; height: 100vh; border-radius: 0; }
+            .sidebar { width: 100%; }
+            .sidebar.hidden-mobile { display: none; }
+            .chat-area.hidden-mobile { display: none; }
+            .mobile-back { display: inline-block; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="chat-container">
+    <!-- القائمة الجانبية للأصدقاء -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h3>المحادثات</h3>
+            <a href="index.html" class="back-btn">الرئيسية ↩</a>
+        </div>
+        <div class="friends-list" id="friendsList">
+            <p style="text-align:center; color:#65676b; margin-top:20px;">جاري تحميل الأصدقاء...</p>
+        </div>
+    </div>
+
+    <!-- منطقة الدردشة -->
+    <div class="chat-area hidden-mobile" id="chatArea">
+        <div class="chat-header" id="chatHeader">
+            <button class="mobile-back" id="mobileBackBtn" onclick="closeMobileChat()">→</button>
+            <div class="chat-header-info">
+                <h4 id="activeFriendName">مرحباً بك في محادثات LEB-Book</h4>
+                <span id="activeFriendStatus">اختر صديقاً من القائمة لبدء المراسلة</span>
+            </div>
+        </div>
+        <div class="messages-box" id="messagesBox">
+            <div class="empty-state">
+                <h3>💬 ابدأ محادثة جديدة</h3>
+                <p>جميع أصدقائك يظهرون هنا تلقائياً. يمكنك إرسال نصوص أو روابط صور وفيديوهات ومواقع.</p>
+            </div>
+        </div>
+        <form class="input-area" id="messageForm" style="display: none;">
+            <input type="text" id="messageInput" placeholder="اكتب رسالة أو الصق رابط صورة / فيديو / موقع..." autocomplete="off" required>
+            <button type="submit">إرسال</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    // 1. إعدادات Firebase الخاصة بمشروعك
+    const firebaseConfig = {
+        apiKey: "AIzaSyBpYsm2OBNGSP7KfLBVP1AA-2eb4wItpH0",
+        authDomain: "leb-book.firebaseapp.com",
+        databaseURL: "https://leb-book-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "leb-book",
+        storageBucket: "leb-book.appspot.com",
+        messagingSenderId: "401280361228",
+        appId: "1:401280361228:web:f9807d5f063fe9533e9f29",
+        measurementId: "G-HVTK327NFC"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const rtdb = firebase.database();
+
+    let currentUser = null;
+    let currentChatId = null;
+    let activeFriendId = null;
+    let messagesUnsubscribe = null;
+
+    // صوت الإشعار (توليد نغمة إشعار مدمجة بدون الحاجة لملف خارجي)
+    function playNotificationTone() {
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(587.33, ctx.currentTime); // نغمة D5
+            osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.1); // صعود إلى A5
+            gain.gain.setValueAtTime(0.15, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.3);
+        } catch (e) {}
+    }
+
+    // 2. التحقق من تسجيل الدخول وتفعيل نظام الحالة (Online/Offline)
+    auth.onAuthStateChanged(user => {
+        if (!user) {
+            alert("يرجى تسجيل الدخول أولاً!");
+            window.location.href = "index.html";
+            return;
+        }
+        currentUser = user;
+        setupPresence(user.uid);
+        loadFriendsAutomatically(user.uid);
+    });
+
+    // 3. إدارة حالة الاتصال الفورية (Realtime Database)
+    function setupPresence(uid) {
+        const userStatusRef = rtdb.ref('/status/' + uid);
+        const connectedRef = rtdb.ref('.info/connected');
+
+        connectedRef.on('value', (snap) => {
+            if (snap.val() === true) {
+                userStatusRef.onDisconnect().set({
+                    state: 'offline',
+                    last_changed: firebase.database.ServerValue.TIMESTAMP
+                }).then(() => {
+                    userStatusRef.set({
+                        state: 'online',
+                        last_changed: firebase.database.ServerValue.TIMESTAMP
+                    });
+                });
+            }
+        });
+    }
+
+    // 4. جلب الأصدقاء تلقائياً من مسار users/{uid}/friends
+    function loadFriendsAutomatically(myUid) {
+        const friendsListEl = document.getElementById('friendsList');
+
+        db.collection('users').doc(myUid).collection('friends').onSnapshot(async (snapshot) => {
+            if (snapshot.empty) {
+                friendsListEl.innerHTML = '<p style="text-align:center; color:#65676b; margin-top:20px;">لا يوجد أصدقاء حالياً. أضف أصدقاء من المقترحين ليظهروا هنا!</p>';
+                return;
+            }
+
+            friendsListEl.innerHTML = '';
+
+            for (const doc of snapshot.docs) {
+                const friendId = doc.id;
+                const friendSubData = doc.data();
+
+                // جلب أحدث بيانات الصديق من مجموعة users الرئيسية
+                const userDoc = await db.collection('users').doc(friendId).get();
+                const userData = userDoc.exists ? userDoc.data() : friendSubData;
+                
+                const name = userData.name || userData.displayName || userData.fullName || friendSubData.name || "مستخدم LEB-Book";
+                const photo = userData.photoURL || userData.avatar || userData.profilePic || friendSubData.photoURL || "https://i.pravatar.cc/100";
+
+                const item = document.createElement('div');
+                item.className = `friend-item ${activeFriendId === friendId ? 'active' : ''}`;
+                item.id = `friend-item-${friendId}`;
+                item.innerHTML = `
+                    <div class="avatar-wrapper">
+                        <img src="${photo}" class="avatar" alt="${name}">
+                        <span class="status-dot" id="dot-${friendId}"></span>
+                    </div>
+                    <div class="friend-info">
+                        <div class="friend-name">${name}</div>
+                        <div class="friend-status-text" id="status-text-${friendId}">غير متصل</div>
+                    </div>
+                    <span class="unread-badge" id="badge-${friendId}" style="display:none;">0</span>
+                `;
+
+                item.onclick = () => openChat(friendId, name, photo);
+                friendsListEl.appendChild(item);
+
+                listenToFriendStatus(friendId);
+                listenToUnreadMessages(myUid, friendId);
+            }
+        });
+    }
+
+    // مراقبة حالة الصديق (متصل / غير متصل)
+    function listenToFriendStatus(friendId) {
+        rtdb.ref('/status/' + friendId).on('value', (snap) => {
+            const data = snap.val();
+            const dot = document.getElementById(`dot-${friendId}`);
+            const text = document.getElementById(`status-text-${friendId}`);
+            const isOnline = data && data.state === 'online';
+
+            if (dot && text) {
+                dot.className = isOnline ? 'status-dot online' : 'status-dot';
+                text.textContent = isOnline ? 'متصل الآن' : 'غير متصل';
+                text.style.color = isOnline ? '#31a24c' : '#65676b';
+            }
+            if (activeFriendId === friendId) {
+                document.getElementById('activeFriendStatus').textContent = isOnline ? '🟢 متصل الآن' : '⚪ غير متصل';
+            }
+        });
+    }
+
+    // مراقبة الإشعارات والرسائل غير المقروءة
+    function listenToUnreadMessages(myUid, friendId) {
+        const chatId = [myUid, friendId].sort().join('_');
+        db.collection('chats').doc(chatId).collection('messages')
+            .where('senderId', '==', friendId)
+            .where('read', '==', false)
+            .onSnapshot((snap) => {
+                const badge = document.getElementById(`badge-${friendId}`);
+                if (!badge) return;
+
+                if (snap.size > 0 && activeFriendId !== friendId) {
+                    badge.style.display = 'flex';
+                    badge.textContent = snap.size;
+                    snap.docChanges().forEach(change => {
+                        if (change.type === 'added') {
+                            playNotificationTone();
+                        }
+                    });
+                } else {
+                    badge.style.display = 'none';
+                }
+            });
+    }
+
+    // 5. فتح نافذة المحادثة مع الصديق
+    function openChat(friendId, name, photo) {
+        activeFriendId = friendId;
+        currentChatId = [currentUser.uid, friendId].sort().join('_');
+
+        // التبديل بين القوائم على شاشات الهواتف
+        document.getElementById('sidebar').classList.add('hidden-mobile');
+        document.getElementById('chatArea').classList.remove('hidden-mobile');
+
+        document.querySelectorAll('.friend-item').forEach(el => el.classList.remove('active'));
+        const activeItem = document.getElementById(`friend-item-${friendId}`);
+        if (activeItem) activeItem.classList.add('active');
+
+        document.getElementById('activeFriendName').textContent = name;
+        document.getElementById('messageForm').style.display = 'flex';
+        const messagesBox = document.getElementById('messagesBox');
+        messagesBox.innerHTML = '';
+
+        if (messagesUnsubscribe) messagesUnsubscribe();
+
+        messagesUnsubscribe = db.collection('chats').doc(currentChatId).collection('messages')
+            .orderBy('timestamp', 'asc')
+            .onSnapshot((snapshot) => {
+                messagesBox.innerHTML = '';
+                snapshot.forEach((doc) => {
+                    const msg = doc.data();
+                    
+                    if (msg.senderId === friendId && msg.read === false) {
+                        doc.ref.update({ read: true });
+                    }
+
+                    const isMe = msg.senderId === currentUser.uid;
+                    const msgDiv = document.createElement('div');
+                    msgDiv.className = `message ${isMe ? 'sent' : 'received'}`;
+                    
+                    const time = msg.timestamp ? new Date(msg.timestamp.toDate()).toLocaleTimeString('ar-LB', { hour: '2-digit', minute: '2-digit' }) : '';
+                    msgDiv.innerHTML = `
+                        ${formatContent(msg.text)}
+                        <span class="msg-time">${time}</span>
+                    `;
+                    messagesBox.appendChild(msgDiv);
+                });
+                messagesBox.scrollTop = messagesBox.scrollHeight;
+            });
+    }
+
+    // العودة لقائمة الأصدقاء على الهاتف
+    function closeMobileChat() {
+        activeFriendId = null;
+        document.getElementById('sidebar').classList.remove('hidden-mobile');
+        document.getElementById('chatArea').classList.add('hidden-mobile');
+    }
+
+    // 6. إرسال رسالة جديدة
+    document.getElementById('messageForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const input = document.getElementById('messageInput');
+        const text = input.value.trim();
+        if (!text || !currentChatId) return;
+
+        input.value = '';
+        await db.collection('chats').doc(currentChatId).collection('messages').add({
+            senderId: currentUser.uid,
+            text: text,
+            timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+            read: false
+        });
+    });
+
+    // 7. تحويل الروابط تلقائياً إلى صور أو فيديو أو روابط مواقع
+    function formatContent(text) {
+        const safeText = text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const urlRegex = /(https?:\/\/[^\s]+)/g;
+        
+        return safeText.replace(urlRegex, (url) => {
+            if (url.match(/\.(jpeg|jpg|gif|png|webp)(\?.*)?$/i)) {
+                return `<br><img src="${url}" class="embedded-media" onclick="window.open('${url}', '_blank')" alt="صورة">`;
+            } else if (url.match(/\.(mp4|webm|ogg)(\?.*)?$/i)) {
+                return `<br><video src="${url}" controls class="embedded-media"></video>`;
+            } else {
+                return `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`;
+            }
+        });
+    }
+</script>
+</body>
+</html>
