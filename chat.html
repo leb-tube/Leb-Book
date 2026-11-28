@@ -216,15 +216,27 @@
                 const userData = userDoc.exists ? userDoc.data() : friendSubData;
                 
                 const name = userData.name || friendSubData.name || "مستخدم LEB-Book";
-const fallbackAvatar = `https://ui-avatars.com{encodeURIComponent(name)}&background=1877f2&color=fff&bold=true`;
-const photo = (userData.profilePicture && userData.profilePicture.trim() !== "") 
-    ? userData.profilePicture 
-    : (friendSubData.profilePicture || fallbackAvatar);
-<img src="${photo}" onerror="this.src='${fallbackAvatar}'" class="avatar" alt="${name}">
+                const name = userData.name || friendSubData.name || "مستخدم LEB-Book";
+                const fallbackAvatar = `https://ui-avatars.com{encodeURIComponent(name)}&background=1877f2&color=fff&bold=true`;
+                const photo = (userData.profilePicture && userData.profilePicture.trim() !== "") 
+                    ? userData.profilePicture 
+                    : (friendSubData.profilePicture || fallbackAvatar);
 
                 const item = document.createElement('div');
                 item.className = `friend-item ${activeFriendId === friendId ? 'active' : ''}`;
                 item.id = `friend-item-${friendId}`;
+                item.innerHTML = `
+                    <div class="avatar-wrapper">
+                        <img src="${photo}" onerror="this.src='${fallbackAvatar}'" class="avatar" alt="${name}">
+                        <span class="status-dot" id="dot-${friendId}"></span>
+                    </div>
+                    <div class="friend-info">
+                        <div class="friend-name">${name}</div>
+                        <div class="friend-status-text" id="status-text-${friendId}">غير متصل</div>
+                    </div>
+                    <span class="unread-badge" id="badge-${friendId}" style="display:none;">0</span>
+                `;
+
                 item.innerHTML = `
                     <div class="avatar-wrapper">
                         <img src="${photo}" class="avatar" alt="${name}">
