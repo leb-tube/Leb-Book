@@ -7416,36 +7416,7 @@ stopAllMedia() {
     }
 }
 // دالة جديدة لعرض خيارات الصورة
-showPhotoOptions(photoUrl, photoType, index) {
-    const options = document.createElement('div');
-    options.className = 'photo-options-modal';
-    options.innerHTML = `
-        <div class="photo-options-content">
-            <h4>خيارات الصورة</h4>
-            <div class="photo-options-buttons">
-                <button onclick="window.open('${photoUrl}', '_blank')">
-                    <i class="fas fa-expand"></i> عرض الصورة
-                </button>
-                <button onclick="window.photoManager.deletePhotoFromSidebar('${photoUrl}', '${photoType}', ${index})" 
-                        style="background: #ff4444; color: white;">
-                    <i class="fas fa-trash"></i> حذف الصورة
-                </button>
-                <button onclick="this.closest('.photo-options-modal').remove()">
-                    <i class="fas fa-times"></i> إلغاء
-                </button>
-            </div>
-        </div>
-    `;
-    
-    document.body.appendChild(options);
-    
-    // إغلاق النافذة عند النقر خارجها
-    options.onclick = (e) => {
-        if (e.target === options) {
-            options.remove();
-        }
-    };
-}
+
 // دالة جديدة لحذف الصورة من الشريط الجانبي
 async deletePhotoFromSidebar(photoUrl, photoType, index = null) {
     if (!confirm(`هل أنت متأكد من حذف ${photoType === 'profile' ? 'الصورة الشخصية' : 'صورة الغلاف'}؟`)) {
