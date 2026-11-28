@@ -7416,129 +7416,40 @@ stopAllMedia() {
     }
 }
 // دالة جديدة لعرض خيارات الصورة
-
-// دالة جديدة لحذف الصورة من الشريط الجانبي
-async deletePhotoFromSidebar(photoUrl, photoType, index = null) {
-    if (!confirm(`هل أنت متأكد من حذف ${photoType === 'profile' ? 'الصورة الشخصية' : 'صورة الغلاف'}؟`)) {
-        return;
-    }
+showPhotoOptions(photoUrl, photoType, index) {
+    const options = document.createElement('div');
+    options.className = 'photo-options-modal';
+    options.innerHTML = `
+        <div class="photo-options-content">
+            <h4>خيارات الصورة</h4>
+            <div class="photo-options-buttons">
+                <button onclick="window.open('${photoUrl}', '_blank')">
+                    <i class="fas fa-expand"></i> عرض الصورة
+                </button>
+                <button onclick="window.photoManager.deletePhotoFromSidebar('${photoUrl}', '${photoType}', ${index})" 
+                        style="background: #ff4444; color: white;">
+                    <i class="fas fa-trash"></i> حذف الصورة
+                </button>
+                <button onclick="this.closest('.photo-options-modal').remove()">
+                    <i class="fas fa-times"></i> إلغاء
+                </button>
+            </div>
+        </div>
+    `;
     
-    try {
-        const user = window.authSystem.currentUser;
-        if (!user) return;
-        
-        if (photoType === 'profile') {
-            // حذف الصورة الشخصية
-            await db.collection('users').doc(user.uid).update({
-                profilePicture: ''
-            });
-            
-            // تحديث الصورة في الواجهة
-            const defaultImage = 'https://i.pravatar.cc/300';
-            document.getElementById('headerProfilePic').src = defaultImage;
-            document.getElementById('mainProfilePic').src = defaultImage;
-            document.getElementById('postProfilePic').src = defaultImage;
-            
-        } else if (photoType === 'cover') {
-            // حذف صورة الغلاف
-            await db.collection('users').doc(user.uid).update({
-                coverPicture: ''
-            });
-            
-            // تحديث الغلاف في الواجهة
-            document.getElementById('coverPhoto').style.backgroundImage = '';
-            document.getElementById('removeCoverBtn').style.display = 'none';
+    document.body.appendChild(options);
+    
+    // إغلاق النافذة عند النقر خارجها
+    options.onclick = (e) => {
+        if (e.target === options) {
+            options.remove();
         }
-        
-        // إعادة تحميل الصور
-        this.loadUserPhotos();
-        this.loadRecentPhotos();
-        
-        this.showMessage(`تم حذف ${photoType === 'profile' ? 'الصورة الشخصية' : 'صورة الغلاف'} بنجاح`, 'success');
-        
-    } catch (error) {
-        console.error('Error deleting photo from sidebar:', error);
-        this.showMessage('حدث خطأ أثناء حذف الصورة', 'error');
-    }
+    };
 }
-       async loadRecentPhotos() {
-    try {
-        const photosContainer = document.getElementById('recentPhotos');
-        if (!photosContainer) return;
 
-        photosContainer.innerHTML = '';
-        
-        const userData = window.authSystem.getUserData();
-        if (!userData) return;
-        
-        let recentPhotos = [];
-        
-        // جمع الصور من مصفوفة photos
-        if (userData.photos && userData.photos.length > 0) {
-            recentPhotos = userData.photos.slice(0, 6);
-        }
+//poooop//
 
-        if (recentPhotos.length === 0) {
-            photosContainer.innerHTML = '<p style="color:#65676b; text-align:center; padding:20px;">لا توجد صور حديثة</p>';
-            return;
-        }
 
-        recentPhotos.forEach((photoUrl, index) => {
-            const container = document.createElement('div');
-            container.style.position = 'relative';
-            
-            const img = document.createElement('img');
-            img.className = 'lazyload';
-            img.setAttribute('data-src', photoUrl);
-            img.alt = `صورة ${index + 1}`;
-            img.onclick = () => window.open(photoUrl, '_blank');
-            
-            // زر الحذف
-            const deleteBtn = document.createElement('div');
-            deleteBtn.className = 'delete-photo-btn';
-            deleteBtn.innerHTML = '<i class="fas fa-trash"></i>';
-            deleteBtn.style.position = 'absolute';
-            deleteBtn.style.top = '5px';
-            deleteBtn.style.left = '5px';
-            deleteBtn.style.background = 'rgba(255, 68, 68, 0.9)';
-            deleteBtn.style.color = 'white';
-            deleteBtn.style.width = '25px';
-            deleteBtn.style.height = '25px';
-            deleteBtn.style.borderRadius = '50%';
-            deleteBtn.style.display = 'flex';
-            deleteBtn.style.alignItems = 'center';
-            deleteBtn.style.justifyContent = 'center';
-            deleteBtn.style.fontSize = '12px';
-            deleteBtn.style.cursor = 'pointer';
-            deleteBtn.style.opacity = '0';
-            deleteBtn.style.transition = 'opacity 0.3s';
-            deleteBtn.onclick = (e) => {
-                e.stopPropagation();
-                this.deletePhoto(index); // تمرير index بدلاً من id
-            };
-            
-            container.appendChild(img);
-            container.appendChild(deleteBtn);
-            photosContainer.appendChild(container);
-            
-            // إظهار زر الحذف عند التحويم
-            container.addEventListener('mouseenter', () => {
-                deleteBtn.style.opacity = '1';
-            });
-            
-            container.addEventListener('mouseleave', () => {
-                deleteBtn.style.opacity = '0';
-            });
-            
-            if (window.lazyLoader) {
-                window.lazyLoader.observe(img);
-            }
-        });
-
-    } catch (error) {
-        console.error('Error loading recent photos:', error);
-    }
-}
 async deletePhoto(photoIndex, photoType = null) {
     if (!confirm('هل أنت متأكد من حذف هذه الصورة؟')) return;
     
