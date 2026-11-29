@@ -12535,128 +12535,151 @@ setInterval(() => {
   
 <!-- بداية نظام المحادثة العائم -->
 <style>
-    /* زر المحادثة العائم أسفل الشاشة */
-    .floating-chat-btn {
-        position: fixed;
-        bottom: 24px;
-        left: 24px; /* يمكنك تغييره إلى right: 24px إذا أردته على اليمين */
-        background: #1877f2;
-        color: white;
-        border: none;
-        border-radius: 50px;
-        padding: 14px 22px;
-        font-size: 16px;
-        font-weight: bold;
-        cursor: pointer;
-        box-shadow: 0 6px 20px rgba(24, 119, 242, 0.4);
-        z-index: 9998;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        transition: transform 0.2s, background 0.2s;
-    }
-    .floating-chat-btn:hover {
-        background: #166fe5;
-        transform: translateY(-3px);
-    }
+  /* زر المحادثة العائم أسفل الشاشة */
+  .floating-chat-btn {
+    position: fixed;
+    bottom: 24px;
+    left: 24px;
+    background: #1877f2;
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 14px 22px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(24, 119, 242, 0.4);
+    z-index: 9998;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.2s, background 0.2s;
+  }
+  .floating-chat-btn:hover {
+    background: #166fe5;
+    transform: translateY(-3px);
+  }
 
-    /* خلفية النافذة المنبثقة */
-    .chat-modal-overlay {
-        display: none;
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0, 0, 0, 0.6);
-        backdrop-filter: blur(4px);
-        z-index: 9999;
-        justify-content: center;
-        align-items: center;
-    }
-    .chat-modal-overlay.open {
-        display: flex;
-    }
+  /* خلفية النافذة المنبثقة */
+  .chat-modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    z-index: 9999;
+    justify-content: center;
+    align-items: center;
+  }
+  .chat-modal-overlay.open {
+    display: flex;
+  }
 
-    /* إطار النافذة الذي يعرض ملف chat.html */
+  /* إطار النافذة الذي يعرض ملف chat.html */
+  .chat-modal-box {
+    width: 92%;
+    max-width: 1100px;
+    height: 85vh;
+    background: #fff;
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+    animation: popIn 0.25s ease-out;
+  }
+  @keyframes popIn {
+    from { transform: scale(0.95); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  /* زر الإغلاق */
+  .close-chat-modal {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    background: #e4e6eb;
+    color: #050505;
+    border: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.2s;
+  }
+  .close-chat-modal:hover {
+    background: #d8dadf;
+  }
+
+  .chat-iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+
+  @media (max-width: 768px) {
     .chat-modal-box {
-        width: 92%;
-        max-width: 1100px;
-        height: 85vh;
-        background: #fff;
-        border-radius: 16px;
-        overflow: hidden;
-        position: relative;
-        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
-        animation: popIn 0.25s ease-out;
+      width: 100%;
+      height: 100%;
+      border-radius: 0;
     }
-    @keyframes popIn {
-        from { transform: scale(0.95); opacity: 0; }
-        to { transform: scale(1); opacity: 1; }
+    .floating-chat-btn {
+      bottom: 16px;
+      left: 16px;
+      padding: 12px 18px;
     }
-
-    /* زر الإغلاق */
-    .close-chat-modal {
-        position: absolute;
-        top: 14px;
-        left: 14px;
-        background: #e4e6eb;
-        color: #050505;
-        border: none;
-        width: 34px;
-        height: 34px;
-        border-radius: 50%;
-        font-size: 20px;
-        font-weight: bold;
-        cursor: pointer;
-        z-index: 10;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: 0.2s;
-    }
-    .close-chat-modal:hover {
-        background: #d8dadf;
-    }
-
-    .chat-iframe {
-        width: 100%;
-        height: 100%;
-        border: none;
-    }
-
-    @media (max-width: 768px) {
-        .chat-modal-box { width: 100%; height: 100%; border-radius: 0; }
-        .floating-chat-btn { bottom: 16px; left: 16px; padding: 12px 18px; }
-    }
+  }
 </style>
 
 <!-- الزر العائم -->
 <button class="floating-chat-btn" onclick="toggleChatModal()" title="افتح المحادثات">
-    💬 <span>المحادثات</span>
+  💬 <span>المحادثات</span>
 </button>
 
 <!-- النافذة العائمة -->
 <div class="chat-modal-overlay" id="chatModalOverlay" onclick="closeChatOnOutsideClick(event)">
-    <div class="chat-modal-box">
-        <button class="close-chat-modal" onclick="toggleChatModal()" title="إغلاق">×</button>
-        <iframe src="chat.html" class="chat-iframe" id="chatIframe"></iframe>
-    </div>
+  <div class="chat-modal-box">
+    <button class="close-chat-modal" onclick="toggleChatModal()" title="إغلاق">×</button>
+    <!-- لاحظ أننا تركنا src فارغاً هنا ليتم تحميله عند الفتح فقط -->
+    <iframe src="" class="chat-iframe" id="chatIframe"></iframe>
+  </div>
 </div>
 
 <script>
-    function toggleChatModal() {
-        const overlay = document.getElementById('chatModalOverlay');
-        overlay.classList.toggle('open');
+  function toggleChatModal() {
+    const overlay = document.getElementById('chatModalOverlay');
+    const iframe = document.getElementById('chatIframe');
+    
+    const isOpening = !overlay.classList.contains('open');
+    
+    if (isOpening) {
+      // تحديث رابط الـ iframe عند كل فتح لقراءة حالة تسجيل الدخول الحالية
+      // إضافة ?t=... تمنع المتصفح من عرض نسخة قديمة مخزنة في الكاش
+      iframe.src = 'chat.html?t=' + new Date().getTime();
+    } else {
+      // تفريغ الـ iframe عند الإغلاق لتوفير الذاكرة ومنع بقاء الجلسة القديمة
+      iframe.src = '';
     }
+    
+    overlay.classList.toggle('open');
+  }
 
-    function closeChatOnOutsideClick(event) {
-        if (event.target.id === 'chatModalOverlay') {
-            toggleChatModal();
-        }
+  function closeChatOnOutsideClick(event) {
+    if (event.target.id === 'chatModalOverlay') {
+      toggleChatModal();
     }
+  }
 </script>
 <!-- نهاية نظام المحادثة العائم -->
+
 
 </body>
 </html>
