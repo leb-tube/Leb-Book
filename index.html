@@ -2847,6 +2847,8 @@ iframe {
     border-radius: 20px;
     max-width: 500px;
     width: 90%;
+max-height: 90vh;
+overflow-y: auto;
     box-shadow: 0 20px 50px rgba(0,0,0,0.25);
     position: relative;
     margin-top: 60px; /* أقل مسافة لتكون مرئية بدون scroll */
@@ -5073,7 +5075,7 @@ iframe {
  
    <!-- نافذة تحرير البوست -->
 <div class="edit-modal" id="editModal">
-    <div class="edit-content">
+    <div class="edit-content" style="max-width: 450px; max-height: 90vh; overflow-y: auto; padding-bottom: 20px;">
         <!-- زر الإغلاق الجديد -->
         <button class="edit-close-btn" onclick="closeEditModal()">
             <i class="fas fa-times"></i>
@@ -5348,6 +5350,14 @@ iframe {
                             <span id="aboutName">لم يتم التحديد</span>
                         </div>
                     </div>
+<div class="info-item">
+    <i class="fas fa-birthday-cake"></i>
+    <div>
+        <strong>تاريخ الميلاد:</strong>
+        <span id="aboutBirthday">لم يتم التحديد</span>
+    </div>
+</div>
+
                     <div class="info-item">
                         <i class="fas fa-briefcase"></i>
                         <div>
@@ -5373,6 +5383,7 @@ iframe {
                         <i class="fas fa-edit"></i> تعديل المعلومات
                     </button>
                 </div>
+
             </div>
 
             <div id="photosPage" class="page-content">
@@ -5463,11 +5474,16 @@ iframe {
         </main>
 
         <!-- الشريط الجانبي الأيمن -->
-        <aside class="right-sidebar">
-            <div class="birthdays-section">
-                <h4><i class="fas fa-birthday-cake"></i> أعياد الميلاد</h4>
-                <p style="color: #65676b; text-align: center; padding: 20px;">لا توجد أعياد ميلاد قريبة</p>
-            </div>
+       <!-- الشريط الجانبي الأيمن -->
+<aside class="right-sidebar">
+    <div class="birthdays-section">
+        <h4><i class="fas fa-birthday-cake"></i> أعياد الميلاد</h4>
+        <div id="birthdaysList">
+            <p style="color: #65676b; text-align: center; padding: 20px;">لا توجد أعياد ميلاد قريبة</p>
+        </div>
+    </div>
+</aside>
+
 
             <div class="recent-photos-section">
                 <div class="sidebar-title">
@@ -8938,149 +8954,257 @@ function scrollToTop() {
         }, 1000);
     });
 }
-    window.editAboutInfo = function() {
-        const userData = window.authSystem.getUserData();
-        if (!userData || !window.authSystem?.currentUser) {
-            alert('يجب تسجيل الدخول لتعديل المعلومات');
-            return;
-        }
-        scrollToTop();
-        const editModal = document.createElement('div');
-        editModal.className = 'edit-modal info-modal';
-        editModal.innerHTML = `
-            <div class="edit-content" style="max-width: 450px;">
-                <h3><svg class="static-icon" viewBox="0 0 24 24">
-                    <path fill="currentColor" d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z"/>
-                </svg> تعديل المعلومات الشخصية</h3>
+   window.editAboutInfo = function() {
+    const userData = window.authSystem.getUserData();
+    if (!userData || !window.authSystem?.currentUser) {
+        alert('يجب تسجيل الدخول لتعديل المعلومات');
+        return;
+    }
+    scrollToTop();
+    const editModal = document.createElement('div');
+    editModal.className = 'edit-modal info-modal';
+    editModal.innerHTML = `
+        <div class="edit-content" style="max-width: 450px;">
+            <h3><svg class="static-icon" viewBox="0 0 24 24">
+                <path fill="currentColor" d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z"/>
+            </svg> تعديل المعلومات الشخصية</h3>
+            
+            <div class="edit-form" style="margin-top: 15px;">
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 6px; font-weight: 600; color: #1c1e21; font-size: 14px;">
+                        <svg class="static-icon" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"/>
+                        </svg> الاسم الكامل
+                    </label>
+                    <input type="text" id="editUserName" 
+                           value="${userData.name || ''}"
+                           style="width: 100%; padding: 10px; border: 2px solid #e4e6eb; border-radius: 8px; font-size: 14px;">
+                </div>
                 
-                <div class="edit-form" style="margin-top: 15px;">
-                    <div class="form-group" style="margin-bottom: 15px;">
-                        <label style="display: block; margin-bottom: 6px; font-weight: 600; color: #1c1e21; font-size: 14px;">
-                            <svg class="static-icon" viewBox="0 0 24 24">
-                                <path fill="currentColor" d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"/>
-                            </svg> الاسم الكامل
-                        </label>
-                        <input type="text" id="editUserName" 
-                               value="${userData.name || ''}"
-                               style="width: 100%; padding: 10px; border: 2px solid #e4e6eb; border-radius: 8px; font-size: 14px;">
-                    </div>
-                    
-                    <div class="form-group" style="margin-bottom: 15px;">
-                        <label style="display: block; margin-bottom: 6px; font-weight: 600; color: #1c1e21; font-size: 14px;">
-                            <svg class="static-icon" viewBox="0 0 24 24">
-                                <path fill="currentColor" d="M10,2H14A2,2 0 0,1 16,4V6H20A2,2 0 0,1 22,8V19A2,2 0 0,1 20,21H4C2.89,21 2,20.1 2,19V8C2,6.89 2.89,6 4,6H8V4C8,2.89 8.89,2 10,2M14,6V4H10V6H14Z"/>
-                            </svg> المهنة
-                        </label>
-                        <input type="text" id="editUserJob" 
-                               value="${userData.job || ''}"
-                               style="width: 100%; padding: 10px; border: 2px solid #e4e6eb; border-radius: 8px; font-size: 14px;">
-                    </div>
-                    
-                    <div class="form-group" style="margin-bottom: 15px;">
-                        <label style="display: block; margin-bottom: 6px; font-weight: 600; color: #1c1e21; font-size: 14px;">
-                            <svg class="static-icon" viewBox="0 0 24 24">
-                                <path fill="currentColor" d="M12,3L1,9L12,15L21,10.09V17H23V9M5,13.18V17.18L12,21L19,17.18V13.18L12,17L5,13.18Z"/>
-                            </svg> التعليم
-                        </label>
-                        <input type="text" id="editUserEducation" 
-                               value="${userData.education || ''}"
-                               style="width: 100%; padding: 10px; border: 2px solid #e4e6eb; border-radius: 8px; font-size: 14px;">
-                    </div>
-                    
-                    <div class="form-group" style="margin-bottom: 15px;">
-                        <label style="display: block; margin-bottom: 6px; font-weight: 600; color: #1c1e21; font-size: 14px;">
-                            <svg class="static-icon" viewBox="0 0 24 24">
-                                <path fill="currentColor" d="M12,11.5A2.5,2.5 0 0,1 9.5,9A2.5,2.5 0 0,1 12,6.5A2.5,2.5 0 0,1 14.5,9A2.5,2.5 0 0,1 12,11.5M12,2A7,7 0 0,0 5,9C5,14.25 12,22 12,22C12,22 19,14.25 19,9A7,7 0 0,0 12,2Z"/>
-                            </svg> الموقع
-                        </label>
-                        <select id="editUserLocation" 
-                                style="width: 100%; padding: 10px; border: 2px solid #e4e6eb; border-radius: 8px; font-size: 14px;">
-                            <option value="" ${!userData.location ? 'selected' : ''}>اختر الموقع</option>
-                            <option value="بيروت، لبنان" ${userData.location === 'بيروت، لبنان' ? 'selected' : ''}>بيروت، لبنان</option>
-                            <option value="طرابلس، لبنان" ${userData.location === 'طرابلس، لبنان' ? 'selected' : ''}>طرابلس، لبنان</option>
-                            <option value="صيدا، لبنان" ${userData.location === 'صيدا، لبنان' ? 'selected' : ''}>صيدا، لبنان</option>
-                            <option value="صور، لبنان" ${userData.location === 'صور، لبنان' ? 'selected' : ''}>صور، لبنان</option>
-                            <option value="زحلة، لبنان" ${userData.location === 'زحلة، لبنان' ? 'selected' : ''}>زحلة، لبنان</option>
-                            <option value="زحلة، لبنان" ${userData.location === 'بعلبك، لبنان' ? 'selected' : ''}>بعلبك، لبنان</option>
-                            <option value="زحلة، لبنان" ${userData.location === 'الهرمل، لبنان' ? 'selected' : ''}>الهرمل، لبنان</option>
-                            <option value="جونيه، لبنان" ${userData.location === 'جونيه، لبنان' ? 'selected' : ''}>جونيه، لبنان</option>
-                            <option value="بعبدا، لبنان" ${userData.location === 'بعبدا، لبنان' ? 'selected' : ''}>بعبدا، لبنان</option>
-                            <option value="دبي، الإمارات" ${userData.location === 'دبي، الإمارات' ? 'selected' : ''}>دبي، الإمارات</option>
-                            <option value="الرياض، السعودية" ${userData.location === 'الرياض، السعودية' ? 'selected' : ''}>الرياض، السعودية</option>
-                            <option value="عمّان، الأردن" ${userData.location === 'عمّان، الأردن' ? 'selected' : ''}>عمّان، الأردن</option>
-                            <option value="القاهرة، مصر" ${userData.location === 'القاهرة، مصر' ? 'selected' : ''}>القاهرة، مصر</option>
-                            <option value="أخرى" ${userData.location === 'أخرى' ? 'selected' : ''}>أخرى</option>
-                        </select>
-                    </div>
-                    
-                    <div class="edit-buttons" style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px;">
-                        <button class="confirm-btn cancel" onclick="closeEditInfoModal()" style="padding: 8px 20px; font-size: 14px;">
-                            إلغاء
-                        </button>
-                        <button class="confirm-btn delete" onclick="saveAboutInfo()" 
-                                style="padding: 8px 20px; background: #1877f2; font-size: 14px;">
-                            <svg class="static-icon" viewBox="0 0 24 24">
-                                <path fill="currentColor" d="M15,9H5V5H15M12,19A3,3 0 0,1 9,16A3,3 0 0,1 12,13A3,3 0 0,1 15,16A3,3 0 0,1 12,19M17,3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V7L17,3Z"/>
-                            </svg> حفظ
-                        </button>
-                    </div>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 6px; font-weight: 600; color: #1c1e21; font-size: 14px;">
+                        <svg class="static-icon" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M10,2H14A2,2 0 0,1 16,4V6H20A2,2 0 0,1 22,8V19A2,2 0 0,1 20,21H4C2.89,21 2,20.1 2,19V8C2,6.89 2.89,6 4,6H8V4C8,2.89 8.89,2 10,2M14,6V4H10V6H14Z"/>
+                        </svg> المهنة
+                    </label>
+                    <input type="text" id="editUserJob" 
+                           value="${userData.job || ''}"
+                           style="width: 100%; padding: 10px; border: 2px solid #e4e6eb; border-radius: 8px; font-size: 14px;">
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 6px; font-weight: 600; color: #1c1e21; font-size: 14px;">
+                        <svg class="static-icon" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M12,3L1,9L12,15L21,10.09V17H23V9M5,13.18V17.18L12,21L19,17.18V13.18L12,17L5,13.18Z"/>
+                        </svg> التعليم
+                    </label>
+                    <input type="text" id="editUserEducation" 
+                           value="${userData.education || ''}"
+                           style="width: 100%; padding: 10px; border: 2px solid #e4e6eb; border-radius: 8px; font-size: 14px;">
+                </div>
+
+                <!-- الحقل الجديد: تاريخ الميلاد -->
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 6px; font-weight: 600; color: #1c1e21; font-size: 14px;">
+                        <svg class="static-icon" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M12,6A2,2 0 0,0 14,4C14,3.62 13.9,3.27 13.71,2.97L12,0L10.29,2.97C10.1,3.27 10,3.62 10,4A2,2 0 0,0 12,6M16.6,16L15.53,14.92L14.45,16C13.15,17.29 10.87,17.3 9.56,16L8.5,14.92L7.4,16C6.75,16.64 5.88,17 4.96,17C4.23,17 3.56,16.77 3,16.39V21A1,1 0 0,0 4,22H20A1,1 0 0,0 21,21V16.39C20.44,16.77 19.77,17 19.04,17C18.12,17 17.25,16.64 16.6,16M18,9H13V7H11V9H6A3,3 0 0,0 3,12V13.54C3,14.62 3.88,15.5 4.96,15.5C5.5,15.5 6,15.3 6.34,14.93L8.5,12.8L10.61,14.93C11.35,15.67 12.64,15.67 13.38,14.93L15.5,12.8L17.65,14.93C18,15.3 18.5,15.5 19.04,15.5C20.12,15.5 21,14.62 21,13.54V12A3,3 0 0,0 18,9Z"/>
+                        </svg> تاريخ الميلاد
+                    </label>
+                    <input type="date" id="editUserBirthday" 
+                           value="${userData.birthday || ''}"
+                           style="width: 100%; padding: 10px; border: 2px solid #e4e6eb; border-radius: 8px; font-size: 14px;">
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 6px; font-weight: 600; color: #1c1e21; font-size: 14px;">
+                        <svg class="static-icon" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M12,11.5A2.5,2.5 0 0,1 9.5,9A2.5,2.5 0 0,1 12,6.5A2.5,2.5 0 0,1 14.5,9A2.5,2.5 0 0,1 12,11.5M12,2A7,7 0 0,0 5,9C5,14.25 12,22 12,22C12,22 19,14.25 19,9A7,7 0 0,0 12,2Z"/>
+                        </svg> الموقع
+                    </label>
+                    <select id="editUserLocation" 
+                            style="width: 100%; padding: 10px; border: 2px solid #e4e6eb; border-radius: 8px; font-size: 14px;">
+                        <option value="" ${!userData.location ? 'selected' : ''}>اختر الموقع</option>
+                        <option value="بيروت، لبنان" ${userData.location === 'بيروت، لبنان' ? 'selected' : ''}>بيروت، لبنان</option>
+                        <option value="طرابلس، لبنان" ${userData.location === 'طرابلس، لبنان' ? 'selected' : ''}>طرابلس، لبنان</option>
+                        <option value="صيدا، لبنان" ${userData.location === 'صيدا، لبنان' ? 'selected' : ''}>صيدا، لبنان</option>
+                        <option value="صور، لبنان" ${userData.location === 'صور، لبنان' ? 'selected' : ''}>صور، لبنان</option>
+                        <option value="زحلة، لبنان" ${userData.location === 'زحلة، لبنان' ? 'selected' : ''}>زحلة، لبنان</option>
+                        <option value="بعلبك، لبنان" ${userData.location === 'بعلبك، لبنان' ? 'selected' : ''}>بعلبك، لبنان</option>
+                        <option value="الهرمل، لبنان" ${userData.location === 'الهرمل، لبنان' ? 'selected' : ''}>الهرمل، لبنان</option>
+                        <option value="جونيه، لبنان" ${userData.location === 'جونيه، لبنان' ? 'selected' : ''}>جونيه، لبنان</option>
+                        <option value="بعبدا، لبنان" ${userData.location === 'بعبدا، لبنان' ? 'selected' : ''}>بعبدا، لبنان</option>
+                        <option value="دبي، الإمارات" ${userData.location === 'دبي، الإمارات' ? 'selected' : ''}>دبي، الإمارات</option>
+                        <option value="الرياض، السعودية" ${userData.location === 'الرياض، السعودية' ? 'selected' : ''}>الرياض، السعودية</option>
+                        <option value="عمّان، الأردن" ${userData.location === 'عمّان، الأردن' ? 'selected' : ''}>عمّان، الأردن</option>
+                        <option value="القاهرة، مصر" ${userData.location === 'القاهرة، مصر' ? 'selected' : ''}>القاهرة، مصر</option>
+                        <option value="أخرى" ${userData.location === 'أخرى' ? 'selected' : ''}>أخرى</option>
+                    </select>
+                </div>
+                
+                <div class="edit-buttons" style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px;">
+                    <button class="confirm-btn cancel" onclick="closeEditInfoModal()" style="padding: 8px 20px; font-size: 14px;">
+                        إلغاء
+                    </button>
+                    <button class="confirm-btn delete" onclick="saveAboutInfo()" 
+                            style="padding: 8px 20px; background: #1877f2; font-size: 14px;">
+                        <svg class="static-icon" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M15,9H5V5H15M12,19A3,3 0 0,1 9,16A3,3 0 0,1 12,13A3,3 0 0,1 15,16A3,3 0 0,1 12,19M17,3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V7L17,3Z"/>
+                        </svg> حفظ
+                    </button>
                 </div>
             </div>
-        `;
+        </div>
+    `;
 
-        document.body.appendChild(editModal);
-        
-        setTimeout(() => {
-            editModal.classList.add('active');
-        }, 10);
+    document.body.appendChild(editModal);
+    
+    setTimeout(() => {
+        editModal.classList.add('active');
+    }, 10);
 
-        editModal.addEventListener('click', function(e) {
-            if (e.target === editModal) {
-                closeEditInfoModal();
-            }
-        });
-    };
-
-    window.saveAboutInfo = async function() {
-        try {
-            const user = window.authSystem?.currentUser;
-            if (!user) {
-                throw new Error('يجب تسجيل الدخول أولاً');
-            }
-
-            const updatedData = {
-                name: document.getElementById('editUserName').value.trim(),
-                job: document.getElementById('editUserJob').value.trim(),
-                education: document.getElementById('editUserEducation').value.trim(),
-                location: document.getElementById('editUserLocation').value,
-                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-            };
-
-            if (!updatedData.name) {
-                throw new Error('الاسم الكامل مطلوب');
-            }
-
-            await db.collection('users').doc(user.uid).update(updatedData);
-
-            const userData = window.authSystem.getUserData();
-            const newUserData = {
-                ...userData,
-                ...updatedData
-            };
-            window.authSystem.saveUserData(newUserData);
-
-            updateAllUserInfo(newUserData);
+    editModal.addEventListener('click', function(e) {
+        if (e.target === editModal) {
             closeEditInfoModal();
-
-            if (window.postManager) {
-                window.postManager.showMessage('تم تحديث المعلومات الشخصية بنجاح!', 'success');
-            }
-
-        } catch (error) {
-            console.error('Error saving about info:', error);
-            alert(error.message || 'حدث خطأ أثناء حفظ المعلومات');
         }
+    });
+};
+
+
+ window.saveAboutInfo = async function() {
+    const name = document.getElementById('editUserName').value.trim();
+    const job = document.getElementById('editUserJob').value.trim();
+    const education = document.getElementById('editUserEducation').value.trim();
+    const birthday = document.getElementById('editUserBirthday').value;
+    
+    // قراءة الموقع (يدعم القائمة + الكتابة اليدوية في حال اختيار "أخرى")
+    let location = document.getElementById('editUserLocation').value;
+    if (location === 'أخرى') {
+        const customLoc = document.getElementById('editCustomLocation')?.value.trim();
+        location = customLoc || 'أخرى';
+    }
+
+    const uid = window.authSystem?.currentUser?.uid;
+    if (!uid) {
+        alert('يجب تسجيل الدخول أولاً');
+        return;
+    }
+
+    const userData = window.authSystem.getUserData() || {};
+    const updatedData = {
+        ...userData,
+        name: name || userData.name,
+        job,
+        education,
+        birthday,
+        location
     };
+
+    try {
+        // الحفظ الفعلي في Firebase Firestore
+        // (تأكد من أن اسم الكائن لديك هو db أو firebase.firestore())
+        const firestoreDb = window.db || firebase.firestore();
+        await firestoreDb.collection('users').doc(uid).set(updatedData, { merge: true });
+
+        // تحديث الكائن في authSystem والكاش المحلي ليبقيا متطابقين مع فايربيز
+        if (window.authSystem.userData) {
+            window.authSystem.userData = updatedData;
+        }
+        localStorage.setItem('userData_' + uid, JSON.stringify(updatedData));
+
+        // تحديث النصوص في صفحة About فوراً
+        if (document.getElementById('aboutName')) document.getElementById('aboutName').textContent = updatedData.name || 'لم يتم التحديد';
+        if (document.getElementById('aboutJob')) document.getElementById('aboutJob').textContent = updatedData.job || 'لم يتم التحديد';
+        if (document.getElementById('aboutEducation')) document.getElementById('aboutEducation').textContent = updatedData.education || 'لم يتم التحديد';
+        if (document.getElementById('aboutBirthday')) document.getElementById('aboutBirthday').textContent = userData.birthday || 'لم يتم التحديد';
+        if (document.getElementById('aboutLocation')) document.getElementById('aboutLocation').textContent = updatedData.location || 'لم يتم التحديد';
+
+        closeEditInfoModal();
+
+        if (typeof renderBirthdaysSection === 'function') {
+            renderBirthdaysSection();
+        }
+    } catch (error) {
+        console.error('خطأ أثناء الحفظ في فايربيز:', error);
+        alert('فشل حفظ المعلومات في قاعدة البيانات: ' + error.message);
+    }
+};
+
+window.renderBirthdaysSection = function() {
+    const birthdaysContainer = document.getElementById('birthdaysList');
+    if (!birthdaysContainer) return;
+
+    // 1. جلب قائمة المستخدمين من نظامك
+    let usersList = [];
+    if (window.authSystem && typeof window.authSystem.getAllUsers === 'function') {
+        usersList = window.authSystem.getAllUsers();
+    } else if (window.authSystem && window.authSystem.users) {
+        usersList = Object.values(window.authSystem.users);
+    } else {
+        // كخيار بديل: فحص المستخدم الحالي فقط إذا لم تتوفر قائمة عامة
+        const current = window.authSystem?.getUserData();
+        if (current) usersList = [current];
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    let birthdaysHTML = '';
+
+    usersList.forEach(user => {
+        if (!user || !user.birthday) return;
+
+        const parts = user.birthday.split('-'); // [YYYY, MM, DD]
+        if (parts.length !== 3) return;
+
+        const month = parseInt(parts[1], 10);
+        const day = parseInt(parts[2], 10);
+
+        // تاريخ عيد الميلاد لهذه السنة
+        let nextBirthday = new Date(today.getFullYear(), month - 1, day);
+        
+        // إذا مرّ عيد الميلاد في هذه السنة، نحسبه للسنة القادمة
+        if (nextBirthday < today) {
+            nextBirthday.setFullYear(today.getFullYear() + 1);
+        }
+
+        const diffDays = Math.ceil((nextBirthday - today) / (1000 * 60 * 60 * 24));
+
+        // عرض أعياد الميلاد اليوم أو خلال 7 أيام قادمة
+        if (diffDays === 0) {
+            birthdaysHTML += `
+                <div class="birthday-item" style="display: flex; align-items: center; gap: 10px; padding: 10px; background: #e7f3ff; border-radius: 8px; margin-bottom: 8px;">
+                    <i class="fas fa-gift" style="color: #1877f2; font-size: 20px;"></i>
+                    <div>
+                        <strong style="color: #050505; font-size: 14px;">${user.name}</strong>
+                        <p style="margin: 0; font-size: 12px; color: #1877f2; font-weight: bold;">عيد ميلاده اليوم! 🎉</p>
+                    </div>
+                </div>
+            `;
+        } else if (diffDays > 0 && diffDays <= 7) {
+            birthdaysHTML += `
+                <div class="birthday-item" style="display: flex; align-items: center; gap: 10px; padding: 10px; border-bottom: 1px solid #e4e6eb;">
+                    <i class="fas fa-birthday-cake" style="color: #f02849; font-size: 18px;"></i>
+                    <div>
+                        <strong style="color: #050505; font-size: 14px;">${user.name}</strong>
+                        <p style="margin: 0; font-size: 12px; color: #65676b;">بعد ${diffDays} ${diffDays === 1 ? 'يوم' : 'أيام'} (${day}/${month})</p>
+                    </div>
+                </div>
+            `;
+        }
+    });
+
+    if (birthdaysHTML) {
+        birthdaysContainer.innerHTML = birthdaysHTML;
+    } else {
+        birthdaysContainer.innerHTML = `<p style="color: #65676b; text-align: center; padding: 20px;">لا توجد أعياد ميلاد قريبة</p>`;
+    }
+};
+
+// استدعاء الدالة عند تحميل الصفحة
+document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(renderBirthdaysSection, 500); // تأخير بسيط لضمان جاهزية authSystem
+});
+
 
     function closeEditInfoModal() {
         const editModal = document.querySelector('.edit-modal.info-modal');
@@ -12528,6 +12652,62 @@ setInterval(() => {
     try { scanAllPosts(document); } catch (e) {}
     try { window.bindOgImageErrors(document); } catch (e) {}
 }, 3000);
+
+// دالة موحدة لقراءة تاريخ الميلاد من فايربيز/النظام وعرضه في الحقلين
+async function syncBirthdayEverywhere() {
+    const uid = window.authSystem?.currentUser?.uid;
+    if (!uid) return;
+
+    let birthday = window.authSystem?.getUserData()?.birthday;
+
+    // إذا لم يكن موجوداً في الكائن المحلي، نجلبه مباشرة من فايربيز
+    if (!birthday) {
+        try {
+            const firestoreDb = window.db || firebase.firestore();
+            const doc = await firestoreDb.collection('users').doc(uid).get();
+            if (doc.exists && doc.data().birthday) {
+                birthday = doc.data().birthday;
+                // تحديث البيانات المحلية لعدم تكرار الطلب
+                if (window.authSystem.userData) {
+                    window.authSystem.userData.birthday = birthday;
+                }
+            }
+        } catch (e) {
+            console.error("خطأ في جلب تاريخ الميلاد:", e);
+        }
+    }
+
+    // 1. المكان الأول: صفحة حول المستخدم (aboutBirthday)
+    const aboutBirthdayEl = document.getElementById('aboutBirthday');
+    if (aboutBirthdayEl && birthday) {
+        aboutBirthdayEl.textContent = birthday;
+    }
+
+    // 2. المكان الثاني: قسم أعياد الميلاد
+    if (typeof renderBirthdaysSection === 'function') {
+        renderBirthdaysSection();
+    }
+}
+
+// تشغيل المزامنة عند تحميل الصفحة وبعد تسجيل الدخول
+document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(syncBirthdayEverywhere, 1000);
+    setTimeout(syncBirthdayEverywhere, 2500);
+});
+
+// مراقبة أي تغيير يحدث داخل صفحة حول المستخدم (يمنع أي كود آخر من مسح التاريخ)
+const aboutPageObserver = new MutationObserver(() => {
+    const aboutBirthdayEl = document.getElementById('aboutBirthday');
+    const savedBirthday = window.authSystem?.getUserData()?.birthday;
+    if (aboutBirthdayEl && savedBirthday && aboutBirthdayEl.textContent === 'لم يتم التحديد') {
+        aboutBirthdayEl.textContent = savedBirthday;
+    }
+});
+
+const aboutContainer = document.getElementById('aboutPage');
+if (aboutContainer) {
+    aboutPageObserver.observe(aboutContainer, { childList: true, subtree: true, characterData: true });
+}
 
     
 
