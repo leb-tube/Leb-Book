@@ -5482,7 +5482,7 @@ overflow-y: auto;
             <p style="color: #65676b; text-align: center; padding: 20px;">لا توجد أعياد ميلاد قريبة</p>
         </div>
     </div>
-</aside>
+
 
 
             <div class="recent-photos-section">
@@ -7217,80 +7217,77 @@ stopAllMedia() {
     }
 
     // ========== دالة عرض الصور الحديثة ==========
-    displayRecentPhotos(photos) {
-        const container = document.getElementById('recentPhotos');
-        if (!container) return;
+   displayRecentPhotos(photos) {
+    const container = document.getElementById('recentPhotos');
+    if (!container) return;
 
-        container.innerHTML = '';
+    container.innerHTML = '';
 
-        if (photos.length === 0) {
-            container.innerHTML = '<p style="color:#65676b; text-align:center; padding:20px;">لا توجد صور حديثة</p>';
-            return;
+    if (photos.length === 0) {
+        container.innerHTML = '<p style="color:#65676b; text-align:center; padding:20px;">لا توجد صور حديثة</p>';
+        return;
+    }
+
+    photos.forEach((photo, index) => {
+        const imgContainer = document.createElement('div');
+        imgContainer.style.position = 'relative';
+        imgContainer.style.cursor = 'pointer';
+
+        const img = document.createElement('img');
+        img.src = photo.url;
+        img.loading = 'lazy';
+        img.alt = `صورة حديثة ${index + 1}`;
+        img.style.width = '100%';
+        img.style.height = '80px';
+        img.style.objectFit = 'cover';
+        img.style.borderRadius = '6px';
+        img.onclick = () => window.open(photo.url, '_blank');
+
+        // زر الحذف إذا كانت الصورة من المنشور
+        if (photo.postId) {
+            const deleteBtn = document.createElement('div');
+            deleteBtn.className = 'delete-photo-btn';
+            deleteBtn.innerHTML = '<i class="fas fa-trash"></i>';
+            deleteBtn.style.position = 'absolute';
+            deleteBtn.style.top = '5px';
+            deleteBtn.style.left = '5px';
+            deleteBtn.style.background = 'rgba(255, 68, 68, 0.9)';
+            deleteBtn.style.color = 'white';
+            deleteBtn.style.width = '22px';
+            deleteBtn.style.height = '22px';
+            deleteBtn.style.borderRadius = '50%';
+            deleteBtn.style.display = 'flex';
+            deleteBtn.style.alignItems = 'center';
+            deleteBtn.style.justifyContent = 'center';
+            deleteBtn.style.fontSize = '10px';
+            deleteBtn.style.cursor = 'pointer';
+            deleteBtn.style.opacity = '0';
+            deleteBtn.style.transition = 'opacity 0.3s';
+            
+            deleteBtn.onclick = (e) => {
+                e.stopPropagation();
+                this.deletePhotoFromPost(photo.postId, index);
+            };
+
+            imgContainer.appendChild(img);
+            imgContainer.appendChild(deleteBtn);
+
+            // إظهار زر الحذف عند التحويم
+            imgContainer.addEventListener('mouseenter', () => {
+                deleteBtn.style.opacity = '1';
+            });
+            
+            imgContainer.addEventListener('mouseleave', () => {
+                deleteBtn.style.opacity = '0';
+            });
+        } else {
+            imgContainer.appendChild(img);
         }
 
-        photos.forEach((photo, index) => {
-            const imgContainer = document.createElement('div');
-            imgContainer.style.position = 'relative';
-            imgContainer.style.cursor = 'pointer';
+        container.appendChild(imgContainer);
+    });
+}
 
-            const img = document.createElement('img');
-            img.className = 'lazyload';
-            img.setAttribute('data-src', photo.url);
-            img.alt = `صورة حديثة ${index + 1}`;
-            img.style.width = '100%';
-            img.style.height = '80px';
-            img.style.objectFit = 'cover';
-            img.style.borderRadius = '6px';
-            img.onclick = () => window.open(photo.url, '_blank');
-
-            // زر الحذف إذا كانت الصورة من المنشور
-            if (photo.postId) {
-                const deleteBtn = document.createElement('div');
-                deleteBtn.className = 'delete-photo-btn';
-                deleteBtn.innerHTML = '<i class="fas fa-trash"></i>';
-                deleteBtn.style.position = 'absolute';
-                deleteBtn.style.top = '5px';
-                deleteBtn.style.left = '5px';
-                deleteBtn.style.background = 'rgba(255, 68, 68, 0.9)';
-                deleteBtn.style.color = 'white';
-                deleteBtn.style.width = '22px';
-                deleteBtn.style.height = '22px';
-                deleteBtn.style.borderRadius = '50%';
-                deleteBtn.style.display = 'flex';
-                deleteBtn.style.alignItems = 'center';
-                deleteBtn.style.justifyContent = 'center';
-                deleteBtn.style.fontSize = '10px';
-                deleteBtn.style.cursor = 'pointer';
-                deleteBtn.style.opacity = '0';
-                deleteBtn.style.transition = 'opacity 0.3s';
-                
-                deleteBtn.onclick = (e) => {
-                    e.stopPropagation();
-                    this.deletePhotoFromPost(photo.postId, index);
-                };
-
-                imgContainer.appendChild(img);
-                imgContainer.appendChild(deleteBtn);
-
-                // إظهار زر الحذف عند التحويم
-                imgContainer.addEventListener('mouseenter', () => {
-                    deleteBtn.style.opacity = '1';
-                });
-                
-                imgContainer.addEventListener('mouseleave', () => {
-                    deleteBtn.style.opacity = '0';
-                });
-            } else {
-                imgContainer.appendChild(img);
-            }
-
-            container.appendChild(imgContainer);
-
-            if (window.lazyLoader) {
-                window.lazyLoader.observe(img);
-            }
-        });
-    }
 
     // ========== دالة حذف الصورة من المنشور ==========
     async deletePhotoFromPost(postId, photoIndex) {
