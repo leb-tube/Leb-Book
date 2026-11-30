@@ -503,14 +503,13 @@
     <button class="upload-btn" onclick="document.getElementById('postImageUpload').click()">
         <i class="fas fa-image"></i> صورة
     </button>
-    <button class="upload-btn" onclick="addVideoLinkBtn">
+    <button class="upload-btn" onclick="window.openVideoOptions('post')">
         <i class="fas fa-video"></i> فيديو
     </button>
     <button class="post-btn" onclick="createPost()">نشر</button>
 </div>
 <input type="file" id="postImageUpload" accept="image/*" style="display: none;">
 <input type="file" id="videoFileInput" accept="video/mp4,video/webm,video/ogg" style="display: none;">
-            </section>
 
 
             
@@ -1772,32 +1771,21 @@ stopAllMedia() {
     return processed;
 }
 
-    setupEventListeners() {
-        this.postImageUpload.addEventListener('change', (e) => this.previewPostImage(e));
-        
-        const confirmCancel = document.getElementById('confirmCancel');
-        const confirmDelete = document.getElementById('confirmDelete');
-        const  addVideoLinkBtn = document.getElementById('addVideoLinkBtn');
-        const videoLinkInput = document.getElementById('videoLinkInput');
-        
-        if (confirmCancel) confirmCancel.addEventListener('click', () => this.closeConfirmModal());
-        if (confirmDelete) confirmDelete.addEventListener('click', () => this.deleteConfirmedPost());
-        
-        if (addVideoLinkBtn) {
-            addVideoLinkBtn.addEventListener('click', () => {
-                const container = document.getElementById('videoLinkContainer');
-                if (container) {
-                    container.style.display = container.style.display === 'none' ? 'block' : 'none';
-                }
-            });
-        }
-        
-        if (videoLinkInput) {
-            videoLinkInput.addEventListener('input', (e) => {
-                this.handleVideoLink(e.target.value);
-            });
-        }
+setupEventListeners() {
+    this.postImageUpload?.addEventListener('change', (e) => this.previewPostImage(e));
+
+    const confirmCancel = document.getElementById('confirmCancel');
+    const confirmDelete = document.getElementById('confirmDelete');
+
+    if (confirmCancel) confirmCancel.addEventListener('click', () => this.closeConfirmModal());
+    if (confirmDelete) confirmDelete.addEventListener('click', () => this.deleteConfirmedPost());
+
+    // ✅ ربط حقل رابط الفيديو (إن وُجد)
+    const videoLinkInput = document.getElementById('videoLinkInput');
+    if (videoLinkInput) {
+        videoLinkInput.addEventListener('input', (e) => this.handleVideoLink(e.target.value));
     }
+}
 
     setupScrollArrows() {
         const scrollContainer = document.getElementById('suggestedFriendsScroll');
@@ -2438,11 +2426,15 @@ createVideoEmbed(videoData) {
         }
     }
 
-    resetPostForm() {
-        this.postContent.value = '';
-        this.removePostImage();
-        this.removeVideoLink();
-    }
+   resetPostForm() {
+    this.postContent.value = '';
+    this.removePostImage();
+    this.removeVideoLink();
+
+    // ✅ تصفير حقل ملف الفيديو
+    const videoFileInput = document.getElementById('videoFileInput');
+    if (videoFileInput) videoFileInput.value = '';
+}
 
     updateRelatedComponents(imageUrl, videoData, privacy) {
 
@@ -5087,6 +5079,45 @@ window.openVideoOptions = function(target) {
     document.body.appendChild(modal);
 };
 
+window.chooseVideoFile = function(target) {
+    document.getElementById('video-options-modal')?.remove();
+    document.getElementById(target === 'public' ? 'publicVideoFileInput' : 'videoFileInput')?.click();
+};
+
+window.chooseVideoLink = function(target) {
+    document.getElementById('video-options-modal')?.remove();
+    if (target === 'public') {
+        window.publicPostsManager?.showVideoLinkInput();
+    } else {
+        // صفحة المنشورات: أظهر حقل الرابط
+        const container = document.getElementById('videoLinkContainer');
+        if (container) {
+            container.style.display = 'block';
+            document.getElementById('videoLinkInput')?.focus();
+        } else {
+            // إن لم يكن موجودًا، أنشئه
+            let wrapper = document.getElementById('videoLinkContainer');
+            if (!wrapper) {
+                wrapper = document.createElement('div');
+                wrapper.id = 'videoLinkContainer';
+                wrapper.style.cssText = 'margin:10px 0; padding:12px; background:#f0f2f5; border-radius:10px; border:1px solid #ccd0d5;';
+                wrapper.innerHTML = `
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <input type="url" id="videoLinkInput" placeholder="الصق رابط YouTube أو MP4..."
+                               style="flex:1; padding:9px 14px; border:1px solid #ccd0d5; border-radius:8px; font-size:14px; background:#fff; outline:none;">
+                        <button type="button" onclick="window.postManager.removeVideoLink()"
+                                style="background:#e4e6eb; border:none; width:34px; height:34px; border-radius:50%; cursor:pointer; font-weight:bold;">✕</button>
+                    </div>
+                    <div id="videoLinkPreview" style="margin-top:8px;"></div>
+                `;
+                const postOptions = document.querySelector('#createPostModal .post-options, .create-post .post-options');
+                if (postOptions) postOptions.parentElement.insertBefore(wrapper, postOptions.nextSibling);
+            }
+            wrapper.style.display = 'block';
+            document.getElementById('videoLinkInput')?.focus();
+        }
+    }
+};
 window.chooseVideoFile = function(target) {
     document.getElementById('video-options-modal')?.remove();
     document.getElementById(target === 'public' ? 'publicVideoFileInput' : 'videoFileInput')?.click();
