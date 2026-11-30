@@ -2344,45 +2344,7 @@ createVideoEmbed(videoData) {
 
     return '';
 }
-        window.createPublicVideoEmbed = function(videoData) {
-    if (!videoData) return '';
-
-    if (videoData.type === 'direct_video' && videoData.url) {
-        const poster = videoData.url.includes('/video/upload/')
-            ? videoData.url.replace('/video/upload/', '/video/upload/so_0/').replace(/\.(mp4|webm|mov)$/i, '.jpg')
-            : '';
-        return `
-            <div class="direct-video-box" style="margin:15px 0;border-radius:12px;overflow:hidden;background:#000;">
-                <video controls controlsList="nodownload" preload="metadata" playsinline
-                       ${poster ? `poster="${poster}"` : ''}
-                       style="width:100%;max-height:480px;display:block;border-radius:12px;background:#000;">
-                    <source src="${videoData.url}" type="video/mp4">
-                    متصفحك لا يدعم تشغيل الفيديو.
-                </video>
-            </div>`;
-    }
-
-    if (videoData.type === 'youtube' && videoData.id) {
-        return `
-            <div class="yt-box" data-id="${videoData.id}" onclick="startYouTubeVideo(this)"
-                 style="margin:15px 0;position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;background:#18191a;background-image:url('https://img.youtube.com/vi/${videoData.id}/hqdefault.jpg');background-size:cover;background-position:center;cursor:pointer;">
-                <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:64px;height:44px;background:#ff0000;border-radius:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,0.4);">
-                    <i class="fas fa-play" style="color:white;font-size:20px;margin-left:3px;"></i>
-                </div>
-            </div>`;
-    }
-
-    if (typeof videoData === 'string') {
-        return `
-            <div class="direct-video-box" style="margin:15px 0;border-radius:12px;overflow:hidden;background:#000;">
-                <video controls preload="metadata" playsinline style="width:100%;max-height:480px;display:block;">
-                    <source src="${videoData}" type="video/mp4">
-                </video>
-            </div>`;
-    }
-
-    return '';
-};
+      
     formatPostDate(timestamp) {
         if (!timestamp) return 'الآن';
         
@@ -4895,7 +4857,7 @@ processPostContent(content) {
    } else if (post.videoData) {
     mediaContent = `
         <div class="public-post-media">
-            ${this.createVideoEmbed(post.videoData)}
+          ${window.createPublicVideoEmbed(post.videoData)}
         </div>
     `;
 }
@@ -5187,7 +5149,45 @@ const processedContent = this.processPostContent(post.content);
         if (previewArea) previewArea.innerHTML = '';
         if (wrapper) wrapper.style.display = 'none';
     }
+  window.createPublicVideoEmbed = function(videoData) {
+    if (!videoData) return '';
 
+    if (videoData.type === 'direct_video' && videoData.url) {
+        const poster = videoData.url.includes('/video/upload/')
+            ? videoData.url.replace('/video/upload/', '/video/upload/so_0/').replace(/\.(mp4|webm|mov)$/i, '.jpg')
+            : '';
+        return `
+            <div class="direct-video-box" style="margin:15px 0;border-radius:12px;overflow:hidden;background:#000;">
+                <video controls controlsList="nodownload" preload="metadata" playsinline
+                       ${poster ? `poster="${poster}"` : ''}
+                       style="width:100%;max-height:480px;display:block;border-radius:12px;background:#000;">
+                    <source src="${videoData.url}" type="video/mp4">
+                    متصفحك لا يدعم تشغيل الفيديو.
+                </video>
+            </div>`;
+    }
+
+    if (videoData.type === 'youtube' && videoData.id) {
+        return `
+            <div class="yt-box" data-id="${videoData.id}" onclick="startYouTubeVideo(this)"
+                 style="margin:15px 0;position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;background:#18191a;background-image:url('https://img.youtube.com/vi/${videoData.id}/hqdefault.jpg');background-size:cover;background-position:center;cursor:pointer;">
+                <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:64px;height:44px;background:#ff0000;border-radius:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,0.4);">
+                    <i class="fas fa-play" style="color:white;font-size:20px;margin-left:3px;"></i>
+                </div>
+            </div>`;
+    }
+
+    if (typeof videoData === 'string') {
+        return `
+            <div class="direct-video-box" style="margin:15px 0;border-radius:12px;overflow:hidden;background:#000;">
+                <video controls preload="metadata" playsinline style="width:100%;max-height:480px;display:block;">
+                    <source src="${videoData}" type="video/mp4">
+                </video>
+            </div>`;
+    }
+
+    return '';
+};
 
     showMessage(message, type) {
         const statusElement = document.createElement('div');
