@@ -1935,7 +1935,7 @@ stopAllMedia() {
         if (videoLinkContainer) videoLinkContainer.style.display = 'none';
         this.videoLink = null;
     }
-async createPost() {
+ async createPost() {
     const currentUserId = sessionStorage.getItem('currentUserId');
     if (!currentUserId) {
         this.showMessage('يجب تسجيل الدخول أولاً', 'error');
@@ -2088,7 +2088,7 @@ async uploadVideoToCloudinary(videoFileInput, onProgress) {
         xhr.send(formData);
     });
 }
- showUploadProgress(percent) {
+showUploadProgress(percent) {
     let el = document.getElementById('videoUploadProgress');
     if (!el) {
         el = document.createElement('div');
@@ -2313,8 +2313,26 @@ hideUploadProgress() {
         return '';
     }
   
- createVideoEmbed(videoData) {
+createVideoEmbed(videoData) {
     if (!videoData) return '';
+
+    // ✅ معالجة فيديو Cloudinary المباشر (direct_video)
+    if (videoData.type === 'direct_video' && videoData.url) {
+        return `
+            <div class="direct-video-box" style="margin: 15px 0; position: relative; border-radius: 12px; overflow: hidden; background: #000;">
+                <video 
+                    controls 
+                    controlsList="nodownload" 
+                    preload="metadata" 
+                    playsinline
+                    poster="${videoData.url.replace('/video/upload/', '/video/upload/so_0/').replace('.mp4', '.jpg')}"
+                    style="width: 100%; max-height: 480px; display: block; border-radius: 12px; background: #000;">
+                    <source src="${videoData.url}" type="video/mp4">
+                    متصفحك لا يدعم تشغيل الفيديو.
+                </video>
+            </div>
+        `;
+    }
 
     if (videoData.type === 'youtube' && videoData.id) {
         return `
@@ -2330,35 +2348,20 @@ hideUploadProgress() {
                 </a>
             </p>
         `;
-    } else if (videoData.type === 'direct') {
+    }
+
+    // في حال كان الرابط نصيًا مباشرًا (string) وليس كائنًا
+    if (typeof videoData === 'string') {
         return `
-            <div style="margin: 15px 0;">
-                <video controls preload="metadata" style="width: 100%; max-height: 400px; border-radius: 12px; background: #000;">
-                    <source src="${videoData.url}" type="video/mp4">
-                    متصفحك لا يدعم تشغيل الفيديو.
+            <div class="direct-video-box" style="margin: 15px 0; border-radius: 12px; overflow: hidden; background: #000;">
+                <video controls preload="metadata" playsinline style="width: 100%; max-height: 480px; display: block;">
+                    <source src="${videoData}" type="video/mp4">
                 </video>
-                <p style="text-align: center; margin-top: 8px;">
-                    <a href="${videoData.url}" target="_blank" style="color: #1877f2; text-decoration: none;">
-                        <i class="fas fa-external-link-alt"></i> فتح الفيديو
-                    </a>
-                </p>
-            </div>
-        `;
-    } else if (videoData.type === 'website') {
-        return typeof window.renderWebsiteCardHTML === 'function'
-            ? window.renderWebsiteCardHTML(videoData)
-            : `<a href="${videoData.url}" target="_blank" style="color:#1877f2;">${videoData.url}</a>`;
-    } else {
-        return `
-            <div style="margin: 15px 0; padding: 15px; background: #f0f2f5; border-radius: 12px; text-align: center;">
-                <i class="fas fa-link" style="font-size: 32px; color: #65676b; margin-bottom: 8px;"></i>
-                <a href="${videoData.url}" target="_blank" 
-                   style="color: #1877f2; text-decoration: none; word-break: break-all; display: block;">
-                    ${videoData.url}
-                </a>
             </div>
         `;
     }
+
+    return '';
 }
 
     createPostMenu(postId) {
