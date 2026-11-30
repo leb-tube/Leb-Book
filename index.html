@@ -3251,17 +3251,16 @@ async loadVideosPage() {
 
                     const likes = Array.isArray(post.likes) ? post.likes : [];
                     let fileNameFromUrl = '';
-
-                    if (post.videoData.url && (post.videoData.type === 'direct' || post.videoData.type === 'direct_video')) {
-                            const urlParts = post.videoData.url.split('/');
-                            const lastPart = urlParts[urlParts.length - 1].split('?')[0];
-                            const rawName = decodeURIComponent(lastPart);
-                            fileNameFromUrl = rawName.replace(/\.[^/.]+$/, '').replace(/[_-]/g, ' ');
-                        } catch (e) {
-                            fileNameFromUrl = '';
-                        }
-                    }
-
+if (post.videoData.url && (post.videoData.type === 'direct' || post.videoData.type === 'direct_video')) {
+    try {
+        const urlParts = post.videoData.url.split('/');
+        const lastPart = urlParts[urlParts.length - 1].split('?')[0];
+        const rawName = decodeURIComponent(lastPart);
+        fileNameFromUrl = rawName.replace(/\.[^/.]+$/, '').replace(/[_-]/g, ' ');
+    } catch (e) {
+        fileNameFromUrl = '';
+    }
+}
                     let resolvedTitle = post.videoData.title || post.videoData.name || '';
                     if (!resolvedTitle && post.content) {
                         resolvedTitle = post.content.length > 60
