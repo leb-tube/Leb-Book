@@ -1935,8 +1935,7 @@ stopAllMedia() {
         if (videoLinkContainer) videoLinkContainer.style.display = 'none';
         this.videoLink = null;
     }
-
-    async createPost() {
+async createPost() {
     const currentUserId = sessionStorage.getItem('currentUserId');
     if (!currentUserId) {
         this.showMessage('يجب تسجيل الدخول أولاً', 'error');
@@ -1946,14 +1945,20 @@ stopAllMedia() {
 
     const content = this.postContent.value.trim();
     const privacy = document.getElementById('postPrivacy')?.value || 'friends';
-    
-    // 1. جلب ملف الفيديو المختار من حقل الرفع الجديد
+
+    // 1. جلب ملف الفيديو المختار
     const videoFileInput = document.getElementById('videoFileInput');
     const selectedVideoFile = (videoFileInput && videoFileInput.files.length > 0) ? videoFileInput.files[0] : null;
 
-    // 2. تحديث شرط التحقق ليشمل وجود ملف فيديو مختار
+    // 2. التحقق
     if (!content && !this.currentPostImage && !this.videoLink && !selectedVideoFile) {
         this.showMessage('يرجى كتابة محتوى أو إضافة صورة أو فيديو', 'error');
+        return;
+    }
+
+    // 3. التحقق من حجم الفيديو (حد 100MB لخطة Cloudinary المجانية)
+    if (selectedVideoFile && selectedVideoFile.size > 100 * 1024 * 1024) {
+        this.showMessage('حجم الفيديو يتجاوز 100 ميغابايت. يرجى اختيار فيديو أصغر.', 'error');
         return;
     }
 
@@ -1963,7 +1968,7 @@ stopAllMedia() {
         let imageUrl = null;
         let videoData = null;
 
-        // --- رفع الصورة إلى ImgBB (كودك الحالي كما هو) ---
+        // --- رفع الصورة إلى ImgBB ---
         if (this.currentPostImage) {
             try {
                 imageUrl = await this.uploadToImgBB(this.currentPostImage);
@@ -1976,21 +1981,26 @@ stopAllMedia() {
             }
         }
 
-        // --- 3. رفع ملف الفيديو الجديد إلى يوتيوب (أو الخادم) ---
-               // --- رفع ملف الفيديو إلى يوتيوب ---
+        // --- رفع الفيديو إلى Cloudinary مع تتبع التقدم ---
         if (selectedVideoFile) {
             try {
-                videoData = await this.uploadVideoToCloudinary(selectedVideoFile);
+                this.showUploadProgress(0);
+                videoData = await this.uploadVideoToCloudinary(
+                    selectedVideoFile,
+                    (percent) => this.showUploadProgress(percent)
+                );
             } catch (error) {
                 console.error('Error uploading video:', error);
+                this.hideUploadProgress();
                 this.showMessage('حدث خطأ في رفع الفيديو: ' + error.message, 'error');
                 this.showLoading(false);
                 return;
+            } finally {
+                this.hideUploadProgress();
             }
         } else if (this.videoLink) {
             videoData = this.videoLink;
         }
-
 
         const user = window.authSystem.currentUser;
         const userData = window.authSystem.getUserData();
@@ -2004,7 +2014,7 @@ stopAllMedia() {
             userPhoto: userData?.profilePicture || user.photoURL || 'https://i.pravatar.cc/48',
             content: content,
             imageUrl: imageUrl,
-            videoData: videoData, // سيحمل الآن رابط يوتيوب الجديد أو بيانات الفيديو
+            videoData: videoData,
             privacy: privacy,
             timestamp: firebase.firestore.FieldValue.serverTimestamp(),
             likes: [],
@@ -2017,10 +2027,9 @@ stopAllMedia() {
         };
 
         const postRef = await db.collection('posts').add(postData);
-        
+
         this.showMessage('تم نشر المنشور بنجاح!', 'success');
-        
-        // تنظيف حقل الفيديو أيضاً عند إعادة ضبط النموذج
+
         if (typeof removeVideoFile === 'function') removeVideoFile();
         this.resetPostForm();
 
@@ -2035,37 +2044,82 @@ stopAllMedia() {
         this.showLoading(false);
     }
 }
-
-async uploadVideoToCloudinary(videoFileInput) {
+   
+async uploadVideoToCloudinary(videoFileInput, onProgress) {
     const cloudName = 'nnag6nrm';
     const uploadPreset = 'lebbook_video';
 
     const file = (videoFileInput instanceof FileList) ? videoFileInput[0] : videoFileInput;
-
-    if (!file) {
-        throw new Error('لم يتم اختيار أي فيديو');
-    }
+    if (!file) throw new Error('لم يتم اختيار أي فيديو');
 
     const formData = new FormData();
     formData.append('file', file);
     formData.append('upload_preset', uploadPreset);
 
-    // ✅ هذا هو عنوان URL الصحيح
-    const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/video/upload`, {
-        method: 'POST',
-        body: formData
+    return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', `https://api.cloudinary.com/v1_1/${cloudName}/video/upload`);
+
+        // ✅ الحدث المسؤول عن نسبة الرفع
+        xhr.upload.onprogress = (e) => {
+            if (e.lengthComputable && typeof onProgress === 'function') {
+                const percent = Math.round((e.loaded / e.total) * 100);
+                onProgress(percent);
+            }
+        };
+
+        xhr.onload = () => {
+            try {
+                const result = JSON.parse(xhr.responseText);
+                if (xhr.status >= 200 && xhr.status < 300) {
+                    resolve({ type: 'direct_video', url: result.secure_url });
+                } else {
+                    reject(new Error(result.error?.message || 'فشل رفع الفيديو إلى Cloudinary'));
+                }
+            } catch (err) {
+                reject(new Error('استجابة غير صالحة من Cloudinary'));
+            }
+        };
+
+        xhr.onerror = () => reject(new Error('فشل الاتصال بالخادم'));
+        xhr.ontimeout = () => reject(new Error('انتهت مهلة الرفع، حاول مرة أخرى'));
+        xhr.timeout = 10 * 60 * 1000; // 10 دقائق حد أقصى
+
+        xhr.send(formData);
     });
-
-    const result = await response.json();
-
-    if (!response.ok) {
-        throw new Error(result.error?.message || 'فشل رفع الفيديو إلى Cloudinary');
+}
+ showUploadProgress(percent) {
+    let el = document.getElementById('videoUploadProgress');
+    if (!el) {
+        el = document.createElement('div');
+        el.id = 'videoUploadProgress';
+        el.style.cssText = `
+            position: fixed; inset: 0; z-index: 99999;
+            background: rgba(0,0,0,0.55);
+            display: flex; align-items: center; justify-content: center;
+            backdrop-filter: blur(3px);
+        `;
+        el.innerHTML = `
+            <div style="background:#fff; padding:24px 32px; border-radius:14px; min-width:320px; text-align:center; box-shadow:0 10px 40px rgba(0,0,0,0.3); font-family:inherit;">
+                <div style="font-size:16px; margin-bottom:14px; color:#1877f2; font-weight:600;">
+                    <i class="fas fa-video"></i> جارٍ رفع الفيديو...
+                </div>
+                <div style="height:10px; background:#e4e6eb; border-radius:6px; overflow:hidden;">
+                    <div id="videoUploadBar" style="height:100%; width:0%; background:linear-gradient(90deg,#1877f2,#42b72a); border-radius:6px; transition:width 0.25s ease;"></div>
+                </div>
+                <div id="videoUploadPct" style="margin-top:10px; font-size:14px; color:#65676b;">0%</div>
+                <div style="margin-top:6px; font-size:12px; color:#8a8d91;">يرجى عدم إغلاق الصفحة</div>
+            </div>
+        `;
+        document.body.appendChild(el);
     }
+    document.getElementById('videoUploadBar').style.width = percent + '%';
+    document.getElementById('videoUploadPct').textContent = percent + '%';
+}
 
-    return {
-        type: 'direct_video',
-        url: result.secure_url
-    };
+hideUploadProgress() {
+    const el = document.getElementById('videoUploadProgress');
+    if (el) el.remove();
 }
 
 
