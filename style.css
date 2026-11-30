@@ -1,4 +1,4 @@
- <style>
+
  * {
     margin: 0;
     padding: 0;
@@ -273,61 +273,45 @@ body.user-logged-in #dropdownMenu.active {
 /* ===== محتوى غير مسجل الدخول ===== */
 
 
-/* ===== الهيدر الرئيسي ===== */
+/* =========================================
+   الهيدر الرئيسي وتوسيط محتوياته (1200px)
+========================================= */
 .main-header {
     width: 100%;
-    margin-bottom: 20px;
-    background: white;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    max-width: 1200px; /* توحيد العرض الخارجي للهيدر مع حاوية الصفحة */
+    margin: 60px auto 15px auto; /* يترك 60px للهيدر العلوي الثابت ويوسطه تماماً */
+    background: #ffffff;
+    border-radius: 0 0 16px 16px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
     position: relative;
-    display: none;
+    z-index: 1; /* طبقة منخفضة حتى لا يغطي نافذة الشات */
+    display: none; /* يتم تفعيله عبر JS عند تسجيل الدخول */
+    flex-direction: column;
+    overflow: hidden;
 }
 
-/* ===== تخطيط الصفحة الرئيسي ===== */
+.main-header > * {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* =========================================
+   تخطيط الصفحة الرئيسي (الأعمدة الثلاثة بعرض 1200px)
+========================================= */
 .main-container {
-    display: none;
-    grid-template-columns: 300px 1fr 320px;
+    display: grid !important;
+    grid-template-columns: 260px 1fr 260px; /* ضبط عرض الأعمدة الجانبية لتناسب 1200px */
     gap: 20px;
-    max-width: 1200px;
+    width: 100%;
+    max-width: 1200px; /* مطابق تماماً لعرض الهيدر */
     margin: 0 auto;
-    padding: 20px;
+    padding: 0 15px 30px;
+    box-sizing: border-box;
+    position: relative;
+    z-index: 1;
 }
 
-@media (max-width: 1100px) {
-    .main-container {
-        grid-template-columns: 300px 1fr;
-    }
-    .right-sidebar { display: none; }
-}
-
-@media (max-width: 768px) {
-    .main-container {
-        grid-template-columns: 1fr;
-    }
-    .left-sidebar { display: none; }
-}
-    .profile-section {
-                flex-direction: column;
-                align-items: center;
-                text-align: center;
-                margin-top: -100px;
-            }
-            
-            .profile-info {
-                text-align: center;
-                padding-top: 0;
-            }
-            
-            .profile-pic-container {
-                width: 140px;
-                height: 140px;
-                margin-bottom: 15px;
-            }
-            
-            .profile-name {
-                font-size: 24px;
-            }
-        }
+ 
  
 /* ===== إنشاء منشور ===== */
 .create-post {
@@ -396,7 +380,6 @@ body.user-logged-in #dropdownMenu.active {
     position: relative;
     display: inline-block; /* لتبقى بجانب محتوى المنشور */
 }
-
 .post-menu-btn {
     background: none;
     border: none;
@@ -406,12 +389,22 @@ body.user-logged-in #dropdownMenu.active {
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    display: flex;
+    display: flex; /* تصحيح display: relative إلى flex */
     align-items: center;
     justify-content: center;
     transition: background 0.3s ease;
-    z-index: 10;
+    position: relative;
+    z-index: 1; /* خفض الطبقة من 10 إلى 1 */
 }
+
+/* إخفاء زر الثلاث نقاط تلقائياً بمجرد فتح نافذة الشات */
+body:has(.chat-modal-overlay.open) .post-menu-btn,
+body:has(.chat-modal-overlay.open) .public-post-options-btn,
+body:has(.chat-modal-overlay.open) .post-options-wrapper,
+body.chat-is-open .post-menu-btn {
+    display: none !important;
+}
+
 
 .post-menu-btn:hover {
   background: #f0f2f5;
@@ -2729,6 +2722,42 @@ iframe {
 .fa-spin {
     animation: fa-spin 2s linear infinite;
 }
+/* =========================================
+   إصلاح تمرير دولاب الماوس وإظهار البطاقات السفلية بالكامل
+========================================= */
+.left-sidebar,
+.right-sidebar {
+    position: sticky !important;
+    top: 75px !important; /* يبدأ أسفل الهيدر العلوي بمسافة مريحة */
+    max-height: calc(100vh - 85px) !important; /* يضبط الارتفاع ليتناسب مع الشاشة */
+    overflow-y: auto !important; /* يسمح لدولاب الماوس بتحريك البطاقات للأعلى والأسفل */
+    padding-bottom: 30px !important; /* مسافة أمان سفلية لإظهار آخر بطاقة بالكامل */
+    overscroll-behavior: contain; /* يمنع تداخل التمرير مع الصفحة الرئيسية */
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+}
+
+/* تنسيق شريط تمرير ناعم وصغير لا يشوه الشكل */
+.left-sidebar::-webkit-scrollbar,
+.right-sidebar::-webkit-scrollbar {
+    width: 5px;
+}
+
+.left-sidebar::-webkit-scrollbar-track,
+.right-sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.left-sidebar::-webkit-scrollbar-thumb,
+.right-sidebar::-webkit-scrollbar-thumb {
+    background: rgba(30, 58, 138, 0.25);
+    border-radius: 10px;
+}
+
+.left-sidebar::-webkit-scrollbar-thumb:hover,
+.right-sidebar::-webkit-scrollbar-thumb:hover {
+    background: #1e3a8a;
+}
 
 @keyframes fa-spin {
     0% { transform: rotate(0deg); }
@@ -3351,31 +3380,7 @@ overflow-y: auto;
             opacity: 0.9;
         }
 
-        /* إصلاح الشريط الجانبي الأيسر */
-        .left-sidebar {
-           position: sticky;
-           top: 80px; 
-           max-height: calc(100vh - 100px); 
-           height: fit-content; /* يجعل الطول على مقاس المحتوى تماماً */
-           overflow-y: auto;
-           padding-right: 10px;
-           background: #ffffff;
-        }
-
-        .left-sidebar::-webkit-scrollbar {
-            width: 6px;
-        }
-
-        .left-sidebar::-webkit-scrollbar-track {
-            background: #f5f5f5;
-            border-radius: 3px;
-        }
-
-        .left-sidebar::-webkit-scrollbar-thumb {
-            background: #ddd;
-            border-radius: 3px;
-        }
-
+       
         /* إضافة مظهر للصور الحديثة */
         .recent-photos-section .photos-grid {
             display: grid !important;
@@ -4923,35 +4928,44 @@ overflow-y: auto;
   }
 
   /* خلفية النافذة المنبثقة */
-  .chat-modal-overlay {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(4px);
-    z-index: 9999;
-    justify-content: center;
-    align-items: center;
-  }
-  .chat-modal-overlay.open {
-    display: flex;
-  }
+  /* =========================================
+   إصلاح تظليل الخلفية ومنع اختراق الأزرار لنافذة الشات
+========================================= */
+.chat-modal-overlay {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    background: rgba(15, 23, 42, 0.78) !important; /* تظليل داكن واضح للخلفية */
+    backdrop-filter: blur(6px) !important;
+    z-index: 999999 !important; /* أعلى طبقة في الموقع بالكامل */
+    justify-content: center !important;
+    align-items: center !important;
+}
 
-  /* إطار النافذة الذي يعرض ملف chat.html */
-  .chat-modal-box {
-    width: 92%;
-    max-width: 1100px;
-    height: 85vh;
-    background: #fff;
-    border-radius: 16px;
-    overflow: hidden;
-    position: relative;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
-    animation: popIn 0.25s ease-out;
-  }
+.chat-modal-box {
+    position: relative !important;
+    z-index: 1000000 !important;
+    background: #ffffff !important;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* إخفاء أزرار المنشورات والغلاف والزر العائم مؤقتاً أثناء فتح الشات */
+body.chat-is-open .post-menu-btn,
+body.chat-is-open .public-post-options-btn,
+body.chat-is-open .cover-controls,
+body.chat-is-open .floating-chat-btn {
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+/* منع تمرير الصفحة الخلفية أثناء فتح الشات */
+body.chat-is-open {
+    overflow: hidden !important;
+}
+
   @keyframes popIn {
     from { transform: scale(0.95); opacity: 0; }
     to { transform: scale(1); opacity: 1; }
@@ -5074,5 +5088,397 @@ overflow-y: auto;
     transform: translateX(-3px);
     transition: transform 0.2s ease;
 }
+ /* =========================================
+/* =========================================
+   بطاقة أشخاص قد تعرفهم (شريط تمرير أفقي)
+========================================= */
+.leb-people-card {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 16px;
+    margin: 0 0 20px 0;
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid rgba(30, 58, 138, 0.14);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    direction: rtl;
+    position: relative;
+}
 
-</style>
+.leb-people-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e4e6eb;
+}
+
+.leb-people-header h4 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1c1e21;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+
+.leb-people-header h4 i {
+    color: #1e3a8a;
+}
+
+.leb-people-all {
+    display: none;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #1e3a8a;
+    text-decoration: none;
+    background: #eff6ff;
+    padding: 4px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.leb-people-all.visible {
+    display: inline-block;
+}
+
+.leb-people-all:hover {
+    background: #1e3a8a;
+    color: #ffffff;
+}
+
+/* هذا السطر هو الذي يثبت الأسهم داخل صندوق "أشخاص قد تعرفهم" تحديداً */
+.leb-people-slider-wrapper {
+    position: relative !important;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+/* أزرار الأسهم الدائرية (يمين ويسار) */
+.leb-slider-arrow {
+    position: absolute !important;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 1px solid rgba(30, 58, 138, 0.25);
+    color: #1e3a8a;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 20;
+    transition: all 0.2s ease;
+}
+
+.leb-slider-arrow:hover {
+    background: #1e3a8a;
+    color: #ffffff;
+    transform: translateY(-50%) scale(1.08);
+}
+
+.leb-slider-arrow.right { right: -12px; }
+.leb-slider-arrow.left { left: -12px; }
+
+/* حاوية التمرير الأفقي */
+.leb-people-list {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    padding: 4px 2px;
+    width: 100%;
+    scrollbar-width: none;
+}
+
+.leb-people-list::-webkit-scrollbar {
+    display: none;
+}
+
+/* تصميم البطاقة المربعة المصغرة */
+.leb-person-row {
+    flex: 0 0 155px;
+    width: 155px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 16px 10px 12px;
+    background: #f8fafc;
+    border: 1px solid rgba(30, 58, 138, 0.12);
+    border-radius: 14px;
+    transition: all 0.25s ease;
+}
+
+.leb-person-row:hover {
+    background: #eff6ff;
+    border-color: #1e3a8a;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(30, 58, 138, 0.12);
+}
+
+/* زر الإخفاء (×) */
+.leb-person-dismiss {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(15, 23, 42, 0.06);
+    border: none;
+    color: #64748b;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.leb-person-dismiss:hover {
+    background: #ef4444;
+    color: #ffffff;
+}
+
+.leb-person-details {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+.leb-person-img {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #ffffff;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+    margin-bottom: 8px;
+}
+
+.leb-person-text {
+    width: 100%;
+    text-align: center;
+}
+
+.leb-person-text strong {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #1c1e21;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 2px;
+}
+
+.leb-person-text span {
+    display: block;
+    font-size: 11px;
+    color: #65676b;
+}
+
+.leb-person-add-btn {
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: none;
+    background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(30, 58, 138, 0.2);
+    transition: all 0.2s ease;
+    margin-top: auto;
+}
+
+.leb-person-add-btn:hover {
+    background: #0f172a;
+}
+/* =========================================
+   بطاقة متجر الكتب (مكتبتي الرقمية) في الشريط الأيمن
+========================================= */
+/* =========================================
+   بطاقة متجر الكتب (شريط سحب أفقي مع أسهم دائرية)
+========================================= */
+.leb-books-widget {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(30, 58, 138, 0.14);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    direction: rtl;
+    position: relative;
+}
+
+.leb-books-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e4e6eb;
+}
+
+.leb-books-header h4 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1c1e21;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+
+.leb-books-header h4 i {
+    color: #1e3a8a;
+}
+
+.leb-books-all {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #1e3a8a;
+    text-decoration: none;
+    background: #eff6ff;
+    padding: 4px 10px;
+    border-radius: 20px;
+    transition: all 0.2s ease;
+}
+
+.leb-books-all:hover {
+    background: #1e3a8a;
+    color: #ffffff;
+}
+
+/* حاوية الأسهم والقائمة (تمنع نزول الأسهم للأسفل) */
+.leb-books-slider-wrapper {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    width: 100% !important;
+}
+
+/* تنسيق أزرار الأسهم الدائرية يمين ويسار */
+.leb-books-arrow {
+    position: absolute !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 50% !important;
+    background: #ffffff !important;
+    border: 1px solid rgba(30, 58, 138, 0.25) !important;
+    color: #1e3a8a !important;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    z-index: 20 !important;
+    transition: all 0.2s ease !important;
+}
+
+.leb-books-arrow:hover {
+    background: #1e3a8a !important;
+    color: #ffffff !important;
+    transform: translateY(-50%) scale(1.08) !important;
+}
+
+.leb-books-arrow.right { right: -10px !important; }
+.leb-books-arrow.left { left: -10px !important; }
+
+/* تحويل العرض من شبكة عمودية إلى شريط سحب أفقي */
+.leb-books-grid {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 10px !important;
+    overflow-x: auto !important;
+    scroll-behavior: smooth !important;
+    padding: 4px 2px !important;
+    width: 100% !important;
+    scrollbar-width: none !important;
+}
+
+.leb-books-grid::-webkit-scrollbar {
+    display: none !important;
+}
+
+/* بطاقة الكتاب الفردية بعرض ثابت */
+.leb-book-card {
+    flex: 0 0 112px !important;
+    width: 112px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    background: #f8fafc !important;
+    border: 1px solid rgba(30, 58, 138, 0.12) !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    text-decoration: none !important;
+    transition: all 0.25s ease !important;
+}
+
+.leb-book-card:hover {
+    transform: translateY(-3px) !important;
+    border-color: #1e3a8a !important;
+    background: #eff6ff !important;
+    box-shadow: 0 6px 14px rgba(30, 58, 138, 0.14) !important;
+}
+
+.leb-book-cover {
+    width: 100% !important;
+    height: 155px !important;
+    object-fit: cover !important;
+    background: #e2e8f0 !important;
+    display: block !important;
+}
+
+.leb-book-info {
+    padding: 8px 6px !important;
+    text-align: center !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 5px !important;
+}
+
+.leb-book-price {
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    color: #16a34a !important;
+}
+
+.leb-book-cta {
+    display: block !important;
+    width: 100% !important;
+    padding: 5px 4px !important;
+    background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%) !important;
+    color: #ffffff !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    border-radius: 6px !important;
+    transition: background 0.2s ease !important;
+}
+
+.leb-book-card:hover .leb-book-cta {
+    background: #0f172a !important;
+}
+
+
+ 

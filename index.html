@@ -9,7 +9,7 @@
 <meta property="og:url" content="https://leb-tube.github.io/Leb-Book/" />
 <meta property="og:type" content="website" />
 <link rel="stylesheet" href="style.css">
-
+<link rel="stylesheet" href="chatStyle.css">
 </head>
 <body>
 
@@ -260,7 +260,7 @@
             </a>
         </div>
     </nav>
-     
+ 
     </header>
 
     <!-- نافذة تأكيد الحذف -->
@@ -431,6 +431,31 @@
                     <!-- الصور الشخصية ستظهر هنا -->
                 </div>
             </div>
+<div class="leb-books-widget">
+    <div class="leb-books-header">
+        <h4><i class="fas fa-book-open"></i> مكتبتي الرقمية</h4>
+        <a href="https://github.io" target="_blank" class="leb-books-all">تصفح الكل</a>
+    </div>
+
+    <div class="leb-books-slider-wrapper">
+        <button type="button" class="leb-books-arrow right" onclick="scrollBooksList(130)" title="السابق">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+
+        <div class="leb-books-grid" id="miniBooksContainer">
+            <p style="font-size: 13px; color: #65676b; text-align: center; width: 100%; padding: 15px 0;">
+                جاري تحميل الكتب...
+            </p>
+        </div>
+
+        <button type="button" class="leb-books-arrow left" onclick="scrollBooksList(-130)" title="التالي">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+    </div>
+</div>
+
+
+
         </aside>
 
         <!-- المحتوى المركزي -->
@@ -675,7 +700,7 @@
 </div>
         </main>
 
-        <!-- الشريط الجانبي الأيمن -->
+ 
        <!-- الشريط الجانبي الأيمن -->
 <aside class="right-sidebar">
     <div class="birthdays-section">
@@ -695,6 +720,27 @@
     <!-- سيتم تعبئة هذا القسم تلقائياً بالمنتجات العشوائية -->
     <div class="mini-products-list" id="miniProductsContainer">
         <p style="font-size: 13px; color: #65676b; text-align: center;">جاري جلب أحدث العروض...</p>
+    </div>
+</div>
+ <div class="leb-people-card">
+    <div class="leb-people-header">
+        <h4><i class="fas fa-user-plus"></i> أشخاص قد تعرفهم</h4>
+        <a href="#" class="leb-people-all" onclick="openFriendsTab('suggestions')">عرض الكل</a>
+    </div>
+    
+    <!-- حاوية التمرير مع الأسهم -->
+    <div class="leb-people-slider-wrapper">
+        <button type="button" class="leb-slider-arrow right" onclick="scrollPeopleList(170)" title="السابق">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+
+        <div class="leb-people-list" id="sidebarSuggestionsList">
+            <!-- البطاقات ستُضاف هنا تلقائياً -->
+        </div>
+
+        <button type="button" class="leb-slider-arrow left" onclick="scrollPeopleList(-170)" title="التالي">
+            <i class="fas fa-chevron-left"></i>
+        </button>
     </div>
 </div>
 
@@ -7981,115 +8027,221 @@ async function loadRandomStoreProducts() {
 }
 
 document.addEventListener('DOMContentLoaded', loadRandomStoreProducts);
+function updatePeopleSeeAllVisibility() {
+    const list = document.getElementById('sidebarSuggestionsList');
+    const seeAllBtn = document.querySelector('.leb-people-all');
+    
+    if (!list || !seeAllBtn) return;
+
+    // إذا كان عرض المحتوى أكبر من عرض الشاشة (أي هناك تمرير أفقي) أظهر زر "عرض الكل"
+    if (list.scrollWidth > list.clientWidth) {
+        seeAllBtn.classList.add('visible');
+    } else {
+        seeAllBtn.classList.remove('visible');
+    }
+}
+
+// فحص تلقائي عند تحميل الصفحة وعند تغيير حجم الشاشة
+window.addEventListener('load', updatePeopleSeeAllVisibility);
+window.addEventListener('resize', updatePeopleSeeAllVisibility);
+
+function syncSuggestedFriendsToBar() {
+    const sourceContainer = document.getElementById('suggestedFriendsScroll');
+    const targetBar = document.getElementById('sidebarSuggestionsList');
+    
+    if (!sourceContainer || !targetBar) return;
+
+    // 1. دالة تنسخ البطاقات من suggestedFriendsScroll إلى الشريط الأفقي
+    const copyItems = () => {
+        // البحث عن البطاقات داخل الحاوية (باستثناء رسالة البداية initial-message)
+        const cards = sourceContainer.querySelectorAll('.suggestion-item, .friend-scroll-card, .friend-card');
+        
+        if (cards.length === 0) return;
+
+        targetBar.innerHTML = ''; // تفريغ الشريط الأفقي
+
+        cards.forEach(item => {
+            const imgEl = item.querySelector('img');
+            const imgSrc = imgEl ? imgEl.src : 'https://placeholder.com';
+            
+            const nameEl = item.querySelector('h4, h5, strong');
+            const nameText = nameEl ? nameEl.textContent.trim() : 'مستخدم';
+            
+            const infoEl = item.querySelector('p, span');
+            const infoText = infoEl ? infoEl.textContent.trim() : 'مقترح لك';
+            
+            const originalAddBtn = item.querySelector('button');
+
+            // إنشاء البطاقة المربعة الأنيقة للشريط الأفقي
+            const newCard = document.createElement('div');
+            newCard.className = 'leb-person-row';
+            newCard.innerHTML = `
+                <div class="leb-person-details">
+                    <img src="${imgSrc}" alt="${nameText}" class="leb-person-img">
+                    <div class="leb-person-text">
+                        <strong>${nameText}</strong>
+                        <span>${infoText}</span>
+                    </div>
+                </div>
+                <button class="leb-person-add-btn">
+                    <i class="fas fa-user-plus"></i> إضافة
+                </button>
+            `;
+
+            // ربط زر الإضافة في الشريط الأفقي بالزر الأصلي داخل التبويب
+            const newBtn = newCard.querySelector('button');
+            if (originalAddBtn) {
+                newBtn.onclick = function() {
+                    originalAddBtn.click(); // تنفيذ دالة الإضافة الأصلية في موقعك
+                    newBtn.innerHTML = '<i class="fas fa-check"></i> تم';
+                    newBtn.style.background = '#16a34a';
+                    newBtn.disabled = true;
+                };
+            }
+
+            targetBar.appendChild(newCard);
+        });
+
+        // تحديث ظهور زر "عرض الكل"
+        if (typeof updatePeopleSeeAllVisibility === 'function') {
+            updatePeopleSeeAllVisibility();
+        }
+    };
+
+    // 2. مراقبة حاوية المقترحين لأي تغيير يحدث بداخلها
+    const observer = new MutationObserver(() => {
+        copyItems();
+    });
+    observer.observe(sourceContainer, { childList: true, subtree: true });
+
+    // 3. تشغيل تحميل المقترحين تلقائياً عند فتح الصفحة بدلاً من انتظار النقر على "تحديث"
+    setTimeout(() => {
+        // إذا كانت رسالة "انقر على تحديث" لا تزال موجودة، نبحث عن زر التحديث ونضغطه برمجياً
+        if (sourceContainer.querySelector('.initial-message')) {
+            const refreshBtn = document.querySelector('#suggested-friends-tab button, [onclick*="suggested"], [onclick*="Suggested"]');
+            if (refreshBtn) {
+                refreshBtn.click();
+            }
+        } else {
+            copyItems();
+        }
+    }, 1500); // ينتظر ثانية ونصف حتى يكتمل تسجيل الدخول
+}
+
+document.addEventListener('DOMContentLoaded', syncSuggestedFriendsToBar);
+
+// 1. دالة تحريك القائمة يميناً ويساراً عند الضغط على الأسهم
+function scrollPeopleList(amount) {
+    const list = document.getElementById('sidebarSuggestionsList');
+    if (list) {
+        list.scrollBy({ left: amount, behavior: 'smooth' });
+    }
+}
+
+// 2. دالة إخفاء الشخص المقترح من القائمة عند الضغط على ×
+function dismissSuggestedPerson(btnElement) {
+    const card = btnElement.closest('.leb-person-row');
+    if (card) {
+        card.style.transition = 'all 0.25s ease';
+        card.style.opacity = '0';
+        card.style.transform = 'scale(0.85)';
+        setTimeout(() => {
+            card.remove();
+            // إخفاء الصندوق بالكامل إذا تم إخفاء جميع الأشخاص
+            const list = document.getElementById('sidebarSuggestionsList');
+            if (list && list.children.length === 0) {
+                document.querySelector('.leb-people-card').style.display = 'none';
+            }
+        }, 250);
+    }
+}
+
+//----------books-----//
+ // 1. إعدادات Firebase الخاصة بمتجر الكتب (مكتبتي الرقمية)
+const maktabtiConfig = {
+    apiKey: "AIzaSyC923h6jFhkIglu3k19g4ooKKgxyDEro6o",
+     authDomain: "books-aa9b5.firebaseapp.com",
+  databaseURL: "https://books-aa9b5-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "books-aa9b5",
+  storageBucket: "books-aa9b5.firebasestorage.app",
+  messagingSenderId: "792168538715",
+  appId: "1:792168538715:web:eb30aa39872afa27b5d57e",
+  measurementId: "G-GQGCQH442N"
+};
+
+// تهيئة اتصال منفصل باسم "maktabtiStore" لمنع أي تعارض
+let maktabtiApp;
+if (!firebase.apps.some(app => app.name === "maktabtiStore")) {
+    maktabtiApp = firebase.initializeApp(maktabtiConfig, "maktabtiStore");
+} else {
+    maktabtiApp = firebase.app("maktabtiStore");
+}
+
+const maktabtiDb = maktabtiApp.firestore();
+
+  // دالة تحريك قائمة الكتب بالأسهم يميناً ويساراً
+function scrollBooksList(amount) {
+    const list = document.getElementById('miniBooksContainer');
+    if (list) {
+        list.scrollBy({ left: amount, behavior: 'smooth' });
+    }
+}
+
+// دالة جلب وعرض الكتب (غلاف + سعر فقط)
+async function loadRandomBooks() {
+    const container = document.getElementById('miniBooksContainer');
+    const storeUrl = 'https://github.io';
+
+    if (!container) return;
+
+    try {
+        const snapshot = await maktabtiDb.collection('Books').limit(15).get();
+
+        let allBooks = [];
+        snapshot.forEach(doc => {
+            allBooks.push({ id: doc.id, ...doc.data() });
+        });
+
+        if (allBooks.length === 0) {
+            container.innerHTML = '<p style="font-size:12px; color:#65676b; text-align:center; width:100%;">لا توجد كتب متاحة حالياً</p>';
+            return;
+        }
+
+        // خلط الكتب واختيار 8 كتب للسحب بينها بالأسهم
+        const randomBooks = allBooks.sort(() => 0.5 - Math.random()).slice(0, 8);
+
+        container.innerHTML = randomBooks.map(book => {
+            const title = book.title || book.name || 'كتاب مميز';
+            const price = book.price ? book.price + ' $' : 'تصفح';
+
+            // البحث الذكي عن رابط الصورة أياً كان اسم الحقل في Firestore
+            let cover = book.cover || book.image || book.imageUrl || book.coverUrl || book.img || book.photo || book.thumbnail;
+            if (!cover && Array.isArray(book.images) && book.images.length > 0) cover = book.images;
+            if (!cover && Array.isArray(book.imageUrls) && book.imageUrls.length > 0) cover = book.imageUrls;
+            if (!cover) cover = 'https://placeholder.com';
+
+            return `
+                <a href="${storeUrl}" target="_blank" class="leb-book-card" title="${title}">
+                    <img src="${cover}" alt="" class="leb-book-cover" onerror="this.src='https://placeholder.com'">
+                    <div class="leb-book-info">
+                        <span class="leb-book-price">${price}</span>
+                        <span class="leb-book-cta">اطلب الكتاب</span>
+                    </div>
+                </a>
+            `;
+        }).join('');
+
+    } catch (error) {
+        console.error("خطأ في جلب الكتب:", error);
+        container.innerHTML = '<p style="font-size:12px; color:#ef4444; text-align:center; width:100%;">تعذر تحميل الكتب</p>';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', loadRandomBooks);
 
   </script>
   
 
-<!-- بداية نظام المحادثة العائم -->
-<style>
-  /* زر المحادثة العائم أسفل الشاشة */
-  .floating-chat-btn {
-    position: fixed;
-    bottom: 24px;
-    left: 24px;
-    background: #1877f2;
-    color: white;
-    border: none;
-    border-radius: 50px;
-    padding: 14px 22px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-    box-shadow: 0 6px 20px rgba(24, 119, 242, 0.4);
-    z-index: 9998;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    transition: transform 0.2s, background 0.2s;
-  }
-  .floating-chat-btn:hover {
-    background: #166fe5;
-    transform: translateY(-3px);
-  }
-
-  /* خلفية النافذة المنبثقة */
-  .chat-modal-overlay {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(4px);
-    z-index: 9999;
-    justify-content: center;
-    align-items: center;
-  }
-  .chat-modal-overlay.open {
-    display: flex;
-  }
-
-  /* إطار النافذة الذي يعرض ملف chat.html */
-  .chat-modal-box {
-    width: 92%;
-    max-width: 1100px;
-    height: 85vh;
-    background: #fff;
-    border-radius: 16px;
-    overflow: hidden;
-    position: relative;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
-    animation: popIn 0.25s ease-out;
-  }
-  @keyframes popIn {
-    from { transform: scale(0.95); opacity: 0; }
-    to { transform: scale(1); opacity: 1; }
-  }
-
-  /* زر الإغلاق */
-  .close-chat-modal {
-    position: absolute;
-    top: 14px;
-    left: 14px;
-    background: #e4e6eb;
-    color: #050505;
-    border: none;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    font-size: 20px;
-    font-weight: bold;
-    cursor: pointer;
-    z-index: 10;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: 0.2s;
-  }
-  .close-chat-modal:hover {
-    background: #d8dadf;
-  }
-
-  .chat-iframe {
-    width: 100%;
-    height: 100%;
-    border: none;
-  }
-
-  @media (max-width: 768px) {
-    .chat-modal-box {
-      width: 100%;
-      height: 100%;
-      border-radius: 0;
-    }
-    .floating-chat-btn {
-      bottom: 16px;
-      left: 16px;
-      padding: 12px 18px;
-    }
-  }
-</style>
 
 <!-- الزر العائم -->
 <button class="floating-chat-btn" onclick="toggleChatModal()" title="افتح المحادثات">
@@ -8099,7 +8251,7 @@ document.addEventListener('DOMContentLoaded', loadRandomStoreProducts);
 <!-- النافذة العائمة -->
 <div class="chat-modal-overlay" id="chatModalOverlay" onclick="closeChatOnOutsideClick(event)">
   <div class="chat-modal-box">
-    <button class="close-chat-modal" onclick="toggleChatModal()" title="إغلاق">×</button>
+     <button class="close-chat-modal" onclick="toggleChatModal()" title="">X</button>
     <!-- لاحظ أننا تركنا src فارغاً هنا ليتم تحميله عند الفتح فقط -->
     <iframe src="" class="chat-iframe" id="chatIframe"></iframe>
   </div>
@@ -8129,6 +8281,8 @@ document.addEventListener('DOMContentLoaded', loadRandomStoreProducts);
       toggleChatModal();
     }
   }
+ 
+
 </script>
 <!-- نهاية نظام المحادثة العائم -->
 

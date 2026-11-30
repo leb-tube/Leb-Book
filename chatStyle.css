@@ -1,0 +1,110 @@
+
+  /* زر المحادثة العائم أسفل الشاشة */
+  .floating-chat-btn {
+    position: fixed;
+    bottom: 24px;
+    left: 24px;
+    background: #1877f2;
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 14px 22px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(24, 119, 242, 0.4);
+    z-index: 9998;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.2s, background 0.2s;
+  }
+  .floating-chat-btn:hover {
+    background: #166fe5;
+    transform: translateY(-3px);
+  }
+
+  /* خلفية النافذة المنبثقة */
+/* خلفية النافذة المنبثقة */
+.chat-modal-overlay {
+    display: none;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    padding-top: 70px !important; /* يترك مسافة 70px أسفل الهيدر العلوي حتى لا يلتصق به */
+    padding-bottom: 20px !important;
+    background: rgba(15, 23, 42, 0.72) !important;
+    backdrop-filter: blur(5px) !important;
+    z-index: 999999 !important; /* أعلى من الهيدر العلوي */
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box !important;
+}
+
+.chat-modal-overlay.open {
+    display: flex !important;
+}
+
+/* إطار النافذة الذي يعرض ملف chat.html */
+.chat-modal-box {
+    width: 85%;
+    max-width: 1000px;
+    height: 100% !important; /* يملأ المساحة المتبقية بتناسق تام */
+    max-height: 82vh !important;
+    background: #fff;
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    animation: popIn 0.25s ease-out;
+}
+
+  @keyframes popIn {
+    from { transform: scale(0.95); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  /* زر الإغلاق */
+  .close-chat-modal {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    background: #e4e6eb;
+    color: #050505;
+    border: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.2s;
+  }
+  .close-chat-modal:hover {
+    background: #d8dadf;
+  }
+
+  .chat-iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+
+  @media (max-width: 768px) {
+    .chat-modal-box {
+      width: 100%;
+      height: 100%;
+      border-radius: 0;
+    }
+    .floating-chat-btn {
+      bottom: 16px;
+      left: 16px;
+      padding: 12px 18px;
+    }
+  }
