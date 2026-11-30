@@ -2312,73 +2312,7 @@ hideUploadProgress() {
         }
         return '';
     }
-   function renderUnifiedVideoPlayer(videoData) {
-    if (!videoData) return '';
-
-    // استخراج الرابط والنوع سواء مررت البيانات ككائن أو نص
-    const url = typeof videoData === 'string' ? videoData : (videoData.url || videoData.videoUrl || '');
-    const type = typeof videoData === 'object' ? (videoData.type || '') : '';
-
-    // 1. استخراج معرف يوتيوب تلقائيًا (حتى لو لم يكن videoData.id موجودًا)
-    let ytId = (typeof videoData === 'object' && videoData.id) ? videoData.id : '';
-    if (!ytId && (url.includes('youtube.com') || url.includes('youtu.be'))) {
-        const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|v\/|shorts\/))([^&?\/\s]{11})/);
-        if (match) ytId = match[1];
-    }
-
-    // 2. حالة فيديوهات يوتيوب (YouTube)
-    if (type === 'youtube' || ytId) {
-        return `
-            <div class="yt-box" data-id="${ytId}" onclick="startYouTubeVideo(this)"
-                 style="margin: 15px 0; position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 12px; background-color: #18191a; background-image: url('https://youtube.com{ytId}/hqdefault.jpg'), url('https://youtube.com{ytId}/mqdefault.jpg'); background-size: cover; background-position: center; cursor: pointer;">
-                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 64px; height: 44px; background: #ff0000; border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.4);">
-                    <i class="fas fa-play" style="color: white; font-size: 20px; margin-left: 3px;"></i>
-                </div>
-            </div>
-            <p style="text-align: center; margin-top: 8px; color: #65676b;">
-                <a href="${url}" target="_blank" style="color: #1877f2; text-decoration: none;">
-                    <i class="fab fa-youtube"></i> مشاهدة على YouTube
-                </a>
-            </p>
-        `;
-    }
-
-    // 3. حالة فيديوهات كلوديناري المباشرة (Cloudinary / Direct Video)
-    const isDirectVideo = type === 'direct_video' || type === 'direct' || /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url) || url.includes('cloudinary.com');
-    if (isDirectVideo && url) {
-        const posterUrl = url.includes('/video/upload/')
-            ? url.replace('/video/upload/', '/video/upload/so_0/').replace(/\.[^/.]+$/, '.jpg')
-            : '';
-        return `
-            <div class="direct-video-box" style="margin: 15px 0; position: relative; border-radius: 12px; overflow: hidden; background: #000;">
-                <video 
-                    controls 
-                    controlsList="nodownload" 
-                    preload="metadata" 
-                    playsinline
-                    ${posterUrl ? `poster="${posterUrl}"` : ''}
-                    style="width: 100%; max-height: 480px; display: block; border-radius: 12px; background: #000;">
-                    <source src="${url}" type="video/mp4">
-                    متصفحك لا يدعم تشغيل الفيديو.
-                </video>
-            </div>
-        `;
-    }
-
-    // 4. أي روابط مواقع أخرى
-    if (type === 'website' && typeof window.renderWebsiteCardHTML === 'function') {
-        return window.renderWebsiteCardHTML(videoData);
-    }
-
-    return url ? `
-        <div style="margin: 15px 0; padding: 15px; background: #f0f2f5; border-radius: 12px; text-align: center;">
-            <a href="${url}" target="_blank" style="color: #1877f2; text-decoration: none; word-break: break-all;">
-                ${url}
-            </a>
-        </div>
-    ` : '';
-}
-
+  
  createVideoEmbed(videoData) {
     if (!videoData) return '';
 
