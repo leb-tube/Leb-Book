@@ -5479,6 +5479,22 @@ body.chat-is-open {
 .leb-book-card:hover .leb-book-cta {
     background: #0f172a !important;
 }
+/* إخفاء زر النقاط الثلاث في الحالة العادية */
+.unified-comment-item .comment-menu-wrapper {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+/* إظهار زر النقاط الثلاث عند مرور الماوس فوق التعليق أو عندما تكون القائمة مفتوحة */
+.unified-comment-item:hover .comment-menu-wrapper,
+.unified-comment-item .comment-menu-wrapper.active {
+    opacity: 1;
+}
+@media (hover: none) {
+    .unified-comment-item .comment-menu-wrapper {
+        opacity: 1;
+    }
+}
 
 
  

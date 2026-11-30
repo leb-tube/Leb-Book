@@ -745,6 +745,25 @@
 </div>
 
 
+<div id="coverOptionsModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:9999; align-items:center; justify-content:center;">
+  <div style="background:#fff; padding:20px; border-radius:10px; width:90%; max-width:500px; max-height:80vh; overflow-y:auto; direction:rtl;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+      <h3 style="margin:0;">تغيير صورة الغلاف</h3>
+      <button id="closeCoverModal" style="border:none; background:none; font-size:20px; cursor:pointer;">&times;</button>
+    </div>
+
+    <button id="uploadNewCoverBtn" style="width:100%; padding:12px; background:#1877f2; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:bold; margin-bottom:15px;">
+      <i class="fas fa-upload"></i> تحميل صورة جديدة من الجهاز
+    </button>
+
+    <hr style="border:0; border-top:1px solid #eee; margin:15px 0;">
+    <h4 style="margin-bottom:10px; color:#555;">أو اختر من صورك المحفوظة:</h4>
+    
+    <div id="savedCoversGallery" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;"></div>
+  </div>
+</div>
+
+
     
     <input type="file" id="profileUploadInput" accept="image/*" style="display: none;">
     <input type="file" id="coverUploadInput" accept="image/*" style="display: none;">
@@ -875,86 +894,109 @@
             sessionStorage.setItem('session_id', sessionId);
             return sessionId;
         }
+setupEventListeners() {
+    document.getElementById('showLoginBtn').addEventListener('click', () => this.openAuthModal('login'));
+    document.getElementById('showRegisterBtn').addEventListener('click', () => this.openAuthModal('register'));
+    document.getElementById('closeAuthBtn').addEventListener('click', () => this.closeAuthModal());
 
-        setupEventListeners() {
+    document.querySelectorAll('.auth-tab').forEach(tab => {
+        tab.addEventListener('click', (e) => {
+            const tabName = e.target.dataset.tab;
+            this.switchTab(tabName);
+        });
+    });
 
-            document.getElementById('showLoginBtn').addEventListener('click', () => this.openAuthModal('login'));
-            document.getElementById('showRegisterBtn').addEventListener('click', () => this.openAuthModal('register'));
-            document.getElementById('closeAuthBtn').addEventListener('click', () => this.closeAuthModal());
+    document.getElementById('loginBtn').addEventListener('click', () => this.login());
+    document.getElementById('registerBtn').addEventListener('click', () => this.register());
 
-            document.querySelectorAll('.auth-tab').forEach(tab => {
-                tab.addEventListener('click', (e) => {
-                    const tabName = e.target.dataset.tab;
-                    this.switchTab(tabName);
+    document.getElementById('profilePictureInput').addEventListener('change', (e) => 
+        this.previewImage(e, document.getElementById('profilePreview')));
+    document.getElementById('coverPictureInput').addEventListener('change', (e) => 
+        this.previewImage(e, document.getElementById('coverPreview')));
+
+    document.getElementById('userMenu').addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('dropdownMenu').classList.toggle('active');
+    });
+
+    document.addEventListener('click', () => {
+        document.getElementById('dropdownMenu').classList.remove('active');
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', (e) => {
+        e.preventDefault();
+        this.logout();
+    });
+
+    document.getElementById('changeProfileBtn').addEventListener('click', (e) => {
+        e.preventDefault();
+        document.getElementById('profileUploadInput').click();
+    });
+ document.getElementById('closeCoverModal').addEventListener('click', () => {
+        document.getElementById('coverOptionsModal').style.display = 'none';
+    });
+    document.getElementById('changeCoverBtnDropdown').addEventListener('click', (e) => {
+        e.preventDefault();
+        document.getElementById('coverUploadInput').click();
+    });
+
+    document.getElementById('profileUploadInput').addEventListener('change', (e) => this.uploadProfilePicture(e));
+    document.getElementById('coverUploadInput').addEventListener('change', (e) => this.uploadCoverPicture(e));
+
+ 
+
+// 1. زر الغلاف
+document.getElementById('changeCoverBtnMain').addEventListener('click', (e) => {
+    e.stopPropagation();
+    window.activePhotoTarget = 'cover';
+    document.getElementById('coverOptionsModal').style.display = 'flex';
+    this.loadUserSavedPhotos();
+});
+
+// 2. صورة الملف الشخصي
+document.getElementById('profileUploadBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    window.activePhotoTarget = 'profile';
+    document.getElementById('coverOptionsModal').style.display = 'flex';
+    this.loadUserSavedPhotos();
+});
+
+// 3. زر الرفع من الجهاز داخل النافذة
+document.getElementById('uploadNewCoverBtn').addEventListener('click', () => {
+    document.getElementById('coverOptionsModal').style.display = 'none';
+    if (window.activePhotoTarget === 'profile') {
+        document.getElementById('profileUploadInput').click();
+    } else {
+        document.getElementById('coverUploadInput').click();
+    }
+});
+
+
+
+    document.getElementById('removeCoverBtn').addEventListener('click', async () => {
+        if (confirm('هل أنت متأكد من إزالة صورة الغلاف؟')) {
+            try {
+                await db.collection('users').doc(this.currentUser.uid).update({
+                    coverPicture: '',
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                 });
-            });
 
-            document.getElementById('loginBtn').addEventListener('click', () => this.login());
-            document.getElementById('registerBtn').addEventListener('click', () => this.register());
-
-            document.getElementById('profilePictureInput').addEventListener('change', (e) => 
-                this.previewImage(e, document.getElementById('profilePreview')));
-            document.getElementById('coverPictureInput').addEventListener('change', (e) => 
-                this.previewImage(e, document.getElementById('coverPreview')));
-
-            document.getElementById('userMenu').addEventListener('click', (e) => {
-                e.stopPropagation();
-                document.getElementById('dropdownMenu').classList.toggle('active');
-            });
-
-            document.addEventListener('click', () => {
-                document.getElementById('dropdownMenu').classList.remove('active');
-            });
-
-            document.getElementById('logoutBtn').addEventListener('click', (e) => {
-                e.preventDefault();
-                this.logout();
-            });
-
-            document.getElementById('changeProfileBtn').addEventListener('click', (e) => {
-                e.preventDefault();
-                document.getElementById('profileUploadInput').click();
-            });
-
-            document.getElementById('changeCoverBtnDropdown').addEventListener('click', (e) => {
-                e.preventDefault();
-                document.getElementById('coverUploadInput').click();
-            });
-
-            document.getElementById('profileUploadInput').addEventListener('change', (e) => this.uploadProfilePicture(e));
-            document.getElementById('coverUploadInput').addEventListener('change', (e) => this.uploadCoverPicture(e));
-
-            document.getElementById('changeCoverBtnMain').addEventListener('click', () => {
-                document.getElementById('coverUploadInput').click();
-            });
-
-            document.getElementById('profileUploadBtn').addEventListener('click', () => {
-                document.getElementById('profileUploadInput').click();
-            });
-
-            document.getElementById('removeCoverBtn').addEventListener('click', async () => {
-                if (confirm('هل أنت متأكد من إزالة صورة الغلاف؟')) {
-                    try {
-                        await db.collection('users').doc(this.currentUser.uid).update({
-                            coverPicture: '',
-                            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                        });
-
-                        if (this.userData) {
-                            this.userData.coverPicture = '';
-                            this.saveUserData(this.userData);
-                        }
-
-                        document.getElementById('coverPhoto').style.backgroundImage = '';
-                        document.getElementById('removeCoverBtn').style.display = 'none';
-                        this.showMessage('تم إزالة صورة الغلاف', 'success');
-                    } catch (error) {
-                        console.error('Error removing cover:', error);
-                        this.showMessage('حدث خطأ أثناء إزالة الغلاف', 'error');
-                    }
+                if (this.userData) {
+                    this.userData.coverPicture = '';
+                    this.saveUserData(this.userData);
                 }
-            });
+
+                document.getElementById('coverPhoto').style.backgroundImage = '';
+                document.getElementById('removeCoverBtn').style.display = 'none';
+                this.showMessage('تم إزالة صورة الغلاف', 'success');
+            } catch (error) {
+                console.error('Error removing cover:', error);
+                this.showMessage('حدث خطأ أثناء إزالة الغلاف', 'error');
+            }
         }
+    });
+}
+
 
         setupSessionTimeout() {
 
@@ -1387,13 +1429,91 @@ clearAllIntervals() {
                 this.updateProfileImages(imageUrl);
 
                 await this.updateAllPostsProfile(imageUrl);
-                
+                if (!this.userData.photos) this.userData.photos = [];
+if (!this.userData.photos.includes(imageUrl)) {
+    this.userData.photos.unshift(imageUrl);
+    await db.collection('users').doc(this.currentUser.uid).update({
+        photos: firebase.firestore.FieldValue.arrayUnion(imageUrl)
+    });
+}
+
                 this.showMessage('تم تحديث الصورة الشخصية بنجاح!', 'success');
             } catch (error) {
                 console.error('Error uploading profile picture:', error);
                 this.showMessage('حدث خطأ أثناء تحديث الصورة', 'error');
             }
         }
+
+  async loadUserSavedPhotos() {
+    const gallery = document.getElementById('savedCoversGallery');
+    gallery.innerHTML = '<p style="grid-column:1/-1; text-align:center;">جاري تحميل صورك...</p>';
+
+    try {
+        let savedPhotos = this.userData?.photos || [];
+        if (savedPhotos.length === 0 && this.currentUser) {
+            const userDoc = await db.collection('users').doc(this.currentUser.uid).get();
+            savedPhotos = userDoc.data()?.photos || [];
+        }
+
+        gallery.innerHTML = '';
+        if (savedPhotos.length === 0) {
+            gallery.innerHTML = '<p style="grid-column:1/-1; color:#888; text-align:center;">لا توجد صور محفوظة بعد.</p>';
+            return;
+        }
+
+        savedPhotos.forEach(imageUrl => {
+            const img = document.createElement('img');
+            img.src = imageUrl;
+            img.style.cssText = 'width:100%; height:90px; object-fit:cover; border-radius:6px; cursor:pointer; border:2px solid transparent; transition:0.2s;';
+            img.onmouseover = () => img.style.borderColor = '#1877f2';
+            img.onmouseout = () => img.style.borderColor = 'transparent';
+
+            img.onclick = async () => {
+                try {
+                    if (window.activePhotoTarget === 'profile') {
+                        await this.currentUser.updateProfile({ photoURL: imageUrl });
+                        await db.collection('users').doc(this.currentUser.uid).update({
+                            profilePicture: imageUrl,
+                            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                        });
+                        if (this.userData) {
+                            this.userData.profilePicture = imageUrl;
+                            this.saveUserData(this.userData);
+                        }
+                        this.updateProfileImages(imageUrl);
+                        await this.updateAllPostsProfile(imageUrl);
+                        this.showMessage('تم تحديث الصورة الشخصية بنجاح!', 'success');
+                    } else {
+                        await db.collection('users').doc(this.currentUser.uid).update({
+                            coverPicture: imageUrl,
+                            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                        });
+                        if (this.userData) {
+                            this.userData.coverPicture = imageUrl;
+                            this.saveUserData(this.userData);
+                        }
+                        document.getElementById('coverPhoto').style.backgroundImage = `url('${imageUrl}')`;
+                        document.getElementById('removeCoverBtn').style.display = 'block';
+                        this.showMessage('تم تحديث صورة الغلاف بنجاح!', 'success');
+                    }
+
+                    document.getElementById('coverOptionsModal').style.display = 'none';
+                } catch (error) {
+                    console.error('Error updating photo:', error);
+                    this.showMessage('حدث خطأ أثناء تحديث الصورة', 'error');
+                }
+            };
+            gallery.appendChild(img);
+        });
+    } catch (error) {
+        console.error('Error loading saved photos:', error);
+        gallery.innerHTML = '<p style="grid-column:1/-1; color:red; text-align:center;">تعذر تحميل الصور.</p>';
+    }
+}
+
+
+   
+
 
 
         async uploadCoverPicture(event) {
@@ -1437,6 +1557,8 @@ clearAllIntervals() {
                 this.showMessage('حدث خطأ أثناء تحديث صورة الغلاف', 'error');
             }
         }
+
+
   async logout() {
     try {
 
@@ -3747,6 +3869,131 @@ window.addComment = async function(postId) {
         alert('حدث خطأ في إضافة التعليق');
     }
 };
+window.addComment = async function(postId) {
+    try {
+        const currentUser = auth.currentUser;
+        if (!currentUser) {
+            alert('يجب تسجيل الدخول لإضافة تعليق');
+            return;
+        }
+        
+        const commentInput = document.getElementById(`comment-input-${postId}`);
+        const commentText = commentInput.value.trim();
+        
+        if (!commentText) {
+            alert('يرجى كتابة تعليق');
+            return;
+        }
+
+        const userSnap = await db.collection('users').doc(currentUser.uid).get();
+        const userData = userSnap.exists ? userSnap.data() : {};
+        
+        const comment = {
+            id: Date.now().toString(),
+            userId: currentUser.uid,
+            userName: userData.displayName || userData.name || 'مستخدم',
+            userPhoto: userData.photoURL || userData.profilePicture || 'https://i.pravatar.cc/100',
+            text: commentText,
+            timestamp: firebase.firestore.FieldValue.serverTimestamp()
+        };
+
+        const postRef = db.collection('posts').doc(postId);
+        await postRef.update({
+            comments: firebase.firestore.FieldValue.arrayUnion(comment)
+        });
+
+        commentInput.value = '';
+
+        const commentsContainer = document.getElementById(`comments-${postId}`);
+        if (commentsContainer) {
+            const commentElement = document.createElement('div');
+            commentElement.className = 'comment';
+            // أضفنا معرفاً خاصاً لعنصر التعليق لتسهيل حذفه من الواجهة
+            commentElement.id = `comment-item-${comment.id}`; 
+            commentElement.innerHTML = `
+                <img src="${comment.userPhoto}" alt="${comment.userName}" 
+                     onclick="viewFriendProfile('${comment.userId}')" style="cursor: pointer;">
+                <div class="comment-content">
+                    <div class="comment-header">
+                        <strong onclick="viewFriendProfile('${comment.userId}')" style="cursor: pointer;">
+                            ${comment.userName}
+                        </strong>
+                        <span class="comment-time">الآن</span>
+                        <!-- زر حذف التعليق -->
+                        <button onclick="deleteComment('${postId}', '${comment.id}')" 
+                                style="color: red; border: none; background: none; cursor: pointer; margin-right: 8px;" 
+                                title="حذف التعليق">
+                            🗑️
+                        </button>
+                    </div>
+                    <p>${comment.text}</p>
+                </div>
+            `;
+            commentsContainer.appendChild(commentElement);
+
+            const commentCount = document.getElementById(`comment-count-${postId}`);
+            if (commentCount) {
+                const currentCount = parseInt(commentCount.textContent) || 0;
+                commentCount.textContent = `${currentCount + 1} تعليق${currentCount + 1 !== 1 ? 'ات' : ''}`;
+            }
+        }
+
+        if (window.postManager && window.postManager.refreshPosts) {
+            setTimeout(() => window.postManager.refreshPosts(), 500);
+        }
+        
+    } catch (error) {
+        console.error('❌ خطأ في إضافة التعليق:', error);
+        alert('حدث خطأ في إضافة التعليق');
+    }
+};
+window.deleteComment = async function(postId, commentId) {
+    if (!confirm('هل أنت متأكد من حذف هذا التعليق؟')) return;
+
+    try {
+        const currentUser = auth.currentUser;
+        if (!currentUser) return;
+
+        const postRef = db.collection('posts').doc(postId);
+        const postSnap = await postRef.get();
+
+        if (!postSnap.exists) return;
+
+        const postData = postSnap.data();
+        const comments = postData.comments || [];
+
+        // البحث عن التعليق المطلوب حذفه
+        const targetComment = comments.find(c => c.id === commentId);
+        if (!targetComment) return;
+
+        // التحقق من الصلاحية: صاحب التعليق أو صاحب المنشور فقط يمكنه الحذف
+        if (targetComment.userId !== currentUser.uid && postData.userId !== currentUser.uid) {
+            alert('لا تملك صلاحية حذف هذا التعليق');
+            return;
+        }
+
+        // تصفية المصفوفة لإزالة التعليق وحفظها في Firestore
+        const updatedComments = comments.filter(c => c.id !== commentId);
+        await postRef.update({ comments: updatedComments });
+
+        // إزالة التعليق من الصفحة فوراً
+        const commentElement = document.getElementById(`comment-item-${commentId}`);
+        if (commentElement) {
+            commentElement.remove();
+        }
+
+        // تحديث عداد التعليقات
+        const commentCount = document.getElementById(`comment-count-${postId}`);
+        if (commentCount) {
+            const newCount = updatedComments.length;
+            commentCount.textContent = `${newCount} تعليق${newCount !== 1 ? 'ات' : ''}`;
+        }
+
+    } catch (error) {
+        console.error('❌ خطأ في حذف التعليق:', error);
+        alert('حدث خطأ أثناء حذف التعليق');
+    }
+};
 
 window.focusComment = function(postId) {
     const commentInput = document.getElementById(`comment-input-${postId}`);
@@ -3772,6 +4019,9 @@ window.loadComments = async function(postId) {
         
         const postData = postSnap.data();
         const comments = postData.comments || [];
+        
+        // معرفة المستخدم الحالي للتحقق من صلاحية الحذف
+        const currentUserId = auth.currentUser ? auth.currentUser.uid : null;
 
         if (comments.length > 0) {
             let commentsHTML = '';
@@ -3779,8 +4029,11 @@ window.loadComments = async function(postId) {
                 const commentDate = comment.timestamp?.toDate ? 
                     formatDate(comment.timestamp.toDate()) : 'الآن';
                 
+                // هل يحق للمستخدم حذف هذا التعليق؟ (صاحب التعليق أو صاحب المنشور)
+                const canDelete = currentUserId && (comment.userId === currentUserId || postData.userId === currentUserId);
+                
                 commentsHTML += `
-                    <div class="comment">
+                    <div class="comment" id="comment-item-${comment.id}">
                         <img src="${comment.userPhoto}" alt="${comment.userName}" 
                              onclick="viewFriendProfile('${comment.userId}')" style="cursor: pointer;">
                         <div class="comment-content">
@@ -3789,6 +4042,14 @@ window.loadComments = async function(postId) {
                                     ${comment.userName}
                                 </strong>
                                 <span class="comment-time">${commentDate}</span>
+                                
+                                ${canDelete ? `
+                                    <button onclick="deleteComment('${postId}', '${comment.id}')" 
+                                            style="color: red; border: none; background: none; cursor: pointer; margin-right: 8px;" 
+                                            title="حذف التعليق">
+                                        🗑️
+                                    </button>
+                                ` : ''}
                             </div>
                             <p>${comment.text}</p>
                         </div>
@@ -3805,6 +4066,7 @@ window.loadComments = async function(postId) {
         console.error('❌ خطأ في تحميل التعليقات:', error);
     }
 };
+
 
 function formatDate(date) {
     const now = new Date();
@@ -6497,66 +6759,8 @@ initFriendProfileSystem();
 
 
 
-window.renderPostCommentsSection = function(post, postId) {
-    const comments = Array.isArray(post.comments) ? post.comments : [];
-    const fallbackAvatar = typeof generateAvatarSVG === 'function' ? generateAvatarSVG('م', 32) : 'https://pravatar.cc';
+ 
 
-    const commentsListHTML = comments.map(c => {
-        const cName = c.userName || 'مستخدم';
-        const cPhoto = c.userPhoto || (typeof generateAvatarSVG === 'function' ? generateAvatarSVG(cName, 32) : fallbackAvatar);
-        const cText = (c.text || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        let cTime = '';
-        if (c.createdAt) {
-            const d = new Date(c.createdAt);
-            if (!isNaN(d.getTime())) {
-                cTime = d.toLocaleTimeString('ar-LB', { hour: '2-digit', minute: '2-digit' });
-            }
-        }
-
-        return `
-            <div class="unified-comment-item" style="display:flex; gap:10px; align-items:flex-start; margin-bottom:10px;">
-                <img src="${cPhoto}" alt="${cName}" onclick="window.viewFriendProfile && window.viewFriendProfile('${c.userId}')"
-                     style="width:32px; height:32px; border-radius:50%; object-fit:cover; cursor:pointer; flex-shrink:0;"
-                     onerror="this.onerror=null; this.src='${fallbackAvatar}';">
-                <div style="background:#f0f2f5; padding:8px 14px; border-radius:16px; max-width:85%; word-break:break-word;">
-                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:2px;">
-                        <strong style="font-size:13px; color:#050505; cursor:pointer;" onclick="window.viewFriendProfile && window.viewFriendProfile('${c.userId}')">${cName}</strong>
-                        ${cTime ? `<span style="font-size:11px; color:#65676b;">${cTime}</span>` : ''}
-                    </div>
-                    <p style="margin:0; font-size:14px; color:#1c1e21; line-height:1.4;">${cText}</p>
-                </div>
-            </div>
-        `;
-    }).join('');
-
-    const toggleBtnHTML = comments.length > 0
-        ? `<button type="button" class="toggle-comments-btn" data-toggle-comments="${postId}" onclick="window.toggleCommentsVisibility('${postId}')"
-                   style="background:none; border:none; color:#65676b; font-size:13px; font-weight:600; cursor:pointer; padding:4px 0 8px; display:flex; align-items:center; gap:6px;">
-               <i class="fas fa-comments"></i> <span>إظهار الكل (${comments.length})</span>
-           </button>`
-        : `<button type="button" class="toggle-comments-btn" data-toggle-comments="${postId}" onclick="window.toggleCommentsVisibility('${postId}')"
-                   style="display:none; background:none; border:none; color:#65676b; font-size:13px; font-weight:600; cursor:pointer; padding:4px 0 8px; align-items:center; gap:6px;">
-               <i class="fas fa-comments"></i> <span>إخفاء التعليقات</span>
-           </button>`;
-
-    return `
-        <div class="unified-comments-wrapper" id="comments-wrapper-${postId}" style="margin-top:10px; padding-top:10px; border-top:1px solid #e4e6eb;">
-            ${toggleBtnHTML}
-            <div class="unified-comments-list" id="comments-list-${postId}" data-open="false" style="display:none; max-height:260px; overflow-y:auto; margin-bottom:10px;">
-                ${commentsListHTML}
-            </div>
-            <div style="display:flex; gap:8px; align-items:center;">
-                <input type="text" id="comment-input-${postId}" placeholder="اكتب تعليقاً..."
-                       onkeypress="if(event.key==='Enter') window.submitUnifiedComment('${postId}')"
-                       style="flex:1; padding:9px 15px; border:1px solid #ccd0d5; border-radius:20px; font-size:14px; background:#f0f2f5; outline:none;">
-                <button onclick="window.submitUnifiedComment('${postId}')"
-                        style="background:#1877f2; color:#fff; border:none; width:36px; height:36px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-                    <i class="fas fa-paper-plane" style="font-size:14px;"></i>
-                </button>
-            </div>
-        </div>
-    `;
-};
 
 window.toggleCommentsVisibility = function(postId, forceOpen = false) {
     document.querySelectorAll(`#comments-list-${postId}`).forEach(list => {
@@ -6577,6 +6781,197 @@ window.toggleCommentsVisibility = function(postId, forceOpen = false) {
             }
         });
     });
+};
+ 
+window.toggleCommentMenu = function(event, menuId) {
+    event.stopPropagation();
+    document.querySelectorAll('.comment-options-dropdown').forEach(menu => {
+        if (menu.id !== menuId) {
+            menu.style.display = 'none';
+            menu.parentElement?.classList.remove('active');
+        }
+    });
+    const targetMenu = document.getElementById(menuId);
+    if (targetMenu) {
+        const isOpening = targetMenu.style.display !== 'block';
+        targetMenu.style.display = isOpening ? 'block' : 'none';
+        targetMenu.parentElement?.classList.toggle('active', isOpening);
+    }
+};
+
+document.addEventListener('click', () => {
+    document.querySelectorAll('.comment-options-dropdown').forEach(menu => {
+        menu.style.display = 'none';
+        menu.parentElement?.classList.remove('active');
+    });
+});
+
+
+document.addEventListener('click', () => {
+    document.querySelectorAll('.comment-options-dropdown').forEach(menu => {
+        menu.style.display = 'none';
+    });
+});
+
+window.editUnifiedComment = async function(postId, commentId, createdAtFallback = '') {
+    try {
+        const currentUser = firebase.auth().currentUser;
+        if (!currentUser) return;
+
+        const selector = commentId ? `[data-comment-id="${commentId}"]` : `[data-comment-time="${createdAtFallback}"]`;
+        const commentEl = document.querySelector(selector);
+        const textEl = commentEl ? commentEl.querySelector('.comment-text-body') : null;
+        const currentText = textEl ? textEl.textContent : '';
+
+        const newText = prompt('تعديل التعليق:', currentText);
+        if (newText === null || newText.trim() === '' || newText.trim() === currentText) return;
+
+        const trimmedText = newText.trim();
+
+        const postRef = db.collection('posts').doc(postId);
+        const postSnap = await postRef.get();
+        if (!postSnap.exists) return;
+
+        const postData = postSnap.data();
+        const comments = postData.comments || [];
+
+        const targetIndex = comments.findIndex(c => 
+            (commentId && c.id === commentId) || 
+            (createdAtFallback && c.createdAt === createdAtFallback)
+        );
+
+        if (targetIndex === -1) return;
+
+        if (comments[targetIndex].userId !== currentUser.uid) {
+            alert('لا تملك صلاحية تعديل هذا التعليق');
+            return;
+        }
+
+        comments[targetIndex].text = trimmedText;
+        comments[targetIndex].edited = true;
+
+        await postRef.update({ comments: comments });
+
+        document.querySelectorAll(selector).forEach(el => {
+            const p = el.querySelector('.comment-text-body');
+            if (p) p.textContent = trimmedText;
+            
+            const editedBadge = el.querySelector('.comment-edited-badge');
+            if (editedBadge) editedBadge.style.display = 'inline';
+        });
+
+    } catch (error) {
+        console.error('Error editing comment:', error);
+        alert('تعذر تعديل التعليق');
+    }
+};
+
+window.renderPostCommentsSection = function(post, postId) {
+    const comments = Array.isArray(post.comments) ? post.comments : [];
+    const fallbackAvatar = typeof generateAvatarSVG === 'function' ? generateAvatarSVG('م', 32) : 'https://pravatar.cc';
+    const currentUserId = firebase.auth().currentUser ? firebase.auth().currentUser.uid : null;
+
+    const commentsListHTML = comments.map((c, index) => {
+        const cName = c.userName || 'مستخدم';
+        const cPhoto = c.userPhoto || (typeof generateAvatarSVG === 'function' ? generateAvatarSVG(cName, 32) : fallbackAvatar);
+        const cText = (c.text || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        
+        let cTime = '';
+        if (c.timestamp && c.timestamp.toDate) {
+            cTime = c.timestamp.toDate().toLocaleTimeString('ar-LB', { hour: '2-digit', minute: '2-digit' });
+        } else if (c.createdAt) {
+            const d = new Date(c.createdAt);
+            if (!isNaN(d.getTime())) {
+                cTime = d.toLocaleTimeString('ar-LB', { hour: '2-digit', minute: '2-digit' });
+            }
+        }
+
+        const cId = c.id || '';
+        const cCreated = c.createdAt || '';
+        const uniqueDomId = cId || `old-${index}-${postId}`;
+        const menuId = `comment-menu-${uniqueDomId}`;
+
+        const canEdit = currentUserId && (c.userId === currentUserId);
+        const canDelete = currentUserId && (c.userId === currentUserId || post.userId === currentUserId);
+        const showMenu = canEdit || canDelete;
+
+        return `
+            <div class="unified-comment-item" data-comment-id="${cId}" data-comment-time="${cCreated}" style="display:flex; gap:10px; align-items:flex-start; margin-bottom:10px; position:relative;">
+                <img src="${cPhoto}" alt="${cName}" onclick="window.viewFriendProfile && window.viewFriendProfile('${c.userId}')"
+                     style="width:32px; height:32px; border-radius:50%; object-fit:cover; cursor:pointer; flex-shrink:0;"
+                     onerror="this.onerror=null; this.src='${fallbackAvatar}';">
+                
+                <div style="background:#f0f2f5; padding:8px 14px; border-radius:16px; max-width:80%; word-break:break-word;">
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:2px;">
+                        <strong style="font-size:13px; color:#050505; cursor:pointer;" onclick="window.viewFriendProfile && window.viewFriendProfile('${c.userId}')">${cName}</strong>
+                        ${cTime ? `<span style="font-size:11px; color:#65676b;">${cTime}</span>` : ''}
+                        <span class="comment-edited-badge" style="font-size:10px; color:#65676b; display:${c.edited ? 'inline' : 'none'};">(معدّل)</span>
+                    </div>
+                    <p class="comment-text-body" style="margin:0; font-size:14px; color:#1c1e21; line-height:1.4;">${cText}</p>
+                </div>
+
+                ${showMenu ? `
+                    <div class="comment-menu-wrapper" style="position:relative; align-self:center;">
+
+                        <button type="button" onclick="window.toggleCommentMenu(event, '${menuId}')" 
+                                style="background:none; border:none; color:#65676b; cursor:pointer; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:16px;"
+                                title="خيارات">
+                            •••
+                        </button>
+                        
+                       <div id="${menuId}" class="comment-options-dropdown" 
+     style="display:none; position:absolute; bottom:32px; left:0; background:#fff; border:1px solid #ddd; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.18); z-index:9999; min-width:140px; white-space:nowrap;">
+
+                            
+                            ${canEdit ? `
+                                <button type="button" onclick="window.editUnifiedComment('${postId}', '${cId}', '${cCreated}')" 
+                                        style="width:100%; text-align:right; padding:8px 12px; border:none; background:none; cursor:pointer; font-size:13px; color:#1c1e21; display:flex; align-items:center; gap:8px;">
+                                    <i class="fas fa-edit" style="color:#1877f2;"></i> تعديل التعليق
+                                </button>
+                            ` : ''}
+
+                            ${canDelete ? `
+                                <button type="button" onclick="window.deleteUnifiedComment('${postId}', '${cId}', '${cCreated}')" 
+                                        style="width:100%; text-align:right; padding:8px 12px; border:none; border-top:1px solid #f0f2f5; background:none; cursor:pointer; font-size:13px; color:#e41e3f; display:flex; align-items:center; gap:8px;">
+                                    <i class="fas fa-trash-alt"></i> حذف التعليق
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                ` : ''}
+            </div>
+        `;
+    }).join('');
+
+    const toggleBtnHTML = comments.length > 0
+        ? `<button type="button" class="toggle-comments-btn" data-toggle-comments="${postId}" onclick="window.toggleCommentsVisibility('${postId}')"
+                   style="background:none; border:none; color:#65676b; font-size:13px; font-weight:600; cursor:pointer; padding:4px 0 8px; display:flex; align-items:center; gap:6px;">
+               <i class="fas fa-comments"></i> <span>إظهار الكل (${comments.length})</span>
+           </button>`
+        : `<button type="button" class="toggle-comments-btn" data-toggle-comments="${postId}" onclick="window.toggleCommentsVisibility('${postId}')"
+                   style="display:none; background:none; border:none; color:#65676b; font-size:13px; font-weight:600; cursor:pointer; padding:4px 0 8px; align-items:center; gap:6px;">
+               <i class="fas fa-comments"></i> <span>إخفاء التعليقات</span>
+           </button>`;
+
+    return `
+        <div class="unified-comments-wrapper" id="comments-wrapper-${postId}" style="margin-top:10px; padding-top:10px; border-top:1px solid #e4e6eb;">
+            ${toggleBtnHTML}
+          <div class="unified-comments-list" id="comments-list-${postId}" data-open="false" style="display:none; overflow:visible; margin-bottom:10px;">
+
+                ${commentsListHTML}
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+                <input type="text" id="comment-input-${postId}" placeholder="اكتب تعليقاً..."
+                       onkeypress="if(event.key==='Enter') window.submitUnifiedComment('${postId}')"
+                       style="flex:1; padding:9px 15px; border:1px solid #ccd0d5; border-radius:20px; font-size:14px; background:#f0f2f5; outline:none;">
+                <button type="button" onclick="window.submitUnifiedComment('${postId}')"
+                        style="background:#1877f2; color:#fff; border:none; padding:0 16px; height:36px; border-radius:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; font-size:13px; font-weight:bold; flex-shrink:0;">
+                    <span>إضافة</span>
+                    <i class="fas fa-paper-plane" style="font-size:12px;"></i>
+                </button>
+            </div>
+        </div>
+    `;
 };
 window.submitUnifiedComment = async function(postId) {
     const currentUser = firebase.auth().currentUser;
@@ -6605,12 +7000,16 @@ window.submitUnifiedComment = async function(postId) {
         const userName = userData.name || currentUser.displayName || 'مستخدم';
         const userPhoto = userData.profilePicture || currentUser.photoURL || (typeof generateAvatarSVG === 'function' ? generateAvatarSVG(userName, 32) : '');
 
+        const commentId = Date.now().toString();
+        const createdAtStr = new Date().toISOString();
+
         const commentObj = {
+            id: commentId,
             userId: currentUser.uid,
             userName: userName,
             userPhoto: userPhoto,
             text: commentText,
-            createdAt: new Date().toISOString()
+            createdAt: createdAtStr
         };
 
         await db.collection('posts').doc(postId).update({
@@ -6619,17 +7018,39 @@ window.submitUnifiedComment = async function(postId) {
 
         const safeText = commentText.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const nowStr = new Date().toLocaleTimeString('ar-LB', { hour: '2-digit', minute: '2-digit' });
+        const menuId = `comment-menu-${commentId}`;
 
         document.querySelectorAll(`#comments-list-${postId}`).forEach(list => {
             const itemHTML = `
-                <div class="unified-comment-item" style="display:flex; gap:10px; align-items:flex-start; margin-bottom:10px;">
+                <div class="unified-comment-item" data-comment-id="${commentId}" data-comment-time="${createdAtStr}" style="display:flex; gap:10px; align-items:flex-start; margin-bottom:10px; position:relative;">
                     <img src="${userPhoto}" alt="${userName}" style="width:32px; height:32px; border-radius:50%; object-fit:cover; flex-shrink:0;">
-                    <div style="background:#f0f2f5; padding:8px 14px; border-radius:16px; max-width:85%; word-break:break-word;">
+                    <div style="background:#f0f2f5; padding:8px 14px; border-radius:16px; max-width:80%; word-break:break-word;">
                         <div style="display:flex; align-items:center; gap:8px; margin-bottom:2px;">
                             <strong style="font-size:13px; color:#050505;">${userName}</strong>
                             <span style="font-size:11px; color:#65676b;">${nowStr}</span>
+                            <span class="comment-edited-badge" style="font-size:10px; color:#65676b; display:none;">(معدّل)</span>
                         </div>
-                        <p style="margin:0; font-size:14px; color:#1c1e21; line-height:1.4;">${safeText}</p>
+                        <p class="comment-text-body" style="margin:0; font-size:14px; color:#1c1e21; line-height:1.4;">${safeText}</p>
+                    </div>
+                    <div class="comment-menu-wrapper" style="position:relative; align-self:center;">
+
+                        <button type="button" onclick="window.toggleCommentMenu(event, '${menuId}')" 
+                                style="background:none; border:none; color:#65676b; cursor:pointer; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:16px;"
+                                title="خيارات">
+                            •••
+                        </button>
+                        <div id="${menuId}" class="comment-options-dropdown" 
+     style="display:none; position:absolute; bottom:32px; left:0; background:#fff; border:1px solid #ddd; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.18); z-index:9999; min-width:140px; white-space:nowrap;">
+
+                            <button type="button" onclick="window.editUnifiedComment('${postId}', '${commentId}', '${createdAtStr}')" 
+                                    style="width:100%; text-align:right; padding:8px 12px; border:none; background:none; cursor:pointer; font-size:13px; color:#1c1e21; display:flex; align-items:center; gap:8px;">
+                                <i class="fas fa-edit" style="color:#1877f2;"></i> تعديل التعليق
+                            </button>
+                            <button type="button" onclick="window.deleteUnifiedComment('${postId}', '${commentId}', '${createdAtStr}')" 
+                                    style="width:100%; text-align:right; padding:8px 12px; border:none; border-top:1px solid #f0f2f5; background:none; cursor:pointer; font-size:13px; color:#e41e3f; display:flex; align-items:center; gap:8px;">
+                                <i class="fas fa-trash-alt"></i> حذف التعليق
+                            </button>
+                        </div>
                     </div>
                 </div>
             `;
@@ -6637,7 +7058,9 @@ window.submitUnifiedComment = async function(postId) {
             list.scrollTop = list.scrollHeight;
         });
 
-        window.toggleCommentsVisibility(postId, true);
+        if (typeof window.toggleCommentsVisibility === 'function') {
+            window.toggleCommentsVisibility(postId, true);
+        }
 
         document.querySelectorAll(`[data-comment-count="${postId}"]`).forEach(badge => {
             const current = parseInt(badge.textContent) || 0;
@@ -6650,11 +7073,64 @@ window.submitUnifiedComment = async function(postId) {
             activeInput.focus();
         }
     } catch (error) {
-        console.error('❌ خطأ في إضافة التعليق:', error);
+        console.error('Error adding comment:', error);
         if (activeInput) activeInput.disabled = false;
         alert('تعذر إرسال التعليق');
     }
 };
+window.deleteUnifiedComment = async function(postId, commentId, createdAtFallback = '') {
+    if (!confirm('هل أنت متأكد من حذف هذا التعليق؟')) return;
+
+    try {
+        const currentUser = firebase.auth().currentUser;
+        if (!currentUser) return;
+
+        const postRef = db.collection('posts').doc(postId);
+        const postSnap = await postRef.get();
+        if (!postSnap.exists) return;
+
+        const postData = postSnap.data();
+        const comments = postData.comments || [];
+
+        const targetComment = comments.find(c => 
+            (commentId && c.id === commentId) || 
+            (createdAtFallback && c.createdAt === createdAtFallback)
+        );
+
+        if (!targetComment) return;
+
+        if (targetComment.userId !== currentUser.uid && postData.userId !== currentUser.uid) {
+            alert('لا تملك صلاحية حذف هذا التعليق');
+            return;
+        }
+
+        const updatedComments = comments.filter(c => c !== targetComment);
+        await postRef.update({ comments: updatedComments });
+
+        const selector = commentId ? `[data-comment-id="${commentId}"]` : `[data-comment-time="${createdAtFallback}"]`;
+        document.querySelectorAll(selector).forEach(el => el.remove());
+
+        document.querySelectorAll(`[data-comment-count="${postId}"]`).forEach(badge => {
+            const current = parseInt(badge.textContent) || 0;
+            badge.textContent = Math.max(0, current - 1);
+        });
+
+        document.querySelectorAll(`[data-toggle-comments="${postId}"]`).forEach(btn => {
+            if (updatedComments.length === 0) {
+                btn.style.display = 'none';
+            } else {
+                const list = document.getElementById(`comments-list-${postId}`);
+                const isOpen = list && list.getAttribute('data-open') === 'true';
+                btn.querySelector('span').textContent = isOpen ? 'إخفاء التعليقات' : `إظهار الكل (${updatedComments.length})`;
+            }
+        });
+
+    } catch (error) {
+        console.error('Error deleting comment:', error);
+        alert('تعذر حذف التعليق');
+    }
+};
+
 
 window.toggleUnifiedLike = async function(postId, btn) {
     const currentUser = firebase.auth().currentUser;
