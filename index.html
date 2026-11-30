@@ -4961,7 +4961,8 @@ processPostContent(content) {
             </div>
         `;
     } else if (post.videoData) {
-        mediaContent = this.createVideoEmbedForPublic(post.videoData);
+        mediaContent = window.renderVideoEmbed(videoData)  ;
+
     }
 
     const isCurrentUser = window.authSystem?.currentUser?.uid === post.userId;
