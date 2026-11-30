@@ -1763,14 +1763,14 @@ stopAllMedia() {
         
         const confirmCancel = document.getElementById('confirmCancel');
         const confirmDelete = document.getElementById('confirmDelete');
-        const addVideoLinkBtn = document.getElementById('addVideoLinkBtn');
+        const window.openVideoOptions('post') = document.getElementById('window.openVideoOptions('post')');
         const videoLinkInput = document.getElementById('videoLinkInput');
         
         if (confirmCancel) confirmCancel.addEventListener('click', () => this.closeConfirmModal());
         if (confirmDelete) confirmDelete.addEventListener('click', () => this.deleteConfirmedPost());
         
-        if (addVideoLinkBtn) {
-            addVideoLinkBtn.addEventListener('click', () => {
+        if (window.openVideoOptions('post')) {
+            window.openVideoOptions('post').addEventListener('click', () => {
                 const container = document.getElementById('videoLinkContainer');
                 if (container) {
                     container.style.display = container.style.display === 'none' ? 'block' : 'none';
@@ -4709,7 +4709,7 @@ document.addEventListener('DOMContentLoaded', () => {
             this.previewPublicPostImage(e);
         });
 
-        document.getElementById('addPublicVideoLinkBtn')?.addEventListener('click', () => {
+        document.getElementById('window.openVideoOptions('public')')?.addEventListener('click', () => {
             this.showVideoLinkInput();
         });
     }
