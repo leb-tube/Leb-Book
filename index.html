@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
@@ -13,7 +13,7 @@
 </head>
 <body>
 
-    <!-- نافذة تسجيل الدخول/التسجيل -->
+    
 <div class="auth-modal" id="authModal">
     <div class="auth-content">
         <button class="close-btn" id="closeAuthBtn">×</button>
@@ -30,7 +30,7 @@
             <input type="password" class="auth-input" id="loginPassword" placeholder="كلمة المرور">
             <button class="auth-btn" id="loginBtn">تسجيل الدخول</button>
             
-            <!-- أضف رابط نسيت كلمة المرور هنا -->
+            
             <div class="forgot-password-link" style="text-align: center; margin-top: 15px;">
                 <a href="#" id="forgotPasswordLink" style="color: #1a73e8; text-decoration: none; font-size: 14px;">
                     <i class="fas fa-key"></i> نسيت كلمة المرور؟
@@ -67,7 +67,7 @@
     </div>
 </div>
 
-<!-- أضف نافذة منبثقة جديدة لنسيت كلمة المرور -->
+
 <div id="forgotPasswordModal" class="modal-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 10000; justify-content: center; align-items: center;">
     <div class="modal-content" style="background: white; border-radius: 12px; width: 90%; max-width: 400px; padding: 30px; box-shadow: 0 10px 40px rgba(0,0,0,0.2);">
         <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
@@ -108,7 +108,7 @@
         </div>
     </div>
 </div>
-    <!-- الهيدر العلوي الثابت -->
+    
 <header class="top-header">
     <a href="#" class="logo" onclick="goToHome()">
         <i class="fas fa-play-circle logo-icon"></i>
@@ -140,9 +140,9 @@
     </div>
 </header>
 
-    <!-- محتوى غير مسجل الدخول -->
+    
    <div class="logged-out-content" id="loggedOutContent">
-    <!-- شعار في الأعلى -->
+    
     <div class="logo-top">
         <h2><i class="fas fa-play-circle"></i> LEB-Book</h2>
         <p>منصة التواصل العربية الرائدة</p>
@@ -151,7 +151,7 @@
             <button class="login-prompt-btn" id="showLoginBtn">تسجيل الدخول</button>
             <button class="login-prompt-btn" id="showRegisterBtn">إنشاء حساب</button>
         </div>
-    <!-- المحتوى الرئيسي -->
+    
     <div class="main-content">
         <h1>مرحباً بك في LEB-Book</h1>
         <p>انضم إلى مجتمعنا المتميز لتشارك اللحظات، تتواصل مع الأصدقاء، وتكتشف محتوى رائع من حول العالم العربي</p>
@@ -159,7 +159,7 @@
     </div>
  
     
-    <!-- قسم المميزات (اختياري) -->
+    
     <div class="features">
         <div class="feature-item">
             <i class="fas fa-users"></i>
@@ -179,7 +179,7 @@
     </div>
 </div>
 
-    <!-- الهيدر الرئيسي -->
+    
     <header class="main-header" id="mainHeader">
         <div class="cover-photo-container">
             <div class="cover-photo" id="coverPhoto"></div>
@@ -208,39 +208,39 @@
 
     <nav class="nav-bar">
         <div class="nav-container">
-            <!-- المنشورات -->
+            
             <a href="#posts" class="nav-item active" data-page="posts">
                 <i class="fas fa-newspaper"></i>
                 <span class="nav-text">المنشورات</span>
             </a>
             
-            <!-- الصفحة العامة -->
+            
             <a href="#public" class="nav-item" data-page="public">
                 <i class="fas fa-globe"></i>
                 <span class="nav-text">عامة</span>
             </a>
             
-            <!-- حول -->
+            
             <a href="#about" class="nav-item" data-page="about">
                 <i class="fas fa-info-circle"></i>
                 <span class="nav-text">حول</span>
             </a>
             
-            <!-- الأصدقاء -->
+            
             <a href="#friends" class="nav-item" data-page="friends">
                 <i class="fas fa-user-friends"></i>
                 <span class="nav-text">الأصدقاء</span>
                 
             </a>
             
-            <!-- الصور -->
+            
             <a href="#photos" class="nav-item" data-page="photos">
                 <i class="fas fa-images"></i>
                 <span class="nav-text">الصور</span>
                 
             </a>
             
-            <!-- الفيديوهات -->
+            
             <a href="#videos" class="nav-item" data-page="videos">
                 <i class="fas fa-video"></i>
                 <span class="nav-text">الفيديوهات</span>
@@ -253,7 +253,7 @@
     <i class="fas fa-store"></i>
     <span>المتجر</span>
 </a>
-            <!-- المزيد -->
+            
             <a href="#more" class="nav-item" data-page="more">
                 <i class="fas fa-ellipsis-h"></i>
                 <span class="nav-text">المزيد</span>
@@ -263,7 +263,7 @@
  
     </header>
 
-    <!-- نافذة تأكيد الحذف -->
+    
     <div class="confirm-modal" id="confirmModal">
         <div class="confirm-content">
             <h3><i class="fas fa-exclamation-triangle"></i> تأكيد الحذف</h3>
@@ -275,10 +275,10 @@
         </div>
     </div>
  
-   <!-- نافذة تحرير البوست -->
+   
 <div class="edit-modal" id="editModal">
     <div class="edit-content" style="max-width: 450px; max-height: 90vh; overflow-y: auto; padding-bottom: 20px;">
-        <!-- زر الإغلاق الجديد -->
+        
         <button class="edit-close-btn" onclick="closeEditModal()">
             <i class="fas fa-times"></i>
         </button>
@@ -294,7 +294,7 @@
                   placeholder="قم بتعديل منشورك هنا..."
                   oninput="autoResizeTextarea(this)"></textarea>
         
-        <!-- عدادات الأحرف -->
+        
         <div class="char-counter">
             <span id="charCount">0</span>/<span>1000</span> حرف
         </div>
@@ -316,30 +316,30 @@
     </div>
 </div>
  
-<!-- صفحة ملف الصديق -->
+
 <div class="friend-profile-page" id="friendProfilePage" style="display: none;">
     <div class="friend-profile-container">
-        <!-- الهيدر مع زر الرجوع -->
+        
         <header class="friend-profile-header">
             <button class="back-button" onclick="closeFriendProfile()">
                 <i class="fas fa-arrow-right"></i>
                 رجوع
             </button>
             
-            <!-- قسم الغلاف -->
+            
             <div class="friend-cover-photo" id="friendCoverPhoto"></div>
             
-            <!-- قسم الملف الشخصي -->
+            
             <div class="friend-profile-info-section">
-                <!-- الصورة الشخصية -->
+                
                 <div class="friend-profile-avatar" id="friendProfileAvatar"></div>
                 
-                <!-- معلومات الملف -->
+                
                 <div class="friend-profile-details" >
                     <h1 class="friend-profile-name" id="friendProfileName">جاري التحميل...</h1>
                     <p class="friend-profile-friends" id="friendProfileFriends">0 أصدقاء</p>
                     
-                    <!-- أزرار التحكم -->
+                    
                     <div class="friend-profile-actions">
                         <button class="friend-action-btn primary" id="addFriendBtn" 
                                 onclick="sendFriendRequest()" style="display: none;">
@@ -356,7 +356,7 @@
             </div>
         </header>
 
-        <!-- شريط التنقل -->
+        
         <nav class="friend-profile-nav">
             <button class="nav-btn active" data-tab="posts">
                 <i class="fas fa-newspaper"></i>
@@ -376,43 +376,43 @@
             </button>
         </nav>
 
-        <!-- المحتوى الرئيسي - التبويبات -->
+        
         <main class="friend-profile-content">
             
-            <!-- قسم المنشورات -->
+            
             <div id="friendPostsTab" class="friend-tab active">
                 <div class="friend-posts-container" id="friendPostsContainer">
-                    <!-- المنشورات ستظهر هنا -->
+                    
                 </div>
             </div>
 
-            <!-- قسم المعلومات -->
+            
             <div id="friendAboutTab" class="friend-tab">
                 <div class="friend-about-section" id="friendAboutContainer">
-                    <!-- المعلومات ستظهر هنا -->
+                    
                 </div>
             </div>
 
-            <!-- قسم الصور -->
+            
             <div id="friendPhotosTab" class="friend-tab">
                 <div class="friend-photos-container" id="friendPhotosContainer">
-                    <!-- الصور ستظهر هنا -->
+                    
                 </div>
             </div>
 
-            <!-- قسم الأصدقاء -->
+            
             <div id="friendFriendsTab" class="friend-tab">
                 <div class="friend-friends-container" id="friendFriendsContainer">
-                    <!-- الأصدقاء ستظهر هنا -->
+                    
                 </div>
             </div>
             
         </main>
     </div>
 </div>
-    <!-- المحتوى الرئيسي -->
+    
     <div class="main-container" id="mainContainer">
-        <!-- الشريط الجانبي الأيسر -->
+        
         <aside class="left-sidebar">
             <div class="intro-section">
                 <h4><i class="fas fa-info-circle"></i> التعريف</h4>
@@ -428,7 +428,7 @@
                     <a href="#" class="see-all" onclick="viewAllPhotos()">عرض الكل</a>
                 </div>
                 <div class="photos-grid" id="userPhotos">
-                    <!-- الصور الشخصية ستظهر هنا -->
+                    
                 </div>
             </div>
 <div class="leb-books-widget">
@@ -458,10 +458,10 @@
 
         </aside>
 
-        <!-- المحتوى المركزي -->
+        
         <main class="main-content">
                
-            <!-- إنشاء منشور -->
+            
             <section class="create-post">
                 <div class="post-user-info">
                     <img src="https://i.pravatar.cc/48" alt="صورة الملف الشخصي" id="postProfilePic">
@@ -508,7 +508,7 @@
             </section>
 
 
-            <!-- هنا نضيف قسم الأصدقاء -->
+            
  
  <div class="friends-section">
 
@@ -529,7 +529,7 @@
     </button>
   </div>
 
-  <!-- جميع الأصدقاء -->
+  
   <div class="tab-content active" id="all-friends-tab">
     <div class="friends-search">
       <input type="text" id="searchFriends" placeholder="ابحث عن أصدقاء..." 
@@ -540,21 +540,21 @@
       <div class="initial-message">انقر على "تحديث" لتحميل الأصدقاء</div>
     </div>
   </div>
-  <!-- طلبات الصداقة -->
+  
  <div id="requests-friends-tab" class="tab-content">
   <div class="requests-container" id="friendRequests">
-    <!-- سيتم إضافة طلبات الصداقة هنا ديناميكياً -->
+    
   </div>
 </div>
 
-  <!-- الأصدقاء المقترحين -->
+  
   <div class="tab-content" id="suggested-friends-tab">
     <div class="scroll-container" id="suggestedFriendsScroll">
       <div class="initial-message">انقر على "تحديث" لتحميل المقترحين</div>
     </div>
   </div>
 
-  <!-- الأصدقاء المتصلين -->
+  
   <div class="tab-content" id="online-friends-tab">
     <div class="online-list" id="onlineFriendsList">
       <div class="initial-message">انقر على "تحديث" لتحميل الأصدقاء المتصلين</div>
@@ -563,10 +563,10 @@
 
 </div>
        
-<!-- المنشورات -->
+
 <div id="postsFeed" class="main-content-section"></div>
 
-            <!-- صفحات أخرى -->
+            
             <div id="aboutPage" class="page-content">
                 <div class="about-page">
                     <h2>حول المستخدم</h2>
@@ -617,7 +617,7 @@
                 <div class="photos-page">
                     <h2>الصور</h2>
                     <div id="photosGrid" class="photos-masonry">
-                        <!-- سيتم تحميل الصور هنا -->
+                        
                     </div>
                 </div>
             </div>
@@ -626,12 +626,12 @@
                 <div class="videos-page">
                     <h2>الفيديوهات</h2>
                     <div id="videosGrid" class="video-grid">
-                        <!-- سيتم تحميل الفيديوهات هنا -->
+                        
                     </div>
                 </div>
             </div>
 
-<!-- صفحة المنشورات العامة -->
+
  
 <div id="publicPage" class="page-content">
     <div class="public-page">
@@ -642,7 +642,7 @@
             </h2>
             <p style="color: #65676b; font-size: 14px;">منشورات جميع مستخدمي LEB-Book</p>
             
-            <!-- فلتر المنشورات -->
+            
             <div class="post-filters" style="margin: 15px 0; display: flex; gap: 10px;">
                 <button class="filter-btn active" data-filter="all">الكل</button>
                 <button class="filter-btn" data-filter="latest">الأحدث</button>
@@ -651,7 +651,7 @@
             </div>
         </div>
         
-        <!-- صندوق إنشاء منشور في الصفحة العامة -->
+        
         <div class="create-post public-post" style="background: white; border-radius: 16px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
             <div class="post-user-info">
                 <img src="https://i.pravatar.cc/48" alt="صورة الملف الشخصي" id="publicPostProfilePic">
@@ -688,9 +688,9 @@
             <input type="file" id="publicPostImageUpload" accept="image/*" style="display: none;">
         </div>
         
-        <!-- قائمة المنشورات العامة -->
+        
         <div id="publicPostsFeed" class="posts-feed">
-            <!-- سيتم تحميل المنشورات هنا -->
+            
             <div style="text-align: center; padding: 40px; color: #65676b;">
                 <i class="fas fa-spinner fa-spin" style="font-size: 24px; margin-bottom: 15px;"></i>
                 <p>جاري تحميل المنشورات العامة...</p>
@@ -701,7 +701,7 @@
         </main>
 
  
-       <!-- الشريط الجانبي الأيمن -->
+       
 <aside class="right-sidebar">
     <div class="birthdays-section">
         <h4><i class="fas fa-birthday-cake"></i> أعياد الميلاد</h4>
@@ -717,7 +717,7 @@
         <a href="https://leb-tube.github.io/OLFIX/" target="_blank" class="see-all">زيارة المتجر</a>
     </div>
 
-    <!-- سيتم تعبئة هذا القسم تلقائياً بالمنتجات العشوائية -->
+    
     <div class="mini-products-list" id="miniProductsContainer">
         <p style="font-size: 13px; color: #65676b; text-align: center;">جاري جلب أحدث العروض...</p>
     </div>
@@ -728,14 +728,14 @@
         <a href="#" class="leb-people-all" onclick="openFriendsTab('suggestions')">عرض الكل</a>
     </div>
     
-    <!-- حاوية التمرير مع الأسهم -->
+    
     <div class="leb-people-slider-wrapper">
         <button type="button" class="leb-slider-arrow right" onclick="scrollPeopleList(170)" title="السابق">
             <i class="fas fa-chevron-right"></i>
         </button>
 
         <div class="leb-people-list" id="sidebarSuggestionsList">
-            <!-- البطاقات ستُضاف هنا تلقائياً -->
+            
         </div>
 
         <button type="button" class="leb-slider-arrow left" onclick="scrollPeopleList(-170)" title="التالي">
@@ -745,11 +745,11 @@
 </div>
 
 
-    <!-- مدخلات الملفات -->
+    
     <input type="file" id="profileUploadInput" accept="image/*" style="display: none;">
     <input type="file" id="coverUploadInput" accept="image/*" style="display: none;">
 
-    <!-- Firebase -->
+    
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
@@ -758,9 +758,7 @@
 <script src="https://cdn.jsdelivr.net/npm/linkifyjs@4.1.1/dist/linkify.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/linkify-html@4.1.1/dist/linkify-html.min.js"></script>
 <script> 
- 
- 
-    // تكوين Firebase
+
     const firebaseConfig = {
         apiKey: "AIzaSyBpYsm2OBNGSP7KfLBVP1AA-2eb4wItpH0",
         authDomain: "leb-book.firebaseapp.com",
@@ -772,7 +770,6 @@
         measurementId: "G-HVTK327NFC"
     };
 
-    // تهيئة Firebase
     if (!firebase.apps.length) {
         firebase.initializeApp(firebaseConfig);
     }
@@ -781,7 +778,6 @@
     const db = firebase.firestore();
     const storage = firebase.storage();
 
-    // نظام Lazy Loading
     class LazyLoader {
         constructor() {
             this.observer = null;
@@ -808,12 +804,11 @@
                     threshold: 0.01
                 });
 
-                // مراقبة جميع الصور
                 document.querySelectorAll('img.lazyload').forEach(img => {
                     this.observer.observe(img);
                 });
             } else {
-                // Fallback للمتصفحات القديمة
+
                 document.querySelectorAll('img.lazyload').forEach(img => {
                     const src = img.getAttribute('data-src');
                     if (src) {
@@ -831,7 +826,6 @@
         }
     }
 
-    // إدارة التطبيق الرئيسية
     class AppManager {
         constructor() {
             this.lazyLoader = new LazyLoader();
@@ -848,7 +842,6 @@
         }
     }
 
-    // نظام المصادقة
     class AuthSystem {
         constructor() {
             this.currentUser = null;
@@ -884,12 +877,11 @@
         }
 
         setupEventListeners() {
-            // أزرار فتح/إغلاق نافذة المصادقة
+
             document.getElementById('showLoginBtn').addEventListener('click', () => this.openAuthModal('login'));
             document.getElementById('showRegisterBtn').addEventListener('click', () => this.openAuthModal('register'));
             document.getElementById('closeAuthBtn').addEventListener('click', () => this.closeAuthModal());
-            
-            // علامات التبويب
+
             document.querySelectorAll('.auth-tab').forEach(tab => {
                 tab.addEventListener('click', (e) => {
                     const tabName = e.target.dataset.tab;
@@ -897,17 +889,14 @@
                 });
             });
 
-            // أزرار المصادقة
             document.getElementById('loginBtn').addEventListener('click', () => this.login());
             document.getElementById('registerBtn').addEventListener('click', () => this.register());
 
-            // معاينة الصور
             document.getElementById('profilePictureInput').addEventListener('change', (e) => 
                 this.previewImage(e, document.getElementById('profilePreview')));
             document.getElementById('coverPictureInput').addEventListener('change', (e) => 
                 this.previewImage(e, document.getElementById('coverPreview')));
 
-            // القائمة المنسدلة
             document.getElementById('userMenu').addEventListener('click', (e) => {
                 e.stopPropagation();
                 document.getElementById('dropdownMenu').classList.toggle('active');
@@ -917,7 +906,6 @@
                 document.getElementById('dropdownMenu').classList.remove('active');
             });
 
-            // أزرار القائمة
             document.getElementById('logoutBtn').addEventListener('click', (e) => {
                 e.preventDefault();
                 this.logout();
@@ -933,21 +921,17 @@
                 document.getElementById('coverUploadInput').click();
             });
 
-            // رفع الصور
             document.getElementById('profileUploadInput').addEventListener('change', (e) => this.uploadProfilePicture(e));
             document.getElementById('coverUploadInput').addEventListener('change', (e) => this.uploadCoverPicture(e));
-            
-            // زر تغيير الغلاف الرئيسي
+
             document.getElementById('changeCoverBtnMain').addEventListener('click', () => {
                 document.getElementById('coverUploadInput').click();
             });
 
-            // زر رفع الصورة الشخصية
             document.getElementById('profileUploadBtn').addEventListener('click', () => {
                 document.getElementById('profileUploadInput').click();
             });
 
-            // زر إزالة الغلاف
             document.getElementById('removeCoverBtn').addEventListener('click', async () => {
                 if (confirm('هل أنت متأكد من إزالة صورة الغلاف؟')) {
                     try {
@@ -973,12 +957,11 @@
         }
 
         setupSessionTimeout() {
-            // تنظيف المهلة السابقة
+
             if (this.sessionTimeout) {
                 clearTimeout(this.sessionTimeout);
             }
 
-            // جلسة تنتهي بعد 24 ساعة
             const sessionTimeout = 24 * 60 * 60 * 1000;
             this.sessionTimeout = setTimeout(() => {
                 this.logout();
@@ -1062,8 +1045,7 @@
                     this.saveUserData(userData);
                     this.updateUIWithLocalData(userData);
                     updateIntroSection(userData);
-                    
-                    // تحديث جميع المنشورات القديمة بالصورة الشخصية الجديدة
+
                     await this.updateAllPostsProfile(userData.profilePicture);
                     
                     if (window.photoManager) {
@@ -1172,21 +1154,19 @@
             }, 1000);
         }
 updateUIAfterLogout() {
-    // إخفاء محتوى المستخدم المسجل أولاً
+
     const mainHeader = document.getElementById('mainHeader');
     const mainContainer = document.getElementById('mainContainer');
     
     if (mainHeader) mainHeader.style.display = 'none';
     if (mainContainer) mainContainer.style.display = 'none';
-    
-    // إظهار واجهة الزائر بشكل تدريجي
+
     const loggedOutContent = document.getElementById('loggedOutContent');
     if (loggedOutContent) {
-        // إخفاء أولاً لإعادة الرسوم المتحركة
+
         loggedOutContent.style.opacity = '0';
         loggedOutContent.style.display = 'none';
-        
-        // ثم إظهار مع تأثير
+
         setTimeout(() => {
             loggedOutContent.style.display = 'flex';
             setTimeout(() => {
@@ -1195,31 +1175,24 @@ updateUIAfterLogout() {
             }, 10);
         }, 300);
     }
-    
-    
-    // إزالة كلاس الدخول
+
     document.body.classList.remove('user-logged-in');
     document.body.classList.add('user-logged-out');
-    
-    // إعادة تعيين النماذج
+
     this.resetAllForms();
 }
 
-// دالة جديدة لإعادة تعيين النماذج
 resetAllForms() {
     const forms = ['loginForm', 'registerForm', 'postForm'];
     forms.forEach(formId => {
         const form = document.getElementById(formId);
         if (form) {
-             
-            
-            // إخفاء معاينات الصور
+
             const previews = form.querySelectorAll('.image-preview, #imagePreviewContainer');
             previews.forEach(preview => {
                 if (preview) preview.style.display = 'none';
             });
-            
-            // إخفاء معاينة الفيديو
+
             const videoPreview = document.getElementById('videoLinkPreview');
             if (videoPreview) videoPreview.innerHTML = '';
             
@@ -1229,11 +1202,10 @@ resetAllForms() {
     });
 }
 performLogoutUI() {
-    // إخفاء رسالة "يجب تسجيل الدخول" إن وجدت
+
     const authMessages = document.querySelectorAll('.auth-message, .login-required');
     authMessages.forEach(msg => msg.style.display = 'none');
-    
-    // إظهار واجهة الزائر بشكل طبيعي
+
     document.getElementById('loggedOutContent').style.display = 'flex';
     document.getElementById('mainHeader').style.display = 'none';
     document.getElementById('mainContainer').style.display = 'none';
@@ -1241,7 +1213,7 @@ performLogoutUI() {
 }
 
 clearAllIntervals() {
-  // إلغاء جميع setInterval
+
   this.intervals?.forEach(id => clearInterval(id));
   this.intervals = [];
 }
@@ -1310,7 +1282,6 @@ clearAllIntervals() {
                 registerBtn.disabled = true;
                 registerBtn.textContent = 'جاري إنشاء الحساب...';
 
-                // رفع الصور
                 let profileUrl = 'https://i.pravatar.cc/300';
                 let coverUrl = '';
 
@@ -1322,7 +1293,6 @@ clearAllIntervals() {
                     coverUrl = await this.uploadToImgBB(coverPicture);
                 }
 
-                // إنشاء الحساب
                 const userCredential = await auth.createUserWithEmailAndPassword(email, password);
                 this.currentUser = userCredential.user;
 
@@ -1415,8 +1385,7 @@ clearAllIntervals() {
                 }
 
                 this.updateProfileImages(imageUrl);
-                
-                // تحديث جميع المنشورات القديمة
+
                 await this.updateAllPostsProfile(imageUrl);
                 
                 this.showMessage('تم تحديث الصورة الشخصية بنجاح!', 'success');
@@ -1470,7 +1439,7 @@ clearAllIntervals() {
         }
   async logout() {
     try {
-        // 1. إيقاف جميع الفيديوهات فوراً قبل أي شيء
+
         this.stopAllMedia();
 
         await auth.signOut();
@@ -1496,7 +1465,7 @@ clearAllIntervals() {
 }
 
 stopAllMedia() {
-    // إيقاف جميع فيديوهات HTML5
+
     document.querySelectorAll('video').forEach(video => {
         video.pause();
         video.currentTime = 0;
@@ -1504,12 +1473,10 @@ stopAllMedia() {
         video.load();
     });
 
-    // إيقاف جميع فيديوهات يوتيوب (iframes)
     document.querySelectorAll('iframe').forEach(iframe => {
         iframe.src = 'about:blank';
     });
 
-    // مسح محتوى المنشورات والفيديوهات من الصفحة
     ['postsFeed', 'publicPostsFeed', 'videosGrid', 'friendPostsContainer'].forEach(id => {
         const container = document.getElementById(id);
         if (container) container.innerHTML = '';
@@ -1604,8 +1571,7 @@ stopAllMedia() {
             localStorage.removeItem('lebBook_loggedIn');
         }
     }
-      
-    // نظام البوستات
+
     class PostManager {
     constructor() {
         this.postsFeed = document.getElementById('postsFeed');
@@ -1625,24 +1591,19 @@ stopAllMedia() {
         this.setupScrollArrows();
     }
 
-    // دالة واحدة معتمدة لمعالجة المحتوى
  processPostContent(text) {
     if (!text || typeof text !== 'string') return '';
-    
-    // تهريب HTML
+
     const escapeHtml = (unsafe) => {
         const div = document.createElement('div');
         div.textContent = unsafe;
         return div.innerHTML;
     };
-    
-    // تحويل النص
+
     let processed = escapeHtml(text);
-    
-    // استبدال الأسطر
+
     processed = processed.replace(/\n/g, '<br>');
-    
-    // نمط مبسط للروابط
+
     const urlPattern = /(\b(?:https?:\/\/|www\.)[^\s<]+)/gi;
     
     processed = processed.replace(urlPattern, function(url) {
@@ -1652,8 +1613,7 @@ stopAllMedia() {
         if (cleanUrl.startsWith('www.')) {
             href = 'https://' + cleanUrl;
         }
-        
-        // إزالة أي علامات ترقيم ملتصقة في النهاية
+
         const lastChar = href.slice(-1);
         if (/[.,:;!?)]/.test(lastChar)) {
             href = href.slice(0, -1);
@@ -1725,7 +1685,6 @@ stopAllMedia() {
         const file = event.target.files[0];
         if (!file) return;
 
-        // التحقق من حجم ونوع الملف
         const maxSize = 5 * 1024 * 1024; // 5MB
         const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
         
@@ -1764,7 +1723,6 @@ stopAllMedia() {
             return;
         }
 
-        // التحقق من صحة الرابط
         try {
             new URL(trimmedUrl.startsWith('http') ? trimmedUrl : `https://${trimmedUrl}`);
         } catch (e) {
@@ -1777,7 +1735,6 @@ stopAllMedia() {
             return;
         }
 
-        // استخراج ID من روابط YouTube
         const youtubeId = this.extractYouTubeId(trimmedUrl);
         if (youtubeId) {
             previewContainer.innerHTML = `
@@ -1796,7 +1753,6 @@ stopAllMedia() {
             return;
         }
 
-        // روابط فيديو عامة
         if (trimmedUrl.match(/\.(mp4|webm|ogg)$/i)) {
             previewContainer.innerHTML = `
                 <div style="margin: 10px 0;">
@@ -1811,7 +1767,6 @@ stopAllMedia() {
             return;
         }
 
-        // رابط غير معروف
         previewContainer.innerHTML = `
             <div style="padding: 10px; background: #f0f2f5; border-radius: 8px;">
                 <p style="color: #65676b; font-size: 14px; margin-bottom: 5px;">
@@ -1869,31 +1824,27 @@ stopAllMedia() {
             return;
         }
 
-        // عرض مؤشر التحميل
         this.showLoading(true);
 
         try {
             let imageUrl = null;
             let videoData = null;
 
-            // 1. رفع الصورة إذا كانت موجودة
             if (this.currentPostImage) {
                 try {
                     imageUrl = await this.uploadToImgBB(this.currentPostImage);
-                    
-                    // حفظ الصورة في مصفوفة photos الخاصة بالمستخدم
+
                     const user = window.authSystem.currentUser;
                     if (user) {
                         await db.collection('users').doc(user.uid).update({
                             photos: firebase.firestore.FieldValue.arrayUnion(imageUrl)
                         });
-                        
-                        // تحديث userData المحلي
+
                         const userData = window.authSystem.getUserData();
                         if (userData) {
                             if (!userData.photos) userData.photos = [];
                             userData.photos.unshift(imageUrl);
-                            // الاحتفاظ فقط بأحدث 50 صورة
+
                             if (userData.photos.length > 50) {
                                 userData.photos = userData.photos.slice(0, 50);
                             }
@@ -1908,20 +1859,16 @@ stopAllMedia() {
                 }
             }
 
-            // 2. معالجة رابط الفيديو
             if (this.videoLink) {
                 videoData = this.videoLink;
             }
 
-            // 3. الحصول على بيانات المستخدم
             const user = window.authSystem.currentUser;
             const userData = window.authSystem.getUserData();
 
-            // 4. تحليل المحتوى لاكتشاف الروابط
             const links = this.extractLinksFromContent(content);
             const hasLinks = links.length > 0;
 
-            // 5. إنشاء بيانات المنشور
             const postData = {
                 userId: user.uid,
                 userName: userData?.name || user.displayName || 'مستخدم',
@@ -1940,23 +1887,17 @@ stopAllMedia() {
                 contentType: this.getContentType(content, imageUrl, videoData)
             };
 
-            // 6. حفظ المنشور في Firestore
             const postRef = await db.collection('posts').add(postData);
             const postId = postRef.id;
 
-            // 7. إظهار رسالة النجاح
             this.showMessage('تم نشر المنشور بنجاح!', 'success');
-            
-            // 8. إعادة تعيين الحقول
+
             this.resetPostForm();
-            
-            // 9. إعادة تحميل المنشورات
+
             await this.loadPosts();
-            
-            // 10. تحديث جميع المكونات ذات الصلة
+
             this.updateRelatedComponents(imageUrl, videoData, privacy);
-            
-            // 11. إغلاق مودال النشر
+
             this.closePostModal();
 
         } catch (error) {
@@ -1967,7 +1908,6 @@ stopAllMedia() {
         }
     }
 
-    // دالة مساعدة لاستخراج الروابط من المحتوى
     extractLinksFromContent(content) {
         if (!content) return [];
         
@@ -1980,7 +1920,6 @@ stopAllMedia() {
         return [...httpMatches, ...wwwMatches];
     }
 
-    // دالة مساعدة لتحديد نوع المحتوى
     getContentType(content, imageUrl, videoData) {
         if (imageUrl) return 'image';
         if (videoData) return 'video';
@@ -2038,8 +1977,7 @@ stopAllMedia() {
             snapshot.forEach(doc => {
                 posts.push({ id: doc.id, ...doc.data() });
             });
-            
-            // تحميل المنشورات مع تجنب حجب العرض
+
             this.loadPostsBatch(posts, postsFeed);
             
         } catch (error) {
@@ -2048,7 +1986,6 @@ stopAllMedia() {
         }
     }
 
-    // تحميل المنشورات على دفعات لتحسين الأداء
     loadPostsBatch(posts, container, batchSize = 5) {
         let index = 0;
         
@@ -2092,8 +2029,7 @@ stopAllMedia() {
     } else if (post.videoData) {
         mediaContent = this.createVideoEmbed(post.videoData);
     }
-    
-    // معالجة المحتوى لجعل الروابط قابلة للنقر
+
     const processedContent = this.processPostContent(post.content || '');
     
     div.innerHTML = `
@@ -2298,7 +2234,6 @@ stopAllMedia() {
         }, 3000);
     }
 
-    // دالة مساعدة لعرض حالة التحميل
     showLoading(show) {
         const submitBtn = document.querySelector('#createPostModal button[type="submit"]');
         if (submitBtn) {
@@ -2312,16 +2247,14 @@ stopAllMedia() {
         }
     }
 
-    // دالة مساعدة لإعادة تعيين النموذج
     resetPostForm() {
         this.postContent.value = '';
         this.removePostImage();
         this.removeVideoLink();
     }
 
-    // دالة مساعدة لتحديث المكونات ذات الصلة
     updateRelatedComponents(imageUrl, videoData, privacy) {
-        // تحديث الصور
+
         if (imageUrl && window.photoManager) {
             setTimeout(() => {
                 window.photoManager.loadAllPhotos?.();
@@ -2329,13 +2262,11 @@ stopAllMedia() {
                 window.photoManager.loadRecentPhotos?.();
             }, 500);
         }
-        
-        // تحديث الفيديوهات
+
         if (videoData && window.pageManager?.currentPage === 'videos') {
             window.pageManager.loadVideosPage?.();
         }
-        
-        // تحديث المنشورات العامة
+
         if (privacy === 'public' && window.publicPostsManager) {
             setTimeout(() => {
                 window.publicPostsManager.loadPublicPosts?.(true);
@@ -2343,7 +2274,6 @@ stopAllMedia() {
         }
     }
 
-    // دالة مساعدة لإغلاق مودال النشر
     closePostModal() {
         const postModal = document.getElementById('createPostModal');
         if (postModal && postModal.style.display === 'block') {
@@ -2351,13 +2281,11 @@ stopAllMedia() {
         }
     }
 
-    // دالة مساعدة لإغلاق مودال التأكيد
     closeConfirmModal() {
         const modal = document.getElementById('confirmModal');
         if (modal) modal.style.display = 'none';
     }
 
-    // دالة مساعدة لعرض حالة فارغة
     createEmptyStateHTML(title, message) {
         return `
             <div class="empty-state">
@@ -2370,7 +2298,6 @@ stopAllMedia() {
         `;
     }
 
-    // دالة مساعدة لعرض حالة التحميل
     createLoadingHTML(message) {
         return `
             <div class="loading-state">
@@ -2380,7 +2307,6 @@ stopAllMedia() {
         `;
     }
 
-    // دالة مساعدة لعرض رسالة الخطأ
     showErrorMessage(message) {
         const postsFeed = document.getElementById('postsFeed');
         if (postsFeed) {
@@ -2397,7 +2323,6 @@ stopAllMedia() {
     }
 }
 
-// نظام إدارة الصور المحسن
  class PhotoManager {
             constructor() {
                 this.init();
@@ -2408,10 +2333,9 @@ stopAllMedia() {
             }
 
             setupEventListeners() {
-                // إضافة event listeners إذا لزم الأمر
+
             }
 
-  // ========== دالة جديدة لتحميل الصور الحديثة من المنشورات ==========
     async loadRecentPhotosFromPosts() {
         try {
             const currentUser = window.authSystem?.currentUser;
@@ -2420,7 +2344,6 @@ stopAllMedia() {
             const photosContainer = document.getElementById('recentPhotos');
             if (!photosContainer) return;
 
-            // جلب المنشورات التي تحتوي على صور
             const postsSnapshot = await db.collection('posts')
                 .where('userId', '==', currentUser.uid)
                 .where('imageUrl', '!=', null)
@@ -2441,30 +2364,26 @@ stopAllMedia() {
                 }
             });
 
-            // إذا لم توجد صور من المنشورات، استخدم صور المستخدم
             if (recentPhotos.length === 0) {
                 this.loadRecentPhotos();
                 return;
             }
 
-            // ترتيب حسب التاريخ
             recentPhotos.sort((a, b) => {
                 const dateA = a.timestamp?.toDate ? a.timestamp.toDate() : new Date();
                 const dateB = b.timestamp?.toDate ? b.timestamp.toDate() : new Date();
                 return dateB - dateA;
             });
 
-            // عرض أول 6 صور
             this.displayRecentPhotos(recentPhotos.slice(0, 6));
 
         } catch (error) {
             console.error('Error loading recent photos from posts:', error);
-            // العودة للطريقة القديمة في حالة الخطأ
+
             this.loadRecentPhotos();
         }
     }
 
-    // ========== دالة عرض الصور الحديثة ==========
    displayRecentPhotos(photos) {
     const container = document.getElementById('recentPhotos');
     if (!container) return;
@@ -2491,7 +2410,6 @@ stopAllMedia() {
         img.style.borderRadius = '6px';
         img.onclick = () => window.open(photo.url, '_blank');
 
-        // زر الحذف إذا كانت الصورة من المنشور
         if (photo.postId) {
             const deleteBtn = document.createElement('div');
             deleteBtn.className = 'delete-photo-btn';
@@ -2520,7 +2438,6 @@ stopAllMedia() {
             imgContainer.appendChild(img);
             imgContainer.appendChild(deleteBtn);
 
-            // إظهار زر الحذف عند التحويم
             imgContainer.addEventListener('mouseenter', () => {
                 deleteBtn.style.opacity = '1';
             });
@@ -2536,8 +2453,6 @@ stopAllMedia() {
     });
 }
 
-
-    // ========== دالة حذف الصورة من المنشور ==========
     async deletePhotoFromPost(postId, photoIndex) {
         if (!confirm('هل تريد حذف هذه الصورة؟\nملاحظة: هذا سيحذف الصورة فقط وليس المنشور كاملاً.')) {
             return;
@@ -2567,7 +2482,6 @@ stopAllMedia() {
         photosContainer.innerHTML = '';
         let allUserPhotos = [];
 
-        // 1. جلب الصور من الألبومات أو مصفوفة photos
         if (userData?.albums) {
             userData.albums.forEach(album => {
                 if (Array.isArray(album.photos) && album.photos.length > 0) {
@@ -2594,7 +2508,6 @@ stopAllMedia() {
             });
         }
 
-        // 2. إضافة الصورة الشخصية والغلاف
         if (userData?.profilePicture) {
             allUserPhotos.push({
                 url: userData.profilePicture,
@@ -2620,7 +2533,7 @@ stopAllMedia() {
 
         const photosToShow = allUserPhotos.slice(0, 6);
         photosToShow.forEach((photo) => {
-            // إنشاء الحاوية الأب التي تجمع الصورة وزر الحذف معاً
+
             const container = document.createElement('div');
             container.style.cssText = 'position: relative; display: inline-block; overflow: hidden;';
 
@@ -2641,7 +2554,6 @@ stopAllMedia() {
 
             container.appendChild(img);
 
-            // إضافة زر الحذف للصور الشخصية والغلاف (أو أي صورة حسب رغبتك)
             if (photo.type === 'profile' || photo.type === 'cover') {
                 const deleteBtn = document.createElement('div');
                 deleteBtn.className = 'delete-photo-btn';
@@ -2661,7 +2573,6 @@ stopAllMedia() {
                     this.deletePhotoFromSidebar(photo.url, photo.type, photo.index);
                 };
 
-                // ربط الماوس بالحاوية (container) وليس بالصورة (img) لمنع الاهتزاز
                 container.addEventListener('mouseenter', () => {
                     deleteBtn.style.opacity = '1';
                 });
@@ -2684,7 +2595,6 @@ stopAllMedia() {
     }
 }
 
-// دالة جديدة لعرض خيارات الصورة
 showPhotoOptions(photoUrl, photoType, index) {
     const options = document.createElement('div');
     options.className = 'photo-options-modal';
@@ -2707,8 +2617,7 @@ showPhotoOptions(photoUrl, photoType, index) {
     `;
     
     document.body.appendChild(options);
-    
-    // إغلاق النافذة عند النقر خارجها
+
     options.onclick = (e) => {
         if (e.target === options) {
             options.remove();
@@ -2716,8 +2625,7 @@ showPhotoOptions(photoUrl, photoType, index) {
     };
 }
 
-//poooop//
-// ====== دوال مساعدة لتحديث الواجهة ======
+
 
 resetProfilePictureUI() {
     const defaultImage = 'https://i.pravatar.cc/300';
@@ -2734,7 +2642,6 @@ resetCoverPictureUI() {
     if (btn) btn.style.display = 'none';
 }
 
-// ====== الدالة الموحّدة لحذف أي صورة ======
 async deletePhoto(photoIndex, photoType = 'photo', photoUrl = null) {
     const label = photoType === 'profile' ? 'الصورة الشخصية'
                 : photoType === 'cover'   ? 'صورة الغلاف'
@@ -2766,7 +2673,6 @@ async deletePhoto(photoIndex, photoType = 'photo', photoUrl = null) {
         } else {
             const updatedPhotos = [...(userData.photos || [])];
 
-            // استخدام الفهرس، أو البحث بالرابط إذا كان الفهرس غير متوفر
             let targetIndex = photoIndex;
             if ((!Number.isInteger(targetIndex) || targetIndex < 0) && photoUrl) {
                 targetIndex = updatedPhotos.indexOf(photoUrl);
@@ -2784,7 +2690,6 @@ async deletePhoto(photoIndex, photoType = 'photo', photoUrl = null) {
             this.showMessage('تم حذف الصورة بنجاح', 'success');
         }
 
-        // تحديث الأقسام الثلاثة معاً (صفحة الصور + السايد بار الأيسر + السايد بار الأيمن)
         if (typeof this.loadAllPhotos === 'function') this.loadAllPhotos();
         if (typeof this.loadRecentPhotos === 'function') this.loadRecentPhotos();
         if (typeof this.loadUserPhotos === 'function') this.loadUserPhotos();
@@ -2795,12 +2700,10 @@ async deletePhoto(photoIndex, photoType = 'photo', photoUrl = null) {
     }
 }
 
-// ====== غلاف متوافق للخلف (Sidebar الأيمن) ======
 async deletePhotoFromSidebar(photoUrl, photoType = 'photo', index = null) {
     return this.deletePhoto(index, photoType || 'photo', photoUrl);
 }
 
-// ====== تحميل الصور الحديثة (الشريط الجانبي) ======
 
 async loadRecentPhotos() {
     try {
@@ -2851,7 +2754,6 @@ async loadRecentPhotos() {
                 transition: 'opacity 0.3s'
             });
 
-            // نمرّر الفهرس والرابط معاً لمزيد من الأمان
             deleteBtn.onclick = (e) => {
                 e.stopPropagation();
                 this.deletePhoto(index, 'photo', photoUrl);
@@ -2872,7 +2774,6 @@ async loadRecentPhotos() {
     }
 }
 
-// ====== تحميل كل الصور (صفحة الصور) ======
 
 async loadAllPhotos() {
     try {
@@ -2969,7 +2870,6 @@ async loadAllPhotos() {
                 transition: 'opacity 0.3s'
             });
 
-            // نمرّر أيضاً الرابط كاحتياط ثانٍ
             deleteBtn.onclick = (e) => {
                 e.stopPropagation();
                 this.deletePhoto(photo.index, photo.type, photo.url);
@@ -2991,7 +2891,6 @@ async loadAllPhotos() {
     }
 }
 
-// ====== رسائل الحالة ======
 
 showMessage(message, type = 'info') {
     const statusElement = document.createElement('div');
@@ -3002,8 +2901,8 @@ showMessage(message, type = 'info') {
 }
 
 } // ← قوس إغلاق الكلاس
-//===============================================================================
-    // نظام إدارة الصفحات
+
+
     class PageManager {
         constructor() {
             this.currentPage = 'posts';
@@ -3091,8 +2990,7 @@ showMessage(message, type = 'info') {
                 publicPage.style.display = 'block';
                 publicPage.classList.add('active');
                 this.publicPostsManager.loadPublicPosts(true);
-                
-                // تحديث بيانات المستخدم في صندوق الإنشاء
+
                 const userData = window.authSystem.getUserData();
                 if (userData) {
                     document.getElementById('publicPostUserName').textContent = userData.name || 'مستخدم';
@@ -3168,7 +3066,6 @@ async loadVideosPage() {
             ? window.authSystem.currentUser.uid
             : null;
 
-        // ===== 1) جلب فيديوهات المستخدم من Firestore =====
         if (currentUserId) {
             try {
                 const postsSnapshot = await db.collection('posts')
@@ -3242,7 +3139,6 @@ async loadVideosPage() {
             }
         }
 
-        // ===== 2) الفيديوهات الافتراضية =====
 const defaultVideos = [
     {
         title: 'ما للقوافي في حضرت امام علي خشعت',
@@ -3266,7 +3162,6 @@ const defaultVideos = [
         const videosData = userVideos.length > 0 ? userVideos : defaultVideos;
         container.innerHTML = '';
 
-        // ===== 3) بناء كارتات الفيديو =====
         videosData.forEach(video => {
             const videoCard = document.createElement('div');
             videoCard.className = 'video-card';
@@ -3274,7 +3169,7 @@ const defaultVideos = [
             let videoContent = '';
 if (video.type === 'youtube' || video.youtubeId) {
     const ytId = video.youtubeId || video.id;
-    // ✅ إصلاح رابط الـ embed
+
     videoContent = `
     <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 12px;">
         <iframe src="https://www.youtube-nocookie.com/embed/${ytId}"
@@ -3341,7 +3236,6 @@ if (video.type === 'youtube' || video.youtubeId) {
             const likeBtn = videoCard.querySelector('.video-like-btn');
             const shareBtn = videoCard.querySelector('.video-share-btn');
 
-            // ===== الإعجاب =====
             likeBtn.addEventListener('click', async () => {
                 if (!video.postId) {
                     alert('لا يمكن الإعجاب بالفيديو الافتراضي');
@@ -3375,7 +3269,6 @@ if (video.type === 'youtube' || video.youtubeId) {
                 countSpan.textContent = currentCount > 0 ? '(' + currentCount + ')' : '';
             });
 
-            // ===== المشاركة =====
             shareBtn.addEventListener('click', async () => {
                 if (!video.postId) {
                     if (video.url) {
@@ -3402,12 +3295,10 @@ if (video.type === 'youtube' || video.youtubeId) {
 
             container.appendChild(videoCard);
 
-            // ===== جلب عنوان اليوتيوب تلقائياً =====
             if (!video.hasCustomTitle && (video.type === 'youtube' || video.youtubeId)) {
                 const ytId = video.youtubeId || video.id;
                 const titleEl = videoCard.querySelector('h4');
 
-                // ✅ إصلاح رابط noembed
                 fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${ytId}`)
                     .then(res => res.json())
                     .then(data => {
@@ -3448,8 +3339,6 @@ if (video.type === 'youtube' || video.youtubeId) {
             }
         }
 
-        
- // في PageManager، تحديث دالة saveEditedPost:
 async saveEditedPost() {
     if (!this.editingPostId) return;
 
@@ -3472,7 +3361,7 @@ async saveEditedPost() {
     document.getElementById(`postContent-${this.editingPostId}`);   // fallback للصفحة الشخصية
 
 if (postContentElement) {
-    // استخدام renderPostContent إن وُجد، وإلا processLinks، وإلا textContent
+
     if (typeof window.renderPostContent === 'function') {
         window.renderPostContent(postContentElement, newContent);
     } else if (typeof window.processLinks === 'function') {
@@ -3481,7 +3370,6 @@ if (postContentElement) {
         postContentElement.textContent = newContent;
     }
 
-    // إضافة شارة "تم التعديل" (اختياري)
     if (!postContentElement.parentElement.querySelector('.edited-badge')) {
         const badge = document.createElement('span');
         badge.className = 'edited-badge';
@@ -3546,7 +3434,6 @@ if (postContentElement) {
         }
     };
 
-    // دالة تحديث قسم التعريف
     function updateIntroSection(userData) {
         const introSection = document.querySelector('.intro-section');
         if (!introSection) return;
@@ -3599,7 +3486,6 @@ if (postContentElement) {
         }
     }
 
-    // الدوال العالمية
     window.createPost = function() {
         if (window.postManager) {
             window.postManager.createPost();
@@ -3609,21 +3495,18 @@ window.togglePostMenu = function(postId, event) {
     event?.stopPropagation(); // منع انتشار الحدث
     
     const menu = document.getElementById(`postMenu-${postId}`);
-    
-    // التحقق مما إذا العنصر موجود قبل الوصول إلى خاصية style
+
     if (!menu) {
         console.error(`Menu element not found for post ${postId}`);
         return;
     }
-    
-    // إغلاق جميع القوائم الأخرى أولاً
+
     document.querySelectorAll('.post-menu').forEach(otherMenu => {
         if (otherMenu !== menu && otherMenu.style.display === 'block') {
             otherMenu.style.display = 'none';
         }
     });
-    
-    // تبديل حالة القائمة الحالية
+
     if (menu.style.display === 'block') {
         menu.style.display = 'none';
     } else {
@@ -3666,7 +3549,7 @@ window.likePost = async function(postId) {
         }
         
         if (window.postManager) window.postManager.loadPosts();
-        // تحديث صفحة الفيديوهات إذا كانت مفتوحة حالياً (استبدل الكائن باسمه في مشروعك)
+
         if (document.getElementById('videosGrid') && window.videoManager) {
             window.videoManager.loadVideosPage();
         }
@@ -3688,7 +3571,7 @@ window.sharePost = async function(postId) {
         
         if (window.postManager) window.postManager.showMessage('تمت المشاركة بنجاح!', 'success');
         if (window.postManager) window.postManager.loadPosts();
-        // تحديث صفحة الفيديوهات إذا كانت مفتوحة حالياً (استبدل الكائن باسمه في مشروعك)
+
         if (document.getElementById('videosGrid') && window.videoManager) {
             window.videoManager.loadVideosPage();
         }
@@ -3729,7 +3612,7 @@ window.sharePost = async function(postId) {
             if (window.postManager) window.postManager.showMessage('حدث خطأ أثناء إضافة التعليق', 'error');
         }
     };
-// إغلاق القوائم عند النقر في أي مكان
+
 document.addEventListener('click', function(e) {
     if (!e.target.closest('.post-menu') && !e.target.closest('.post-menu-btn')) {
         document.querySelectorAll('.post-menu').forEach(menu => {
@@ -3739,7 +3622,7 @@ document.addEventListener('click', function(e) {
         });
     }
 });
- // دالة الإعجاب بالمنشور
+
 window.toggleLike = async function(postId) {
     try {
         const currentUser = auth.currentUser;
@@ -3761,16 +3644,15 @@ window.toggleLike = async function(postId) {
         const userId = currentUser.uid;
         
         if (likes[userId]) {
-            // إزالة الإعجاب
+
             delete likes[userId];
         } else {
-            // إضافة إعجاب
+
             likes[userId] = true;
         }
         
         await postRef.update({ likes });
-        
-        // تحديث الواجهة
+
         const likeBtn = document.getElementById(`like-btn-${postId}`);
         const likeCount = document.getElementById(`like-count-${postId}`);
         
@@ -3810,8 +3692,7 @@ window.addComment = async function(postId) {
             alert('يرجى كتابة تعليق');
             return;
         }
-        
-        // جلب بيانات المستخدم الحالي
+
         const userSnap = await db.collection('users').doc(currentUser.uid).get();
         const userData = userSnap.exists ? userSnap.data() : {};
         
@@ -3823,17 +3704,14 @@ window.addComment = async function(postId) {
             text: commentText,
             timestamp: firebase.firestore.FieldValue.serverTimestamp()
         };
-        
-        // إضافة التعليق إلى المنشور
+
         const postRef = db.collection('posts').doc(postId);
         await postRef.update({
             comments: firebase.firestore.FieldValue.arrayUnion(comment)
         });
-        
-        // مسح حقل التعليق
+
         commentInput.value = '';
-        
-        // عرض التعليق مباشرة
+
         const commentsContainer = document.getElementById(`comments-${postId}`);
         if (commentsContainer) {
             const commentElement = document.createElement('div');
@@ -3852,16 +3730,14 @@ window.addComment = async function(postId) {
                 </div>
             `;
             commentsContainer.appendChild(commentElement);
-            
-            // تحديث عداد التعليقات
+
             const commentCount = document.getElementById(`comment-count-${postId}`);
             if (commentCount) {
                 const currentCount = parseInt(commentCount.textContent) || 0;
                 commentCount.textContent = `${currentCount + 1} تعليق${currentCount + 1 !== 1 ? 'ات' : ''}`;
             }
         }
-        
-        // إعادة تحميل المنشورات إذا لزم
+
         if (window.postManager && window.postManager.refreshPosts) {
             setTimeout(() => window.postManager.refreshPosts(), 500);
         }
@@ -3871,24 +3747,21 @@ window.addComment = async function(postId) {
         alert('حدث خطأ في إضافة التعليق');
     }
 };
-// دالة تركيز على حقل التعليق
+
 window.focusComment = function(postId) {
     const commentInput = document.getElementById(`comment-input-${postId}`);
     if (commentInput) {
         commentInput.focus();
-        
-        // تحميل التعليقات إذا لزم
+
         loadComments(postId);
     }
 };
 
-// دالة تحميل التعليقات
 window.loadComments = async function(postId) {
     try {
         const commentsContainer = document.getElementById(`comments-${postId}`);
         if (!commentsContainer) return;
-        
-        // إذا كانت التعليقات محملة بالفعل، لا تعيد تحميلها
+
         if (commentsContainer.children.length > 0 && 
             commentsContainer.getAttribute('data-loaded') === 'true') {
             return;
@@ -3899,8 +3772,7 @@ window.loadComments = async function(postId) {
         
         const postData = postSnap.data();
         const comments = postData.comments || [];
-        
-        // عرض التعليقات
+
         if (comments.length > 0) {
             let commentsHTML = '';
             comments.forEach(comment => {
@@ -3934,7 +3806,6 @@ window.loadComments = async function(postId) {
     }
 };
 
-// دالة تنسيق التاريخ (نسخة مبسطة)
 function formatDate(date) {
     const now = new Date();
     const diff = now - date;
@@ -3974,7 +3845,6 @@ window.renderPostContent = function (element, text) {
     element.style.whiteSpace = 'pre-wrap';          // يحافظ على الأسطر
     element.style.wordBreak = 'break-word';
 
-    // تقسيم النص إلى: نص عادي + روابط
     const parts = str.split(/(https?:\/\/[^\s]+)/g);
     const frag = document.createDocumentFragment();
 
@@ -4036,14 +3906,10 @@ window.renderPostContent = function (element, text) {
         }
     };
 
- 
-
-// تعريف postManager بشكل صحيح
 window.postManager = window.postManager || {
     updateScrollButtons: function() {
         console.log('تحديث أزرار التمرير...');
-        
-        // البحث عن جميع حاويات التمرير
+
         const containers = document.querySelectorAll('.horizontal-scroll');
         
         containers.forEach(container => {
@@ -4051,8 +3917,7 @@ window.postManager = window.postManager || {
             const rightBtn = container.parentElement?.querySelector('.scroll-btn.right');
             
             if (!leftBtn || !rightBtn) return;
-            
-            // تحديد حالة الأزرار
+
             const scrollLeft = container.scrollLeft;
             const maxScroll = container.scrollWidth - container.clientWidth;
             
@@ -4062,8 +3927,7 @@ window.postManager = window.postManager || {
         
         console.log('تم تحديث أزرار التمرير');
     },
-    
-    // دالة التمرير
+
     scrollPosts: function(direction, element) {
         const container = element.closest('.horizontal-scroll-container')?.querySelector('.horizontal-scroll');
         if (!container) return;
@@ -4073,35 +3937,29 @@ window.postManager = window.postManager || {
             left: direction === 'left' ? -scrollAmount : scrollAmount,
             behavior: 'smooth'
         });
-        
-        // تحديث الأزرار بعد التمرير
+
         setTimeout(() => this.updateScrollButtons(), 300);
     },
-    
-    // تهيئة جميع حاويات التمرير
+
     initScrollContainers: function() {
         console.log('تهيئة حاويات التمرير...');
-        
-        // إضافة مستمعي الأحداث
+
         document.querySelectorAll('.horizontal-scroll').forEach(container => {
             container.addEventListener('scroll', () => {
                 this.updateScrollButtons();
             });
         });
-        
-        // تحديث الأزرار عند تحميل الصفحة
+
         setTimeout(() => {
             this.updateScrollButtons();
         }, 1000);
     }
 };
 
-// دالة عامة لتمرير المحتوى (يمكن استدعاؤها من HTML)
 window.scrollContent = function(direction, element) {
     window.postManager.scrollPosts(direction, element);
 };
 
-// تهيئة عند تحميل Firebase
 firebase.auth().onAuthStateChanged(function(user) {
     if (user) {
         console.log('المستخدم مسجل دخول، تهيئة postManager...');
@@ -4114,19 +3972,16 @@ firebase.auth().onAuthStateChanged(function(user) {
 });
 function reinitializeApp() {
     console.log('إعادة تهيئة التطبيق...');
-    
-    // إزالة جميع مستمعي الأحداث القديمة
+
     document.querySelectorAll('.horizontal-scroll').forEach(container => {
         const newContainer = container.cloneNode(true);
         container.parentNode.replaceChild(newContainer, container);
     });
-    
-    // إعادة تهيئة postManager
+
     if (window.postManager && window.postManager.initScrollContainers) {
         window.postManager.initScrollContainers();
     }
-    
-    // تحديث أزرار التمرير
+
     setTimeout(() => {
         if (window.postManager && window.postManager.updateScrollButtons) {
             window.postManager.updateScrollButtons();
@@ -4136,11 +3991,10 @@ function reinitializeApp() {
     console.log('تمت إعادة التهيئة');
 }
 
-// استدعاء الدالة عند الحاجة
 reinitializeApp();
-// إضافة مستمع أحداث مركزي للصفحة
+
 document.addEventListener('click', function(e) {
-    // التعامل مع أزرار إرسال الطلبات
+
     if (e.target.closest('[data-action="send-request"]')) {
         const button = e.target.closest('[data-action="send-request"]');
         const friendId = button.getAttribute('data-friend-id');
@@ -4150,8 +4004,7 @@ document.addEventListener('click', function(e) {
         }
         e.preventDefault();
     }
-    
-    // التعامل مع أزرار التمرير
+
     if (e.target.closest('[data-scroll="left"]')) {
         const button = e.target.closest('[data-scroll="left"]');
         if (window.postManager && window.postManager.scrollPosts) {
@@ -4174,7 +4027,7 @@ function scrollToTop() {
         const currentScroll = window.pageYOffset || document.documentElement.scrollTop;
         
         if (currentScroll === 0) {
-            // إذا الصفحة بالفعل في الأعلى
+
             resolve();
             return;
         }
@@ -4191,8 +4044,7 @@ function scrollToTop() {
                 resolve();
             }
         }, 15);
-        
-        // timeout احتياطي
+
         setTimeout(() => {
             clearInterval(scrollInterval);
             window.scrollTo(0, 0);
@@ -4249,7 +4101,7 @@ function scrollToTop() {
                            style="width: 100%; padding: 10px; border: 2px solid #e4e6eb; border-radius: 8px; font-size: 14px;">
                 </div>
 
-                <!-- الحقل الجديد: تاريخ الميلاد -->
+                
                 <div class="form-group" style="margin-bottom: 15px;">
                     <label style="display: block; margin-bottom: 6px; font-weight: 600; color: #1c1e21; font-size: 14px;">
                         <svg class="static-icon" viewBox="0 0 24 24">
@@ -4321,8 +4173,7 @@ function scrollToTop() {
     const job = document.getElementById('editUserJob').value.trim();
     const education = document.getElementById('editUserEducation').value.trim();
     const birthday = document.getElementById('editUserBirthday').value;
-    
-    // قراءة الموقع (يدعم القائمة + الكتابة اليدوية في حال اختيار "أخرى")
+
     let location = document.getElementById('editUserLocation').value;
     if (location === 'أخرى') {
         const customLoc = document.getElementById('editCustomLocation')?.value.trim();
@@ -4346,18 +4197,16 @@ function scrollToTop() {
     };
 
     try {
-        // الحفظ الفعلي في Firebase Firestore
-        // (تأكد من أن اسم الكائن لديك هو db أو firebase.firestore())
+
+
         const firestoreDb = window.db || firebase.firestore();
         await firestoreDb.collection('users').doc(uid).set(updatedData, { merge: true });
 
-        // تحديث الكائن في authSystem والكاش المحلي ليبقيا متطابقين مع فايربيز
         if (window.authSystem.userData) {
             window.authSystem.userData = updatedData;
         }
         localStorage.setItem('userData_' + uid, JSON.stringify(updatedData));
 
-        // تحديث النصوص في صفحة About فوراً
         if (document.getElementById('aboutName')) document.getElementById('aboutName').textContent = updatedData.name || 'لم يتم التحديد';
         if (document.getElementById('aboutJob')) document.getElementById('aboutJob').textContent = updatedData.job || 'لم يتم التحديد';
         if (document.getElementById('aboutEducation')) document.getElementById('aboutEducation').textContent = updatedData.education || 'لم يتم التحديد';
@@ -4379,14 +4228,13 @@ window.renderBirthdaysSection = function() {
     const birthdaysContainer = document.getElementById('birthdaysList');
     if (!birthdaysContainer) return;
 
-    // 1. جلب قائمة المستخدمين من نظامك
     let usersList = [];
     if (window.authSystem && typeof window.authSystem.getAllUsers === 'function') {
         usersList = window.authSystem.getAllUsers();
     } else if (window.authSystem && window.authSystem.users) {
         usersList = Object.values(window.authSystem.users);
     } else {
-        // كخيار بديل: فحص المستخدم الحالي فقط إذا لم تتوفر قائمة عامة
+
         const current = window.authSystem?.getUserData();
         if (current) usersList = [current];
     }
@@ -4405,17 +4253,14 @@ window.renderBirthdaysSection = function() {
         const month = parseInt(parts[1], 10);
         const day = parseInt(parts[2], 10);
 
-        // تاريخ عيد الميلاد لهذه السنة
         let nextBirthday = new Date(today.getFullYear(), month - 1, day);
-        
-        // إذا مرّ عيد الميلاد في هذه السنة، نحسبه للسنة القادمة
+
         if (nextBirthday < today) {
             nextBirthday.setFullYear(today.getFullYear() + 1);
         }
 
         const diffDays = Math.ceil((nextBirthday - today) / (1000 * 60 * 60 * 24));
 
-        // عرض أعياد الميلاد اليوم أو خلال 7 أيام قادمة
         if (diffDays === 0) {
             birthdaysHTML += `
                 <div class="birthday-item" style="display: flex; align-items: center; gap: 10px; padding: 10px; background: #e7f3ff; border-radius: 8px; margin-bottom: 8px;">
@@ -4446,7 +4291,6 @@ window.renderBirthdaysSection = function() {
     }
 };
 
-// استدعاء الدالة عند تحميل الصفحة
 document.addEventListener('DOMContentLoaded', () => {
     setTimeout(renderBirthdaysSection, 500); // تأخير بسيط لضمان جاهزية authSystem
 });
@@ -4484,7 +4328,6 @@ document.addEventListener('DOMContentLoaded', () => {
         updateIntroSection(userData);
     }
 
-    // تهيئة التطبيق
     document.addEventListener('DOMContentLoaded', async function() {
         console.log('جاري تحميل التطبيق...');
         
@@ -4502,7 +4345,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // تعريف أيقونات SVG مخفية للاستخدام
     const svgDefs = document.createElement('svg');
     svgDefs.style.display = 'none';
     svgDefs.innerHTML = `
@@ -4517,7 +4359,6 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
     document.body.appendChild(svgDefs);
 
- //******************//
 
 
  class PublicPostsManager {
@@ -4533,7 +4374,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     setupEventListeners() {
-        // فلتر المنشورات
+
         document.addEventListener('click', (e) => {
             if (e.target.classList.contains('filter-btn')) {
                 const filter = e.target.dataset.filter;
@@ -4541,19 +4382,17 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // رفع صورة لمنشور عام
         document.getElementById('publicPostImageUpload')?.addEventListener('change', (e) => {
             this.previewPublicPostImage(e);
         });
 
-        // رابط فيديو لمنشور عام
         document.getElementById('addPublicVideoLinkBtn')?.addEventListener('click', () => {
             this.showVideoLinkInput();
         });
     }
 
     changeFilter(filter) {
-        // تحديث الأزرار النشطة
+
         document.querySelectorAll('.filter-btn').forEach(btn => {
             btn.classList.toggle('active', btn.dataset.filter === filter);
         });
@@ -4633,8 +4472,6 @@ async loadPublicPosts(reset = false) {
     }
 }
 
-
-// مثال على زر التحميل
 addLoadMoreButton(container) {
     const button = document.createElement('button');
     button.className = 'load-more-btn';
@@ -4651,19 +4488,18 @@ addLoadMoreButton(container) {
 }
 
 updateScrollButtons() {
-    // دالة فارغة لمنع الخطأ
+
     console.log("تحديث أزرار التمرير...");
 }
-// دالة معالجة النصوص وتحويل الروابط
+
 processPostContent(content) {
     if (!content) return "";
     try {
-        // تنظيف النص من أي أكواد خبيثة أولاً
+
         const tempDiv = document.createElement('div');
         tempDiv.textContent = content;
         let safeContent = tempDiv.innerHTML;
 
-        // تحويل الروابط النصية إلى روابط قابلة للنقر
         const urlRegex = /(https?:\/\/[^\s]+)/g;
         return safeContent.replace(urlRegex, (url) => {
             return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color: #216fdb; text-decoration: none;">${url}</a>`;
@@ -4716,7 +4552,7 @@ const processedContent = this.processPostContent(post.content);
             <i class="fas fa-globe"></i> عام
         </span>
         
-        <!-- القائمة تعمل للجميع -->
+        
         <div class="post-options-wrapper" style="position: relative;">
             <button class="public-post-options-btn" onclick="togglePublicPostMenu('${postId}')">
                 <i class="fas fa-ellipsis-h"></i>
@@ -4903,8 +4739,7 @@ createVideoEmbedForPublic(videoData) {
             document.getElementById('publicPostContent').value = '';
             document.getElementById('publicPostImageUpload').value = '';
             this.removePublicPostImage();
-            
-            // إعادة تحميل المنشورات
+
             this.loadPublicPosts(true);
 
         } catch (error) {
@@ -4945,7 +4780,7 @@ createVideoEmbedForPublic(videoData) {
     }
 
       showVideoLinkInput() {
-        // التحقق من وجود حاوية الإدخال أو إنشائها تلقائياً داخل صندوق النشر العام
+
         let wrapper = document.getElementById('publicVideoLinkWrapper');
         if (!wrapper) {
             const imgContainer = document.getElementById('publicImagePreviewContainer');
@@ -4989,7 +4824,6 @@ createVideoEmbedForPublic(videoData) {
             return;
         }
 
-        // 1. استخراج معرف فيديو يوتيوب
         const ytMatch = trimmedUrl.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|v\/|shorts\/)|youtu\.be\/)([^&\n?#]+)/);
         if (ytMatch && ytMatch[1]) {
             const videoId = ytMatch[1];
@@ -5004,7 +4838,6 @@ createVideoEmbedForPublic(videoData) {
             return;
         }
 
-        // 2. روابط الفيديو المباشرة (mp4, webm, ogg)
         if (trimmedUrl.match(/\.(mp4|webm|ogg)$/i)) {
             this.publicVideoLink = { url: trimmedUrl, type: 'direct' };
             previewArea.innerHTML = `
@@ -5015,7 +4848,6 @@ createVideoEmbedForPublic(videoData) {
             return;
         }
 
-        // 3. رابط موقع خارجي: جلب صورة وعنوان الموقع تلقائياً
         previewArea.innerHTML = `<div style="padding:10px; text-align:center; color:#65676b; font-size:13px;"><i class="fas fa-spinner fa-spin"></i> جاري جلب معاينة الموقع...</div>`;
         
         window.fetchWebsitePreview(trimmedUrl).then(siteData => {
@@ -5047,7 +4879,6 @@ createVideoEmbedForPublic(videoData) {
     }
 }
 
-// الدوال العالمية للصفحة العامة
 window.createPublicPost = function() {
     if (window.publicPostsManager) {
         window.publicPostsManager.createPublicPost();
@@ -5085,8 +4916,7 @@ window.likePublicPost = async function(postId, button) {
             });
             button.classList.add('liked');
         }
-        
-        // تحديث العداد
+
         const stats = button.closest('.public-post-item').querySelector('.public-post-stats');
         const likesSpan = stats.querySelector('span:first-child');
         const currentLikes = parseInt(likesSpan.textContent.match(/\d+/)[0]) || 0;
@@ -5147,8 +4977,7 @@ window.sharePublicPost = async function(postId) {
         }
     }
 };
- 
-// دالة تأكيد الحذف مع نافذة منبثقة
+
 window.confirmDeletePublicPost = function(postId) {
     if (confirm('هل أنت متأكد من حذف هذا المنشور؟\nهذا الإجراء لا يمكن التراجع عنه.')) {
         deletePublicPost(postId);
@@ -5161,8 +4990,7 @@ window.deletePublicPost = async function(postId) {
         if (!currentUser) return;
 
         await db.collection('posts').doc(postId).delete();
-        
-        // إزالة من publicPosts إذا كان موجوداً
+
         const publicPostQuery = await db.collection('publicPosts')
             .where('originalPostId', '==', postId)
             .limit(1)
@@ -5174,7 +5002,7 @@ window.deletePublicPost = async function(postId) {
 
         if (window.publicPostsManager) {
             window.publicPostsManager.showMessage('تم حذف المنشور بنجاح', 'success');
-            // إزالة العنصر من الواجهة مباشرة
+
             const postElement = document.querySelector(`[data-post-id="${postId}"]`);
             if (postElement) {
                 postElement.remove();
@@ -5187,13 +5015,12 @@ window.deletePublicPost = async function(postId) {
         }
     }
 };
- // دالة لعرض/إخفاء قائمة البوست في الصفحة العامة
+
 window.togglePublicPostMenu = function(postId) {
     const menu = document.getElementById(`publicPostMenu-${postId}`);
     if (menu) {
         menu.classList.toggle('active');
-        
-        // إغلاق القوائم الأخرى
+
         document.querySelectorAll('.public-post-options-menu').forEach(m => {
             if (m.id !== `publicPostMenu-${postId}`) {
                 m.classList.remove('active');
@@ -5202,7 +5029,6 @@ window.togglePublicPostMenu = function(postId) {
     }
 };
 
-// إغلاق جميع القوائم عند النقر خارجها
 document.addEventListener('click', (e) => {
     if (!e.target.closest('.public-post-options-btn') && !e.target.closest('.public-post-options-menu')) {
         document.querySelectorAll('.public-post-options-menu').forEach(menu => {
@@ -5211,54 +5037,44 @@ document.addEventListener('click', (e) => {
     }
 });
 
-// إغلاق القائمة عند التمرير
 window.addEventListener('scroll', () => {
     document.querySelectorAll('.public-post-options-menu').forEach(menu => {
         menu.classList.remove('active');
     });
 });
 
-// ========== نظام إعادة تعيين كلمة المرور ==========
 
-// دالة فتح نافذة نسيت كلمة المرور
 function openForgotPasswordModal() {
-    // حفظ البريد الحالي إذا كان موجوداً
+
     const currentEmail = document.getElementById('loginEmail').value;
     if (currentEmail) {
         document.getElementById('resetEmail').value = currentEmail;
     }
-    
-    // إظهار النافذة المنبثقة
+
     const modal = document.getElementById('forgotPasswordModal');
     modal.style.display = 'flex';
-    
-    // إخفاء أي رسائل سابقة
+
     const messageDiv = document.getElementById('resetMessage');
     messageDiv.style.display = 'none';
     messageDiv.innerHTML = '';
-    
-    // تركيز على حقل الإيميل
+
     setTimeout(() => {
         document.getElementById('resetEmail').focus();
     }, 100);
 }
 
-// دالة إغلاق نافذة نسيت كلمة المرور
 function closeForgotPasswordModal() {
     document.getElementById('forgotPasswordModal').style.display = 'none';
     document.getElementById('resetEmail').value = '';
 }
 
-// دالة إرسال رابط إعادة التعيين
 async function sendPasswordReset() {
     const email = document.getElementById('resetEmail').value.trim();
     const messageDiv = document.getElementById('resetMessage');
-    
-    // إعادة تعيين الرسالة
+
     messageDiv.style.display = 'none';
     messageDiv.innerHTML = '';
-    
-    // التحقق من صحة البريد الإلكتروني
+
     if (!email) {
         showResetMessage('يرجى إدخال البريد الإلكتروني', 'error');
         return;
@@ -5270,22 +5086,18 @@ async function sendPasswordReset() {
     }
     
     try {
-        // إظهار حالة التحميل
+
         const sendBtn = document.getElementById('sendResetBtn');
         const originalText = sendBtn.innerHTML;
         sendBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الإرسال...';
         sendBtn.disabled = true;
-        
-        // إرسال رابط إعادة تعيين كلمة المرور
+
         await firebase.auth().sendPasswordResetEmail(email);
-        
-        // رسالة النجاح
+
         showResetMessage('تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني. يرجى التحقق من صندوق الوارد.', 'success');
-        
-        // تحديث زر الإرسال
+
         sendBtn.innerHTML = '<i class="fas fa-check"></i> تم الإرسال';
-        
-        // إغلاق النافذة بعد 3 ثوانٍ
+
         setTimeout(() => {
             closeForgotPasswordModal();
             sendBtn.innerHTML = originalText;
@@ -5294,13 +5106,11 @@ async function sendPasswordReset() {
         
     } catch (error) {
         console.error('خطأ في إعادة تعيين كلمة المرور:', error);
-        
-        // إعادة تعيين زر الإرسال
+
         const sendBtn = document.getElementById('sendResetBtn');
         sendBtn.innerHTML = '<i class="fas fa-paper-plane"></i> إرسال الرابط';
         sendBtn.disabled = false;
-        
-        // عرض رسالة الخطأ المناسبة
+
         let errorMessage = 'حدث خطأ أثناء إرسال رابط إعادة التعيين';
         
         switch(error.code) {
@@ -5322,7 +5132,6 @@ async function sendPasswordReset() {
     }
 }
 
-// دالة لعرض الرسائل في نافذة إعادة التعيين
 function showResetMessage(message, type = 'info') {
     const messageDiv = document.getElementById('resetMessage');
     messageDiv.innerHTML = `
@@ -5338,17 +5147,14 @@ function showResetMessage(message, type = 'info') {
     messageDiv.style.borderColor = type === 'success' ? '#c8e6c9' : '#ffcdd2';
 }
 
-// دالة التحقق من صحة البريد الإلكتروني
 function validateEmail(email) {
     const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return re.test(email);
 }
 
-// دالة إعداد مستمعي الأحداث
 function setupForgotPasswordListeners() {
     console.log('🔧 إعداد مستمعي إعادة تعيين كلمة المرور...');
-    
-    // رابط نسيت كلمة المرور في نموذج تسجيل الدخول
+
     const forgotLink = document.getElementById('forgotPasswordLink');
     if (forgotLink) {
         forgotLink.addEventListener('click', function(e) {
@@ -5356,26 +5162,22 @@ function setupForgotPasswordListeners() {
             openForgotPasswordModal();
         });
     }
-    
-    // زر إغلاق النافذة المنبثقة
+
     const closeBtn = document.getElementById('closeForgotPassword');
     if (closeBtn) {
         closeBtn.addEventListener('click', closeForgotPasswordModal);
     }
-    
-    // زر الإلغاء
+
     const cancelBtn = document.getElementById('cancelResetBtn');
     if (cancelBtn) {
         cancelBtn.addEventListener('click', closeForgotPasswordModal);
     }
-    
-    // زر إرسال الرابط
+
     const sendBtn = document.getElementById('sendResetBtn');
     if (sendBtn) {
         sendBtn.addEventListener('click', sendPasswordReset);
     }
-    
-    // السماح بالإرسال بالضغط على Enter في حقل الإيميل
+
     const resetEmailInput = document.getElementById('resetEmail');
     if (resetEmailInput) {
         resetEmailInput.addEventListener('keypress', function(e) {
@@ -5384,15 +5186,13 @@ function setupForgotPasswordListeners() {
             }
         });
     }
-    
-    // إغلاق النافذة بالضغط على ESC
+
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
             closeForgotPasswordModal();
         }
     });
-    
-    // إغلاق النافذة بالضغط خارج المحتوى
+
     const modalOverlay = document.getElementById('forgotPasswordModal');
     if (modalOverlay) {
         modalOverlay.addEventListener('click', function(e) {
@@ -5405,23 +5205,19 @@ function setupForgotPasswordListeners() {
     console.log('✅ تم إعداد نظام إعادة تعيين كلمة المرور');
 }
 
-// دالة تهيئة نظام كلمة المرور
 function initializePasswordResetSystem() {
     setupForgotPasswordListeners();
 }
 
-// استدعاء التهيئة عند تحميل الصفحة
 document.addEventListener('DOMContentLoaded', function() {
     setTimeout(() => {
         initializePasswordResetSystem();
     }, 1000);
 });
-//===========================
- 
 
-// 1. إيقاف جميع الفيديوهات النشطة (يوتيوب + MP4)
+
 function stopAllActiveVideos(exceptVideo) {
-    // إيقاف فيديوهات MP4 (بدون لمس الفيديو المستثنى)
+
     var videos = document.querySelectorAll('video');
     for (var i = 0; i < videos.length; i++) {
         if (videos[i] !== exceptVideo && !videos[i].paused) {
@@ -5429,7 +5225,6 @@ function stopAllActiveVideos(exceptVideo) {
         }
     }
 
-    // تدمير iframes يوتيوب النشطة (لا يمكن إيقافها إلا بإزالة iframe)
     var activeBoxes = document.querySelectorAll('.yt-box[data-active="1"]');
     for (var j = 0; j < activeBoxes.length; j++) {
         var box = activeBoxes[j];
@@ -5445,7 +5240,6 @@ function stopAllActiveVideos(exceptVideo) {
     }
 }
 
-// 2. تشغيل فيديو يوتيوب عند النقر على البطاقة
 function startYouTubeVideo(boxElement) {
     if (boxElement.getAttribute('data-active') === '1') return;
 
@@ -5458,7 +5252,7 @@ function startYouTubeVideo(boxElement) {
     boxElement.innerHTML = '';
 
     var iframe = document.createElement('iframe');
-    // ✅ الرابط الصحيح
+
     iframe.src = 'https://www.youtube.com/embed/' + videoId + '?autoplay=1&rel=0';
     iframe.style.position = 'absolute';
     iframe.style.top = '0';
@@ -5471,38 +5265,33 @@ function startYouTubeVideo(boxElement) {
 
     boxElement.appendChild(iframe);
 }
-// عند مغادرة الصفحة
+
 window.addEventListener('beforeunload', function() {
     stopAllActiveVideos(null);
 });
 
-// إيقاف MP4 عند تشغيل آخر
 document.addEventListener('play', function(e) {
     if (e.target && e.target.tagName === 'VIDEO') {
         stopAllActiveVideos(e.target);
     }
 }, true);
 
-// عند التنقل داخل الموقع
 document.addEventListener('click', function(e) {
     if (e.target.closest('.nav-item, .tab-btn, .friend-tab, [data-page], [data-tab]')) {
         stopAllActiveVideos(null);
     }
 }, true);
 
-// عند تصغير المتصفح / تبديل التبويب
 document.addEventListener('visibilitychange', function() {
     if (document.hidden) stopAllActiveVideos(null);
 });
 
-// =============================================
-// نظام الأصدقاء وطلبات الصداقة - نسخة موحدة ونظيفة
-// =============================================
+
+
 
 let requestsLoaded = false;
 let allFriendsCache = [];
 
-// 1. التنقل بين تبويبات الأصدقاء (الكل، الطلبات، المقترحون، المتصلون)
 document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -5520,7 +5309,6 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     });
 });
 
-// 2. تحميل البيانات عند تسجيل الدخول
 firebase.auth().onAuthStateChanged(function(user) {
     if (user) {
         requestsLoaded = false;
@@ -5530,7 +5318,6 @@ firebase.auth().onAuthStateChanged(function(user) {
     }
 });
 
-// 3. توليد صورة SVG افتراضية بالحرف الأول
 function generateAvatarSVG(name, size = 70) {
     const char = (name || 'م').charAt(0).toUpperCase();
     return `data:image/svg+xml;utf8,${encodeURIComponent(`
@@ -5541,7 +5328,6 @@ function generateAvatarSVG(name, size = 70) {
     `)}`;
 }
 
-// 4. تحميل قائمة الأصدقاء الحاليين
 window.loadFriends = async function(uid) {
     const listContainer = document.getElementById('friendsList');
     if (!listContainer || !uid) return;
@@ -5578,7 +5364,6 @@ window.loadFriends = async function(uid) {
     }
 };
 
-// 5. البحث الفوري في قائمة الأصدقاء
 window.searchFriends = function(query) {
     const listContainer = document.getElementById('friendsList');
     if (!listContainer) return;
@@ -5601,7 +5386,6 @@ window.searchFriends = function(query) {
         : '<div class="initial-message">لا توجد نتائج مطابقة للبحث</div>';
 };
 
-// 6. إنشاء بطاقة صديق موحدة
 function createFriendCard(userData, userId, type = 'friend') {
     const name = userData.name || 'مستخدم';
     const userImg = userData.profilePicture || userData.photoURL;
@@ -5640,7 +5424,6 @@ function createFriendCard(userData, userId, type = 'friend') {
     `;
 }
 
-// 7. تحميل الأصدقاء المقترحين
 window.loadSuggested = async function(uid) {
     const box = document.getElementById('suggestedFriendsScroll');
     if (!box || !uid) return;
@@ -5649,7 +5432,7 @@ window.loadSuggested = async function(uid) {
 
     try {
         const [sentRequests, friendsSnap, usersSnap] = await Promise.all([
-            // ✅ استبعاد الطلبات المعلقة فقط (pending) وليس القديمة أو المرفوضة
+
             db.collection('friendRequests').where('from', '==', uid).where('status', '==', 'pending').get(),
             db.collection('users').doc(uid).collection('friends').get(),
             db.collection('users').limit(25).get()
@@ -5696,7 +5479,6 @@ window.loadSuggested = async function(uid) {
     }
 };
 
-// 8. إرسال طلب صداقة
 window.sendRequest = async function(targetUserId, btn) {
     try {
         const currentUser = firebase.auth().currentUser;
@@ -5726,7 +5508,6 @@ window.sendRequest = async function(targetUserId, btn) {
     }
 };
 
-// 9. تحميل وعرض طلبات الصداقة الواردة
 window.loadRequests = function(uid) {
     const container = document.getElementById('friendRequests');
     if (!container || !uid) return;
@@ -5788,7 +5569,6 @@ async function createSafeRequestCard(requestId, requestData) {
     `;
 }
 
-// 10. قبول ورفض الطلبات وحذف الأصدقاء
 window.handleAcceptRequest = async function(requestId, fromUserId, button) {
     const originalText = button.innerHTML;
     try {
@@ -5832,35 +5612,29 @@ window.handleRejectRequest = async function(requestId, button) {
     }
 };
 
-// 10-ج. حذف الصديق بشكل مضمون وتحديث العداد فوراً
 window.removeFriend = async function(friendId) {
     if (!confirm('هل أنت متأكد من إلغاء الصداقة؟')) return;
     try {
         const uid = firebase.auth().currentUser.uid;
 
-        // 1. الحذف من قائمة أصدقائك أنت أولاً (مضمون الصلاحيات)
         await db.collection('users').doc(uid).collection('friends').doc(friendId).delete();
 
-        // 2. محاولة الحذف من قائمة الطرف الآخر دون إيقاف الكود في حال منعته قواعد الأمان
         try {
             await db.collection('users').doc(friendId).collection('friends').doc(uid).delete();
         } catch (subErr) {
             console.warn('تنبيه: لم يتم الحذف من قائمة الطرف الآخر بسبب الصلاحيات:', subErr.message);
         }
 
-        // 3. إزالة البطاقة من الواجهة وتحديث الذاكرة المؤقتة
         const card = document.getElementById(`friend-card-${friendId}`) || document.querySelector(`[data-user-id="${friendId}"]`);
         if (card) card.remove();
 
         allFriendsCache = allFriendsCache.filter(f => f.id !== friendId);
 
-        // إذا أصبحت القائمة فارغة، أظهر رسالة عدم وجود أصدقاء
         const listContainer = document.getElementById('friendsList');
         if (listContainer && allFriendsCache.length === 0) {
             listContainer.innerHTML = '<div class="initial-message">لا يوجد أصدقاء حالياً</div>';
         }
 
-        // 4. تحديث العداد فوراً من قاعدة البيانات وتحديث قائمة المقترحين
         await window.updateFriendsCount();
         window.loadSuggested(uid);
 
@@ -5870,7 +5644,6 @@ window.removeFriend = async function(friendId) {
     }
 };
 
-// 11. تحديث عداد الأصدقاء في جميع الأماكن بدقة
 window.updateFriendsCount = async function(targetUid = null) {
     try {
         const currentUser = firebase.auth().currentUser;
@@ -5883,18 +5656,18 @@ window.updateFriendsCount = async function(targetUid = null) {
         const validIds = [];
 
         for (const doc of snapshot.docs) {
-            // 1. استبعاد حساب المستخدم نفسه
+
             if (doc.id === uid) {
                 await doc.ref.delete().catch(() => {});
                 continue;
             }
-            // 2. التحقق من أن حساب الصديق لا يزال موجوداً في قاعدة البيانات
+
             const userExists = await db.collection('users').doc(doc.id).get();
             if (userExists.exists) {
                 validCount++;
                 validIds.push(userExists.data().name || doc.id);
             } else {
-                // حذف السجل التالف لصديق غير موجود
+
                 await doc.ref.delete().catch(() => {});
             }
         }
@@ -5905,7 +5678,7 @@ window.updateFriendsCount = async function(targetUid = null) {
             const friendEl = document.getElementById('friendProfileFriends');
             if (friendEl) friendEl.innerText = `${validCount} أصدقاء`;
         } else {
-            // تحديث جميع عناصر العداد المحتملة في الصفحة الرئيسية وتبويب الأصدقاء
+
             const selectors = [
                 '#mainProfileFriends',
                 '#friendsCount',
@@ -5916,7 +5689,7 @@ window.updateFriendsCount = async function(targetUid = null) {
 
             selectors.forEach(selector => {
                 document.querySelectorAll(selector).forEach(el => {
-                    // الحفاظ على كلمة "أصدقاء" إذا كانت موجودة في النص الأصلي
+
                     if (el.id === 'mainProfileFriends') {
                         el.innerText = `${validCount} أصدقاء`;
                     } else {
@@ -5925,22 +5698,20 @@ window.updateFriendsCount = async function(targetUid = null) {
                 });
             });
 
-            // تحديث الرقم في مستند المستخدم الرئيسي في Firestore
             await db.collection('users').doc(uid).update({ friendsCount: validCount }).catch(() => {});
         }
     } catch (error) {
         console.error('❌ خطأ في تحديث العداد:', error.message);
     }
 };
- // =============================================
-// نظام صفحة الصديق - نسخة موحدة ومعزولة التنسيق بالكامل
-// =============================================
+
+
+
 
 let currentFriendId = null;
 let currentFriendData = null;
 let friendshipStatus = 'none'; // 'friends', 'request_sent', 'request_received', 'none'
 
-// 1. تهيئة النظام وإضافة التنسيقات المعزولة
 function initFriendProfileSystem() {
     if (!document.getElementById('friendProfileStyles')) {
         const style = document.createElement('style');
@@ -6128,7 +5899,6 @@ function initFriendProfileSystem() {
     }
 }
 
-// 2. فتح ملف الصديق
 window.viewFriendProfile = async function(friendId) {
     try {
         const currentUser = firebase.auth().currentUser;
@@ -6152,7 +5922,6 @@ window.viewFriendProfile = async function(friendId) {
             document.body.appendChild(overlay);
         }
 
-        // إعادة تعيين حاويات التبويبات
         ['friendPostsContainer', 'friendAboutContainer', 'friendFriendsContainer', 'friendPhotosContainer'].forEach(id => {
             const el = document.getElementById(id);
             if (el) {
@@ -6165,7 +5934,6 @@ window.viewFriendProfile = async function(friendId) {
         overlay.scrollTop = 0;
         document.body.style.overflow = 'hidden';
 
-        // 1. جلب بيانات الصديق وفحص حالة الصداقة معاً قبل تحميل المنشورات
         const [userDoc, status] = await Promise.all([
             db.collection('users').doc(friendId).get(),
             checkFriendshipStatus(currentUser.uid, friendId).catch(() => 'none')
@@ -6180,14 +5948,12 @@ window.viewFriendProfile = async function(friendId) {
         currentFriendData = userDoc.data();
         friendshipStatus = status;
 
-        // 2. تحديث الهيدر وأزرار الصداقة وتبويب "حول"
         renderFriendProfileHeader(currentFriendData, friendId);
         renderFriendActionButton();
         if (typeof window.loadFriendAbout === 'function') {
             window.loadFriendAbout(currentFriendData);
         }
 
-        // 3. الآن بعد معرفة friendshipStatus، نفتح تبويب المنشورات لتظهر المنشورات العامة ومنشورات الأصدقاء معاً
         window.switchFriendTab('posts');
 
         if (typeof window.updateFriendsCount === 'function') {
@@ -6199,7 +5965,6 @@ window.viewFriendProfile = async function(friendId) {
     }
 };
 
-// 3. إغلاق ملف الصديق واستعادة حالة الواجهة الرئيسية نظيفة
 window.closeFriendProfile = function() {
     if (typeof stopAllActiveVideos === 'function') {
         stopAllActiveVideos(null);
@@ -6213,7 +5978,6 @@ window.closeFriendProfile = function() {
     currentFriendData = null;
 };
 
-// 4. إنشاء هيكل نافذة ملف الصديق بمعرفات مستقلة تماماً
 function createFriendProfileOverlay() {
     const div = document.createElement('div');
     div.id = 'friendProfileOverlay';
@@ -6259,7 +6023,6 @@ function createFriendProfileOverlay() {
     return div;
 }
 
-// 5. تحديث الصورة الشخصية والغلاف
 function renderFriendProfileHeader(data, friendId) {
     const nameEl = document.getElementById('fpProfileName');
     const jobEl = document.getElementById('fpProfileJob');
@@ -6289,7 +6052,6 @@ function renderFriendProfileHeader(data, friendId) {
     }
 }
 
-// 6. فحص وتحديث حالة الصداقة
 async function checkFriendshipStatus(myUid, friendUid) {
     const friendDoc = await db.collection('users').doc(myUid).collection('friends').doc(friendUid).get();
     if (friendDoc.exists) return 'friends';
@@ -6349,7 +6111,7 @@ window.handleUnfriendFromProfile = async function(friendId) {
         }
     }
 };
-// دوال مساعدة لحالات التحميل والخطأ في صفحة الصديق
+
 function createLoadingHTML(tab) {
     const tabNames = {
         'posts': 'المنشورات',
@@ -6386,17 +6148,16 @@ function createErrorHTML(tab) {
         </div>
     `;
 }
-// ============================================================
-// نظام التبويبات والمحتوى الموحد لصفحة الصديق (متطابق 100%)
-// ============================================================
+
+
+
 
 window.switchFriendTab = function(tabName) {
-    // 1. تفعيل الزر المختار
+
     document.querySelectorAll('.fp-tab-item').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-ftab') === tabName);
     });
 
-    // 2. إظهار اللوحة المختارة وإخفاء البقية
     document.querySelectorAll('.fp-tab-panel').forEach(panel => {
         const isTarget = panel.id === `friendTab-${tabName}`;
         panel.classList.toggle('active', isTarget);
@@ -6406,7 +6167,6 @@ window.switchFriendTab = function(tabName) {
     const fid = window.currentFriendId || currentFriendId;
     if (!fid) return;
 
-    // 3. تشغيل الدالة المناسبة لكل تبويب مباشرة
     if (tabName === 'posts') {
         window.loadFriendPosts(fid);
     } else if (tabName === 'about') {
@@ -6418,7 +6178,6 @@ window.switchFriendTab = function(tabName) {
     }
 };
 
-// 1. تحميل منشورات الصديق
 window.loadFriendPosts = async function(friendId) {
     const container = document.getElementById('fpPostsContainer') || document.getElementById('friendPostsContainer');
     if (!container || !friendId) return;
@@ -6485,7 +6244,6 @@ window.loadFriendPosts = async function(friendId) {
                    </div>`
                 : '';
 
-            // ✅ تصحيح: img.youtube.com/vi/ و ${vid.id}
             let videoHTML = '';
             const vid = post.video || post.videoData;
             if (vid && vid.type === 'youtube' && vid.id) {
@@ -6553,7 +6311,6 @@ window.loadFriendPosts = async function(friendId) {
     }
 };
 
-// 2. تحميل بطاقة التعريف داخل الحاوية الفريدة fpAboutContainer
 window.loadFriendAbout = async function(data, friendId) {
     const container = document.getElementById('fpAboutContainer') || document.getElementById('friendAboutContainer');
     if (!container) return;
@@ -6597,7 +6354,6 @@ window.loadFriendAbout = async function(data, friendId) {
     `;
 };
 
-// 3. تحميل أصدقاء الصديق (يبحث عن كلا المعرفين المحتملين للحاوية)
 window.loadFriendFriendsList = async function(friendId) {
     const grid = document.getElementById('friendFriendsGrid') || document.getElementById('friendFriendsContainer');
     if (!grid) return;
@@ -6631,7 +6387,6 @@ window.loadFriendFriendsList = async function(friendId) {
     }
 };
 
-// 4. تحميل صور الصديق (يبحث عن كلا المعرفين المحتملين للحاوية ويجلب من المنشورات ومن مجموعة photos)
 window.loadFriendPhotosList = async function(friendId) {
     const grid = document.getElementById('friendPhotosGrid') || document.getElementById('friendPhotosContainer');
     if (!grid) return;
@@ -6657,7 +6412,6 @@ grid.innerHTML = 'تعذر تحميل الصور';
 }
 };
 
-// دالة بناء بطاقة منشور الصديق (تدعم النصوص، الصور، والفيديوهات الموحدة)
 function createFriendPostHTML(post) {
     const authorName = post.authorName || post.userName || (currentFriendData && currentFriendData.name) || 'مستخدم';
     const authorPhoto = post.authorPhoto || post.userPhoto || (currentFriendData && currentFriendData.profilePicture) || '';
@@ -6738,14 +6492,10 @@ function createFriendPostHTML(post) {
     return safe.split('\r\n').join('<br>').split('\n').join('<br>');
 }
 
-
-
-
-// تهيئة التنسيقات فور تحميل الملف
 initFriendProfileSystem();
-// ============================================================
-// نظام التعليقات والتفاعل الموحد لجميع الصفحات
-// ============================================================
+
+
+
 
 window.renderPostCommentsSection = function(post, postId) {
     const comments = Array.isArray(post.comments) ? post.comments : [];
@@ -6779,7 +6529,6 @@ window.renderPostCommentsSection = function(post, postId) {
         `;
     }).join('');
 
-    // زر إظهار/إخفاء التعليقات (يظهر فقط إذا كان هناك تعليق واحد على الأقل)
     const toggleBtnHTML = comments.length > 0
         ? `<button type="button" class="toggle-comments-btn" data-toggle-comments="${postId}" onclick="window.toggleCommentsVisibility('${postId}')"
                    style="background:none; border:none; color:#65676b; font-size:13px; font-weight:600; cursor:pointer; padding:4px 0 8px; display:flex; align-items:center; gap:6px;">
@@ -6808,7 +6557,7 @@ window.renderPostCommentsSection = function(post, postId) {
         </div>
     `;
 };
-// 2. دالة التبديل بين إظهار وإخفاء التعليقات
+
 window.toggleCommentsVisibility = function(postId, forceOpen = false) {
     document.querySelectorAll(`#comments-list-${postId}`).forEach(list => {
         const isCurrentlyOpen = list.getAttribute('data-open') === 'true';
@@ -6888,7 +6637,6 @@ window.submitUnifiedComment = async function(postId) {
             list.scrollTop = list.scrollHeight;
         });
 
-        // إظهار قائمة التعليقات تلقائياً وتحديث نص الزر
         window.toggleCommentsVisibility(postId, true);
 
         document.querySelectorAll(`[data-comment-count="${postId}"]`).forEach(badge => {
@@ -6948,15 +6696,13 @@ window.toggleUnifiedLike = async function(postId, btn) {
 };
 
 window.shareUnifiedPost = async function(postId) {
-    // بناء رابط المنشور (يمكنك تعديل المسار حسب بنية موقعك)
+
     const postUrl = `${window.location.origin}/post.html?id=${postId}`;
     const shareText = 'شاهد هذا المنشور الرائع!';
 
-    // إزالة أي نافذة مشاركة سابقة إن وجدت
     const existingModal = document.getElementById('custom-share-modal');
     if (existingModal) existingModal.remove();
 
-    // إنشاء هيكل النافذة المنبثقة (شبيهة بفيسبوك وتويتر)
     const modalHTML = `
     <div id="custom-share-modal" class="share-modal-overlay" onclick="if(event.target === this) this.remove()">
         <div class="share-modal-box">
@@ -6966,32 +6712,32 @@ window.shareUnifiedPost = async function(postId) {
             </div>
             
             <div class="share-options-grid">
-                <!-- خيار إعادة النشر الداخلي (مثل Retweet) -->
+                
                 <button class="share-option-btn" onclick="executeShareAction('${postId}', 'repost')">
                     <span class="icon">🔁</span>
                     <span>إعادة نشر</span>
                 </button>
 
-                <!-- مشاركة عبر واتساب -->
+                
                 <button class="share-option-btn" onclick="executeShareAction('${postId}', 'whatsapp', '${postUrl}', '${shareText}')">
                     <span class="icon">💬</span>
                     <span>واتساب</span>
                 </button>
 
-                <!-- مشاركة عبر X (تويتر) -->
+                
                 <button class="share-option-btn" onclick="executeShareAction('${postId}', 'twitter', '${postUrl}', '${shareText}')">
                     <span class="icon">𝕏</span>
                     <span>منصة X</span>
                 </button>
 
-                <!-- مشاركة عبر فيسبوك -->
+                
                 <button class="share-option-btn" onclick="executeShareAction('${postId}', 'facebook', '${postUrl}')">
                     <span class="icon">📘</span>
                     <span>فيسبوك</span>
                 </button>
             </div>
 
-            <!-- شريط نسخ الرابط -->
+            
             <div class="share-link-box">
                 <input type="text" value="${postUrl}" readonly id="share-url-input">
                 <button onclick="executeShareAction('${postId}', 'copy', '${postUrl}')">نسخ</button>
@@ -7002,10 +6748,9 @@ window.shareUnifiedPost = async function(postId) {
     document.body.insertAdjacentHTML('beforeend', modalHTML);
 };
 
-// دالة تنفيذ الإجراء وتحديث العداد في Firebase
 window.executeShareAction = async function(postId, platform, url = '', text = '') {
     try {
-        // تنفيذ إجراء المنصة المختارة
+
         if (platform === 'copy') {
             await navigator.clipboard.writeText(url);
             if (window.authSystem) window.authSystem.showMessage('تم نسخ الرابط!', 'success');
@@ -7019,7 +6764,6 @@ window.executeShareAction = async function(postId, platform, url = '', text = ''
             if (window.authSystem) window.authSystem.showMessage('تمت إعادة نشر المنشور في صفحتك!', 'success');
         }
 
-        // تحديث العداد في Firestore والواجهة
         await db.collection('posts').doc(postId).update({
             shares: firebase.firestore.FieldValue.increment(1)
         });
@@ -7028,7 +6772,6 @@ window.executeShareAction = async function(postId, platform, url = '', text = ''
             span.textContent = (parseInt(span.textContent) || 0) + 1;
         });
 
-        // إغلاق النافذة بعد الاختيار
         const modal = document.getElementById('custom-share-modal');
         if (modal) modal.remove();
 
@@ -7051,11 +6794,10 @@ window.focusUnifiedComment = function(postId) {
     
 window.shareUnifiedPost = async function(postId) {
     try {
-        // 1. بناء رابط مباشر للمنشور بناءً على رابط الموقع الحالي
+
         const baseUrl = window.location.origin + window.location.pathname;
         const shareUrl = `${baseUrl}?post=${postId}`;
 
-        // 2. جلب نص مختصر من المنشور إن وُجد لإرفاقه مع الرابط
         let shareText = 'شاهد هذا المنشور على Leb-Book:';
         try {
             const docSnap = await db.collection('posts').doc(postId).get();
@@ -7065,7 +6807,6 @@ window.shareUnifiedPost = async function(postId) {
             }
         } catch (e) {}
 
-        // 3. فتح نافذة المشاركة العصرية (تتولى هي تحديث العداد عند اختيار المنصة)
         window.openCustomShareModal(postId, shareUrl, shareText);
 
     } catch (error) {
@@ -7097,13 +6838,11 @@ window.openCustomShareModal = function(postId, shareUrl, shareText) {
     const existingModal = document.getElementById('custom-share-modal');
     if (existingModal) existingModal.remove();
 
-    // هروب آمن للسمات
     const escAttr = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
     const encUrl = encodeURIComponent(shareUrl);
     const encText = encodeURIComponent(shareText);
 
-    // بناء الروابط الصحيحة للمنصات
     const waLink = 'https://wa.me/?text=' + encodeURIComponent(shareText + ' ' + shareUrl);
     const xLink = 'https://x.com/intent/tweet?text=' + encText + '&url=' + encUrl;
     const fbLink = 'https://www.facebook.com/sharer/sharer.php?u=' + encUrl;
@@ -7149,7 +6888,6 @@ window.openCustomShareModal = function(postId, shareUrl, shareText) {
     const originalImageUrl  = data.imageUrl || '';
     const originalVideoData = data.videoData || null;
 
-    // ── الأنماط ──
     if (!document.getElementById('leb-repost-styles')) {
         const style = document.createElement('style');
         style.id = 'leb-repost-styles';
@@ -7177,7 +6915,6 @@ window.openCustomShareModal = function(postId, shareUrl, shareText) {
         document.head.appendChild(style);
     }
 
-    // ── بناء الحاوية ──
     const modal = document.createElement('div');
     modal.id = 'repost-modal';
     modal.className = 'repost-overlay';
@@ -7219,7 +6956,6 @@ window.openCustomShareModal = function(postId, shareUrl, shareText) {
 
     document.body.appendChild(modal);
 
-    // ── تعبئة الحقول ──
     const ta = document.getElementById('repost-textarea');
     ta.value = originalContent;
     autoResizeRepost(ta);
@@ -7228,7 +6964,6 @@ window.openCustomShareModal = function(postId, shareUrl, shareText) {
 
     document.getElementById('repost-link-input').value = shareUrl || '';
 
-    // ── معاينة الصورة / يوتيوب ──
     const previewEl = document.getElementById('repost-media-preview');
     if (originalImageUrl) {
         previewEl.style.display = 'block';
@@ -7248,7 +6983,6 @@ window.openCustomShareModal = function(postId, shareUrl, shareText) {
         }
     }
 
-    // ── إغلاق / نسخ ──
     const close = () => modal.remove();
     document.getElementById('repost-close').onclick = close;
     document.getElementById('repost-cancel').onclick = close;
@@ -7259,7 +6993,6 @@ window.openCustomShareModal = function(postId, shareUrl, shareText) {
         } catch (_) {}
     };
 
-    // ── النشر ──
     const publishBtn = document.getElementById('repost-publish');
     publishBtn.onclick = async function () {
         const user = firebase.auth().currentUser;
@@ -7366,7 +7099,6 @@ window.openCustomShareModal = function(postId, shareUrl, shareText) {
         }
     };
 
-    // ── مساعدات ──
     function autoResizeRepost(el) {
         el.style.height = 'auto';
         el.style.height = Math.min(el.scrollHeight, 300) + 'px';
@@ -7378,7 +7110,7 @@ window.openCustomShareModal = function(postId, shareUrl, shareText) {
         return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
     }
 };
-  // ---------- دالة زيادة عداد المشاركات الخارجية ----------
+
     const registerShare = async function() {
         try {
             await db.collection('posts').doc(postId).update({
@@ -7396,13 +7128,11 @@ window.openCustomShareModal = function(postId, shareUrl, shareText) {
     document.getElementById('btn-share-x').onclick = registerShare;
     document.getElementById('btn-share-fb').onclick = registerShare;
 
-    // ---------- إعادة النشر: فتح المحرّر مع نسخ المحتوى ----------
      document.getElementById('btn-share-repost').onclick = function () {
     modal.remove();
     window.openRepostModal(postId, shareUrl);
 };
 
-    // ---------- نسخ الرابط ----------
     document.getElementById('btn-share-copy').onclick = async function() {
         try {
             await navigator.clipboard.writeText(shareUrl);
@@ -7415,16 +7145,16 @@ window.openCustomShareModal = function(postId, shareUrl, shareText) {
         registerShare();
     };
 };
-// ============================================================
-// إصلاح الحذف المتتالي للمنشورات في الصفحة الرئيسية والعامة
-// ============================================================
+
+
+
 
 window.executeInstantDelete = async function(postId) {
     if (!postId) return;
     if (!confirm('هل أنت متأكد من حذف هذا المنشور نهائياً؟')) return;
 
     try {
-        // 1. إغلاق نافذة التأكيد والقوائم المنسدلة فوراً حتى لا تمنع النقرات التالية
+
         const confirmModal = document.getElementById('confirmModal');
         if (confirmModal) confirmModal.classList.remove('active');
         document.querySelectorAll('.post-options-menu, .public-post-menu, .dropdown-menu').forEach(m => {
@@ -7432,10 +7162,8 @@ window.executeInstantDelete = async function(postId) {
             m.classList.remove('show', 'active');
         });
 
-        // 2. الحذف من المجموعة الرئيسية posts
         await db.collection('posts').doc(postId).delete();
 
-        // 3. محاولة الحذف من publicPosts إن وُجد (دون إيقاف الكود في حال عدم وجوده)
         try {
             const pubSnap = await db.collection('publicPosts')
                 .where('originalPostId', '==', postId)
@@ -7446,7 +7174,6 @@ window.executeInstantDelete = async function(postId) {
             }
         } catch (e) {}
 
-        // 4. إزالة بطاقة المنشور من كل الصفحات المفتوحة فوراً
         document.querySelectorAll(`[data-post-id="${postId}"], #post-${postId}, #public-post-${postId}`).forEach(el => {
             el.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
             el.style.opacity = '0';
@@ -7463,27 +7190,24 @@ window.executeInstantDelete = async function(postId) {
     }
 };
 
-// ربط جميع دوال الحذف والتأكيد في التطبيق بهذه الدالة الموحدة
 window.confirmDeletePost = window.executeInstantDelete;
 window.confirmDeletePublicPost = window.executeInstantDelete;
 window.deletePost = window.executeInstantDelete;
 window.deletePublicPost = window.executeInstantDelete;
-// ============================================================
-// نظام جلب معاينة المواقع (OG Fetch) — v6 (إصلاحات)
-// ============================================================
+
+
+
 
 const OG_PROXY_URL = 'https://fragrant-limit-666c.lifenasser85.workers.dev';
 
-// 🔴 تهيئة آمنة (كانت مفقودة!)
 window.ogCache = window.ogCache || {};
 window.__ogFailedUrls = window.__ogFailedUrls || new Map();
 
 const OG_FAIL_TTL  = 5  * 60 * 1000;   // 5 دقائق
 const OG_CACHE_TTL = 60 * 60 * 1000;   // ساعة (كانت غير معرّفة)
 
-// ------------------------------------------------------------
-// 1) جلب بيانات OG
-// ------------------------------------------------------------
+
+
 window.fetchOgFromUrl = async function (rawUrl) {
     const url = String(rawUrl || '').trim();
     if (!url || !/^https?:\/\//i.test(url)) return null;
@@ -7541,9 +7265,8 @@ window.fetchOgFromUrl = async function (rawUrl) {
     return resultData;
 };
 
-// ------------------------------------------------------------
-// 2) بناء رابط صورة آمن (weserv أولاً)
-// ------------------------------------------------------------
+
+
 function buildOgImageSrc(imgUrl) {
     const s = String(imgUrl || '').trim();
     if (!s) return { primary: '', fallback: '' };
@@ -7559,9 +7282,8 @@ function buildOgImageSrc(imgUrl) {
     };
 }
 
-// ------------------------------------------------------------
-// 3) بناء HTML البطاقة
-// ------------------------------------------------------------
+
+
 window.buildOgContainerHTML = function (data) {
     if (!data) return '';
     const esc = (s) => String(s || '')
@@ -7630,9 +7352,8 @@ window.buildOgContainerHTML = function (data) {
         </a>`;
 };
 
-// ------------------------------------------------------------
-// 4) معالجة فشل الصور (weserv → original → placeholder)
-// ------------------------------------------------------------
+
+
 window.__ogImgFail = function (imgEl) {
     if (!imgEl || imgEl.dataset.ogFail === 'done') return;
     const original = imgEl.dataset.original || '';
@@ -7667,9 +7388,8 @@ window.bindOgImageErrors = function (root) {
     });
 };
 
-// ------------------------------------------------------------
-// 5) أدوات مساعدة
-// ------------------------------------------------------------
+
+
 function extractFirstUrl(text) {
     const m = String(text || '').match(/https?:\/\/[^\s"'<>]+/);
     return (m && m[0]) ? m[0] : '';
@@ -7677,16 +7397,14 @@ function extractFirstUrl(text) {
 function isYouTube(u) { return /youtube\.com|youtu\.be/i.test(u); }
 function isTemplateUrl(u) { return /\{[^}]+\}/.test(u); }
 
-// ------------------------------------------------------------
-// 6) رسم البطاقة (مع إرجاع نجاح/فشل)
-// ------------------------------------------------------------
+
+
 async function renderOgInto(container, url, guardFn) {
     if (!container || !url) return false;
 
     if (container.dataset.ogUrl === url && container.dataset.ogState === 'success') return true;
     if (container.dataset.ogUrl === url && container.dataset.ogState === 'loading') return false;
 
-    // فشل معروف مؤخراً → لا سبينر ولا طلب
     const failedAt = window.__ogFailedUrls.get(url);
     if (failedAt && Date.now() - failedAt < OG_FAIL_TTL) {
         container.dataset.ogUrl = url;
@@ -7707,7 +7425,6 @@ async function renderOgInto(container, url, guardFn) {
     try {
         const data = await window.fetchOgFromUrl(url);
 
-        // تغيّر الرابط أثناء الجلب → تجاهل
         if (container.dataset.ogUrl !== url) return false;
         if (guardFn && !guardFn()) {
             container.dataset.ogState = 'failed';
@@ -7735,9 +7452,8 @@ async function renderOgInto(container, url, guardFn) {
     }
 }
 
-// ------------------------------------------------------------
-// 7) صندوق الكتابة (مع input listener + debounce)
-// ------------------------------------------------------------
+
+
 function syncComposerOg(textareaId, containerId) {
     const textarea = document.getElementById(textareaId);
     if (!textarea) return;
@@ -7779,9 +7495,8 @@ function ensureComposerListeners() {
     });
 }
 
-// ------------------------------------------------------------
-// 8) معالجة بطاقة منشور
-// ------------------------------------------------------------
+
+
 function findPostUrl(card) {
     const contentEl = card.querySelector(
         '.posts, .public, .post-content, .public-post-content, ' +
@@ -7838,15 +7553,14 @@ function processPostCard(card) {
     renderOgInto(ogWrapper, foundUrl, () => card.isConnected)
         .then(ok => {
             card.dataset.ogProcessing = 'false';
-            // ✅ لا نضع ogDone عند الفشل — ليتمكن الـ interval من إعادة المحاولة
+
             if (ok) card.dataset.ogDone = 'true';
         })
         .catch(() => { card.dataset.ogProcessing = 'false'; });
 }
 
-// ------------------------------------------------------------
-// 9) محددات البطاقات (تأكد من مطابقتها لموقعك!)
-// ------------------------------------------------------------
+
+
 const POST_SEL = '.post-card, .public-post-card, .post, .feed-post, ' +
                  '.post-item, .public-post-item, .public-post, .post-container';
 
@@ -7854,9 +7568,8 @@ function scanAllPosts(root) {
     (root || document).querySelectorAll(POST_SEL).forEach(processPostCard);
 }
 
-// ------------------------------------------------------------
-// 10) MutationObserver
-// ------------------------------------------------------------
+
+
 const ogObserver = new MutationObserver((mutations) => {
     for (const m of mutations) {
         for (const node of m.addedNodes) {
@@ -7874,9 +7587,8 @@ if (document.body) {
     });
 }
 
-// ------------------------------------------------------------
-// 11) إعادة تعيين عند تبديل الصفحات
-// ------------------------------------------------------------
+
+
 document.querySelectorAll('[data-page]').forEach(nav => {
     nav.addEventListener('click', () => {
         document.querySelectorAll('.post-og-container').forEach(el => el.remove());
@@ -7888,9 +7600,8 @@ document.querySelectorAll('[data-page]').forEach(nav => {
     });
 });
 
-// ------------------------------------------------------------
-// 12) شبكة أمان دورية
-// ------------------------------------------------------------
+
+
 setInterval(() => {
     try { ensureComposerListeners(); } catch (e) {}
     try { syncComposerOg('postContent', 'mainOgPreviewContainer'); } catch (e) {}
@@ -7899,21 +7610,19 @@ setInterval(() => {
     try { window.bindOgImageErrors(document); } catch (e) {}
 }, 3000);
 
-// دالة موحدة لقراءة تاريخ الميلاد من فايربيز/النظام وعرضه في الحقلين
 async function syncBirthdayEverywhere() {
     const uid = window.authSystem?.currentUser?.uid;
     if (!uid) return;
 
     let birthday = window.authSystem?.getUserData()?.birthday;
 
-    // إذا لم يكن موجوداً في الكائن المحلي، نجلبه مباشرة من فايربيز
     if (!birthday) {
         try {
             const firestoreDb = window.db || firebase.firestore();
             const doc = await firestoreDb.collection('users').doc(uid).get();
             if (doc.exists && doc.data().birthday) {
                 birthday = doc.data().birthday;
-                // تحديث البيانات المحلية لعدم تكرار الطلب
+
                 if (window.authSystem.userData) {
                     window.authSystem.userData.birthday = birthday;
                 }
@@ -7923,25 +7632,21 @@ async function syncBirthdayEverywhere() {
         }
     }
 
-    // 1. المكان الأول: صفحة حول المستخدم (aboutBirthday)
     const aboutBirthdayEl = document.getElementById('aboutBirthday');
     if (aboutBirthdayEl && birthday) {
         aboutBirthdayEl.textContent = birthday;
     }
 
-    // 2. المكان الثاني: قسم أعياد الميلاد
     if (typeof renderBirthdaysSection === 'function') {
         renderBirthdaysSection();
     }
 }
 
-// تشغيل المزامنة عند تحميل الصفحة وبعد تسجيل الدخول
 document.addEventListener('DOMContentLoaded', () => {
     setTimeout(syncBirthdayEverywhere, 1000);
     setTimeout(syncBirthdayEverywhere, 2500);
 });
 
-// مراقبة أي تغيير يحدث داخل صفحة حول المستخدم (يمنع أي كود آخر من مسح التاريخ)
 const aboutPageObserver = new MutationObserver(() => {
     const aboutBirthdayEl = document.getElementById('aboutBirthday');
     const savedBirthday = window.authSystem?.getUserData()?.birthday;
@@ -7955,9 +7660,7 @@ if (aboutContainer) {
     aboutPageObserver.observe(aboutContainer, { childList: true, subtree: true, characterData: true });
 }
 
-// المتجر
 
-// إعدادات مشروع LEB-OLFIX
 const olfixConfig = {
     apiKey: "AIzaSyAAJt-prWUmY_SG6bN5i_lzvBxCS4Ytfrs",
   authDomain: "leb-olfix.firebaseapp.com",
@@ -7968,7 +7671,6 @@ const olfixConfig = {
             measurementId: "G-91JPJVSWW6"
 };
 
-// فحص ما إذا كان التطبيق مهيأ مسبقاً لمنع أي خطأ
 let olfixApp;
 if (!firebase.apps.some(app => app.name === "olfixStore")) {
     olfixApp = firebase.initializeApp(olfixConfig, "olfixStore");
@@ -7976,10 +7678,8 @@ if (!firebase.apps.some(app => app.name === "olfixStore")) {
     olfixApp = firebase.app("olfixStore");
 }
 
-// الاتصال بقاعدة بيانات المتجر فقط
 const olfixDb = olfixApp.firestore();
 
-// دالة جلب وعرض منتجين عشوائيين
 async function loadRandomStoreProducts() {
     const container = document.getElementById('miniProductsContainer');
     const storeUrl = 'https://leb-tube.github.io/OLFIX/';
@@ -8034,7 +7734,6 @@ function updatePeopleSeeAllVisibility() {
     
     if (!list || !seeAllBtn) return;
 
-    // إذا كان عرض المحتوى أكبر من عرض الشاشة (أي هناك تمرير أفقي) أظهر زر "عرض الكل"
     if (list.scrollWidth > list.clientWidth) {
         seeAllBtn.classList.add('visible');
     } else {
@@ -8042,7 +7741,6 @@ function updatePeopleSeeAllVisibility() {
     }
 }
 
-// فحص تلقائي عند تحميل الصفحة وعند تغيير حجم الشاشة
 window.addEventListener('load', updatePeopleSeeAllVisibility);
 window.addEventListener('resize', updatePeopleSeeAllVisibility);
 
@@ -8052,9 +7750,8 @@ function syncSuggestedFriendsToBar() {
     
     if (!sourceContainer || !targetBar) return;
 
-    // 1. دالة تنسخ البطاقات من suggestedFriendsScroll إلى الشريط الأفقي
     const copyItems = () => {
-        // البحث عن البطاقات داخل الحاوية (باستثناء رسالة البداية initial-message)
+
         const cards = sourceContainer.querySelectorAll('.suggestion-item, .friend-scroll-card, .friend-card');
         
         if (cards.length === 0) return;
@@ -8073,7 +7770,6 @@ function syncSuggestedFriendsToBar() {
             
             const originalAddBtn = item.querySelector('button');
 
-            // إنشاء البطاقة المربعة الأنيقة للشريط الأفقي
             const newCard = document.createElement('div');
             newCard.className = 'leb-person-row';
             newCard.innerHTML = `
@@ -8089,7 +7785,6 @@ function syncSuggestedFriendsToBar() {
                 </button>
             `;
 
-            // ربط زر الإضافة في الشريط الأفقي بالزر الأصلي داخل التبويب
             const newBtn = newCard.querySelector('button');
             if (originalAddBtn) {
                 newBtn.onclick = function() {
@@ -8103,21 +7798,18 @@ function syncSuggestedFriendsToBar() {
             targetBar.appendChild(newCard);
         });
 
-        // تحديث ظهور زر "عرض الكل"
         if (typeof updatePeopleSeeAllVisibility === 'function') {
             updatePeopleSeeAllVisibility();
         }
     };
 
-    // 2. مراقبة حاوية المقترحين لأي تغيير يحدث بداخلها
     const observer = new MutationObserver(() => {
         copyItems();
     });
     observer.observe(sourceContainer, { childList: true, subtree: true });
 
-    // 3. تشغيل تحميل المقترحين تلقائياً عند فتح الصفحة بدلاً من انتظار النقر على "تحديث"
     setTimeout(() => {
-        // إذا كانت رسالة "انقر على تحديث" لا تزال موجودة، نبحث عن زر التحديث ونضغطه برمجياً
+
         if (sourceContainer.querySelector('.initial-message')) {
             const refreshBtn = document.querySelector('#suggested-friends-tab button, [onclick*="suggested"], [onclick*="Suggested"]');
             if (refreshBtn) {
@@ -8131,7 +7823,6 @@ function syncSuggestedFriendsToBar() {
 
 document.addEventListener('DOMContentLoaded', syncSuggestedFriendsToBar);
 
-// 1. دالة تحريك القائمة يميناً ويساراً عند الضغط على الأسهم
 function scrollPeopleList(amount) {
     const list = document.getElementById('sidebarSuggestionsList');
     if (list) {
@@ -8139,7 +7830,6 @@ function scrollPeopleList(amount) {
     }
 }
 
-// 2. دالة إخفاء الشخص المقترح من القائمة عند الضغط على ×
 function dismissSuggestedPerson(btnElement) {
     const card = btnElement.closest('.leb-person-row');
     if (card) {
@@ -8148,7 +7838,7 @@ function dismissSuggestedPerson(btnElement) {
         card.style.transform = 'scale(0.85)';
         setTimeout(() => {
             card.remove();
-            // إخفاء الصندوق بالكامل إذا تم إخفاء جميع الأشخاص
+
             const list = document.getElementById('sidebarSuggestionsList');
             if (list && list.children.length === 0) {
                 document.querySelector('.leb-people-card').style.display = 'none';
@@ -8157,8 +7847,7 @@ function dismissSuggestedPerson(btnElement) {
     }
 }
 
-//----------books-----//
- // 1. إعدادات Firebase الخاصة بمتجر الكتب (مكتبتي الرقمية)
+
 const maktabtiConfig = {
     apiKey: "AIzaSyC923h6jFhkIglu3k19g4ooKKgxyDEro6o",
      authDomain: "books-aa9b5.firebaseapp.com",
@@ -8170,7 +7859,6 @@ const maktabtiConfig = {
   measurementId: "G-GQGCQH442N"
 };
 
-// تهيئة اتصال منفصل باسم "maktabtiStore" لمنع أي تعارض
 let maktabtiApp;
 if (!firebase.apps.some(app => app.name === "maktabtiStore")) {
     maktabtiApp = firebase.initializeApp(maktabtiConfig, "maktabtiStore");
@@ -8180,7 +7868,6 @@ if (!firebase.apps.some(app => app.name === "maktabtiStore")) {
 
 const maktabtiDb = maktabtiApp.firestore();
 
-  // دالة تحريك قائمة الكتب بالأسهم يميناً ويساراً
 function scrollBooksList(amount) {
     const list = document.getElementById('miniBooksContainer');
     if (list) {
@@ -8188,7 +7875,6 @@ function scrollBooksList(amount) {
     }
 }
 
-// دالة جلب وعرض الكتب (غلاف + سعر فقط)
 async function loadRandomBooks() {
     const container = document.getElementById('miniBooksContainer');
     const storeUrl = 'https://leb-tube.github.io/maktabti-market-of-books/';
@@ -8208,14 +7894,12 @@ async function loadRandomBooks() {
             return;
         }
 
-        // خلط الكتب واختيار 8 كتب للسحب بينها بالأسهم
         const randomBooks = allBooks.sort(() => 0.5 - Math.random()).slice(0, 8);
 
         container.innerHTML = randomBooks.map(book => {
             const title = book.title || book.name || 'كتاب مميز';
             const price = book.price ? book.price + ' $' : 'تصفح';
 
-            // البحث الذكي عن رابط الصورة أياً كان اسم الحقل في Firestore
             let cover = book.cover || book.image || book.imageUrl || book.coverUrl || book.img || book.photo || book.thumbnail;
             if (!cover && Array.isArray(book.images) && book.images.length > 0) cover = book.images;
             if (!cover && Array.isArray(book.imageUrls) && book.imageUrls.length > 0) cover = book.imageUrls;
@@ -8244,16 +7928,16 @@ document.addEventListener('DOMContentLoaded', loadRandomBooks);
   
 
 
-<!-- الزر العائم -->
+
 <button class="floating-chat-btn" onclick="toggleChatModal()" title="افتح المحادثات">
   💬 <span>المحادثات</span>
 </button>
 
-<!-- النافذة العائمة -->
+
 <div class="chat-modal-overlay" id="chatModalOverlay" onclick="closeChatOnOutsideClick(event)">
   <div class="chat-modal-box">
      <button class="close-chat-modal" onclick="toggleChatModal()" title="">X</button>
-    <!-- لاحظ أننا تركنا src فارغاً هنا ليتم تحميله عند الفتح فقط -->
+    
     <iframe src="" class="chat-iframe" id="chatIframe"></iframe>
   </div>
 </div>
@@ -8266,11 +7950,11 @@ document.addEventListener('DOMContentLoaded', loadRandomBooks);
     const isOpening = !overlay.classList.contains('open');
     
     if (isOpening) {
-      // تحديث رابط الـ iframe عند كل فتح لقراءة حالة تسجيل الدخول الحالية
-      // إضافة ?t=... تمنع المتصفح من عرض نسخة قديمة مخزنة في الكاش
+
+
       iframe.src = 'chat.html?t=' + new Date().getTime();
     } else {
-      // تفريغ الـ iframe عند الإغلاق لتوفير الذاكرة ومنع بقاء الجلسة القديمة
+
       iframe.src = '';
     }
     
@@ -8285,8 +7969,9 @@ document.addEventListener('DOMContentLoaded', loadRandomBooks);
  
 
 </script>
-<!-- نهاية نظام المحادثة العائم -->
+
 
 
 </body>
 </html>
+

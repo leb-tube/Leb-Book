@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
@@ -86,7 +86,7 @@
 <body>
 
 <div class="chat-container">
-    <!-- القائمة الجانبية للأصدقاء -->
+    
     <div class="sidebar" id="sidebar">
         <div class="sidebar-header">
             <h3>المحادثات</h3>
@@ -98,7 +98,7 @@
         </div>
     </div>
 
-    <!-- منطقة الدردشة -->
+    
     <div class="chat-area hidden-mobile" id="chatArea">
         <div class="chat-header" id="chatHeader">
             <button class="mobile-back-btn" onclick="showFriendsListMobile()">➔ الأصدقاء</button>
@@ -122,7 +122,7 @@
 </div>
 
 <script>
-    // 1. إعدادات Firebase الخاصة بمشروعك
+
     const firebaseConfig = {
         apiKey: "AIzaSyBpYsm2OBNGSP7KfLBVP1AA-2eb4wItpH0",
         authDomain: "leb-book.firebaseapp.com",
@@ -144,7 +144,6 @@
     let activeFriendId = null;
     let messagesUnsubscribe = null;
 
-    // إغلاق النافذة العائمة أو العودة للرئيسية
     function closeChatWindow() {
         if (window.parent && typeof window.parent.toggleChatModal === 'function') {
             window.parent.toggleChatModal();
@@ -158,8 +157,7 @@
         document.getElementById('chatArea').classList.add('hidden-mobile');
     }
 
-    // نغمة إشعار مدمجة تعمل برمجياً دون ملفات خارجية
-       // محرك صوت مشترك لتجنب حظر المتصفح
+
     let audioCtx = null;
     function unlockAudio() {
         if (!audioCtx) {
@@ -169,7 +167,7 @@
             audioCtx.resume();
         }
     }
-    // فك حظر الصوت عند أول نقرة أو ضغطة زر داخل الشات
+
     document.addEventListener('click', unlockAudio, { once: true });
     document.addEventListener('keydown', unlockAudio, { once: true });
 
@@ -194,8 +192,6 @@
         }
     }
 
-
-    // 2. التحقق من تسجيل الدخول
     auth.onAuthStateChanged(user => {
         if (!user) {
             document.body.innerHTML = '<div style="display:flex;height:100vh;align-items:center;justify-content:center;font-family:sans-serif;text-align:center;padding:20px;"><h3>🔒 يرجى تسجيل الدخول في LEB-Book أولاً لاستخدام المحادثات.</h3></div>';
@@ -206,7 +202,6 @@
         loadFriendsAutomatically(user.uid);
     });
 
-    // 3. إدارة حالة الاتصال الفورية (Realtime Database)
     function setupPresence(uid) {
         const userStatusRef = rtdb.ref('/status/' + uid);
         const connectedRef = rtdb.ref('.info/connected');
@@ -226,7 +221,6 @@
         });
     }
 
-    // 4. جلب الأصدقاء تلقائياً من مسار users/{uid}/friends
     function loadFriendsAutomatically(myUid) {
         const friendsListEl = document.getElementById('friendsList');
 
@@ -242,7 +236,6 @@
                 const friendId = doc.id;
                 const friendSubData = doc.data();
 
-                // جلب أحدث بيانات الصديق من مجموعة users الرئيسية
                 const userDoc = await db.collection('users').doc(friendId).get();
                 const userData = userDoc.exists ? userDoc.data() : friendSubData;
                 
@@ -270,15 +263,13 @@
                 item.onclick = () => openChat(friendId, name, photo, fallbackAvatar);
                 friendsListEl.appendChild(item);
 
-                // مراقبة حالة اتصال الصديق لحظياً
                 listenToFriendStatus(friendId);
-                // مراقبة الرسائل غير المقروءة للإشعارات
+
                 listenToUnreadMessages(myUid, friendId);
             }
         });
     }
 
-    // مراقبة حالة الصديق (متصل / غير متصل)
     function listenToFriendStatus(friendId) {
         rtdb.ref('/status/' + friendId).on('value', (snap) => {
             const data = snap.val();
@@ -297,7 +288,6 @@
         });
     }
 
-    // مراقبة الإشعارات والرسائل غير المقروءة
     function listenToUnreadMessages(myUid, friendId) {
         const chatId = [myUid, friendId].sort().join('_');
         db.collection('chats').doc(chatId).collection('messages')
@@ -321,16 +311,13 @@
             });
     }
 
-    // 5. فتح نافذة المحادثة مع الصديق
     function openChat(friendId, name, photo, fallbackAvatar) {
         activeFriendId = friendId;
         currentChatId = [currentUser.uid, friendId].sort().join('_');
 
-        // التجاوب مع شاشات الموبايل
         document.getElementById('sidebar').classList.add('hidden-mobile');
         document.getElementById('chatArea').classList.remove('hidden-mobile');
 
-        // تحديث الواجهة
         document.querySelectorAll('.friend-item').forEach(el => el.classList.remove('active'));
         const activeItem = document.getElementById(`friend-item-${friendId}`);
         if (activeItem) activeItem.classList.add('active');
@@ -347,7 +334,6 @@
 
         if (messagesUnsubscribe) messagesUnsubscribe();
 
-        // جلب الرسائل لحظياً
         messagesUnsubscribe = db.collection('chats').doc(currentChatId).collection('messages')
             .orderBy('timestamp', 'asc')
             .onSnapshot((snapshot) => {
@@ -376,7 +362,6 @@
 
     }
 
-    // 6. إرسال رسالة جديدة
     document.getElementById('messageForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const input = document.getElementById('messageInput');
@@ -392,7 +377,6 @@
         });
     });
 
-    // 7. تحويل الروابط تلقائياً إلى صور أو فيديو أو روابط مواقع
     function formatContent(text) {
         const safeText = text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
         const urlRegex = /(https?:\/\/[^\s]+)/g;
@@ -422,3 +406,4 @@
 </script>
 </body>
 </html>
+
