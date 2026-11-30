@@ -3243,24 +3243,25 @@ async loadVideosPage() {
         }
 
         // ===== 2) الفيديوهات الافتراضية =====
-        const defaultVideos = [
-            {
-                title: 'ما للقوافي في حضرت امام علي خشعت',
-                description: ' ',
-                youtubeId: 'yzc3XquczwE',
-                type: 'youtube',
-                url: 'https://youtu.be/yzc3XquczwE',
-                hasCustomTitle: true
-            },
-            {
-                title: 'Le Guide Arabe-The Arab Directory نُسْخَةٌ نَادِرَةٌ لِعَامِ ١٩٦٥: كِتَابُ الدَّلِيلُ الْعَرَبِيُّ',
-                description: '',
-                youtubeId: 'hQ1HYs9GNdc',
-                type: 'youtube',
-                url: 'https://youtu.be/hQ1HYs9GNdc',
-                hasCustomTitle: true
-            }
-        ];
+const defaultVideos = [
+    {
+        title: 'ما للقوافي في حضرت امام علي خشعت',
+        description: 'قصيدة في مدح الإمام علي عليه السلام - كلمات أحمد ناصر الدين',
+        youtubeId: 'yzc3XquczwE',
+        type: 'youtube',
+        url: 'https://youtu.be/yzc3XquczwE',
+        hasCustomTitle: true
+    },
+    {
+        title: 'Le Guide Arabe-The Arab Directory نُسْخَةٌ نَادِرَةٌ لِعَامِ ١٩٦٥: كِتَابُ الدَّلِيلُ الْعَرَبِيُّ',
+        description: 'إصدار تراثي نادر يوثق الحركة التجارية والصناعية والاقتصادية في العالم العربي عام ١٩٦٥. طُبع في بيروت - لبنان (دار Inter-Union) بثلاث لغات (العربية، الفرنسية، الإنجليزية).',
+        youtubeId: 'hQ1HYs9GNdc',
+        type: 'youtube',
+        url: 'https://youtu.be/hQ1HYs9GNdc',
+        hasCustomTitle: true
+    }
+];
+
 
         const videosData = userVideos.length > 0 ? userVideos : defaultVideos;
         container.innerHTML = '';
