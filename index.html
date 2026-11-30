@@ -5149,7 +5149,20 @@ const processedContent = this.processPostContent(post.content);
         if (previewArea) previewArea.innerHTML = '';
         if (wrapper) wrapper.style.display = 'none';
     }
-  window.createPublicVideoEmbed = function(videoData) {
+ 
+
+    showMessage(message, type) {
+        const statusElement = document.createElement('div');
+        statusElement.className = `upload-status ${type}`;
+        statusElement.textContent = message;
+        document.body.appendChild(statusElement);
+        
+        setTimeout(() => {
+            statusElement.remove();
+        }, 3000);
+    }
+}
+window.createPublicVideoEmbed = function(videoData) {
     if (!videoData) return '';
 
     if (videoData.type === 'direct_video' && videoData.url) {
@@ -5188,19 +5201,6 @@ const processedContent = this.processPostContent(post.content);
 
     return '';
 };
-
-    showMessage(message, type) {
-        const statusElement = document.createElement('div');
-        statusElement.className = `upload-status ${type}`;
-        statusElement.textContent = message;
-        document.body.appendChild(statusElement);
-        
-        setTimeout(() => {
-            statusElement.remove();
-        }, 3000);
-    }
-}
-
 
 window.createPublicPost = function() {
     if (window.publicPostsManager) {
