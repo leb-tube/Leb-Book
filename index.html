@@ -499,15 +499,15 @@
         <i class="fas fa-trash"></i> حذف الفيديو
     </button>
 </div>
-        <button class="upload-btn" onclick="document.getElementById('publicPostImageUpload').click()">
-                    <i class="fas fa-image"></i> صورة
-                </button>
-                  <button class="upload-btn" onclick="window.openVideoOptions('post')">
-    <i class="fas fa-video"></i> فيديو
-</button>
-               </div> 
-                <button class="post-btn" onclick="createPublicPost()">نشر للعامة</button>
-            </div>
+       <div class="post-options">
+    <button class="upload-btn" onclick="document.getElementById('publicPostImageUpload').click()">
+        <i class="fas fa-image"></i> صورة
+    </button>
+    <button class="upload-btn" onclick="window.openVideoOptions('post')">
+        <i class="fas fa-video"></i> فيديو
+    </button>
+    <button class="post-btn" onclick="createPublicPost()">نشر للعامة</button>
+</div>
              
                 <input type="file" id="postImageUpload" accept="image/*" style="display: none;">
             </section>
@@ -681,18 +681,15 @@
             </div>
 
             <div class="post-options">
-                <button class="upload-btn" onclick="document.getElementById('publicPostImageUpload').click()">
-                    <i class="fas fa-image"></i> صورة
-                </button>
-                <button class="upload-btn" onclick="window.openVideoOptions('public')">
-    <i class="fas fa-video"></i> فيديو
-</button> 
-                </div>
-                <button class="post-btn" onclick="createPublicPost()">نشر للعامة</button>
-            </div>
-
-            <input type="file" id="publicPostImageUpload" accept="image/*" style="display: none;">
-        </div>
+    <button class="upload-btn" onclick="document.getElementById('publicPostImageUpload').click()">
+        <i class="fas fa-image"></i> صورة
+    </button>
+    <button class="upload-btn" onclick="window.openVideoOptions('public')">
+        <i class="fas fa-video"></i> فيديو
+    </button>
+    <button class="post-btn" onclick="createPublicPost()">نشر للعامة</button>
+</div>
+<input type="file" id="publicPostImageUpload" accept="image/*" style="display: none;">
         
         
         <div id="publicPostsFeed" class="posts-feed">
