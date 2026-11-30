@@ -2312,52 +2312,63 @@ hideUploadProgress() {
         }
         return '';
     }
-   createVideoEmbed(videoData) {
+  createVideoEmbed(videoData) {
     if (!videoData) return '';
 
-    // ✅ معالجة فيديو Cloudinary المباشر (direct_video)
-    if (videoData.type === 'direct_video' && videoData.url) {
-        return `
-            <div class="direct-video-box" style="margin: 15px 0; position: relative; border-radius: 12px; overflow: hidden; background: #000;">
-                <video 
-                    controls 
-                    controlsList="nodownload" 
-                    preload="metadata" 
-                    playsinline
-                    poster="${videoData.url.replace('/video/upload/', '/video/upload/so_0/').replace('.mp4', '.jpg')}"
-                    style="width: 100%; max-height: 480px; display: block; border-radius: 12px; background: #000;">
-                    <source src="${videoData.url}" type="video/mp4">
-                    متصفحك لا يدعم تشغيل الفيديو.
-                </video>
-            </div>
-        `;
-    }
+    const url  = typeof videoData === 'string' ? videoData : (videoData.url || '');
+    const type = typeof videoData === 'object' ? videoData.type : '';
 
-    if (videoData.type === 'youtube' && videoData.id) {
+    // 1) YouTube
+    if (type === 'youtube' && videoData.id) {
         return `
             <div class="yt-box" data-id="${videoData.id}" onclick="startYouTubeVideo(this)"
-                 style="margin: 15px 0; position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 12px; background-color: #18191a; background-image: url('https://img.youtube.com/vi/${videoData.id}/hqdefault.jpg'), url('https://img.youtube.com/vi/${videoData.id}/mqdefault.jpg'); background-size: cover; background-position: center; cursor: pointer;">
+                 style="margin: 15px 0; position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 12px; background-color: #18191a; background-image: url('https://img.youtube.com/vi/${videoData.id}/hqdefault.jpg'); background-size: cover; background-position: center; cursor: pointer;">
                 <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 64px; height: 44px; background: #ff0000; border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.4);">
                     <i class="fas fa-play" style="color: white; font-size: 20px; margin-left: 3px;"></i>
                 </div>
             </div>
             <p style="text-align: center; margin-top: 8px; color: #65676b;">
-                <a href="${videoData.url}" target="_blank" style="color: #1877f2; text-decoration: none;">
+                <a href="${url}" target="_blank" style="color: #1877f2; text-decoration: none;">
                     <i class="fab fa-youtube"></i> مشاهدة على YouTube
                 </a>
-            </p>
-        `;
+            </p>`;
     }
 
-    // في حال كان الرابط نصيًا مباشرًا (string) وليس كائنًا
-    if (typeof videoData === 'string') {
+    // 2) فيديو مباشر (direct, direct_video, أو رابط ينتهي بامتداد فيديو)
+    const isDirect = type === 'direct' || type === 'direct_video'
+                  || /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url)
+                  || url.includes('cloudinary.com');
+    if (isDirect && url) {
+        const poster = url.includes('cloudinary.com')
+            ? url.replace('/video/upload/', '/video/upload/so_0/').replace(/\.(mp4|webm|ogg|mov)(\?.*)?$/i, '.jpg')
+            : url.replace(/\.[^/.]+$/, '.jpg');
         return `
-            <div class="direct-video-box" style="margin: 15px 0; border-radius: 12px; overflow: hidden; background: #000;">
-                <video controls preload="metadata" playsinline style="width: 100%; max-height: 480px; display: block;">
-                    <source src="${videoData}" type="video/mp4">
+            <div class="direct-video-box" style="margin: 15px 0; position: relative; border-radius: 12px; overflow: hidden; background: #000;">
+                <video controls controlsList="nodownload" preload="metadata" playsinline poster="${poster}"
+                       style="width: 100%; max-height: 480px; display: block; border-radius: 12px; background: #000;">
+                    <source src="${url}" type="video/mp4">
+                    متصفحك لا يدعم تشغيل الفيديو.
                 </video>
-            </div>
-        `;
+            </div>`;
+    }
+
+    // 3) موقع (website)
+    if (type === 'website') {
+        return typeof window.renderWebsiteCardHTML === 'function'
+            ? window.renderWebsiteCardHTML(videoData)
+            : `<a href="${url}" target="_blank" style="color:#1877f2;">${url}</a>`;
+    }
+
+    // 4) أي رابط آخر — اعرضه كرابط بدلاً من إرجاع فراغ صامت
+    if (url) {
+        return `
+            <div style="margin: 15px 0; padding: 15px; background: #f0f2f5; border-radius: 12px; text-align: center;">
+                <i class="fas fa-link" style="font-size: 32px; color: #65676b; margin-bottom: 8px;"></i>
+                <a href="${url}" target="_blank"
+                   style="color: #1877f2; text-decoration: none; word-break: break-all; display: block;">
+                    ${url}
+                </a>
+            </div>`;
     }
 
     return '';
@@ -3573,7 +3584,71 @@ async saveEditedPost() {
             updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
             hasLinks: /https?:\/\//i.test(newContent) // إضافة حقل للإشارة لوجود روابط
         });
-        
+        /* ============================================================
+   دالة موحَّدة لعرض جميع أنواع الفيديو والروابط
+   تستخدمها كلٌّ من PostManager و PublicPostsManager
+   ============================================================ */
+window.renderVideoEmbed = function(videoData) {
+    if (!videoData) return '';
+
+    const url  = typeof videoData === 'string' ? videoData : (videoData.url || '');
+    const type = typeof videoData === 'object' ? videoData.type : '';
+
+    // 1) فيديو يوتيوب
+    if (type === 'youtube' && videoData.id) {
+        return `
+            <div class="yt-box" data-id="${videoData.id}" onclick="startYouTubeVideo(this)"
+                 style="margin: 15px 0; position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 12px; background-color: #18191a; background-image: url('https://img.youtube.com/vi/${videoData.id}/hqdefault.jpg'); background-size: cover; background-position: center; cursor: pointer;">
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 64px; height: 44px; background: #ff0000; border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.4);">
+                    <i class="fas fa-play" style="color: white; font-size: 20px; margin-left: 3px;"></i>
+                </div>
+            </div>
+            <p style="text-align: center; margin-top: 8px; color: #65676b;">
+                <a href="${url}" target="_blank" style="color: #1877f2; text-decoration: none;">
+                    <i class="fab fa-youtube"></i> مشاهدة على YouTube
+                </a>
+            </p>`;
+    }
+
+    // 2) فيديو مباشر (direct / direct_video / Cloudinary / mp4/webm/ogg)
+    const isDirect = type === 'direct' || type === 'direct_video'
+                  || /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url)
+                  || url.includes('cloudinary.com');
+    if (isDirect && url) {
+        const poster = url.includes('cloudinary.com')
+            ? url.replace('/video/upload/', '/video/upload/so_0/').replace(/\.(mp4|webm|ogg|mov)(\?.*)?$/i, '.jpg')
+            : url.replace(/\.[^/.]+$/, '.jpg');
+        return `
+            <div class="direct-video-box" style="margin: 15px 0; position: relative; border-radius: 12px; overflow: hidden; background: #000;">
+                <video controls controlsList="nodownload" preload="metadata" playsinline poster="${poster}"
+                       style="width: 100%; max-height: 480px; display: block; border-radius: 12px; background: #000;">
+                    <source src="${url}" type="video/mp4">
+                    متصفحك لا يدعم تشغيل الفيديو.
+                </video>
+            </div>`;
+    }
+
+    // 3) بطاقة موقع
+    if (type === 'website') {
+        return typeof window.renderWebsiteCardHTML === 'function'
+            ? window.renderWebsiteCardHTML(videoData)
+            : `<a href="${url}" target="_blank" style="color:#1877f2;">${url}</a>`;
+    }
+
+    // 4) أي رابط آخر — اعرضه كرابط بدلاً من الفراغ الصامت
+    if (url) {
+        return `
+            <div style="margin: 15px 0; padding: 15px; background: #f0f2f5; border-radius: 12px; text-align: center;">
+                <i class="fas fa-link" style="font-size: 32px; color: #65676b; margin-bottom: 8px;"></i>
+                <a href="${url}" target="_blank"
+                   style="color: #1877f2; text-decoration: none; word-break: break-all; display: block;">
+                    ${url}
+                </a>
+            </div>`;
+    }
+
+    return '';
+};
         const postContentElement =
     document.getElementById(`publicPostContent-${this.editingPostId}`) ||
     document.getElementById(`postContent-${this.editingPostId}`);   // fallback للصفحة الشخصية
@@ -4974,55 +5049,6 @@ const processedContent = this.processPostContent(post.content);
 
     return div;
 }
-createVideoEmbedForPublic(videoData) {
-    if (!videoData) return '';
-
-    // توحيد استخراج الرابط سواء كان videoData كائنًا أو نصًا مباشرًا
-    const url = typeof videoData === 'string' ? videoData : (videoData.url || '');
-    const type = typeof videoData === 'object' ? videoData.type : '';
-    const isDirectVideo = type === 'direct' || /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url) || url.includes('cloudinary.com');
-
-    if (type === 'youtube' && videoData.id) {
-        return `
-            <div class="yt-box" data-id="${videoData.id}" onclick="startYouTubeVideo(this)"
-                 style="margin: 15px 0; position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 12px; background-color: #18191a; background-image: url('https://img.youtube.com/vi/${videoData.id}/hqdefault.jpg'), url('https://img.youtube.com/vi/${videoData.id}/mqdefault.jpg'); background-size: cover; background-position: center; cursor: pointer;">
-                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 64px; height: 44px; background: #ff0000; border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.4);">
-                    <i class="fas fa-play" style="color: white; font-size: 20px; margin-left: 3px;"></i>
-                </div>
-            </div>
-            <p style="text-align: center; margin-top: 8px; color: #65676b;">
-                <a href="${url}" target="_blank" style="color: #1877f2; text-decoration: none;">
-                    <i class="fab fa-youtube"></i> مشاهدة على YouTube
-                </a>
-            </p>
-        `;
-    } else if (isDirectVideo && url) {
-        const posterUrl = url.replace(/\.[^/.]+$/, '.jpg');
-        return `
-            <div class="direct-video-box" style="margin: 15px 0; position: relative; border-radius: 12px; overflow: hidden; background: #000;">
-                <video controls controlslist="nodownload" preload="metadata" playsinline poster="${posterUrl}" style="width: 100%; max-height: 480px; display: block; border-radius: 12px; background: #000;">
-                    <source src="${url}" type="video/mp4">
-                    متصفحك لا يدعم تشغيل الفيديو.
-                </video>
-            </div>
-        `;
-    } else if (type === 'website') {
-        return typeof window.renderWebsiteCardHTML === 'function'
-            ? window.renderWebsiteCardHTML(videoData)
-            : `<a href="${url}" target="_blank" style="color:#1877f2;">${url}</a>`;
-    } else {
-        return `
-            <div style="margin: 15px 0; padding: 15px; background: #f0f2f5; border-radius: 12px; text-align: center;">
-                <i class="fas fa-link" style="font-size: 32px; color: #65676b; margin-bottom: 8px;"></i>
-                <a href="${url}" target="_blank" 
-                   style="color: #1877f2; text-decoration: none; word-break: break-all; display: block;">
-                    ${url}
-                </a>
-            </div>
-        `;
-    }
-}
-
 
  formatDate(date) {
         const now = new Date();
