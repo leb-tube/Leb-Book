@@ -8304,69 +8304,39 @@ document.addEventListener('DOMContentLoaded', loadRandomBooks);
 //--------قسم الفيديو 
 
   function previewVideoFile(event) {
-    const file = event.target.files[0]; // لاحظ إضافة [0] لأخذ أول ملف مختار
-    const previewContainer = document.getElementById('videoFilePreview');
-    const removeBtn = document.getElementById('removeVideoBtn');
+    const file = event.target.files[0];
+    if (!file) return;
 
-    if (file) {
-        // التحقق من الحجم (50 ميجابايت كحد أقصى للتجربة)
-        const maxSize = 50 * 1024 * 1024; 
-        if (file.size > maxSize) {
-            alert("حجم الفيديو كبير جداً! الحد الأقصى هو 50 ميجابايت.");
-            removeVideoFile();
-            return;
-        }
-
-        const videoURL = URL.createObjectURL(file);
-        previewContainer.innerHTML = `
-            <video src="${videoURL}" controls style="width: 100%; max-height: 300px; border-radius: 8px; background: #000;"></video>
-        `;
-        removeBtn.style.display = 'inline-block';
+    const maxSize = 100 * 1024 * 1024; // 100MB (يطابق حد Cloudinary)
+    if (file.size > maxSize) {
+        alert("حجم الفيديو كبير جداً! الحد الأقصى 100 ميجابايت.");
+        removeVideoFile();
+        return;
     }
+
+    // معاينة بسيطة (اختياري)
+    let previewContainer = document.getElementById('videoFilePreview');
+    if (!previewContainer) {
+        previewContainer = document.createElement('div');
+        previewContainer.id = 'videoFilePreview';
+        previewContainer.style.cssText = 'margin:10px 0;';
+        const videoInput = document.getElementById('videoFileInput');
+        if (videoInput) videoInput.insertAdjacentElement('afterend', previewContainer);
+    }
+
+    const videoURL = URL.createObjectURL(file);
+    previewContainer.innerHTML = `
+        <video src="${videoURL}" controls style="width:100%; max-height:300px; border-radius:8px; background:#000;"></video>
+        <button type="button" onclick="removeVideoFile()" style="background:#e4e6eb; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; margin-top:6px;">إزالة الفيديو</button>
+    `;
 }
 
-// 2. دالة حذف الفيديو وإعادة الضبط
 function removeVideoFile() {
-    document.getElementById('videoFileInput').value = "";
-    document.getElementById('videoFilePreview').innerHTML = "";
-    document.getElementById('removeVideoBtn').style.display = 'none';
-}
-
-async function publishPostWithVideo() {
-    const videoInput = document.getElementById('videoFileInput');
-    const videoFile = videoInput.files; // لاحظ وجود لأخذ الملف الأول
-    
-    // أضف هنا جلب نص البوست من حقل النص لديك (مثال):
-    // const postText = document.getElementById('postContentInput').value;
-
-    const formData = new FormData();
-    // formData.append("text", postText);
-
-    if (videoFile) {
-        formData.append("video", videoFile);
-    }
-
-    try {
-        // إظهار رسالة للمستخدم بأن الرفع جاري لأن رفع الفيديو قد يستغرق ثوانٍ
-        console.log("جاري رفع الفيديو إلى يوتيوب...");
-
-        const response = await fetch('/api/upload-to-youtube', {
-            method: 'POST',
-            body: formData
-        });
-
-        const result = await response.json();
-
-        if (response.ok) {
-            alert("تم نشر البوست ورفع الفيديو على يوتيوب بنجاح!");
-            console.log("رابط الفيديو على يوتيوب:", result.youtubeUrl);
-            removeVideoFile(); // تنظيف حقل الفيديو بعد النشر
-        } else {
-            alert("حدث خطأ أثناء الرفع: " + result.error);
-        }
-    } catch (error) {
-        console.error("خطأ في الاتصال بالخادم:", error);
-    }
+    const input = document.getElementById('videoFileInput');
+    if (input) input.value = '';
+    const preview = document.getElementById('videoFilePreview');
+    if (preview) preview.remove();
+    URL.revokeObjectURL && URL.revokeObjectURL(preview?.querySelector('video')?.src || '');
 }
 
   </script>
