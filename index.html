@@ -3252,8 +3252,7 @@ async loadVideosPage() {
                     const likes = Array.isArray(post.likes) ? post.likes : [];
                     let fileNameFromUrl = '';
 
-                    if (post.videoData.url && post.videoData.type === 'direct') {
-                        try {
+                    if (post.videoData.url && (post.videoData.type === 'direct' || post.videoData.type === 'direct_video')) {
                             const urlParts = post.videoData.url.split('/');
                             const lastPart = urlParts[urlParts.length - 1].split('?')[0];
                             const rawName = decodeURIComponent(lastPart);
@@ -3336,38 +3335,46 @@ const defaultVideos = [
         videosData.forEach(video => {
             const videoCard = document.createElement('div');
             videoCard.className = 'video-card';
+   let videoContent = '';
 
-            let videoContent = '';
-if (video.type === 'youtube' || video.youtubeId) {
+const vType = video.type || (video.youtubeId ? 'youtube' : (video.url ? 'direct_video' : null));
+
+if (vType === 'youtube' || video.youtubeId) {
     const ytId = video.youtubeId || video.id;
-
     videoContent = `
-    <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 12px;">
-        <iframe src="https://www.youtube-nocookie.com/embed/${ytId}"
-                style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                referrerpolicy="strict-origin-when-cross-origin"
-                allowfullscreen></iframe>
-    </div>`;
-} else if (video.type === 'direct') {
-                videoContent = `
-                    <div style="margin: 15px 0;">
-                        <video controls style="width: 100%; max-height: 400px; border-radius: 12px;">
-                            <source src="${video.url}" type="video/mp4">
-                            متصفحك لا يدعم تشغيل الفيديو.
-                        </video>
-                    </div>`;
-            } else {
-                videoContent = `
-                    <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 12px; background: #f0f2f5;">
-                        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center;">
-                            <svg class="static-icon" viewBox="0 0 24 24" style="font-size: 48px; color: #65676b;">
-                                <path fill="currentColor" d="M17,10.5V7A1,1 0 0,0 16,6H4A1,1 0 0,0 3,7V17A1,1 0 0,0 4,18H16A1,1 0 0,0 17,17V13.5L21,17.5V6.5L17,10.5Z"/>
-                            </svg>
-                            <p style="margin-top: 10px; color: #1c1e21;">رابط فيديو</p>
-                        </div>
-                    </div>`;
-            }
+        <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 12px;">
+            <iframe src="https://www.youtube-nocookie.com/embed/${ytId}"
+                    style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen></iframe>
+        </div>`;
+} else if ((vType === 'direct_video' || vType === 'direct') && video.url) {
+    const poster = video.url.includes('/video/upload/')
+        ? video.url.replace('/video/upload/', '/video/upload/so_0/').replace(/\.(mp4|webm|mov)$/i, '.jpg')
+        : '';
+    videoContent = `
+        <div style="margin: 15px 0; border-radius: 12px; overflow: hidden; background: #000;">
+            <video controls controlsList="nodownload" preload="metadata" playsinline
+                   ${poster ? `poster="${poster}"` : ''}
+                   style="width: 100%; max-height: 400px; display: block; border-radius: 12px; background: #000;">
+                <source src="${video.url}" type="video/mp4">
+                متصفحك لا يدعم تشغيل الفيديو.
+            </video>
+        </div>`;
+} else {
+    videoContent = `
+        <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 12px; background: #f0f2f5;">
+            <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center;">
+                <svg class="static-icon" viewBox="0 0 24 24" style="font-size: 48px; color: #65676b;">
+                    <path fill="currentColor" d="M17,10.5V7A1,1 0 0,0 16,6H4A1,1 0 0,0 3,7V17A1,1 0 0,0 4,18H16A1,1 0 0,0 17,17V13.5L21,17.5V6.5L17,10.5Z"/>
+                </svg>
+                <p style="margin-top: 10px; color: #1c1e21;">رابط فيديو</p>
+            </div>
+        </div>`;
+}
+  
+           
 
             const deleteButton = video.postId ? `
                 <button class="delete-video-btn" onclick="deleteVideo('${video.postId}', this)">
