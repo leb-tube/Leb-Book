@@ -4160,53 +4160,7 @@ window.loadComments = async function(postId) {
     }
 };
 
-createVideoEmbedForPublic(videoData) {
-    if (!videoData) return '';
 
-    if (videoData.type === 'youtube' && videoData.id) {
-        return `
-            <div class="yt-box" data-id="${videoData.id}" onclick="startYouTubeVideo(this)"
-                 style="margin: 15px 0; position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 12px; background-color: #18191a; background-image: url('https://img.youtube.com/vi/${videoData.id}/hqdefault.jpg'), url('https://img.youtube.com/vi/${videoData.id}/mqdefault.jpg'); background-size: cover; background-position: center; cursor: pointer;">
-                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 64px; height: 44px; background: #ff0000; border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.4);">
-                    <i class="fas fa-play" style="color: white; font-size: 20px; margin-left: 3px;"></i>
-                </div>
-            </div>
-            <p style="text-align: center; margin-top: 8px; color: #65676b;">
-                <a href="${videoData.url}" target="_blank" style="color: #1877f2; text-decoration: none;">
-                    <i class="fab fa-youtube"></i> مشاهدة على YouTube
-                </a>
-            </p>
-        `;
-    } else if (videoData.type === 'direct') {
-        return `
-            <div style="margin: 15px 0;">
-                <video controls preload="metadata" style="width: 100%; max-height: 400px; border-radius: 12px; background: #000;">
-                    <source src="${videoData.url}" type="video/mp4">
-                    متصفحك لا يدعم تشغيل الفيديو.
-                </video>
-                <p style="text-align: center; margin-top: 8px;">
-                    <a href="${videoData.url}" target="_blank" style="color: #1877f2; text-decoration: none;">
-                        <i class="fas fa-external-link-alt"></i> فتح الفيديو
-                    </a>
-                </p>
-            </div>
-        `;
-    } else if (videoData.type === 'website') {
-        return typeof window.renderWebsiteCardHTML === 'function'
-            ? window.renderWebsiteCardHTML(videoData)
-            : `<a href="${videoData.url}" target="_blank" style="color:#1877f2;">${videoData.url}</a>`;
-    } else {
-        return `
-            <div style="margin: 15px 0; padding: 15px; background: #f0f2f5; border-radius: 12px; text-align: center;">
-                <i class="fas fa-link" style="font-size: 32px; color: #65676b; margin-bottom: 8px;"></i>
-                <a href="${videoData.url}" target="_blank" 
-                   style="color: #1877f2; text-decoration: none; word-break: break-all; display: block;">
-                    ${videoData.url}
-                </a>
-            </div>
-        `;
-    }
-}
 function formatDate(date) {
     const now = new Date();
     const diff = now - date;
