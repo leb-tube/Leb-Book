@@ -2037,7 +2037,6 @@ stopAllMedia() {
 }
 
 async uploadVideoToCloudinary(videoFileInput) {
-    // ضع الاسمين هنا بين علامتي التنصيص
     const cloudName = 'nnag6nrm';
     const uploadPreset = 'lebbook_video';
 
@@ -2051,7 +2050,8 @@ async uploadVideoToCloudinary(videoFileInput) {
     formData.append('file', file);
     formData.append('upload_preset', uploadPreset);
 
-    const response = await fetch(`https://cloudinary.com{cloudName}/video/upload`, {
+    // ✅ هذا هو عنوان URL الصحيح
+    const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/video/upload`, {
         method: 'POST',
         body: formData
     });
@@ -2067,7 +2067,6 @@ async uploadVideoToCloudinary(videoFileInput) {
         url: result.secure_url
     };
 }
-
 
 
     extractLinksFromContent(content) {
