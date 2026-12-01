@@ -1261,54 +1261,47 @@ clearAllIntervals() {
                     coverUrl = await this.uploadToImgBB(coverPicture);
                 }
 
-                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
-                this.currentUser = userCredential.user;
+               const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+    this.currentUser = userCredential.user;
 
-                await this.currentUser.updateProfile({
-                    displayName: name,
-                    photoURL: profileUrl
-                });
+    await this.currentUser.updateProfile({
+        displayName: name,
+        photoURL: profileUrl
+    });
 
-                await db.collection('users').doc(this.currentUser.uid).set({
-                    uid: this.currentUser.uid,
-                    name: name,
-                    email: email,
-                    profilePicture: profileUrl,
-                    coverPicture: coverUrl,
-                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-                    friends: [],
-                    photos: []
-                });
+    const userData = {
+        uid: this.currentUser.uid,
+        name: name,
+        email: email,
+        profilePicture: profileUrl,
+        coverPicture: coverUrl,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+        friends: [],
+        photos: []
+    };
 
-                this.saveUserData({
-                    uid: this.currentUser.uid,
-                    name: name,
-                    email: email,
-                    profilePicture: profileUrl,
-                    coverPicture: coverUrl,
-                    photos: []
-                });
-                
-                this.showSuccess(document.getElementById('registerSuccess'), 'تم إنشاء الحساب بنجاح!');
-                
-                setTimeout(() => {
-                    this.closeAuthModal();
-                    this.updateUIAfterLogin();
-                }, 1500);
+    await db.collection('users').doc(this.currentUser.uid).set(userData);
 
-            } catch (error) {
-                let errorMessage = 'حدث خطأ أثناء إنشاء الحساب';
-                switch (error.code) {
-                    case 'auth/email-already-in-use': errorMessage = 'البريد الإلكتروني مستخدم بالفعل'; break;
-                    case 'auth/invalid-email': errorMessage = 'البريد الإلكتروني غير صالح'; break;
-                    case 'auth/weak-password': errorMessage = 'كلمة المرور ضعيفة'; break;
-                }
-                this.showError(registerError, errorMessage);
-            } finally {
-                registerBtn.disabled = false;
-                registerBtn.textContent = 'إنشاء حساب';
-            }
-        }
+    // حفظ محلي مع await والتأكد من sessionId
+    this.saveUserData({
+        uid: this.currentUser.uid,
+        name: name,
+        email: email,
+        profilePicture: profileUrl,
+        coverPicture: coverUrl,
+        photos: []
+    });
+
+    // تحديث الواجهة مباشرة
+    this.updateUIWithLocalData(this.userData);
+    this.updateUIAfterLogin();
+
+    this.showSuccess(document.getElementById('registerSuccess'), 'تم إنشاء الحساب بنجاح!');
+
+    setTimeout(() => {
+        this.closeAuthModal();
+    }, 1500);
+}
  async uploadToImgBB(file) {
             const formData = new FormData();
             formData.append('image', file);
