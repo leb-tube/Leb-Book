@@ -487,9 +487,7 @@
 
 <!-- تم إزالة المسافة الزائدة من id="videoLinkContainer" -->
 <div id="videoLinkContainer" style="display: none; margin-bottom: 15px;">
-    <!-- حقل اختيار ملف الفيديو -->
-    <input type="file" id="videoFileInput" accept="video/mp4,video/webm,video/ogg" onchange="previewVideoFile(event)"
-           style="width: 100%; padding: 10px; border: 2px dashed #e4e6eb; border-radius: 8px; margin-bottom: 10px; background: #f8f9fa; cursor: pointer;">
+ <input type="file" id="videoFileInput" accept="video/mp4,video/webm,video/ogg" style="display: none;" onchange="previewPostVideoFile(event)">
     
     <!-- منطقة معاينة الفيديو -->
     <div id="videoFilePreview" style="margin-bottom: 10px;"></div>
@@ -510,7 +508,7 @@
 </div>
 <input type="file" id="postImageUpload" accept="image/*" style="display: none;">
  
-<input type="file" id="videoFileInput" accept="video/mp4,video/webm,video/ogg" style="display: none;" onchange="previewPostVideoFile(event)">
+
 
 
             
@@ -2029,8 +2027,7 @@ setupEventListeners() {
 
         this.showMessage('تم نشر المنشور بنجاح!', 'success');
 
-        if (typeof removeVideoFile === 'function') removeVideoFile();
-        this.resetPostForm();
+       
 
         await this.loadPosts();
         this.updateRelatedComponents(imageUrl, videoData, privacy);
@@ -8410,41 +8407,8 @@ window.removePublicVideoPreview = function() {
         window.publicPostsManager.publicVideoFile = null;
     }
 };
-  function previewVideoFile(event) {
-    const file = event.target.files[0];
-    if (!file) return;
+   
 
-    const maxSize = 100 * 1024 * 1024; // 100MB (يطابق حد Cloudinary)
-    if (file.size > maxSize) {
-        alert("حجم الفيديو كبير جداً! الحد الأقصى 100 ميجابايت.");
-        removeVideoFile();
-        return;
-    }
-
-    // معاينة بسيطة (اختياري)
-    let previewContainer = document.getElementById('videoFilePreview');
-    if (!previewContainer) {
-        previewContainer = document.createElement('div');
-        previewContainer.id = 'videoFilePreview';
-        previewContainer.style.cssText = 'margin:10px 0;';
-        const videoInput = document.getElementById('videoFileInput');
-        if (videoInput) videoInput.insertAdjacentElement('afterend', previewContainer);
-    }
-
-    const videoURL = URL.createObjectURL(file);
-    previewContainer.innerHTML = `
-        <video src="${videoURL}" controls style="width:100%; max-height:300px; border-radius:8px; background:#000;"></video>
-        <button type="button" onclick="removeVideoFile()" style="background:#e4e6eb; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; margin-top:6px;">إزالة الفيديو</button>
-    `;
-}
-
-function removeVideoFile() {
-    const input = document.getElementById('videoFileInput');
-    if (input) input.value = '';
-    const preview = document.getElementById('videoFilePreview');
-    if (preview) preview.remove();
-    URL.revokeObjectURL && URL.revokeObjectURL(preview?.querySelector('video')?.src || '');
-}
 
   </script>
   
