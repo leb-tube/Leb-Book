@@ -8,14 +8,17 @@
 <meta property="og:image" content="https://leb-tube.github.io/Leb-Book/leb-book.png" />
 <meta property="og:url" content="https://leb-tube.github.io/Leb-Book/" />
 <meta property="og:type" content="website" />
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="chatStyle.css">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
-<script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js');
-  }
+
+    <link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#1877f2">
+    <script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then((reg) => console.log('SW registered:', reg.scope))
+      .catch((err) => console.error('SW register failed:', err));
+  });
+}
 </script>
 
 </head>
