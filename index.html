@@ -659,7 +659,7 @@
             </div>
             <textarea placeholder="شارك شيئاً مع المجتمع..." id="publicPostContent"></textarea>
 
-  <div class="create-post">
+ <div class="create-post">
     <textarea id="publicPostContent" placeholder="بماذا تفكر؟" rows="3"></textarea>
 
     <div id="publicImagePreviewContainer" style="display:none; margin:10px 0;">
@@ -682,7 +682,7 @@
     <input type="file" id="publicPostImageUpload" accept="image/*" style="display:none;" onchange="previewPublicPostImage(event)">
     <input type="file" id="publicVideoFileInput" accept="video/mp4,video/webm,video/ogg" style="display:none;" onchange="previewPublicVideoFile(event)">
 </div>
-        
+     </div>   
         <div id="publicPostsFeed" class="posts-feed">
             
             <div style="text-align: center; padding: 40px; color: #65676b;">
@@ -2006,9 +2006,6 @@ setupEventListeners() {
         const postRef = await db.collection('posts').add(postData);
 
         this.showMessage('تم نشر المنشور بنجاح!', 'success');
-
-       
-
         await this.loadPosts();
         this.updateRelatedComponents(imageUrl, videoData, privacy);
         this.closePostModal();
@@ -6649,13 +6646,6 @@ function createFriendPostHTML(post) {
 }
 
 initFriendProfileSystem();
-
-
-
-
- 
-
-
 window.toggleCommentsVisibility = function(postId, forceOpen = false) {
     document.querySelectorAll(`#comments-list-${postId}`).forEach(list => {
         const isCurrentlyOpen = list.getAttribute('data-open') === 'true';
