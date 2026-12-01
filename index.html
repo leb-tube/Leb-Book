@@ -1812,28 +1812,6 @@ setupEventListeners() {
         `;
         this.videoLink = { url: trimmedUrl, type: 'link' };
     }
-window.previewPostImage = function(event) {
-    if (window.postManager?.previewPostImage) {
-        window.postManager.previewPostImage(event);
-    } else {
-        console.warn('postManager.previewPostImage غير موجودة');
-    }
-};
-    extractYouTubeId(url) {
-        const patterns = [
-            /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/,
-            /youtube\.com\/v\/([^&\n?#]+)/,
-            /youtube\.com\/user\/.*#.*\/[^\/]+\/([^&\n?#]+)/
-        ];
-        
-        for (const pattern of patterns) {
-            const match = url.match(pattern);
-            if (match && match[1]) {
-                return match[1];
-            }
-        }
-        return null;
-    }
 
     removeVideoLink() {
         const videoLinkInput = document.getElementById('videoLinkInput');
@@ -1890,7 +1868,28 @@ window.previewPostImage = function(event) {
                 return;
             }
         }
-
+window.previewPostImage = function(event) {
+    if (window.postManager?.previewPostImage) {
+        window.postManager.previewPostImage(event);
+    } else {
+        console.warn('postManager.previewPostImage غير موجودة');
+    }
+};
+    extractYouTubeId(url) {
+        const patterns = [
+            /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/,
+            /youtube\.com\/v\/([^&\n?#]+)/,
+            /youtube\.com\/user\/.*#.*\/[^\/]+\/([^&\n?#]+)/
+        ];
+        
+        for (const pattern of patterns) {
+            const match = url.match(pattern);
+            if (match && match[1]) {
+                return match[1];
+            }
+        }
+        return null;
+    }
         // --- رفع الفيديو إلى Cloudinary مع تتبع التقدم ---
         if (selectedVideoFile) {
             try {
