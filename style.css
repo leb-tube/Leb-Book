@@ -1920,7 +1920,7 @@ body.chat-is-open .post-menu-btn {
         .cover-photo-container {
             width: 100%;
             aspect-ratio: 851 / 315; 
-            height: 320px;
+            height: 280px;
             overflow: hidden;
             position: relative;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
