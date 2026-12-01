@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
@@ -1819,7 +1819,7 @@ setupEventListeners() {
         this.videoLink = null;
     }
             
- async createPost() {
+ async createPost() {  
     const currentUserId = sessionStorage.getItem('currentUserId');
     if (!currentUserId) {
         this.showMessage('يجب تسجيل الدخول أولاً', 'error');
@@ -1911,7 +1911,15 @@ setupEventListeners() {
         };
 
         const postRef = await db.collection('posts').add(postData);
-
+if (this.postContent) {
+            this.postContent.value = '';
+            this.postContent.style.height = 'auto';
+        }
+        const postContentEl = document.getElementById('postContent');
+        if (postContentEl) {
+            postContentEl.value = '';
+            postContentEl.style.height = 'auto';
+        }
         this.showMessage('تم نشر المنشور بنجاح!', 'success');
         await this.loadPosts();
         this.updateRelatedComponents(imageUrl, videoData, privacy);
@@ -4055,13 +4063,21 @@ function formatDate(date) {
             document.getElementById('confirmModal').classList.add('active');
         }
     };
+ // 1. تعريف دالة التعديل الأساسية أولاً
+window.editPost = function(postId) {
+    // إغلاق أي قائمة خيارات مفتوحة (في الصفحة العامة أو البروفايل)
+    document.querySelectorAll('.public-post-options-menu').forEach(m => m.classList.remove('active'));
+    document.querySelectorAll('.post-menu').forEach(m => m.style.display = 'none');
+
+    if (window.pageManager) {
+        window.pageManager.editPost(postId);
+    }
+};
+
+// 2. الآن ربط editPublicPost بها بعد أن أصبحت معرّفة
+window.editPublicPost = window.editPost;
+
  
-    window.editPost = function(postId) {
-        if (window.pageManager) {
-            window.pageManager.editPost(postId);
-        }
-    };
- window.editPublicPost = window.editPost;
 window.renderPostContent = function (element, text) {
     if (!element) return;
     element.textContent = '';                       // تفريغ فوري
@@ -4748,6 +4764,11 @@ class PublicPostsManager {
             console.error('Error creating public post:', error);
             this.showMessage('حدث خطأ أثناء النشر: ' + error.message, 'error');
         }
+
+    postTextarea.addEventListener('input', function () {
+        this.style.height = 'auto'; // إعادة ضبط الارتفاع لحساب التقلص عند المسح
+        this.style.height = this.scrollHeight + 'px'; // تمديد الارتفاع ليطابق طول النص
+    });
     }
 
     async uploadImage(file) {
@@ -4845,61 +4866,79 @@ class PublicPostsManager {
             `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:#216fdb;">${url}</a>`);
     }
 
-    createPublicPostElement(post, postId) {
-        const div = document.createElement('div');
-        div.className = 'public-post-item';
-        div.dataset.postId = postId;
+   createPublicPostElement(post, postId) {
+    const div = document.createElement('div');
+    div.className = 'public-post-item';
+    div.dataset.postId = postId;
 
-        const date = post.timestamp?.toDate ? this.formatDate(post.timestamp.toDate()) : 'الآن';
+    const date = post.timestamp?.toDate ? this.formatDate(post.timestamp.toDate()) : 'الآن';
 
-        let mediaContent = '';
-        if (post.imageUrl) {
-            mediaContent = `<div class="public-post-media"><img src="${post.imageUrl}" alt="صورة" onclick="viewImage('${post.imageUrl}', '${post.userName}')" loading="lazy"></div>`;
-        } else if (post.videoData) {
-            mediaContent = `<div class="public-post-media">${window.createPublicVideoEmbed(post.videoData)}</div>`;
-        }
+    let mediaContent = '';
+    if (post.imageUrl) {
+        mediaContent = `<div class="public-post-media"><img src="${post.imageUrl}" alt="صورة" onclick="viewImage('${post.imageUrl}', '${post.userName}')" loading="lazy"></div>`;
+    } else if (post.videoData) {
+        mediaContent = `<div class="public-post-media">${window.createPublicVideoEmbed(post.videoData)}</div>`;
+    }
 
-        const isCurrentUser = window.authSystem?.currentUser?.uid === post.userId;
-        const hasLiked = post.likes?.includes(window.authSystem?.currentUser?.uid);
-        const processedContent = this.processPostContent(post.content);
+    const isCurrentUser = window.authSystem?.currentUser?.uid === post.userId;
+    const hasLiked = post.likes?.includes(window.authSystem?.currentUser?.uid);
+    const processedContent = this.processPostContent(post.content);
 
-        div.innerHTML = `
-            <div class="public-post-user">
-                <img src="${post.userPhoto || 'https://i.pravatar.cc/48'}" onclick="viewUserProfile('${post.userId}')" style="cursor:pointer;">
-                <div style="flex:1;">
-                    <div class="public-post-username">${post.userName}</div>
-                    <div class="public-post-time">${date}</div>
-                </div>
-                <span style="color:#65676b; font-size:12px; background:#f0f2f5; padding:4px 10px; border-radius:10px;"><i class="fas fa-globe"></i> عام</span>
+    div.innerHTML = `
+        <div class="public-post-user">
+            <img src="${post.userPhoto || 'https://i.pravatar.cc/48'}" onclick="viewUserProfile('${post.userId}')" style="cursor:pointer; width:40px; height:40px; border-radius:50%; object-fit:cover;">
+            <div style="flex:1; display:flex; flex-direction:column;">
+                <div class="public-post-username" style="font-weight:bold; color:#050505;">${post.userName}</div>
+                <div class="public-post-time" style="font-size:12px; color:#65676b;">${date}</div>
+            </div>
+            
+            <!-- شعار عام وزر النقاط في أقصى اليسار -->
+            <div style="display:flex; align-items:center; gap:10px;">
+                <span style="color:#65676b; font-size:12px; background:#f0f2f5; padding:4px 10px; border-radius:10px; display:flex; align-items:center; gap:4px;">
+                    <i class="fas fa-globe"></i> عام
+                </span>
                 <div class="post-options-wrapper" style="position:relative;">
-                    <button class="public-post-options-btn" onclick="togglePublicPostMenu('${postId}')"><i class="fas fa-ellipsis-h"></i></button>
+                    <button class="public-post-options-btn" onclick="togglePublicPostMenu('${postId}', event)">
+                        <i class="fas fa-ellipsis-h"></i>
+                    </button>
                     <div class="public-post-options-menu" id="publicPostMenu-${postId}">
                         ${isCurrentUser ? `
-                            <a class="public-post-options-item delete" onclick="confirmDeletePublicPost('${postId}')"><i class="fas fa-trash"></i> حذف</a>
+                            <a class="public-post-options-item edit" onclick="editPublicPost('${postId}')">
+                                <i class="fas fa-edit"></i> تعديل
+                            </a>
+                            <a class="public-post-options-item delete" onclick="confirmDeletePublicPost('${postId}')">
+                                <i class="fas fa-trash"></i> حذف
+                            </a>
                         ` : `
-                            <a class="public-post-options-item" onclick="reportPublicPost('${postId}')"><i class="fas fa-flag"></i> إبلاغ</a>
+                            <a class="public-post-options-item" onclick="reportPublicPost('${postId}')">
+                                <i class="fas fa-flag"></i> إبلاغ
+                            </a>
                         `}
                     </div>
                 </div>
             </div>
-            <div class="public-post-content">${processedContent}</div>
-            ${mediaContent}
-            <div class="public-post-stats">
-                <span><i class="far fa-thumbs-up"></i> <span data-like-count="${postId}">${post.likes?.length || 0}</span></span>
-                <span><i class="far fa-comment"></i> <span data-comment-count="${postId}">${post.comments?.length || 0}</span></span>
-                <span><i class="fas fa-share"></i> <span data-share-count="${postId}">${post.shares || 0}</span></span>
-            </div>
-            <div class="public-post-actions">
-                <button class="public-post-action-btn ${hasLiked ? 'liked' : ''}" data-like-btn="${postId}" onclick="window.toggleUnifiedLike('${postId}', this)">
-                    <i class="${hasLiked ? 'fas' : 'far'} fa-thumbs-up"></i> أعجبني
-                </button>
-                <button class="public-post-action-btn" onclick="window.focusUnifiedComment('${postId}')"><i class="far fa-comment"></i> تعليق</button>
-                <button class="public-post-action-btn" onclick="window.shareUnifiedPost('${postId}')"><i class="fas fa-share"></i> مشاركة</button>
-            </div>
-            ${typeof renderPostCommentsSection === 'function' ? renderPostCommentsSection(post, postId) : ''}
-        `;
-        return div;
-    }
+        </div>
+
+        <div class="public-post-content" style="margin-bottom: 10px;">${processedContent}</div>
+        
+        ${mediaContent}
+        
+        <div class="public-post-stats">
+            <span><i class="far fa-thumbs-up"></i> <span data-like-count="${postId}">${post.likes?.length || 0}</span></span>
+            <span><i class="far fa-comment"></i> <span data-comment-count="${postId}">${post.comments?.length || 0}</span></span>
+            <span><i class="fas fa-share"></i> <span data-share-count="${postId}">${post.shares || 0}</span></span>
+        </div>
+        <div class="public-post-actions">
+            <button class="public-post-action-btn ${hasLiked ? 'liked' : ''}" data-like-btn="${postId}" onclick="window.toggleUnifiedLike('${postId}', this)">
+                <i class="${hasLiked ? 'fas' : 'far'} fa-thumbs-up"></i> أعجبني
+            </button>
+            <button class="public-post-action-btn" onclick="window.focusUnifiedComment('${postId}')"><i class="far fa-comment"></i> تعليق</button>
+            <button class="public-post-action-btn" onclick="window.shareUnifiedPost('${postId}')"><i class="fas fa-share"></i> مشاركة</button>
+        </div>
+        ${typeof renderPostCommentsSection === 'function' ? renderPostCommentsSection(post, postId) : ''}
+    `;
+    return div;
+}
 
     formatDate(date) {
         const now = new Date();
@@ -7982,6 +8021,15 @@ function updatePeopleSeeAllVisibility() {
         seeAllBtn.classList.remove('visible');
     }
 }
+//------ دالة تمدد محتوى النص ------
+    const postTextarea = document.getElementById('postContent');
+  
+    postTextarea.addEventListener('input', function () {
+        this.style.height = 'auto'; // إعادة ضبط الارتفاع لحساب التقلص عند المسح
+        this.style.height = this.scrollHeight + 'px'; // تمديد الارتفاع ليطابق طول النص
+    });
+ 
+//--------------نعاية دالة تمدد النص ------
 
 window.addEventListener('load', updatePeopleSeeAllVisibility);
 window.addEventListener('resize', updatePeopleSeeAllVisibility);
