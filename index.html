@@ -454,21 +454,123 @@
     </div>
 </div>
 
-
-
         </aside>
+<main class="main-content">
 
-        
-        <main class="main-content">
-               
-            
-            <section class="create-post">
+    <!-- ✅ نموذج النشر (create-post) - يظهر فقط في صفحة المنشورات -->
+    <section class="create-post">
+        <div class="post-user-info">
+            <img src="https://i.pravatar.cc/48" alt="صورة الملف الشخصي" id="postProfilePic">
+            <div>
+                <strong id="postUserName">زائر</strong>
+                <div class="post-meta">
+                    <select id="postPrivacy" style="border:none; background:none; color:#65676b; font-size:14px; padding:5px;">
+                        <option value="public">🌍 عام للجميع</option>
+                        <option value="friends">👥 الأصدقاء فقط</option>
+                        <option value="private">🔒 خاص بي فقط</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <textarea placeholder="ما الذي يدور في ذهنك؟" id="postContent"></textarea>
+
+        <div id="imagePreviewContainer" style="display:none; margin-bottom:15px;">
+            <img id="postImagePreview" alt="معاينة الصورة" style="max-width:100%; max-height:300px; border-radius:12px; display:block;">
+            <button onclick="removePostImage()" style="margin-top:10px; padding:8px 16px; background:#ff4444; color:white; border:none; border-radius:8px; cursor:pointer;">
+                <i class="fas fa-trash"></i> حذف الصورة
+            </button>
+        </div>
+
+        <div class="post-options">
+            <button class="upload-btn" onclick="document.getElementById('postImageUpload').click()">
+                <i class="fas fa-image"></i> صورة
+            </button>
+            <button class="upload-btn" onclick="window.openVideoOptions('post')">
+                <i class="fas fa-video"></i> فيديو
+            </button>
+            <button class="post-btn" onclick="createPost()">نشر</button>
+        </div>
+
+        <input type="file" id="postImageUpload" accept="image/*" style="display:none;" onchange="previewPostImage(event)">
+        <input type="file" id="videoFileInput" accept="video/mp4,video/webm,video/ogg" style="display:none;" onchange="previewPostVideoFile(event)">
+    </section>
+
+    <!-- ✅ صفحة المنشورات -->
+    <div id="postsFeed" class="main-content-section"></div>
+
+    <!-- ✅ صفحة الأصدقاء (خارج create-post) -->
+    <div class="friends-section" style="display:none;">
+        <div class="friends-tabs">
+            <button class="tab-btn active" data-tab="all-friends-tab"><i class="fas fa-users"></i> جميع الأصدقاء <span class="badge" id="friendsCount"></span></button>
+            <button class="tab-btn" data-tab="requests-friends-tab"><i class="fas fa-user-plus"></i> طلبات الصداقة <span class="badge" id="requestsCount"></span></button>
+            <button class="tab-btn" data-tab="suggested-friends-tab"><i class="fas fa-user-check"></i> مقترحين</button>
+            <button class="tab-btn" data-tab="online-friends-tab"><i class="fas fa-circle online-icon"></i> متصلون الآن</button>
+        </div>
+        <div class="tab-content active" id="all-friends-tab">
+            <div class="friends-search">
+                <input type="text" id="searchFriends" placeholder="ابحث عن أصدقاء..." onkeyup="searchFriends(this.value)">
+                <i class="fas fa-search"></i>
+            </div>
+            <div class="friends-list" id="friendsList"></div>
+        </div>
+        <div id="requests-friends-tab" class="tab-content">
+            <div class="requests-container" id="friendRequests"></div>
+        </div>
+        <div class="tab-content" id="suggested-friends-tab">
+            <div class="scroll-container" id="suggestedFriendsScroll"></div>
+        </div>
+        <div class="tab-content" id="online-friends-tab">
+            <div class="online-list" id="onlineFriendsList"></div>
+        </div>
+    </div>
+
+    <!-- ✅ صفحة حول -->
+    <div id="aboutPage" class="page-content" style="display:none;">
+        <div class="about-page">
+            <h2>حول المستخدم</h2>
+            <div class="info-item"><i class="fas fa-user"></i><div><strong>الاسم:</strong> <span id="aboutName">لم يتم التحديد</span></div></div>
+            <div class="info-item"><i class="fas fa-birthday-cake"></i><div><strong>تاريخ الميلاد:</strong> <span id="aboutBirthday">لم يتم التحديد</span></div></div>
+            <div class="info-item"><i class="fas fa-briefcase"></i><div><strong>المهنة:</strong> <span id="aboutJob">لم يتم التحديد</span></div></div>
+            <div class="info-item"><i class="fas fa-graduation-cap"></i><div><strong>التعليم:</strong> <span id="aboutEducation">لم يتم التحديد</span></div></div>
+            <div class="info-item"><i class="fas fa-map-marker-alt"></i><div><strong>المكان:</strong> <span id="aboutLocation">لم يتم التحديد</span></div></div>
+            <button class="edit-info-btn" onclick="editAboutInfo()"><i class="fas fa-edit"></i> تعديل المعلومات</button>
+        </div>
+    </div>
+
+    <!-- ✅ صفحة الصور -->
+    <div id="photosPage" class="page-content" style="display:none;">
+        <div class="photos-page">
+            <h2>الصور</h2>
+            <div id="photosGrid" class="photos-masonry"></div>
+        </div>
+    </div>
+
+    <!-- ✅ صفحة الفيديوهات -->
+    <div id="videosPage" class="page-content" style="display:none;">
+        <div class="videos-page">
+            <h2>الفيديوهات</h2>
+            <div id="videosGrid" class="video-grid"></div>
+        </div>
+    </div>
+
+    <!-- ✅ الصفحة العامة -->
+    <div id="publicPage" class="page-content" style="display:none;">
+        <div class="public-page">
+            <div class="page-header" style="margin-bottom:20px;">
+                <h2 style="color:#1c1e21; margin-bottom:10px;">
+                    <i class="fas fa-globe" style="color:#1877f2; margin-left:10px;"></i> الصفحة العامة
+                </h2>
+                <p style="color:#65676b; font-size:14px;">منشورات جميع مستخدمي LEB-Book</p>
+            </div>
+
+            <!-- ✅ نموذج النشر في الصفحة العامة (مرة واحدة فقط) -->
+            <div class="create-post public-post" style="background:white; border-radius:16px; padding:20px; margin-bottom:20px; box-shadow:0 2px 8px rgba(0,0,0,0.08);">
                 <div class="post-user-info">
-                    <img src="https://i.pravatar.cc/48" alt="صورة الملف الشخصي" id="postProfilePic">
+                    <img src="https://i.pravatar.cc/48" alt="صورة الملف الشخصي" id="publicPostProfilePic">
                     <div>
-                        <strong id="postUserName">زائر</strong>
+                        <strong id="publicPostUserName">زائر</strong>
                         <div class="post-meta">
-                            <select id="postPrivacy" style="border: none; background: none; color: #65676b; font-size: 14px; padding: 5px;">
+                            <select id="publicPostPrivacy" style="border:none; background:none; color:#65676b; font-size:14px; padding:5px;">
                                 <option value="public">🌍 عام للجميع</option>
                                 <option value="friends">👥 الأصدقاء فقط</option>
                                 <option value="private">🔒 خاص بي فقط</option>
@@ -476,231 +578,37 @@
                         </div>
                     </div>
                 </div>
-                <textarea placeholder="ما الذي يدور في ذهنك؟" id="postContent"></textarea>
+                <textarea placeholder="شارك شيئاً مع المجتمع..." id="publicPostContent"></textarea>
 
-                <div id="imagePreviewContainer" style="display: none; margin-bottom: 15px;">
-                    <img id="postImagePreview" alt="معاينة الصورة" style="max-width: 100%; max-height: 300px; border-radius: 12px; display: block;">
-                    <button onclick="removePostImage()" style="margin-top: 10px; padding: 8px 16px; background: #ff4444; color: white; border: none; border-radius: 8px; cursor: pointer;">
-                        <i class="fas fa-trash"></i> حذف الصورة
-                    </button>
+                <div id="publicImagePreviewContainer" style="display:none; margin:10px 0;">
+                    <img id="publicPostImagePreview" style="max-width:100%; border-radius:10px;">
+                    <button type="button" onclick="removePublicPostImage()" style="background:#e4e6eb; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; margin-top:6px;">إزالة الصورة</button>
                 </div>
 
-<div class="post-options">
-    <button class="upload-btn" onclick="document.getElementById('postImageUpload').click()">
-        <i class="fas fa-image"></i> صورة
-    </button>
-    <button class="upload-btn" onclick="window.openVideoOptions('post')">
-        <i class="fas fa-video"></i> فيديو
-    </button>
-    <button class="post-btn" onclick="createPost()">نشر</button>
-</div>
-      <input type="file" id="postImageUpload" accept="image/*" style="display:none;" onchange="previewPostImage(event)">
-<input type="file" id="videoFileInput" accept="video/mp4,video/webm,video/ogg" style="display:none;" onchange="previewPostVideoFile(event)">          
+                <div id="publicVideoLinkWrapper" style="display:none; margin:10px 0;"></div>
 
-            
+                <div class="post-options">
+                    <button class="upload-btn" onclick="document.getElementById('publicPostImageUpload').click()">
+                        <i class="fas fa-image"></i> صورة
+                    </button>
+                    <button class="upload-btn" onclick="window.openVideoOptions('public')">
+                        <i class="fas fa-video"></i> فيديو
+                    </button>
+                    <button class="post-btn" onclick="createPublicPost()">نشر للعامة</button>
+                </div>
 
- <div class="friends-section">
+                <input type="file" id="publicPostImageUpload" accept="image/*" style="display:none;" onchange="previewPublicPostImage(event)">
+                <input type="file" id="publicVideoFileInput" accept="video/mp4,video/webm,video/ogg" style="display:none;" onchange="previewPublicVideoFile(event)">
+            </div>
 
-  <div class="friends-tabs">
-    <button class="tab-btn active" data-tab="all-friends-tab">
-      <i class="fas fa-users"></i> جميع الأصدقاء
-      <span class="badge" id="friendsCount"> </span>
-    </button>
-    <button class="tab-btn" data-tab="requests-friends-tab">
-      <i class="fas fa-user-plus"></i> طلبات الصداقة
-      <span class="badge" id="requestsCount"> </span>
-    </button>
-    <button class="tab-btn" data-tab="suggested-friends-tab">
-      <i class="fas fa-user-check"></i> مقترحين
-    </button>
-    <button class="tab-btn" data-tab="online-friends-tab">
-      <i class="fas fa-circle online-icon"></i> متصلون الآن
-    </button>
-  </div>
-
-  
-  <div class="tab-content active" id="all-friends-tab">
-    <div class="friends-search">
-      <input type="text" id="searchFriends" placeholder="ابحث عن أصدقاء..." 
-             onkeyup="searchFriends(this.value)">
-      <i class="fas fa-search"></i>
+            <!-- ✅ قائمة المنشورات العامة -->
+            <div id="publicPostsFeed" class="posts-feed"></div>
+        </div>
     </div>
-    <div class="friends-list" id="friendsList">
-      <div class="initial-message">انقر على "تحديث" لتحميل الأصدقاء</div>
-    </div>
-  </div>
-  
- <div id="requests-friends-tab" class="tab-content">
-  <div class="requests-container" id="friendRequests">
-    
-  </div>
-</div>
 
-  
-  <div class="tab-content" id="suggested-friends-tab">
-    <div class="scroll-container" id="suggestedFriendsScroll">
-      <div class="initial-message">انقر على "تحديث" لتحميل المقترحين</div>
-    </div>
-  </div>
-
-  
-  <div class="tab-content" id="online-friends-tab">
-    <div class="online-list" id="onlineFriendsList">
-      <div class="initial-message">انقر على "تحديث" لتحميل الأصدقاء المتصلين</div>
-    </div>
-  </div>
-
-</div>
+</main>
+        
        
-
-<div id="postsFeed" class="main-content-section"></div>
-
-            
-            <div id="aboutPage" class="page-content">
-                <div class="about-page">
-                    <h2>حول المستخدم</h2>
-                    <div class="info-item">
-                        <i class="fas fa-user"></i>
-                        <div>
-                            <strong>الاسم:</strong>
-                            <span id="aboutName">لم يتم التحديد</span>
-                        </div>
-                    </div>
-<div class="info-item">
-    <i class="fas fa-birthday-cake"></i>
-    <div>
-        <strong>تاريخ الميلاد:</strong>
-        <span id="aboutBirthday">لم يتم التحديد</span>
-    </div>
-</div>
-
-                    <div class="info-item">
-                        <i class="fas fa-briefcase"></i>
-                        <div>
-                            <strong>المهنة:</strong>
-                            <span id="aboutJob">لم يتم التحديد</span>
-                        </div>
-                    </div>
-                    <div class="info-item">
-                        <i class="fas fa-graduation-cap"></i>
-                        <div>
-                            <strong>التعليم:</strong>
-                            <span id="aboutEducation">لم يتم التحديد</span>
-                        </div>
-                    </div>
-                    <div class="info-item">
-                        <i class="fas fa-map-marker-alt"></i>
-                        <div>
-                            <strong>المكان:</strong>
-                            <span id="aboutLocation">لم يتم التحديد</span>
-                        </div>
-                    </div>
-                    <button class="edit-info-btn" onclick="editAboutInfo()">
-                        <i class="fas fa-edit"></i> تعديل المعلومات
-                    </button>
-                </div>
-
-            </div>
-
-            <div id="photosPage" class="page-content">
-                <div class="photos-page">
-                    <h2>الصور</h2>
-                    <div id="photosGrid" class="photos-masonry">
-                        
-                    </div>
-                </div>
-            </div>
-
-            <div id="videosPage" class="page-content">
-                <div class="videos-page">
-                    <h2>الفيديوهات</h2>
-                    <div id="videosGrid" class="video-grid">
-                        
-                    </div>
-                </div>
-            </div>
-
-
- 
-<div id="publicPage" class="page-content">
-    <div class="public-page">
-        <div class="page-header" style="margin-bottom: 20px;">
-            <h2 style="color: #1c1e21; margin-bottom: 10px;">
-                <i class="fas fa-globe" style="color: #1877f2; margin-left: 10px;"></i>
-                الصفحة العامة
-            </h2>
-            <p style="color: #65676b; font-size: 14px;">منشورات جميع مستخدمي LEB-Book</p>
-            
-            
-            <div class="post-filters" style="margin: 15px 0; display: flex; gap: 10px;">
-                <button class="filter-btn active" data-filter="all">الكل</button>
-                <button class="filter-btn" data-filter="latest">الأحدث</button>
-                <button class="filter-btn" data-filter="popular">الأكثر تفاعلاً</button>
-                <button class="filter-btn" data-filter="media">بالصور والفيديوهات</button>
-            </div>
-        </div>
-        
-        
-        <div class="create-post public-post" style="background: white; border-radius: 16px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
-            <div class="post-user-info">
-                <img src="https://i.pravatar.cc/48" alt="صورة الملف الشخصي" id="publicPostProfilePic">
-                <div>
-                    <strong id="publicPostUserName">زائر</strong>
-                    <div class="post-meta">
-                        <select id="publicPostPrivacy" style="border: none; background: none; color: #65676b; font-size: 14px; padding: 5px;">
-                            <option value="public">🌍 عام للجميع</option>
-                            <option value="friends">👥 الأصدقاء فقط</option>
-                            <option value="private">🔒 خاص بي فقط</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-            <textarea placeholder="شارك شيئاً مع المجتمع..." id="publicPostContent"></textarea>
-
- <div class="create-post">
-    <textarea id="publicPostContent" placeholder="بماذا تفكر؟" rows="3"></textarea>
-
-    <div id="publicImagePreviewContainer" style="display:none; margin:10px 0;">
-        <img id="publicPostImagePreview" style="max-width:100%; border-radius:10px;">
-        <button type="button" onclick="removePublicPostImage()" style="background:#e4e6eb; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; margin-top:6px;">إزالة الصورة</button>
-    </div>
-<div class="create-post">
-    <textarea id="publicPostContent" placeholder="بماذا تفكر؟" rows="3"></textarea>
-
-    <div id="publicImagePreviewContainer" style="display:none; margin:10px 0;">
-        <img id="publicPostImagePreview" style="max-width:100%; border-radius:10px;">
-        <button type="button" onclick="removePublicPostImage()" style="background:#e4e6eb; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; margin-top:6px;">إزالة الصورة</button>
-    </div>
-
-    <div id="publicVideoLinkWrapper" style="display:none; margin:10px 0;"></div>
-
-    <div class="post-options">
-        <button class="upload-btn" onclick="document.getElementById('publicPostImageUpload').click()">
-            <i class="fas fa-image"></i> صورة
-        </button>
-        <button class="upload-btn" onclick="window.openVideoOptions('public')">
-            <i class="fas fa-video"></i> فيديو
-        </button>
-        <button class="post-btn" onclick="createPublicPost()">نشر للعامة</button>
-    </div>
-
-    <input type="file" id="publicPostImageUpload" accept="image/*" style="display:none;" onchange="previewPublicPostImage(event)">
-    <input type="file" id="publicVideoFileInput" accept="video/mp4,video/webm,video/ogg" style="display:none;" onchange="previewPublicVideoFile(event)">
-
- 
- 
-        <div id="publicPostsFeed" class="posts-feed">
-            
-            <div style="text-align: center; padding: 40px; color: #65676b;">
-                <i class="fas fa-spinner fa-spin" style="font-size: 24px; margin-bottom: 15px;"></i>
-                <p>جاري تحميل المنشورات العامة...</p>
-            </div>
-        </div>
-    </div>
-</div>
-        </main>
-
- 
        
 <aside class="right-sidebar">
     <div class="birthdays-section">
