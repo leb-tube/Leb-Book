@@ -18,7 +18,7 @@ import java.util.UUID;
 public class YouTubeUploadController {
 
     // ضع الـ Access Token الخاص بك هنا بين علامتي التنصيص
-    private static final String YOUTUBE_ACCESS_TOKEN = " 4/0AUn6Hd_tqR4iFNtZ9qH_c56eelPfRVzeeHWRosNWkx6xOmgnqIQIru2wLdgD5aWwLkyU2w";
+    private static final String YOUTUBE_ACCESS_TOKEN = "4/0AUn6Hd_tqR4iFNtZ9qH_c56eelPfRVzeeHWRosNWkx6xOmgnqIQIru2wLdgD5aWwLkyU2w";
 
     @PostMapping("/upload-to-youtube")
     public ResponseEntity<?> uploadVideoToYouTube(

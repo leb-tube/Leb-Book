@@ -2035,9 +2035,16 @@ stopAllMedia() {
         this.showLoading(false);
     }
 }
-async uploadVideoToYouTube(videoFile, titleText) {
-    // ضع الـ Access Token الخاص بك هنا
-    const accessToken = '0AUn6Hd_tqR4iFNtZ9qH_c56eelPfRVzeeHWRosNWkx6xOmgnqIQIru2wLdgD5aWwLkyU2w';
+
+async uploadVideoToYouTube(videoFileInput, titleText) {
+    const accessToken = ' 4/0AUn6Hd_tqR4iFNtZ9qH_c56eelPfRVzeeHWRosNWkx6xOmgnqIQIru2wLdgD5aWwLkyU2w';
+
+    // ضمان الحصول على ملف الفيديو الفعلي سواء مُرر كـ File أو FileList
+    const file = (videoFileInput instanceof FileList) ? videoFileInput : videoFileInput;
+
+    if (!file || !(file instanceof Blob)) {
+        throw new Error('لم يتم العثور على ملف فيديو صالح للرفع');
+    }
 
     const metadata = {
         snippet: {
@@ -2045,32 +2052,51 @@ async uploadVideoToYouTube(videoFile, titleText) {
             description: 'تم الرفع عبر منصتنا التجريبية'
         },
         status: {
-            privacyStatus: 'unlisted' // غير مدرج (ممتاز للتجربة)
+            privacyStatus: 'unlisted' // غير مدرج
         }
     };
 
-    const formData = new FormData();
-    formData.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
-    formData.append('file', videoFile);
-
-    // الرفع المباشر إلى خوادم يوتيوب
-    const response = await fetch('https://googleapis.com', {
+    // الخطوة 1: طلب رابط رفع مؤقت من يوتيوب (يدعم CORS في المتصفح بسلاسة)
+    const initResponse = await fetch('https://googleapis.com', {
         method: 'POST',
         headers: {
-            'Authorization': 'Bearer ' + accessToken
+            'Authorization': 'Bearer ' + accessToken,
+            'Content-Type': 'application/json; charset=UTF-8',
+            'X-Upload-Content-Length': file.size,
+            'X-Upload-Content-Type': file.type || 'video/mp4'
         },
-        body: formData
+        body: JSON.stringify(metadata)
     });
 
-    const result = await response.json();
+    if (!initResponse.ok) {
+        const errData = await initResponse.json().catch(() => ({}));
+        throw new Error(errData.error?.message || `فشل بدء الرفع (كود: ${initResponse.status})`);
+    }
 
-    if (!response.ok) {
-        throw new Error(result.error?.message || 'فشل رفع الفيديو إلى يوتيوب');
+    // استخراج رابط الرفع المخصص من الترويسة
+    const uploadUrl = initResponse.headers.get('Location');
+    if (!uploadUrl) {
+        throw new Error('لم يتم استلام رابط الرفع من يوتيوب');
+    }
+
+    // الخطوة 2: إرسال ملف الفيديو الفعلي إلى رابط الرفع
+    const uploadResponse = await fetch(uploadUrl, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': file.type || 'video/mp4'
+        },
+        body: file
+    });
+
+    const result = await uploadResponse.json();
+
+    if (!uploadResponse.ok) {
+        throw new Error(result.error?.message || 'فشل إرسال ملف الفيديو');
     }
 
     const youtubeId = result.id;
 
-    // إرجاع نفس الكائن بالروابط الصحيحة والكاملة ليعمل مشغل الفيديو في منصتك
+    // إرجاع الكائن بالصيغة التي يقرأها مشغل الفيديوهات في Leb-Book
     return {
         type: 'youtube',
         id: youtubeId,
@@ -2079,6 +2105,7 @@ async uploadVideoToYouTube(videoFile, titleText) {
         thumbnail: `https://youtube.com{youtubeId}/hqdefault.jpg`
     };
 }
+
 
 
 
