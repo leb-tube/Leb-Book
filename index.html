@@ -1319,44 +1319,49 @@ clearAllIntervals() {
         if (data.success) return data.data.url;
         throw new Error(data.error?.message || 'فشل رفع الصورة');
     }
-        async uploadProfilePicture(event) {
-            const file = event.target.files[0];
-            if (!file) return;
+       async uploadProfilePicture(event) {
+    const file = event.target.files[0];
+    if (!file) return;
 
-            try {
-                const imageUrl = await this.uploadToImgBB(file);
-
-                await this.currentUser.updateProfile({
-                    photoURL: imageUrl
-                });
-
-                await db.collection('users').doc(this.currentUser.uid).update({
-                    profilePicture: imageUrl,
-                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                });
-
-                if (this.userData) {
-                    this.userData.profilePicture = imageUrl;
-                    this.saveUserData(this.userData);
-                }
-
-                this.updateProfileImages(imageUrl);
-
-                await this.updateAllPostsProfile(imageUrl);
-                if (!this.userData.photos) this.userData.photos = [];
-if (!this.userData.photos.includes(imageUrl)) {
-    this.userData.photos.unshift(imageUrl);
-    await db.collection('users').doc(this.currentUser.uid).update({
-        photos: firebase.firestore.FieldValue.arrayUnion(imageUrl)
-    });
-}
-
-                this.showMessage('تم تحديث الصورة الشخصية بنجاح!', 'success');
-            } catch (error) {
-                console.error('Error uploading profile picture:', error);
-                this.showMessage('حدث خطأ أثناء تحديث الصورة', 'error');
-            }
+    try {
+        const imageUrl = await this.uploadToImgBB(file);
+        if (!imageUrl) {
+            throw new Error('فشل الحصول على رابط الصورة');
         }
+
+        await this.currentUser.updateProfile({
+            photoURL: imageUrl
+        });
+
+        // استخدام set مع merge: true ينشئ المستند تلقائياً إذا لم يكن موجوداً
+        await db.collection('users').doc(this.currentUser.uid).set({
+            profilePicture: imageUrl,
+            photos: firebase.firestore.FieldValue.arrayUnion(imageUrl),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+
+        if (!this.userData) {
+            this.userData = {};
+        }
+        this.userData.profilePicture = imageUrl;
+
+        if (!this.userData.photos) {
+            this.userData.photos = [];
+        }
+        if (!this.userData.photos.includes(imageUrl)) {
+            this.userData.photos.unshift(imageUrl);
+        }
+        this.saveUserData(this.userData);
+
+        this.updateProfileImages(imageUrl);
+        await this.updateAllPostsProfile(imageUrl);
+
+        this.showMessage('تم تحديث الصورة الشخصية بنجاح!', 'success');
+    } catch (error) {
+        console.error('Error uploading profile picture:', error);
+        this.showMessage('حدث خطأ أثناء تحديث الصورة', 'error');
+    }
+}
 
   async loadUserSavedPhotos() {
     const gallery = document.getElementById('savedCoversGallery');
