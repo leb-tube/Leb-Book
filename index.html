@@ -10,26 +10,12 @@
 <meta property="og:type" content="website" />
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="chatStyle.css">
-<!-- إعدادات تطبيق الويب التقدمي PWA -->
- <!-- إعدادات تطبيق الويب التقدمي PWA -->
-<link rel="manifest" href="https://github.io">
-<link rel="apple-touch-icon" href="https://github.io">
-<meta name="theme-color" content="#1877f2">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="LEB-Book">
-
+ <link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <script>
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('https://github.io', {
-        scope: 'https://leb-tube.github.io/Leb-Book/'
-      })
-      .then(() => console.log('LEB-Book PWA Active'))
-      .catch((err) => console.log('PWA Error:', err));
-    });
+    navigator.serviceWorker.register('/sw.js');
   }
-</script>
 
 </head>
 <body>
