@@ -4921,13 +4921,7 @@ class PublicPostsManager {
         setTimeout(() => el.remove(), 3000);
     }
 }
- window.previewPostImage = function(event) {
-    if (window.postManager?.previewPostImage) {
-        window.postManager.previewPostImage(event);
-    }
-};
 
-window.postManager = new PostManager();
 //------end-public-classs---
 //function-publicpost---
  window.createPublicPost = () => window.publicPostsManager?.createPublicPost();
@@ -4999,11 +4993,13 @@ window.chooseVideoFile = function(target) {
     document.getElementById(target === 'public' ? 'publicVideoFileInput' : 'videoFileInput')?.click();
 };
 
-window.chooseVideoLink = function(target) {
-    document.getElementById('video-options-modal')?.remove();
-    if (target === 'public') window.publicPostsManager?.showVideoLinkInput();
-    else window.postManager?.showVideoLinkInput?.();
+window.previewPostImage = function(event) {
+    if (window.postManager?.previewPostImage) {
+        window.postManager.previewPostImage(event);
+    }
 };
+
+window.postManager = new PostManager();
 window.commentOnPublicPost = async function(postId) {
     const comment = prompt('اكتب تعليقك:');
     if (!comment || !comment.trim()) return;
