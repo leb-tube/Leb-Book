@@ -5496,16 +5496,16 @@ body.chat-is-open {
     }
 }
 
-/* 1. منع انزياح الصفحة يميناً ويساراً بشكل نهائي */
+ 
 html, body {
     max-width: 100%;
     overflow-x: hidden !important;
 }
 
-/* 2. إصلاح مشكلة العرض الثابت وتعديل الهوامش على الهاتف */
+ 
 @media (max-width: 768px) {
     body {
-        padding: 0 !important; /* إزالة الحواف الخارجية التي تدفع المحتوى */
+        padding: 0 !important;  
     }
 
     .public-page {
