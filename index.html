@@ -4785,12 +4785,7 @@ class PublicPostsManager {
         if (wrapper) { wrapper.style.display = 'none'; wrapper.innerHTML = ''; }
     }
 
-    previewPublicVideoFile(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-        this.publicVideoFile = file;
-        this.showMessage('تم اختيار الفيديو: ' + file.name, 'success');
-    }
+   
 
     // ===== النشر =====
     async createPublicPost() {
@@ -5031,7 +5026,7 @@ class PublicPostsManager {
  window.createPublicPost = () => window.publicPostsManager?.createPublicPost();
 window.removePublicPostImage = () => window.publicPostsManager?.removePublicPostImage();
 window.previewPublicPostImage = (e) => window.publicPostsManager?.previewPublicPostImage(e);
-window.previewPublicVideoFile = (e) => window.publicPostsManager?.previewPublicVideoFile(e);
+
 
 window.createPublicVideoEmbed = function(videoData) {
     if (!videoData) return '';
