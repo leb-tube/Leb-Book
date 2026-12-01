@@ -498,9 +498,6 @@
 <input type="file" id="videoFileInput" accept="video/mp4,video/webm,video/ogg" style="display: none;" onchange="previewPostVideoFile(event)">
 
 
-
-            
- 
  <div class="friends-section">
 
   <div class="friends-tabs">
@@ -666,10 +663,7 @@
         <img id="publicPostImagePreview" style="max-width:100%; border-radius:10px;">
         <button type="button" onclick="removePublicPostImage()" style="background:#e4e6eb; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; margin-top:6px;">إزالة الصورة</button>
     </div>
-
-    <div id="publicVideoLinkWrapper" style="display:none; margin:10px 0;"></div>
-
-    <div class="post-options">
+<div class="post-options">
         <button class="upload-btn" onclick="document.getElementById('publicPostImageUpload').click()">
             <i class="fas fa-image"></i> صورة
         </button>
@@ -681,8 +675,8 @@
 
     <input type="file" id="publicPostImageUpload" accept="image/*" style="display:none;" onchange="previewPublicPostImage(event)">
     <input type="file" id="publicVideoFileInput" accept="video/mp4,video/webm,video/ogg" style="display:none;" onchange="previewPublicVideoFile(event)">
-</div>
-     </div>   
+ 
+ 
         <div id="publicPostsFeed" class="posts-feed">
             
             <div style="text-align: center; padding: 40px; color: #65676b;">
