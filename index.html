@@ -1432,11 +1432,6 @@ if (!this.userData.photos.includes(imageUrl)) {
     }
 }
 
-
-   
-
-
-
         async uploadCoverPicture(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -1823,14 +1818,7 @@ setupEventListeners() {
         if (videoLinkContainer) videoLinkContainer.style.display = 'none';
         this.videoLink = null;
     }
-        window.previewPostImage = function(event) {
-    if (window.postManager?.previewPostImage) {
-        window.postManager.previewPostImage(event);
-    }
-};
-
-window.postManager = new PostManager();
-        
+            
  async createPost() {
     const currentUserId = sessionStorage.getItem('currentUserId');
     if (!currentUserId) {
@@ -4933,7 +4921,13 @@ class PublicPostsManager {
         setTimeout(() => el.remove(), 3000);
     }
 }
+ window.previewPostImage = function(event) {
+    if (window.postManager?.previewPostImage) {
+        window.postManager.previewPostImage(event);
+    }
+};
 
+window.postManager = new PostManager();
 //------end-public-classs---
 //function-publicpost---
  window.createPublicPost = () => window.publicPostsManager?.createPublicPost();
