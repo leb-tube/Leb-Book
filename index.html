@@ -1712,13 +1712,7 @@ setupEventListeners() {
             });
         }
     }
-window.previewPostImage = function(event) {
-    if (window.postManager?.previewPostImage) {
-        window.postManager.previewPostImage(event);
-    }
-};
 
-window.postManager = new PostManager();
     previewPostImage(event) {
         const file = event.target.files[0];
         if (!file) return;
@@ -1829,6 +1823,14 @@ window.postManager = new PostManager();
         if (videoLinkContainer) videoLinkContainer.style.display = 'none';
         this.videoLink = null;
     }
+        window.previewPostImage = function(event) {
+    if (window.postManager?.previewPostImage) {
+        window.postManager.previewPostImage(event);
+    }
+};
+
+window.postManager = new PostManager();
+        
  async createPost() {
     const currentUserId = sessionStorage.getItem('currentUserId');
     if (!currentUserId) {
