@@ -5372,16 +5372,6 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
         }
     });
 });
-if (tabId === 'requests-friends-tab') {
-    console.log('🟡 tab clicked | requestsLoaded =', requestsLoaded, '| user =', auth.currentUser?.uid);
-    if (!requestsLoaded && auth.currentUser) {
-        requestsLoaded = true;
-        console.log('🟢 calling loadRequests with uid:', auth.currentUser.uid);
-        window.loadRequests(auth.currentUser.uid);
-    } else {
-        console.log('🔴 skipped loadRequests');
-    }
-}
 
 firebase.auth().onAuthStateChanged(function(user) {
     if (user) {
