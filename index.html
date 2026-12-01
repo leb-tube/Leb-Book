@@ -1301,7 +1301,20 @@ clearAllIntervals() {
     setTimeout(() => {
         this.closeAuthModal();
     }, 1500);
-}
+
+                 } catch (error) {
+                let errorMessage = 'حدث خطأ أثناء إنشاء الحساب';
+                switch (error.code) {
+                    case 'auth/email-already-in-use': errorMessage = 'البريد الإلكتروني مستخدم بالفعل'; break;
+                    case 'auth/invalid-email': errorMessage = 'البريد الإلكتروني غير صالح'; break;
+                    case 'auth/weak-password': errorMessage = 'كلمة المرور ضعيفة'; break;
+                }
+                this.showError(registerError, errorMessage);
+            } finally {
+                registerBtn.disabled = false;
+                registerBtn.textContent = 'إنشاء حساب';
+            }
+        }
  async uploadToImgBB(file) {
             const formData = new FormData();
             formData.append('image', file);
