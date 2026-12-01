@@ -5544,33 +5544,37 @@ window.loadSuggested = async function(uid) {
 };
 
 window.sendRequest = async function(targetUserId, btn) {
-    try {
-        const currentUser = firebase.auth().currentUser;
-        if (!currentUser) return;
+  const currentUser = firebase.auth().currentUser;
+  if (!currentUser || currentUser.uid === targetUserId) return;
 
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
 
-        await db.collection('friendRequests').add({
-            from: currentUser.uid,
-            to: targetUserId,
-            status: 'pending',
-            timestamp: firebase.firestore.FieldValue.serverTimestamp()
-        });
+  try {
+    // Composite ID prevents duplicate friend requests
+    const requestId = `${currentUser.uid}_${targetUserId}`;
+    
+    await db.collection('friendRequests').doc(requestId).set({
+      from: currentUser.uid,
+      to: targetUserId,
+      status: 'pending',
+      timestamp: firebase.firestore.FieldValue.serverTimestamp()
+    });
 
-        const card = document.getElementById(`suggest-item-${targetUserId}`);
-        if (card) {
-            card.style.transition = '0.3s ease';
-            card.style.opacity = '0';
-            card.style.transform = 'scale(0.9)';
-            setTimeout(() => card.remove(), 300);
-        }
-    } catch (error) {
-        console.error('❌ خطأ في إرسال الطلب:', error);
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fas fa-user-plus"></i>';
+    const card = document.getElementById(`suggest-item-${targetUserId}`);
+    if (card) {
+      card.style.transition = '0.3s ease';
+      card.style.opacity = '0';
+      card.style.transform = 'scale(0.9)';
+      setTimeout(() => card.remove(), 300);
     }
+  } catch (error) {
+    console.error('❌ خطأ في إرسال الطلب:', error);
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-user-plus"></i>';
+  }
 };
+
 
 window.loadRequests = function(uid) {
     const container = document.getElementById('friendRequests');
