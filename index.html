@@ -509,8 +509,8 @@
     <button class="post-btn" onclick="createPost()">نشر</button>
 </div>
 <input type="file" id="postImageUpload" accept="image/*" style="display: none;">
-</aside>
-<input type="file" id="videoFileInput" accept="video/mp4,video/webm,video/ogg" style="display: none;">
+ 
+<input type="file" id="videoFileInput" accept="video/mp4,video/webm,video/ogg" style="display: none;" onchange="previewPostVideoFile(event)">
 
 
             
@@ -700,7 +700,7 @@
         </button>
         <button class="post-btn" onclick="createPublicPost()">نشر للعامة</button>
     </div>
-</aside>
+
     <input type="file" id="publicPostImageUpload" accept="image/*" style="display:none;" onchange="previewPublicPostImage(event)">
     <input type="file" id="publicVideoFileInput" accept="video/mp4,video/webm,video/ogg" style="display:none;" onchange="previewPublicVideoFile(event)">
 </div>
@@ -8318,7 +8318,98 @@ async function loadRandomBooks() {
 document.addEventListener('DOMContentLoaded', loadRandomBooks);
 
 //--------قسم الفيديو 
+// ===== معاينة فيديو صفحة المنشورات =====
+window.previewPostVideoFile = function(event) {
+    const file = event.target.files[0];
+    if (!file) return;
 
+    if (file.size > 100 * 1024 * 1024) {
+        alert('حجم الفيديو يتجاوز 100 ميجابايت');
+        event.target.value = '';
+        return;
+    }
+
+    let preview = document.getElementById('postVideoPreview');
+    if (!preview) {
+        preview = document.createElement('div');
+        preview.id = 'postVideoPreview';
+        preview.style.cssText = 'margin:10px 0; border-radius:12px; overflow:hidden; background:#000; position:relative;';
+        const input = document.getElementById('videoFileInput');
+        if (input) input.insertAdjacentElement('afterend', preview);
+    }
+
+    const videoURL = URL.createObjectURL(file);
+    preview.innerHTML = `
+        <video src="${videoURL}" controls style="width:100%; max-height:300px; display:block;"></video>
+        <button type="button" onclick="window.removePostVideoPreview()"
+                style="position:absolute; top:8px; right:8px; background:rgba(0,0,0,0.7); color:#fff; border:none; width:32px; height:32px; border-radius:50%; cursor:pointer; font-size:16px;">✕</button>
+        <div style="padding:8px 12px; background:#f0f2f5; font-size:13px; color:#65676b;">
+            <i class="fas fa-check-circle" style="color:#42b72a;"></i> ${file.name} (${(file.size / 1024 / 1024).toFixed(1)} MB)
+        </div>
+    `;
+    preview.style.display = 'block';
+};
+
+window.removePostVideoPreview = function() {
+    const preview = document.getElementById('postVideoPreview');
+    if (preview) {
+        const video = preview.querySelector('video');
+        if (video && video.src) URL.revokeObjectURL(video.src);
+        preview.remove();
+    }
+    const input = document.getElementById('videoFileInput');
+    if (input) input.value = '';
+};
+
+// ===== معاينة فيديو الصفحة العامة =====
+window.previewPublicVideoFile = function(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    if (file.size > 100 * 1024 * 1024) {
+        alert('حجم الفيديو يتجاوز 100 ميجابايت');
+        event.target.value = '';
+        return;
+    }
+
+    if (window.publicPostsManager) {
+        window.publicPostsManager.publicVideoFile = file;
+    }
+
+    let preview = document.getElementById('publicVideoPreview');
+    if (!preview) {
+        preview = document.createElement('div');
+        preview.id = 'publicVideoPreview';
+        preview.style.cssText = 'margin:10px 0; border-radius:12px; overflow:hidden; background:#000; position:relative;';
+        const input = document.getElementById('publicVideoFileInput');
+        if (input) input.insertAdjacentElement('afterend', preview);
+    }
+
+    const videoURL = URL.createObjectURL(file);
+    preview.innerHTML = `
+        <video src="${videoURL}" controls style="width:100%; max-height:300px; display:block;"></video>
+        <button type="button" onclick="window.removePublicVideoPreview()"
+                style="position:absolute; top:8px; right:8px; background:rgba(0,0,0,0.7); color:#fff; border:none; width:32px; height:32px; border-radius:50%; cursor:pointer; font-size:16px;">✕</button>
+        <div style="padding:8px 12px; background:#f0f2f5; font-size:13px; color:#65676b;">
+            <i class="fas fa-check-circle" style="color:#42b72a;"></i> ${file.name} (${(file.size / 1024 / 1024).toFixed(1)} MB)
+        </div>
+    `;
+    preview.style.display = 'block';
+};
+
+window.removePublicVideoPreview = function() {
+    const preview = document.getElementById('publicVideoPreview');
+    if (preview) {
+        const video = preview.querySelector('video');
+        if (video && video.src) URL.revokeObjectURL(video.src);
+        preview.remove();
+    }
+    const input = document.getElementById('publicVideoFileInput');
+    if (input) input.value = '';
+    if (window.publicPostsManager) {
+        window.publicPostsManager.publicVideoFile = null;
+    }
+};
   function previewVideoFile(event) {
     const file = event.target.files[0];
     if (!file) return;
