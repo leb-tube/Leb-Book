@@ -5353,9 +5353,6 @@ document.addEventListener('visibilitychange', function() {
     if (document.hidden) stopAllActiveVideos(null);
 });
 
-let requestsLoaded = false;
-let allFriendsCache = [];
-
 document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -5366,9 +5363,16 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
         const tab = document.getElementById(tabId);
         if (tab) tab.classList.add('active');
 
-        if (tabId === 'requests-friends-tab' && !requestsLoaded && auth.currentUser) {
-            requestsLoaded = true;
-            window.loadRequests(auth.currentUser.uid);
+        if (tabId === 'requests-friends-tab') {
+            // لا تستخدم flag يمنع إعادة المحاولة
+            // loadRequests نفسها تتعامل مع إلغاء المستمع السابق
+            const uid = auth.currentUser?.uid;
+            if (uid) {
+                window.loadRequests(uid);
+            } else {
+                document.getElementById('friendRequests').innerHTML =
+                    '<div class="error-state">يرجى تسجيل الدخول</div>';
+            }
         }
     });
 });
