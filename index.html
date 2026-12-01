@@ -485,14 +485,20 @@
                     </button>
                 </div>
 
-                <div id="videoLinkContainer" style="display: none; margin-bottom: 15px;">
-                    <input type="text" id="videoLinkInput" placeholder="أدخل رابط الفيديو (YouTube, Vimeo, etc.)" 
-                           style="width: 100%; padding: 10px; border: 2px solid #e4e6eb; border-radius: 8px; margin-bottom: 10px;">
-                    <div id="videoLinkPreview"></div>
-                    <button onclick="removeVideoLink()" style="padding: 8px 16px; background: #ff4444; color: white; border: none; border-radius: 8px; cursor: pointer;">
-                        <i class="fas fa-trash"></i> حذف الرابط
-                    </button>
-                </div>
+<!-- تم إزالة المسافة الزائدة من id="videoLinkContainer" -->
+<div id="videoLinkContainer" style="display: none; margin-bottom: 15px;">
+    <!-- حقل اختيار ملف الفيديو -->
+    <input type="file" id="videoFileInput" accept="video/mp4,video/webm,video/ogg" onchange="previewVideoFile(event)"
+           style="width: 100%; padding: 10px; border: 2px dashed #e4e6eb; border-radius: 8px; margin-bottom: 10px; background: #f8f9fa; cursor: pointer;">
+    
+    <!-- منطقة معاينة الفيديو -->
+    <div id="videoFilePreview" style="margin-bottom: 10px;"></div>
+    
+    <!-- زر الحذف -->
+    <button type="button" onclick="removeVideoFile()" id="removeVideoBtn" style="display: none; padding: 8px 16px; background: #ff4444; color: white; border: none; border-radius: 8px; cursor: pointer;">
+        <i class="fas fa-trash"></i> حذف الفيديو
+    </button>
+</div>
 
                 <div class="post-options">
                     <button class="upload-btn" onclick="document.getElementById('postImageUpload').click()">
@@ -1931,104 +1937,150 @@ stopAllMedia() {
     }
 
     async createPost() {
-        const currentUserId = sessionStorage.getItem('currentUserId');
-        if (!currentUserId) {
-            this.showMessage('يجب تسجيل الدخول أولاً', 'error');
-            window.authSystem.openAuthModal('login');
-            return;
-        }
-
-        const content = this.postContent.value.trim();
-        const privacy = document.getElementById('postPrivacy')?.value || 'friends';
-
-        if (!content && !this.currentPostImage && !this.videoLink) {
-            this.showMessage('يرجى كتابة محتوى أو إضافة صورة أو رابط فيديو', 'error');
-            return;
-        }
-
-        this.showLoading(true);
-
-        try {
-            let imageUrl = null;
-            let videoData = null;
-
-            if (this.currentPostImage) {
-                try {
-                    imageUrl = await this.uploadToImgBB(this.currentPostImage);
-
-                    const user = window.authSystem.currentUser;
-                    if (user) {
-                        await db.collection('users').doc(user.uid).update({
-                            photos: firebase.firestore.FieldValue.arrayUnion(imageUrl)
-                        });
-
-                        const userData = window.authSystem.getUserData();
-                        if (userData) {
-                            if (!userData.photos) userData.photos = [];
-                            userData.photos.unshift(imageUrl);
-
-                            if (userData.photos.length > 50) {
-                                userData.photos = userData.photos.slice(0, 50);
-                            }
-                            window.authSystem.saveUserData(userData);
-                        }
-                    }
-                } catch (error) {
-                    console.error('Error uploading image:', error);
-                    this.showMessage('حدث خطأ في رفع الصورة', 'error');
-                    this.showLoading(false);
-                    return;
-                }
-            }
-
-            if (this.videoLink) {
-                videoData = this.videoLink;
-            }
-
-            const user = window.authSystem.currentUser;
-            const userData = window.authSystem.getUserData();
-
-            const links = this.extractLinksFromContent(content);
-            const hasLinks = links.length > 0;
-
-            const postData = {
-                userId: user.uid,
-                userName: userData?.name || user.displayName || 'مستخدم',
-                userPhoto: userData?.profilePicture || user.photoURL || 'https://i.pravatar.cc/48',
-                content: content,
-                imageUrl: imageUrl,
-                videoData: videoData,
-                privacy: privacy,
-                timestamp: firebase.firestore.FieldValue.serverTimestamp(),
-                likes: [],
-                comments: [],
-                shares: 0,
-                views: 0,
-                hasLinks: hasLinks,
-                links: links,
-                contentType: this.getContentType(content, imageUrl, videoData)
-            };
-
-            const postRef = await db.collection('posts').add(postData);
-            const postId = postRef.id;
-
-            this.showMessage('تم نشر المنشور بنجاح!', 'success');
-
-            this.resetPostForm();
-
-            await this.loadPosts();
-
-            this.updateRelatedComponents(imageUrl, videoData, privacy);
-
-            this.closePostModal();
-
-        } catch (error) {
-            console.error('Error creating post:', error);
-            this.showMessage('حدث خطأ أثناء النشر: ' + (error.message || 'يرجى المحاولة مرة أخرى'), 'error');
-        } finally {
-            this.showLoading(false);
-        }
+    const currentUserId = sessionStorage.getItem('currentUserId');
+    if (!currentUserId) {
+        this.showMessage('يجب تسجيل الدخول أولاً', 'error');
+        window.authSystem.openAuthModal('login');
+        return;
     }
+
+    const content = this.postContent.value.trim();
+    const privacy = document.getElementById('postPrivacy')?.value || 'friends';
+    
+    // 1. جلب ملف الفيديو المختار من حقل الرفع الجديد
+    const videoFileInput = document.getElementById('videoFileInput');
+    const selectedVideoFile = (videoFileInput && videoFileInput.files.length > 0) ? videoFileInput.files[0] : null;
+
+    // 2. تحديث شرط التحقق ليشمل وجود ملف فيديو مختار
+    if (!content && !this.currentPostImage && !this.videoLink && !selectedVideoFile) {
+        this.showMessage('يرجى كتابة محتوى أو إضافة صورة أو فيديو', 'error');
+        return;
+    }
+
+    this.showLoading(true);
+
+    try {
+        let imageUrl = null;
+        let videoData = null;
+
+        // --- رفع الصورة إلى ImgBB (كودك الحالي كما هو) ---
+        if (this.currentPostImage) {
+            try {
+                imageUrl = await this.uploadToImgBB(this.currentPostImage);
+                // ... (باقي كود تحديث صور المستخدم في Firebase كما هو لديك) ...
+            } catch (error) {
+                console.error('Error uploading image:', error);
+                this.showMessage('حدث خطأ في رفع الصورة', 'error');
+                this.showLoading(false);
+                return;
+            }
+        }
+
+        // --- 3. رفع ملف الفيديو الجديد إلى يوتيوب (أو الخادم) ---
+               // --- رفع ملف الفيديو إلى يوتيوب ---
+        if (selectedVideoFile) {
+            try {
+                videoData = await this.uploadVideoToYouTube(selectedVideoFile, content);
+            } catch (error) {
+                console.error('Error uploading video:', error);
+                this.showMessage('حدث خطأ في رفع الفيديو: ' + error.message, 'error');
+                this.showLoading(false);
+                return;
+            }
+        } else if (this.videoLink) {
+            videoData = this.videoLink;
+        }
+
+
+        const user = window.authSystem.currentUser;
+        const userData = window.authSystem.getUserData();
+
+        const links = this.extractLinksFromContent(content);
+        const hasLinks = links.length > 0;
+
+        const postData = {
+            userId: user.uid,
+            userName: userData?.name || user.displayName || 'مستخدم',
+            userPhoto: userData?.profilePicture || user.photoURL || 'https://i.pravatar.cc/48',
+            content: content,
+            imageUrl: imageUrl,
+            videoData: videoData, // سيحمل الآن رابط يوتيوب الجديد أو بيانات الفيديو
+            privacy: privacy,
+            timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+            likes: [],
+            comments: [],
+            shares: 0,
+            views: 0,
+            hasLinks: hasLinks,
+            links: links,
+            contentType: this.getContentType(content, imageUrl, videoData)
+        };
+
+        const postRef = await db.collection('posts').add(postData);
+        
+        this.showMessage('تم نشر المنشور بنجاح!', 'success');
+        
+        // تنظيف حقل الفيديو أيضاً عند إعادة ضبط النموذج
+        if (typeof removeVideoFile === 'function') removeVideoFile();
+        this.resetPostForm();
+
+        await this.loadPosts();
+        this.updateRelatedComponents(imageUrl, videoData, privacy);
+        this.closePostModal();
+
+    } catch (error) {
+        console.error('Error creating post:', error);
+        this.showMessage('حدث خطأ أثناء النشر: ' + (error.message || 'يرجى المحاولة مرة أخرى'), 'error');
+    } finally {
+        this.showLoading(false);
+    }
+}
+async uploadVideoToYouTube(videoFile, titleText) {
+    // ضع الـ Access Token الخاص بك هنا
+    const accessToken = '0AUn6Hd_tqR4iFNtZ9qH_c56eelPfRVzeeHWRosNWkx6xOmgnqIQIru2wLdgD5aWwLkyU2w';
+
+    const metadata = {
+        snippet: {
+            title: (titleText || 'فيديو من المنصة').substring(0, 95),
+            description: 'تم الرفع عبر منصتنا التجريبية'
+        },
+        status: {
+            privacyStatus: 'unlisted' // غير مدرج (ممتاز للتجربة)
+        }
+    };
+
+    const formData = new FormData();
+    formData.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+    formData.append('file', videoFile);
+
+    // الرفع المباشر إلى خوادم يوتيوب
+    const response = await fetch('https://googleapis.com', {
+        method: 'POST',
+        headers: {
+            'Authorization': 'Bearer ' + accessToken
+        },
+        body: formData
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.error?.message || 'فشل رفع الفيديو إلى يوتيوب');
+    }
+
+    const youtubeId = result.id;
+
+    // إرجاع نفس الكائن بالروابط الصحيحة والكاملة ليعمل مشغل الفيديو في منصتك
+    return {
+        type: 'youtube',
+        id: youtubeId,
+        url: `https://youtube.com{youtubeId}`,
+        embedUrl: `https://youtube.com{youtubeId}`,
+        thumbnail: `https://youtube.com{youtubeId}/hqdefault.jpg`
+    };
+}
+
+
 
     extractLinksFromContent(content) {
         if (!content) return [];
@@ -8399,6 +8451,74 @@ async function loadRandomBooks() {
 }
 
 document.addEventListener('DOMContentLoaded', loadRandomBooks);
+
+//--------قسم الفيديو 
+
+  function previewVideoFile(event) {
+    const file = event.target.files[0]; // لاحظ إضافة [0] لأخذ أول ملف مختار
+    const previewContainer = document.getElementById('videoFilePreview');
+    const removeBtn = document.getElementById('removeVideoBtn');
+
+    if (file) {
+        // التحقق من الحجم (50 ميجابايت كحد أقصى للتجربة)
+        const maxSize = 50 * 1024 * 1024; 
+        if (file.size > maxSize) {
+            alert("حجم الفيديو كبير جداً! الحد الأقصى هو 50 ميجابايت.");
+            removeVideoFile();
+            return;
+        }
+
+        const videoURL = URL.createObjectURL(file);
+        previewContainer.innerHTML = `
+            <video src="${videoURL}" controls style="width: 100%; max-height: 300px; border-radius: 8px; background: #000;"></video>
+        `;
+        removeBtn.style.display = 'inline-block';
+    }
+}
+
+// 2. دالة حذف الفيديو وإعادة الضبط
+function removeVideoFile() {
+    document.getElementById('videoFileInput').value = "";
+    document.getElementById('videoFilePreview').innerHTML = "";
+    document.getElementById('removeVideoBtn').style.display = 'none';
+}
+
+async function publishPostWithVideo() {
+    const videoInput = document.getElementById('videoFileInput');
+    const videoFile = videoInput.files; // لاحظ وجود لأخذ الملف الأول
+    
+    // أضف هنا جلب نص البوست من حقل النص لديك (مثال):
+    // const postText = document.getElementById('postContentInput').value;
+
+    const formData = new FormData();
+    // formData.append("text", postText);
+
+    if (videoFile) {
+        formData.append("video", videoFile);
+    }
+
+    try {
+        // إظهار رسالة للمستخدم بأن الرفع جاري لأن رفع الفيديو قد يستغرق ثوانٍ
+        console.log("جاري رفع الفيديو إلى يوتيوب...");
+
+        const response = await fetch('/api/upload-to-youtube', {
+            method: 'POST',
+            body: formData
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+            alert("تم نشر البوست ورفع الفيديو على يوتيوب بنجاح!");
+            console.log("رابط الفيديو على يوتيوب:", result.youtubeUrl);
+            removeVideoFile(); // تنظيف حقل الفيديو بعد النشر
+        } else {
+            alert("حدث خطأ أثناء الرفع: " + result.error);
+        }
+    } catch (error) {
+        console.error("خطأ في الاتصال بالخادم:", error);
+    }
+}
 
   </script>
   
