@@ -5555,4 +5555,29 @@ html, body {
     }
 }
 
- 
+ @media (max-width: 768px) {
+  .cover-actions, /* أو الحاوية التي تجمع الزرين */
+  #changeCoverBtn,
+  #removeCoverBtn {
+    padding: 6px 10px !important;
+    font-size: 12px !important;
+    border-radius: 8px !important;
+    opacity: 1 !important; /* إزالة الشفافية الباهتة */
+  }
+
+  /* ترتيب الزرين فوق بعضهما أو بجانب بعض في اليسار بعيداً عن الصورة الشخصية */
+  #changeCoverBtn {
+    bottom: 10px !important;
+    left: 10px !important;
+    right: auto !important;
+  }
+
+  #removeCoverBtn {
+    bottom: 48px !important; /* يظهر فوق زر تغيير الغلاف بترتيب أنيق */
+    left: 10px !important;
+    right: auto !important;
+    background-color: #dc2626 !important;
+    color: #ffffff !important;
+  }
+}
+
