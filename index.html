@@ -6942,7 +6942,7 @@ window.removePublicVideoPreview = function() {
   <div class="chat-modal-box">
      <button class="close-chat-modal" onclick="toggleChatModal()" title="">X</button>
     
-   <iframe src="about:blank" class="chat-iframe" id="chatIframe"></iframe>
+    <iframe class="chat-iframe" id="chatIframe" loading="lazy"></iframe>
 
   </div>
 </div>
@@ -6953,18 +6953,26 @@ window.removePublicVideoPreview = function() {
     const iframe = document.getElementById('chatIframe');
     
     const isOpening = !overlay.classList.contains('open');
-    
+    function toggleChatModal() {
+    const overlay = document.getElementById('chatModalOverlay');
+    const iframe = document.getElementById('chatIframe');
+    if (!overlay || !iframe) return;
+
+    const isOpening = !overlay.classList.contains('open');
+
     if (isOpening) {
-
-
-      iframe.src = 'chat.html?t=' + new Date().getTime();
+        overlay.classList.add('open');
+        // تحميل صفحة الشات فقط إذا لم تكن محمّلة مسبقاً
+        if (!iframe.getAttribute('src')) {
+            iframe.src = 'chat.html?t=' + Date.now();
+        }
     } else {
-
-      iframe.src = 'about:blank';
+        overlay.classList.remove('open');
+        // إزالة src بالكامل عند الإغلاق لإيقاف أي اتصال بالخلفية ومنع التداخل
+        iframe.removeAttribute('src');
     }
-    
-    overlay.classList.toggle('open');
-  }
+}
+
 
   function closeChatOnOutsideClick(event) {
     if (event.target.id === 'chatModalOverlay') {
