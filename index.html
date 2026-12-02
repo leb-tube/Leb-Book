@@ -1303,46 +1303,77 @@ if (!this.userData.photos.includes(imageUrl)) {
     }
 }
 async uploadCoverPicture(event) {
-            const file = event.target.files[0];
-            if (!file) return;
+    const file = event.target.files[0];
+    if (!file) return;
 
-            try {
-                const imageUrl = await this.uploadToImgBB(file);
+    // معرفة هل المستخدم يرفع صورة شخصية أم غلاف
+    const targetType = window.activePhotoTarget || 'cover'; 
 
-                await db.collection('users').doc(this.currentUser.uid).update({
-                    coverPicture: imageUrl,
-                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                });
+    try {
+        this.showMessage('جاري رفع الصورة...', 'info');
+        const rawUrl = await this.uploadToImgBB(file);
+        
+        if (!rawUrl) throw new Error('فشل رفع الصورة إلى السيرفر');
 
-                if (this.userData) {
-                    this.userData.coverPicture = imageUrl;
-                    
-                    if (!this.userData.photos) this.userData.photos = [];
-                    if (!this.userData.photos.includes(imageUrl)) {
-                        this.userData.photos.unshift(imageUrl);
-                        if (this.userData.photos.length > 12) this.userData.photos = this.userData.photos.slice(0, 12);
-                        
-                        await db.collection('users').doc(this.currentUser.uid).update({
-                            photos: firebase.firestore.FieldValue.arrayUnion(imageUrl)
-                        });
-                    }
-                    
-                    this.saveUserData(this.userData);
-                }
+        // إضافة طابع زمني لكسر الكاش في المتصفح
+        const imageUrl = `${rawUrl}?t=${Date.now()}`;
 
-                document.getElementById('coverPhoto').style.backgroundImage = `url('${imageUrl}')`;
-                document.getElementById('removeCoverBtn').style.display = 'block';
-                this.showMessage('تم تحديث صورة الغلاف بنجاح!', 'success');
-                
-                if (window.photoManager) {
-                    window.photoManager.loadUserPhotos();
-                    window.photoManager.loadRecentPhotos();
-                }
-            } catch (error) {
-                console.error('Error uploading cover picture:', error);
-                this.showMessage('حدث خطأ أثناء تحديث صورة الغلاف', 'error');
+        // تحديد الحقل المطلوب تحديثه في Firestore
+        const updateData = {
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+            photos: firebase.firestore.FieldValue.arrayUnion(rawUrl)
+        };
+
+        if (targetType === 'profile') {
+            updateData.profilePicture = imageUrl;
+        } else {
+            updateData.coverPicture = imageUrl;
+        }
+
+        // 1. التحديث في قاعدة البيانات Firestore
+        await db.collection('users').doc(this.currentUser.uid).update(updateData);
+
+        // 2. التحديث الفوري في الذاكرة والكاش المحلي (localStorage)
+        if (!this.userData) this.userData = {};
+        if (targetType === 'profile') {
+            this.userData.profilePicture = imageUrl;
+        } else {
+            this.userData.coverPicture = imageUrl;
+        }
+
+        if (!this.userData.photos) this.userData.photos = [];
+        if (!this.userData.photos.includes(rawUrl)) {
+            this.userData.photos.unshift(rawUrl);
+            if (this.userData.photos.length > 12) {
+                this.userData.photos = this.userData.photos.slice(0, 12);
             }
         }
+        // حفظ البيانات الجديدة فوق القديمة في الكاش المحلي
+        if (typeof this.saveUserData === 'function') {
+            this.saveUserData(this.userData);
+        }
+
+   
+if (targetType === 'profile') {
+    const profileImg = document.getElementById('mainProfilePic'); // 👈 المعرّف الصحيح لديك
+    if (profileImg) profileImg.src = imageUrl;
+    
+    // إذا كانت هناك صورة مصغرة في الشريط العلوي أو مربع النشر، حدّثها أيضاً إن وجدت
+    document.querySelectorAll('.user-avatar-small, #headerProfilePic').forEach(img => {
+        img.src = imageUrl;
+    });
+    
+    this.showMessage('تم تحديث الصورة الشخصية بنجاح!', 'success');
+} else {
+    const coverEl = document.getElementById('coverPhoto'); // 👈 المعرّف الصحيح للغلاف
+    if (coverEl) coverEl.style.backgroundImage = `url('${imageUrl}')`;
+    
+    const removeBtn = document.getElementById('removeCoverBtn');
+    if (removeBtn) removeBtn.style.display = 'block';
+    
+    this.showMessage('تم تحديث صورة الغلاف بنجاح!', 'success');
+}
+
         async logout() {
     try {
 
