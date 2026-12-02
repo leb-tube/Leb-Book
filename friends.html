@@ -159,12 +159,28 @@
     </style>
 </head>
 <body>
-
-    <div class="top-bar">
-        <a href="index.html" class="back-btn"><i class="fas fa-arrow-right"></i> الرئيسية</a>
+<a href="index.html" class="back-btn" onclick="return goHome(event)">
+    <i class="fas fa-arrow-right"></i> الرئيسية
+</a>
+<script>
+function goHome(e) {
+    e.preventDefault();
+    if (window.top !== window.self) {
+        // نحن داخل إطار → نغيّر الصفحة العليا
+        window.top.location.href = 'index.html';
+    } else {
+        // لسنا داخل إطار → ننتقل عادياً
+        window.location.href = 'index.html';
+    }
+    return false;
+}
+</script>
+ <div class="top-bar">
+        
         <h3>إدارة الأصدقاء</h3>
         <div style="width: 80px;"></div>
     </div>
+
 
     <div class="container">
         <div class="tabs">
