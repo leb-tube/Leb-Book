@@ -108,3 +108,26 @@
       padding: 12px 18px;
     }
   }
+@media (max-width: 768px) {
+  body, .chat-container {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 15px;
+  }
+
+  .chat-input-area, /* أو حاوية كتابة الرسالة بالأسفل */
+  .message-input-container {
+    position: sticky;
+    bottom: 0;
+    background: #ffffff;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom)) !important;
+    z-index: 100;
+  }
+}
