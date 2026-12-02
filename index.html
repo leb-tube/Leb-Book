@@ -5639,6 +5639,8 @@ async function createSafeRequestCard(requestId, requestData) {
 
 window.handleAcceptRequest = async function(requestId, fromUserId, button) {
     const originalText = button.innerHTML;
+    console.log('🔍 محاولة قبول الطلب:', { requestId, fromUserId }); // للتأكد من القيم
+
     try {
         button.disabled = true;
         button.innerHTML = 'جاري...';
@@ -5647,24 +5649,39 @@ window.handleAcceptRequest = async function(requestId, fromUserId, button) {
         if (!currentUser) throw new Error('يجب تسجيل الدخول');
 
         const batch = db.batch();
-        batch.update(db.collection('friendRequests').doc(requestId), { status: 'accepted' });
 
+        // 1. حذف الطلب نهائياً من قاعدة البيانات
+        const requestRef = db.collection('friendRequests').doc(requestId);
+        batch.delete(requestRef);
+
+        // 2. إضافة الصديق في قائمتك وقائمته
         const myFriendRef = db.collection('users').doc(currentUser.uid).collection('friends').doc(fromUserId);
         const theirFriendRef = db.collection('users').doc(fromUserId).collection('friends').doc(currentUser.uid);
 
-        batch.set(myFriendRef, { friendId: fromUserId, timestamp: firebase.firestore.FieldValue.serverTimestamp() });
-        batch.set(theirFriendRef, { friendId: currentUser.uid, timestamp: firebase.firestore.FieldValue.serverTimestamp() });
+        batch.set(myFriendRef, { 
+            friendId: fromUserId, 
+            timestamp: firebase.firestore.FieldValue.serverTimestamp() 
+        });
+        batch.set(theirFriendRef, { 
+            friendId: currentUser.uid, 
+            timestamp: firebase.firestore.FieldValue.serverTimestamp() 
+        });
 
         await batch.commit();
+        console.log('✅ تم قبول الطلب وحفظ الصداقة بنجاح في Firestore!');
 
-        document.getElementById(`request-${requestId}`)?.remove();
-        window.loadFriends(currentUser.uid);
+        // تحديث قائمة الأصدقاء
+        if (typeof window.loadFriends === 'function') {
+            window.loadFriends(currentUser.uid);
+        }
     } catch (error) {
-        console.error('❌ خطأ في قبول الطلب:', error);
+        console.error('❌ فشل قبول الطلب:', error);
+        alert('حدث خطأ: ' + error.message); // سيظهر لك رسالة منبثقة بالسبب الدقيق
         button.disabled = false;
         button.innerHTML = originalText;
     }
 };
+
 
 window.handleRejectRequest = async function(requestId, button) {
     try {
