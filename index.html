@@ -1185,8 +1185,7 @@
             const firebaseConfig = {
                 apiKey: 'AIzaSyBpYsm2OBNGSP7KfLBVP1AA-2eb4wItpH0',
                 authDomain: 'leb-book.firebaseapp.com',
-                databaseURL:
-                    'https://leb-book-default-rtdb.europe-west1.firebasedatabase.app',
+                databaseURL:'https://leb-book-default-rtdb.europe-west1.firebasedatabase.app',
                 projectId: 'leb-book',
                 storageBucket: 'leb-book.appspot.com',
                 messagingSenderId: '401280361228',
@@ -2902,76 +2901,57 @@
                     }
                 }
 
-                async uploadVideoToCloudinary(videoFileInput, onProgress) {
-                    const cloudName = 'nnag6nrm';
-                    const uploadPreset = 'lebbook_video';
+            async uploadVideoToCloudinary(videoFileInput, onProgress) {
+    const file =
+        videoFileInput instanceof FileList
+            ? videoFileInput[0]
+            : videoFileInput;
+    if (!file) throw new Error('لم يتم اختيار أي فيديو');
 
-                    const file =
-                        videoFileInput instanceof FileList
-                            ? videoFileInput[0]
-                            : videoFileInput;
-                    if (!file) throw new Error('لم يتم اختيار أي فيديو');
+    const formData = new FormData();
+    formData.append('file', file);
 
-                    const formData = new FormData();
-                    formData.append('file', file);
-                    formData.append('upload_preset', uploadPreset);
+    return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', 'https://leb-book.onrender.com');
 
-                    return new Promise((resolve, reject) => {
-                        const xhr = new XMLHttpRequest();
-                        xhr.open(
-                            'POST',
-                            `https://api.cloudinary.com/v1_1/${cloudName}/video/upload`,
-                        );
+        // ✅ الحدث المسؤول عن نسبة الرفع
+        xhr.upload.onprogress = (e) => {
+            if (e.lengthComputable && typeof onProgress === 'function') {
+                const percent = Math.round((e.loaded / e.total) * 100);
+                onProgress(percent);
+            }
+        };
 
-                        // ✅ الحدث المسؤول عن نسبة الرفع
-                        xhr.upload.onprogress = (e) => {
-                            if (
-                                e.lengthComputable &&
-                                typeof onProgress === 'function'
-                            ) {
-                                const percent = Math.round(
-                                    (e.loaded / e.total) * 100,
-                                );
-                                onProgress(percent);
-                            }
-                        };
-
-                        xhr.onload = () => {
-                            try {
-                                const result = JSON.parse(xhr.responseText);
-                                if (xhr.status >= 200 && xhr.status < 300) {
-                                    resolve({
-                                        type: 'direct_video',
-                                        url: result.secure_url,
-                                    });
-                                } else {
-                                    reject(
-                                        new Error(
-                                            result.error?.message ||
-                                                'فشل رفع الفيديو إلى Cloudinary',
-                                        ),
-                                    );
-                                }
-                            } catch (err) {
-                                reject(
-                                    new Error(
-                                        'استجابة غير صالحة من Cloudinary',
-                                    ),
-                                );
-                            }
-                        };
-
-                        xhr.onerror = () =>
-                            reject(new Error('فشل الاتصال بالخادم'));
-                        xhr.ontimeout = () =>
-                            reject(
-                                new Error('انتهت مهلة الرفع، حاول مرة أخرى'),
-                            );
-                        xhr.timeout = 10 * 60 * 1000; // 10 دقائق حد أقصى
-
-                        xhr.send(formData);
+        xhr.onload = () => {
+            try {
+                const result = JSON.parse(xhr.responseText);
+                if (xhr.status >= 200 && xhr.status < 300 && result.url) {
+                    resolve({
+                        type: 'direct_video',
+                        url: result.url,
                     });
+                } else {
+                    reject(
+                        new Error(
+                            result.error || 'فشل رفع الفيديو إلى Cloudinary'
+                        )
+                    );
                 }
+            } catch (err) {
+                reject(new Error('استجابة غير صالحة من الخادم'));
+            }
+        };
+
+        xhr.onerror = () => reject(new Error('فشل الاتصال بالخادم'));
+        xhr.ontimeout = () =>
+            reject(new Error('انتهت مهلة الرفع، حاول مرة أخرى'));
+        xhr.timeout = 10 * 60 * 1000; // 10 دقائق حد أقصى
+
+        xhr.send(formData);
+    });
+}
+
                 showUploadProgress(percent) {
                     let el = document.getElementById('videoUploadProgress');
                     if (!el) {
@@ -6313,43 +6293,36 @@
 }
 
                 // ===== التحميل والعرض =====
-                async uploadVideoToCloudinary(file) {
-                    const cloudName = 'nnag6nrm';
-                    const uploadPreset = 'lebbook_video';
-                    const formData = new FormData();
-                    formData.append('file', file);
-                    formData.append('upload_preset', uploadPreset);
+             async uploadVideoToCloudinary(file) {
+    const formData = new FormData();
+    formData.append('file', file);
 
-                    return new Promise((resolve, reject) => {
-                        const xhr = new XMLHttpRequest();
-                        xhr.open(
-                            'POST',
-                            `https://api.cloudinary.com/v1_1/${cloudName}/video/upload`,
-                        );
-                        xhr.onload = () => {
-                            try {
-                                const result = JSON.parse(xhr.responseText);
-                                if (xhr.status >= 200 && xhr.status < 300) {
-                                    resolve({
-                                        type: 'direct_video',
-                                        url: result.secure_url,
-                                    });
-                                } else {
-                                    reject(
-                                        new Error(
-                                            result.error?.message ||
-                                                'فشل الرفع',
-                                        ),
-                                    );
-                                }
-                            } catch (e) {
-                                reject(e);
-                            }
-                        };
-                        xhr.onerror = () => reject(new Error('فشل الاتصال'));
-                        xhr.send(formData);
+    return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', 'https://leb-book.onrender.com');
+        xhr.onload = () => {
+            try {
+                const result = JSON.parse(xhr.responseText);
+                if (xhr.status >= 200 && xhr.status < 300 && result.url) {
+                    resolve({
+                        type: 'direct_video',
+                        url: result.url,
                     });
+                } else {
+                    reject(
+                        new Error(
+                            result.error || 'فشل الرفع'
+                        )
+                    );
                 }
+            } catch (e) {
+                reject(e);
+            }
+        };
+        xhr.onerror = () => reject(new Error('فشل الاتصال'));
+        xhr.send(formData);
+    });
+}
 
                 // ===== التحميل والعرض =====
                 async loadPublicPosts(reset = false) {
