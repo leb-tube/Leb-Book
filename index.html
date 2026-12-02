@@ -2848,7 +2848,7 @@
                             userPhoto:
                                 userData?.profilePicture ||
                                 user.photoURL ||
-                                'https://i.pravatar.cc/48',
+                                'user.svg',
                             content: content,
                             imageUrl: imageUrl,
                             videoData: videoData,
@@ -4204,7 +4204,7 @@
                                         if (picEl)
                                             picEl.src =
                                                 userData.profilePicture ||
-                                                'https://i.pravatar.cc/48';
+                                                'user.svg';
                                     }
                                 } catch (e) {
                                     console.warn('public header:', e);
@@ -5123,7 +5123,7 @@
                         userPhoto:
                             userData.photoURL ||
                             userData.profilePicture ||
-                            'https://i.pravatar.cc/100',
+                            'user.svg',
                         text: commentText,
                         timestamp:
                             firebase.firestore.FieldValue.serverTimestamp(),
@@ -5211,7 +5211,7 @@
                         userPhoto:
                             userData.photoURL ||
                             userData.profilePicture ||
-                            'https://i.pravatar.cc/100',
+                            'user.svg',
                         text: commentText,
                         timestamp:
                             firebase.firestore.FieldValue.serverTimestamp(),
@@ -6236,7 +6236,7 @@
                             userName: userData?.name || 'مستخدم',
                             userPhoto:
                                 userData?.profilePicture ||
-                                'https://i.pravatar.cc/48',
+                                'user.svg',
                             content: content,
                             imageUrl: imageUrl,
                             videoData: videoData,
@@ -6633,7 +6633,7 @@
                         userName: userData?.name || 'مستخدم',
                         userPhoto:
                             userData?.profilePicture ||
-                            'https://i.pravatar.cc/48',
+                            'user.svg',
                         text: comment,
                         createdAt: new Date().toISOString(),
                     };
