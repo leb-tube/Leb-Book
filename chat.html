@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
@@ -8,7 +8,7 @@
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<link rel="stylesheet" href="chatStyle.css">
+    <link rel="stylesheet" href="chatStyle.css">
     <style>
         :root {
             --primary: #1877f2;
@@ -22,15 +22,16 @@
             --text-muted: #65676b;
         }
         * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
-        body { background-color: var(--bg-main); height: 100vh; display: flex; justify-content: center; align-items: center; }
+        body { background-color: var(--bg-main); height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; }
         
         .chat-container { width: 100%; height: 100vh; background: var(--bg-chat); display: flex; overflow: hidden; }
         
         /* القائمة الجانبية */
-        .sidebar { width: 340px; border-left: 1px solid #e5e7eb; display: flex; flex-direction: column; background: #fff; }
-        .sidebar-header { padding: 18px 20px; border-bottom: 1px solid #f0f2f5; display: flex; justify-content: space-between; align-items: center; }
+        .sidebar { width: 340px; border-left: 1px solid #e5e7eb; display: flex; flex-direction: column; background: #fff; flex-shrink: 0; }
+        .sidebar-header { padding: 18px 20px; border-bottom: 1px solid #f0f2f5; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
         .sidebar-header h3 { font-size: 20px; color: var(--text-dark); }
-        .close-btn { text-decoration: none; color: #050505; font-size: 14px; font-weight: 600; background: #e4e6eb; padding: 6px 12px; border-radius: 8px; border: none; cursor: pointer; transition: 0.2s; }
+        .header-actions { display: flex; align-items: center; gap: 6px; }
+        .close-btn { text-decoration: none; color: #050505; font-size: 13px; font-weight: 600; background: #e4e6eb; padding: 7px 12px; border-radius: 8px; border: none; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 4px; }
         .close-btn:hover { background: #d8dadf; }
 
         .friends-list { flex: 1; overflow-y: auto; padding: 10px; }
@@ -49,7 +50,7 @@
         .unread-badge { background: #e41e3f; color: white; font-size: 11px; min-width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-weight: bold; padding: 0 6px; }
 
         /* منطقة المحادثة */
-        .chat-area { flex: 1; display: flex; flex-direction: column; background: #f8f9fa; }
+        .chat-area { flex: 1; display: flex; flex-direction: column; background: #f8f9fa; min-width: 0; }
         .chat-header { padding: 14px 24px; background: #fff; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; gap: 12px; min-height: 70px; }
         .mobile-back-btn { display: none; background: #f0f2f5; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-weight: bold; }
         .chat-header-info h4 { font-size: 16px; color: var(--text-dark); }
@@ -86,22 +87,24 @@
 <body>
 
 <div class="chat-container">
-    
-   <div class="sidebar-header">
-    <h3>المحادثات</h3>
-    <div style="display:flex; gap:6px;">
-        <a href="friends.html" class="close-btn">👥 الأصدقاء</a>
-        <button id="clearChatBtn" onclick="clearCurrentChat()" style="display:none; background:#fee2e2; color:#dc2626; border:none; padding:6px 12px; border-radius:8px; cursor:pointer; font-weight:bold; font-size:13px;">🗑️ مسح</button>
-    </div>
+    <!-- القائمة الجانبية للأصدقاء -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h3>المحادثات</h3>
+            <div class="header-actions">
+                <a href="friends.html" class="close-btn" title="إدارة الأصدقاء">👥 الأصدقاء</a>
+                <button id="clearChatBtn" onclick="clearCurrentChat()" style="display:none; background:#fee2e2; color:#dc2626; border:none; padding:7px 12px; border-radius:8px; cursor:pointer; font-weight:bold; font-size:13px;">🗑️ مسح</button>
+            </div>
+        </div>
         <div class="friends-list" id="friendsList">
             <p style="text-align:center; color:#65676b; margin-top:20px;">جاري تحميل الأصدقاء...</p>
         </div>
     </div>
 
-    
+    <!-- منطقة المحادثة -->
     <div class="chat-area hidden-mobile" id="chatArea">
         <div class="chat-header" id="chatHeader">
-            <button class="mobile-back-btn" onclick="showFriendsListMobile()">➔ الأصدقاء</button>
+            <button type="button" class="mobile-back-btn" onclick="showFriendsListMobile()">➔ الأصدقاء</button>
             <img id="activeFriendAvatar" src="" class="avatar" style="width:42px; height:42px; display:none;" alt="">
             <div class="chat-header-info">
                 <h4 id="activeFriendName">مرحباً بك في محادثات LEB-Book</h4>
@@ -122,7 +125,6 @@
 </div>
 
 <script>
-
     const firebaseConfig = {
         apiKey: "AIzaSyBpYsm2OBNGSP7KfLBVP1AA-2eb4wItpH0",
         authDomain: "leb-book.firebaseapp.com",
@@ -134,7 +136,9 @@
         measurementId: "G-HVTK327NFC"
     };
 
-    firebase.initializeApp(firebaseConfig);
+    if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+    }
     const auth = firebase.auth();
     const db = firebase.firestore();
     const rtdb = firebase.database();
@@ -157,7 +161,6 @@
         document.getElementById('chatArea').classList.add('hidden-mobile');
     }
 
-
     let audioCtx = null;
     function unlockAudio() {
         if (!audioCtx) {
@@ -177,7 +180,7 @@
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
             osc.type = 'sine';
-            osc.frequency.setValueAtTime(880, audioCtx.currentTime); // نغمة واضحة (A5)
+            osc.frequency.setValueAtTime(880, audioCtx.currentTime);
             osc.frequency.exponentialRampToValueAtTime(1100, audioCtx.currentTime + 0.12);
             
             gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
@@ -192,20 +195,19 @@
         }
     }
 
-   auth.onAuthStateChanged(user => {
-    if (user) {
-        currentUser = user;
-        setupPresence(user.uid);
-        loadFriendsAutomatically(user.uid);
-    } else {
-        setTimeout(() => {
-            if (!auth.currentUser) {
-                document.body.innerHTML = '<div style="display:flex;height:100vh;align-items:center;justify-content:center;font-family:sans-serif;text-align:center;padding:20px;"><h3>🔒 يرجى تسجيل الدخول في LEB-Book أولاً لاستخدام المحادثات.</h3></div>';
-            }
-        }, 1000);
-    }
-});
-
+    auth.onAuthStateChanged(user => {
+        if (user) {
+            currentUser = user;
+            setupPresence(user.uid);
+            loadFriendsAutomatically(user.uid);
+        } else {
+            setTimeout(() => {
+                if (!auth.currentUser) {
+                    document.body.innerHTML = '<div style="display:flex;height:100vh;align-items:center;justify-content:center;font-family:sans-serif;text-align:center;padding:20px;"><h3>🔒 يرجى تسجيل الدخول في LEB-Book أولاً لاستخدام المحادثات.</h3></div>';
+                }
+            }, 1000);
+        }
+    });
 
     function setupPresence(uid) {
         const userStatusRef = rtdb.ref('/status/' + uid);
@@ -226,71 +228,66 @@
         });
     }
 
-   function loadFriendsAutomatically(myUid) {
-    const friendsListEl = document.getElementById('friendsList');
+    function loadFriendsAutomatically(myUid) {
+        const friendsListEl = document.getElementById('friendsList');
 
-    // ✅ القراءة من مجموعة chats الموحدة بدلاً من users/{uid}/friends
-    db.collection('chats')
-        .where('participants', 'array-contains', myUid)
-        .where('status', '==', 'accepted')
-        .onSnapshot(async (snapshot) => {
-            if (snapshot.empty) {
-                friendsListEl.innerHTML = '<p style="text-align:center; color:#65676b; margin-top:20px;">لا يوجد أصدقاء حالياً. أضف أصدقاء من المقترحين ليظهروا هنا!</p>';
-                return;
-            }
-
-            friendsListEl.innerHTML = '';
-
-            // قراءة معرف الصديق القادم من الرابط (عند الضغط على مراسلة في friends.html)
-            const urlParams = new URLSearchParams(window.location.search);
-            const targetUserIdFromUrl = urlParams.get('userId');
-
-            for (const doc of snapshot.docs) {
-                const chatData = doc.data();
-                // استخراج معرف الطرف الآخر من مصفوفة المشاركين
-                const friendId = chatData.participants.find(id => id !== myUid);
-                if (!friendId) continue;
-
-                const userDoc = await db.collection('users').doc(friendId).get();
-                const userData = userDoc.exists ? userDoc.data() : {};
-
-                const name = userData.name || "مستخدم LEB-Book";
-                const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=1877f2&color=fff&bold=true`;
-                const photo = (userData.profilePicture && userData.profilePicture.trim() !== "")
-                    ? userData.profilePicture
-                    : fallbackAvatar;
-
-                const item = document.createElement('div');
-                item.className = `friend-item ${activeFriendId === friendId ? 'active' : ''}`;
-                item.id = `friend-item-${friendId}`;
-                item.innerHTML = `
-                    <div class="avatar-wrapper">
-                        <img src="${photo}" onerror="this.onerror=null; this.src='${fallbackAvatar}'" class="avatar" alt="${name}">
-                        <span class="status-dot" id="dot-${friendId}"></span>
-                    </div>
-                    <div class="friend-info">
-                        <div class="friend-name">${name}</div>
-                        <div class="friend-status-text" id="status-text-${friendId}">غير متصل</div>
-                    </div>
-                    <span class="unread-badge" id="badge-${friendId}" style="display:none;">0</span>
-                `;
-
-                item.onclick = () => openChat(friendId, name, photo, fallbackAvatar);
-                friendsListEl.appendChild(item);
-
-                listenToFriendStatus(friendId);
-                listenToUnreadMessages(myUid, friendId);
-
-                // ✅ فتح المحادثة تلقائياً إذا جاء المستخدم من زر "مراسلة" في صفحة الأصدقاء
-                if (targetUserIdFromUrl === friendId && !activeFriendId) {
-                    openChat(friendId, name, photo, fallbackAvatar);
+        db.collection('chats')
+            .where('participants', 'array-contains', myUid)
+            .where('status', '==', 'accepted')
+            .onSnapshot(async (snapshot) => {
+                if (snapshot.empty) {
+                    friendsListEl.innerHTML = '<p style="text-align:center; color:#65676b; margin-top:20px;">لا يوجد أصدقاء حالياً. أضف أصدقاء من صفحة الأصدقاء ليظهروا هنا!</p>';
+                    return;
                 }
-            }
-        }, (error) => {
-            console.error('❌ خطأ في تحميل الأصدقاء في الشات:', error);
-        });
-}
 
+                friendsListEl.innerHTML = '';
+
+                const urlParams = new URLSearchParams(window.location.search);
+                const targetUserIdFromUrl = urlParams.get('userId');
+
+                for (const doc of snapshot.docs) {
+                    const chatData = doc.data();
+                    const friendId = chatData.participants.find(id => id !== myUid);
+                    if (!friendId) continue;
+
+                    const userDoc = await db.collection('users').doc(friendId).get();
+                    const userData = userDoc.exists ? userDoc.data() : {};
+
+                    const name = userData.name || "مستخدم LEB-Book";
+                    const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=1877f2&color=fff&bold=true`;
+                    const photo = (userData.profilePicture && userData.profilePicture.trim() !== "")
+                        ? userData.profilePicture
+                        : fallbackAvatar;
+
+                    const item = document.createElement('div');
+                    item.className = `friend-item ${activeFriendId === friendId ? 'active' : ''}`;
+                    item.id = `friend-item-${friendId}`;
+                    item.innerHTML = `
+                        <div class="avatar-wrapper">
+                            <img src="${photo}" onerror="this.onerror=null; this.src='${fallbackAvatar}'" class="avatar" alt="${name}">
+                            <span class="status-dot" id="dot-${friendId}"></span>
+                        </div>
+                        <div class="friend-info">
+                            <div class="friend-name">${name}</div>
+                            <div class="friend-status-text" id="status-text-${friendId}">غير متصل</div>
+                        </div>
+                        <span class="unread-badge" id="badge-${friendId}" style="display:none;">0</span>
+                    `;
+
+                    item.onclick = () => openChat(friendId, name, photo, fallbackAvatar);
+                    friendsListEl.appendChild(item);
+
+                    listenToFriendStatus(friendId);
+                    listenToUnreadMessages(myUid, friendId);
+
+                    if (targetUserIdFromUrl === friendId && !activeFriendId) {
+                        openChat(friendId, name, photo, fallbackAvatar);
+                    }
+                }
+            }, (error) => {
+                console.error('❌ خطأ في تحميل الأصدقاء في الشات:', error);
+            });
+    }
 
     function listenToFriendStatus(friendId) {
         rtdb.ref('/status/' + friendId).on('value', (snap) => {
@@ -346,7 +343,7 @@
 
         const headerAvatar = document.getElementById('activeFriendAvatar');
         headerAvatar.src = photo;
-        headerAvatar.onerror = () => { headerAvatar.src = fallbackAvatar; };
+        headerAvatar.onerror = () => { headerAvatar.onerror = null; headerAvatar.src = fallbackAvatar; };
         headerAvatar.style.display = 'block';
 
         document.getElementById('activeFriendName').textContent = name;
@@ -381,7 +378,6 @@
                 messagesBox.scrollTop = messagesBox.scrollHeight;
             });
         document.getElementById('clearChatBtn').style.display = 'block';
-
     }
 
     document.getElementById('messageForm').addEventListener('submit', async (e) => {
@@ -413,19 +409,18 @@
             }
         });
     }
+
     async function clearCurrentChat() {
-    if (!currentChatId) return;
-    if (!confirm("هل أنت متأكد من مسح جميع الرسائل في هذه المحادثة؟")) return;
+        if (!currentChatId) return;
+        if (!confirm("هل أنت متأكد من مسح جميع الرسائل في هذه المحادثة؟")) return;
 
-    const messagesRef = db.collection('chats').doc(currentChatId).collection('messages');
-    const snapshot = await messagesRef.get();
-    
-    const batch = db.batch();
-    snapshot.forEach(doc => batch.delete(doc.ref));
-    await batch.commit();
-}
-
+        const messagesRef = db.collection('chats').doc(currentChatId).collection('messages');
+        const snapshot = await messagesRef.get();
+        
+        const batch = db.batch();
+        snapshot.forEach(doc => batch.delete(doc.ref));
+        await batch.commit();
+    }
 </script>
 </body>
 </html>
-
