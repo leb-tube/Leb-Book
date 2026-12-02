@@ -129,7 +129,7 @@
     </a>
     <input type="text" class="search-bar" placeholder="🔍 ابحث في LEB-Book...">
     <div class="user-menu" id="userMenu">
-        <img src="https://i.pravatar.cc/36" alt="صورة الملف الشخصي" class="profile-pic-small" id="headerProfilePic">
+        <img src="user.svg" alt="صورة الملف الشخصي" class="profile-pic-small" id="headerProfilePic">
          <span id="headerUserName">زائر</span>
 
         <div class="dropdown-menu" id="dropdownMenu">
@@ -211,7 +211,7 @@
         
     <div class="profile-section">
             <div class="profile-pic-container" id="profileUploadBtn">
-                <img src="https://i.pravatar.cc/168" alt="صورة الملف الشخصي" class="profile-pic-large" id="mainProfilePic">
+                <img src="user.svg" alt="صورة الملف الشخصي" class="profile-pic-large" id="mainProfilePic">
             </div>
             <div class="profile-info">
                 <h1 class="profile-name" id="mainProfileName">زائر</h1>
@@ -380,7 +380,7 @@
     <!-- ✅ نموذج النشر (create-post) - يظهر فقط في صفحة المنشورات -->
     <section class="create-post">
         <div class="post-user-info">
-            <img src="https://i.pravatar.cc/48" alt="صورة الملف الشخصي" id="postProfilePic">
+            <img src="user.svg" alt="صورة الملف الشخصي" id="postProfilePic">
             <div>
                 <strong id="postUserName">زائر</strong>
                 <div class="post-meta">
@@ -473,7 +473,7 @@
             <!-- ✅ نموذج النشر في الصفحة العامة (مرة واحدة فقط) -->
             <div class="create-post public-post" style="background:white; border-radius:16px; padding:20px; margin-bottom:20px; box-shadow:0 2px 8px rgba(0,0,0,0.08);">
                 <div class="post-user-info">
-                    <img src="https://i.pravatar.cc/48" alt="صورة الملف الشخصي" id="publicPostProfilePic">
+                    <img src="user.svg" alt="صورة الملف الشخصي" id="publicPostProfilePic">
                     <div>
                         <strong id="publicPostUserName">زائر</strong>
                         <div class="post-meta">
@@ -4825,7 +4825,7 @@ class PublicPostsManager {
 
     div.innerHTML = `
         <div class="public-post-user">
-            <img src="${post.userPhoto || 'https://i.pravatar.cc/48'}" onclick="viewUserProfile('${post.userId}')" style="cursor:pointer; width:40px; height:40px; border-radius:50%; object-fit:cover;">
+            <img src="${post.userPhoto || 'user.svg'}" onclick="viewUserProfile('${post.userId}')" style="cursor:pointer; width:40px; height:40px; border-radius:50%; object-fit:cover;">
             <div style="flex:1; display:flex; flex-direction:column;">
                 <div class="public-post-username" style="font-weight:bold; color:#050505;">${post.userName}</div>
                 <div class="public-post-time" style="font-size:12px; color:#65676b;">${date}</div>
@@ -6942,7 +6942,8 @@ window.removePublicVideoPreview = function() {
   <div class="chat-modal-box">
      <button class="close-chat-modal" onclick="toggleChatModal()" title="">X</button>
     
-    <iframe src="" class="chat-iframe" id="chatIframe"></iframe>
+   <iframe src="about:blank" class="chat-iframe" id="chatIframe"></iframe>
+
   </div>
 </div>
 
@@ -6959,7 +6960,7 @@ window.removePublicVideoPreview = function() {
       iframe.src = 'chat.html?t=' + new Date().getTime();
     } else {
 
-      iframe.src = '';
+      iframe.src = 'about:blank';
     }
     
     overlay.classList.toggle('open');
