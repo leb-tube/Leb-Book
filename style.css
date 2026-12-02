@@ -2133,6 +2133,31 @@ transition: transform 0.3s ease;
             flex-wrap: wrap;
             gap: 5px;
 }
+.nav-store {
+    display: flex;
+    flex-direction: column; /* يضع النص أسفل الأيقونة */
+    align-items: center;    /* يوسط الأيقونة والنص أفقياً */
+    justify-content: center;
+    gap: 4px;               /* مسافة صغيرة بين الأيقونة والنص */
+    text-decoration: none;  /* إزالة الخط السفلي للرابط */
+    color: inherit;         /* يأخذ نفس لون أزرار الشريط */
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.nav-store i {
+    font-size: 18px;        /* حجم الأيقونة */
+}
+
+.nav-store .nav-text {
+    font-size: 12px;        /* حجم النص أسفل الأيقونة */
+}
+
+.nav-store:hover {
+    color: #1877f2;         /* لون التمرير (يمكنك تغييره حسب لون موقعك) */
+}
+
 .nav-item,
 .nav-store {
     color: #475569 !important;
