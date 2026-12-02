@@ -10,7 +10,7 @@
 <meta property="og:type" content="website" />
 
  <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="chatStyle.css">
+<link rel="stylesheet" href="friendRequeststyle.css">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>
@@ -537,7 +537,7 @@
             <div class="friends-list" id="friendsList"></div>
         </div>
         <div id="requests-friends-tab" class="tab-content">
-            <div class="requests-container" id="chats"></div>
+            <div class="requests-container" id="friendRequests"></div>
         </div>
         <div class="tab-content" id="suggested-friends-tab">
             <div class="scroll-container" id="suggestedFriendsScroll"></div>
@@ -5497,7 +5497,7 @@ window.loadSuggested = async function(uid) {
     try {
         const [sentRequests, friendsSnap, usersSnap] = await Promise.all([
 
-            db.collection('chats').where('from', '==', uid).where('status', '==', 'pending').get(),
+            db.collection('friendRequests').where('from', '==', uid).where('status', '==', 'pending').get(),
             db.collection('users').doc(uid).collection('friends').get(),
             db.collection('users').limit(25).get()
         ]);
@@ -5554,7 +5554,7 @@ window.sendRequest = async function(targetUserId, btn) {
     // Composite ID prevents duplicate friend requests
     const requestId = `${currentUser.uid}_${targetUserId}`;
     
-    await db.collection('chats').doc(requestId).set({
+    await db.collection('friendRequests').doc(requestId).set({
       from: currentUser.uid,
       to: targetUserId,
       status: 'pending',
@@ -5577,12 +5577,12 @@ window.sendRequest = async function(targetUserId, btn) {
 
 
 window.loadRequests = function(uid) {
-    const container = document.getElementById('chats');
+    const container = document.getElementById('friendRequests');
     if (!container || !uid) return;
 
     container.innerHTML = '<div class="loading">جاري تحميل الطلبات...</div>';
 
-    db.collection('chats')
+    db.collection('friendRequests')
         .where('to', '==', uid)
         .where('status', '==', 'pending')
         .onSnapshot(async (snapshot) => {
@@ -5651,7 +5651,7 @@ window.handleAcceptRequest = async function(requestId, fromUserId, button) {
         const batch = db.batch();
 
         // 1. حذف الطلب نهائياً من قاعدة البيانات
-        const requestRef = db.collection('chats').doc(requestId);
+        const requestRef = db.collection('friendRequests').doc(requestId);
         batch.delete(requestRef);
 
         // 2. إضافة الصديق في قائمتك وقائمته
@@ -5686,7 +5686,7 @@ window.handleAcceptRequest = async function(requestId, fromUserId, button) {
 window.handleRejectRequest = async function(requestId, button) {
     try {
         button.disabled = true;
-        await db.collection('chats').doc(requestId).update({
+        await db.collection('friendRequests').doc(requestId).update({
             status: 'rejected',
             respondedAt: firebase.firestore.FieldValue.serverTimestamp()
         });
@@ -6146,14 +6146,14 @@ async function checkFriendshipStatus(myUid, friendUid) {
     const friendDoc = await db.collection('users').doc(myUid).collection('friends').doc(friendUid).get();
     if (friendDoc.exists) return 'friends';
 
-    const sentReq = await db.collection('chats')
+    const sentReq = await db.collection('friendRequests')
         .where('from', '==', myUid)
         .where('to', '==', friendUid)
         .where('status', '==', 'pending')
         .get();
     if (!sentReq.empty) return 'request_sent';
 
-    const receivedReq = await db.collection('chats')
+    const receivedReq = await db.collection('friendRequests')
         .where('from', '==', friendUid)
         .where('to', '==', myUid)
         .where('status', '==', 'pending')
