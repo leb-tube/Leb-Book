@@ -1198,6 +1198,7 @@
             }
 
             const auth = firebase.auth();
+            firebase.firestore().settings({ experimentalForceLongPolling: true });
             const db = firebase.firestore();
             const storage = firebase.storage();
 
