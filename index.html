@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="chatStyle.css">
 <link rel="manifest" href="./manifest.json">
 <script>
-  if ('serviceWorker' in navigator) {
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('./sw.js');
   }
 </script>
@@ -214,7 +214,6 @@
             </div>
             <div class="profile-info">
                 <h1 class="profile-name" id="mainProfileName">زائر</h1>
-                <p class="profile-friends" id="mainProfileFriends"> 0 أصدقاء</p>
             </div>
         </div>
 
