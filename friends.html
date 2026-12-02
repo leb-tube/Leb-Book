@@ -161,7 +161,7 @@
 <body>
 
     <div class="top-bar">
-        <a href="index.html" class="back-btn"><i class="fas fa-arrow-right"></i> الرئيسية</a>
+        <a href="chat.html" class="back-btn"><i class="fas fa-arrow-right"></i> الرئيسية</a>
         <h3>إدارة الأصدقاء</h3>
         <div style="width: 80px;"></div>
     </div>
@@ -247,7 +247,7 @@
         setTimeout(() => {
             if (!firebase.auth().currentUser) {
                 alert('انتهت الجلسة أو لم يتم تسجيل الدخول، سيتم تحويلك للرئيسية');
-                window.location.href = 'index.html';
+                window.location.href = 'chat.html';
             }
         }, 1000);
     }
@@ -447,7 +447,7 @@
         }
 
         function openChat(chatId) {
-            window.location.href = `index.html?chatId=${chatId}`;
+            window.location.href = `chat.html?chatId=${chatId}`;
         }
     </script>
 </body>
