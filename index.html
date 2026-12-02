@@ -1970,12 +1970,12 @@
                     }
                 }
 
-                sync uploadToImgBB(file) {
-    const formData = new FormData();
-    formData.append('image', file);
+                async uploadToImgBB(file) {
+                      const formData = new FormData();
+                      formData.append('image', file);
 
-    try {
-        const response = await fetch('https://leb-book.onrender.com', {
+                    try {
+                const response = await fetch('https://leb-book.onrender.com', {
             method: 'POST',
             body: formData,
         });
