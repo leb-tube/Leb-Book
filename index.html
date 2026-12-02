@@ -14,11 +14,12 @@
 
  <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="chatStyle.css">
-<link rel="manifest" href="./manifest.json">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <script>
- if ('serviceWorker' in navigator) {
- navigator.serviceWorker.register('./sw.js');
- }
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
 </script>
 
 
@@ -214,6 +215,7 @@
             </div>
             <div class="profile-info">
                 <h1 class="profile-name" id="mainProfileName">زائر</h1>
+            
             </div>
         </div>
 
@@ -1197,45 +1199,204 @@ clearAllIntervals() {
                 return 'https://i.pravatar.cc/300';
             }
         }
-         async uploadProfilePicture(event) {
-            const file = event.target.files[0];
-            if (!file) return;
+       
+// ==========================================
+// دوال إدارة الصور المحسّنة (الرفع، الضغط، والمعرض)
+// ==========================================
 
-            try {
-                const imageUrl = await this.uploadToImgBB(file);
+// 1. دالة مساعدة لضغط الصورة وتصغير أبعادها قبل الرفع لتسريع العملية ومنع الفشل
+async compressImage(file, maxWidth = 1000, quality = 0.75) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = (event) => {
+            const img = new Image();
+            img.src = event.target.result;
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                let width = img.width;
+                let height = img.height;
 
-                await this.currentUser.updateProfile({
-                    photoURL: imageUrl
-                });
-
-                await db.collection('users').doc(this.currentUser.uid).update({
-                    profilePicture: imageUrl,
-                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                });
-
-                if (this.userData) {
-                    this.userData.profilePicture = imageUrl;
-                    this.saveUserData(this.userData);
+                if (width > maxWidth) {
+                    height = Math.round((height * maxWidth) / width);
+                    width = maxWidth;
                 }
 
-                this.updateProfileImages(imageUrl);
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
 
-                await this.updateAllPostsProfile(imageUrl);
-                if (!this.userData.photos) this.userData.photos = [];
-if (!this.userData.photos.includes(imageUrl)) {
-    this.userData.photos.unshift(imageUrl);
-    await db.collection('users').doc(this.currentUser.uid).update({
-        photos: firebase.firestore.FieldValue.arrayUnion(imageUrl)
+                canvas.toBlob((blob) => {
+                    if (blob) {
+                        resolve(new File([blob], file.name, { type: 'image/jpeg' }));
+                    } else {
+                        reject(new Error('IMAGE_COMPRESSION_FAILED'));
+                    }
+                }, 'image/jpeg', quality);
+            };
+            img.onerror = () => reject(new Error('INVALID_IMAGE'));
+        };
+        reader.onerror = () => reject(new Error('FILE_READ_ERROR'));
     });
 }
-                this.showMessage('تم تحديث الصورة الشخصية بنجاح!', 'success');
-            } catch (error) {
-                console.error('Error uploading profile picture:', error);
-                this.showMessage('حدث خطأ أثناء تحديث الصورة', 'error');
+
+// 2. دالة موحدة لتشخيص الأخطاء وإظهار رسالة دقيقة للمستخدم
+handlePhotoError(error) {
+    console.error('Photo Operation Error:', error);
+    if (!navigator.onLine || error.message?.includes('network') || error.message?.includes('Failed to fetch')) {
+        this.showMessage('لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.', 'error');
+    } else if (error.message === 'UPLOAD_TIMEOUT') {
+        this.showMessage('استغرق الرفع وقتاً طويلاً بسبب ضعف الشبكة. حاول مجدداً.', 'error');
+    } else if (error.message === 'INVALID_IMAGE') {
+        this.showMessage('الملف المختار غير صالح أو تالف.', 'error');
+    } else {
+        this.showMessage('حدث خطأ غير متوقع أثناء تحديث الصورة. حاول مرة أخرى.', 'error');
+    }
+}
+
+// 3. دالة موحدة لتحديث الصورة في قاعدة البيانات والواجهة
+async applyPhotoUpdate(rawUrl, targetType, isNewUpload = false) {
+    const imageUrl = `${rawUrl}?t=${Date.now()}`;
+    const userRef = db.collection('users').doc(this.currentUser.uid);
+
+    const updateData = {
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+
+    if (isNewUpload) {
+        updateData.photos = firebase.firestore.FieldValue.arrayUnion(rawUrl);
+    }
+
+    if (targetType === 'profile') {
+        updateData.profilePicture = imageUrl;
+        // تنفيذ تحديث Auth و Firestore بالتوازي لتسريع العملية
+        await Promise.all([
+            this.currentUser.updateProfile({ photoURL: imageUrl }),
+            userRef.update(updateData)
+        ]);
+    } else {
+        updateData.coverPicture = imageUrl;
+        await userRef.update(updateData);
+    }
+
+    // تحديث البيانات المحلية والكاش
+    if (!this.userData) this.userData = {};
+    if (targetType === 'profile') {
+        this.userData.profilePicture = imageUrl;
+    } else {
+        this.userData.coverPicture = imageUrl;
+    }
+
+    if (isNewUpload) {
+        if (!this.userData.photos) this.userData.photos = [];
+        if (!this.userData.photos.includes(rawUrl)) {
+            this.userData.photos.unshift(rawUrl);
+            if (this.userData.photos.length > 12) {
+                this.userData.photos = this.userData.photos.slice(0, 12);
             }
         }
-        async loadUserSavedPhotos() {
+    }
+
+    if (typeof this.saveUserData === 'function') {
+        this.saveUserData(this.userData);
+    }
+
+    // تحديث الواجهة فوراً
+    if (targetType === 'profile') {
+        if (typeof this.updateProfileImages === 'function') {
+            this.updateProfileImages(imageUrl);
+        }
+        const profileImg = document.getElementById('mainProfilePic');
+        if (profileImg) profileImg.src = imageUrl;
+        document.querySelectorAll('.user-avatar-small, #headerProfilePic').forEach(img => {
+            img.src = imageUrl;
+        });
+
+        // تشغيل تحديث المنشورات في الخلفية بدون await لكي لا نؤخر المستخدم
+        if (typeof this.updateAllPostsProfile === 'function') {
+            this.updateAllPostsProfile(imageUrl).catch(err => console.warn('Background posts update failed:', err));
+        }
+        this.showMessage('تم تحديث الصورة الشخصية بنجاح!', 'success');
+    } else {
+        const coverEl = document.getElementById('coverPhoto');
+        if (coverEl) coverEl.style.backgroundImage = `url('${imageUrl}')`;
+
+        const removeBtn = document.getElementById('removeCoverBtn');
+        if (removeBtn) removeBtn.style.display = 'block';
+
+        this.showMessage('تم تحديث صورة الغلاف بنجاح!', 'success');
+    }
+}
+
+// 4. الدالة الموحدة للرفع (تعمل للصورة الشخصية والغلاف)
+async handleImageUpload(event, defaultTarget = 'profile') {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    // التحقق المسبق من الاتصال بالشبكة
+    if (!navigator.onLine) {
+        this.showMessage('أنت غير متصل بالإنترنت حالياً.', 'error');
+        event.target.value = '';
+        return;
+    }
+
+    // منع تكرار العملية إذا كانت قيد التنفيذ
+    if (this.isUploadingPhoto) {
+        this.showMessage('يرجى الانتظار، جاري معالجة الصورة الحالية...', 'info');
+        return;
+    }
+
+    const targetType = window.activePhotoTarget || defaultTarget;
+    this.isUploadingPhoto = true;
+
+    try {
+        this.showMessage('جاري ضغط الصورة وتجهيزها...', 'info');
+        const compressedFile = await this.compressImage(file, targetType === 'cover' ? 1200 : 600);
+
+        this.showMessage('جاري رفع الصورة إلى السيرفر...', 'info');
+        
+        // إضافة مهلة زمنية (Timeout) 25 ثانية للرفع
+        const uploadPromise = this.uploadToImgBB(compressedFile);
+        const timeoutPromise = new Promise((_, reject) => 
+            setTimeout(() => reject(new Error('UPLOAD_TIMEOUT')), 25000)
+        );
+
+        const rawUrl = await Promise.race([uploadPromise, timeoutPromise]);
+        if (!rawUrl) throw new Error('EMPTY_URL');
+
+        this.showMessage('جاري حفظ التغييرات...', 'info');
+        await this.applyPhotoUpdate(rawUrl, targetType, true);
+
+        const modal = document.getElementById('coverOptionsModal');
+        if (modal) modal.style.display = 'none';
+
+        if (window.photoManager) {
+            window.photoManager.loadUserPhotos();
+            window.photoManager.loadRecentPhotos();
+        }
+    } catch (error) {
+        this.handlePhotoError(error);
+    } finally {
+        this.isUploadingPhoto = false;
+        event.target.value = '';
+    }
+}
+
+// 5. دوال التوافق (لتعمل مع أي استدعاءات قديمة في الكود دون الحاجة لتعديل HTML)
+async uploadProfilePicture(event) {
+    return this.handleImageUpload(event, 'profile');
+}
+
+async uploadCoverPicture(event) {
+    return this.handleImageUpload(event, 'cover');
+}
+
+// 6. دالة تحميل الصور المحفوظة والاختيار منها
+async loadUserSavedPhotos() {
     const gallery = document.getElementById('savedCoversGallery');
+    if (!gallery) return;
+
     gallery.innerHTML = '<p style="grid-column:1/-1; text-align:center;">جاري تحميل صورك...</p>';
 
     try {
@@ -1259,133 +1420,36 @@ if (!this.userData.photos.includes(imageUrl)) {
             img.onmouseout = () => img.style.borderColor = 'transparent';
 
             img.onclick = async () => {
-                try {
-                    if (window.activePhotoTarget === 'profile') {
-                        await this.currentUser.updateProfile({ photoURL: imageUrl });
-                        await db.collection('users').doc(this.currentUser.uid).update({
-                            profilePicture: imageUrl,
-                            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                        });
-                        if (this.userData) {
-                            this.userData.profilePicture = imageUrl;
-                            this.saveUserData(this.userData);
-                        }
-                        this.updateProfileImages(imageUrl);
-                        await this.updateAllPostsProfile(imageUrl);
-                        this.showMessage('تم تحديث الصورة الشخصية بنجاح!', 'success');
-                    } else {
-                        await db.collection('users').doc(this.currentUser.uid).update({
-                            coverPicture: imageUrl,
-                            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                        });
-                        if (this.userData) {
-                            this.userData.coverPicture = imageUrl;
-                            this.saveUserData(this.userData);
-                        }
-                        document.getElementById('coverPhoto').style.backgroundImage = `url('${imageUrl}')`;
-                        document.getElementById('removeCoverBtn').style.display = 'block';
-                        this.showMessage('تم تحديث صورة الغلاف بنجاح!', 'success');
-                    }
+                if (this.isUploadingPhoto) return;
+                if (!navigator.onLine) {
+                    this.showMessage('لا يوجد اتصال بالإنترنت.', 'error');
+                    return;
+                }
 
-                    document.getElementById('coverOptionsModal').style.display = 'none';
+                this.isUploadingPhoto = true;
+                gallery.style.opacity = '0.5';
+                gallery.style.pointerEvents = 'none';
+                this.showMessage('جاري تحديث الصورة...', 'info');
+
+                try {
+                    const targetType = window.activePhotoTarget || 'cover';
+                    await this.applyPhotoUpdate(imageUrl, targetType, false);
+                    
+                    const modal = document.getElementById('coverOptionsModal');
+                    if (modal) modal.style.display = 'none';
                 } catch (error) {
-                    console.error('Error updating photo:', error);
-                    this.showMessage('حدث خطأ أثناء تحديث الصورة', 'error');
+                    this.handlePhotoError(error);
+                } finally {
+                    this.isUploadingPhoto = false;
+                    gallery.style.opacity = '1';
+                    gallery.style.pointerEvents = 'auto';
                 }
             };
             gallery.appendChild(img);
         });
     } catch (error) {
         console.error('Error loading saved photos:', error);
-        gallery.innerHTML = '<p style="grid-column:1/-1; color:red; text-align:center;">تعذر تحميل الصور.</p>';
-    }
-}
-async uploadCoverPicture(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    // معرفة هل المستخدم يرفع صورة شخصية أم غلاف
-    const targetType = window.activePhotoTarget || 'cover';
-
-    try {
-        this.showMessage('جاري رفع الصورة...', 'info');
-        const rawUrl = await this.uploadToImgBB(file);
-
-        if (!rawUrl) throw new Error('فشل رفع الصورة إلى السيرفر');
-
-        // إضافة طابع زمني لكسر الكاش في المتصفح
-        const imageUrl = `${rawUrl}?t=${Date.now()}`;
-
-        // تحديد الحقل المطلوب تحديثه في Firestore
-        const updateData = {
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-            photos: firebase.firestore.FieldValue.arrayUnion(rawUrl)
-        };
-
-        if (targetType === 'profile') {
-            updateData.profilePicture = imageUrl;
-        } else {
-            updateData.coverPicture = imageUrl;
-        }
-
-        // 1. التحديث في قاعدة البيانات Firestore
-        await db.collection('users').doc(this.currentUser.uid).update(updateData);
-
-        // 2. التحديث الفوري في الذاكرة والكاش المحلي (localStorage)
-        if (!this.userData) this.userData = {};
-        if (targetType === 'profile') {
-            this.userData.profilePicture = imageUrl;
-        } else {
-            this.userData.coverPicture = imageUrl;
-        }
-
-        if (!this.userData.photos) this.userData.photos = [];
-        if (!this.userData.photos.includes(rawUrl)) {
-            this.userData.photos.unshift(rawUrl);
-            if (this.userData.photos.length > 12) {
-                this.userData.photos = this.userData.photos.slice(0, 12);
-            }
-        }
-
-        if (typeof this.saveUserData === 'function') {
-            this.saveUserData(this.userData);
-        }
-
-        // 3. تحديث الواجهة مباشرة
-        if (targetType === 'profile') {
-            const profileImg = document.getElementById('mainProfilePic');
-            if (profileImg) profileImg.src = imageUrl;
-
-            document.querySelectorAll('.user-avatar-small, #headerProfilePic').forEach(img => {
-                img.src = imageUrl;
-            });
-
-            this.showMessage('تم تحديث الصورة الشخصية بنجاح!', 'success');
-        } else {
-            const coverEl = document.getElementById('coverPhoto');
-            if (coverEl) coverEl.style.backgroundImage = `url('${imageUrl}')`;
-
-            const removeBtn = document.getElementById('removeCoverBtn');
-            if (removeBtn) removeBtn.style.display = 'block';
-
-            this.showMessage('تم تحديث صورة الغلاف بنجاح!', 'success');
-        }
-
-        // إغلاق نافذة الخيارات إن كانت مفتوحة
-        const modal = document.getElementById('coverOptionsModal');
-        if (modal) modal.style.display = 'none';
-
-        if (window.photoManager) {
-            window.photoManager.loadUserPhotos();
-            window.photoManager.loadRecentPhotos();
-        }
-
-    } catch (error) {
-        console.error('Error uploading picture:', error);
-        this.showMessage('حدث خطأ أثناء تحديث الصورة', 'error');
-    } finally {
-        // تصفير حقل الإدخال لكي يعمل عند اختيار صورة أخرى دون مسح الكاش
-        event.target.value = '';
+        gallery.innerHTML = '<p style="grid-column:1/-1; color:red; text-align:center;">تعذر تحميل الصور. تحقق من اتصالك.</p>';
     }
 }
 
