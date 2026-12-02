@@ -6948,42 +6948,30 @@ window.removePublicVideoPreview = function() {
 </div>
 
 <script>
-  function toggleChatModal() {
-    const overlay = document.getElementById('chatModalOverlay');
-    const iframe = document.getElementById('chatIframe');
-    
-    const isOpening = !overlay.classList.contains('open');
     function toggleChatModal() {
-    const overlay = document.getElementById('chatModalOverlay');
-    const iframe = document.getElementById('chatIframe');
-    if (!overlay || !iframe) return;
+        const overlay = document.getElementById('chatModalOverlay');
+        const iframe = document.getElementById('chatIframe');
+        if (!overlay || !iframe) return;
 
-    const isOpening = !overlay.classList.contains('open');
+        const isOpening = !overlay.classList.contains('open');
 
-    if (isOpening) {
-        overlay.classList.add('open');
-        // تحميل صفحة الشات فقط إذا لم تكن محمّلة مسبقاً
-        if (!iframe.getAttribute('src')) {
-            iframe.src = 'chat.html?t=' + Date.now();
+        if (isOpening) {
+            overlay.classList.add('open');
+            if (!iframe.getAttribute('src')) {
+                iframe.src = 'chat.html?t=' + Date.now();
+            }
+        } else {
+            overlay.classList.remove('open');
+            iframe.removeAttribute('src');
         }
-    } else {
-        overlay.classList.remove('open');
-        // إزالة src بالكامل عند الإغلاق لإيقاف أي اتصال بالخلفية ومنع التداخل
-        iframe.removeAttribute('src');
     }
-}
 
-
-  function closeChatOnOutsideClick(event) {
-    if (event.target.id === 'chatModalOverlay') {
-      toggleChatModal();
+    function closeChatOnOutsideClick(event) {
+        if (event.target.id === 'chatModalOverlay') {
+            toggleChatModal();
+        }
     }
-  }
- 
-
 </script>
-
-
 
 </body>
 </html>
