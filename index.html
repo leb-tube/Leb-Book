@@ -1307,12 +1307,12 @@ async uploadCoverPicture(event) {
     if (!file) return;
 
     // معرفة هل المستخدم يرفع صورة شخصية أم غلاف
-    const targetType = window.activePhotoTarget || 'cover'; 
+    const targetType = window.activePhotoTarget || 'cover';
 
     try {
         this.showMessage('جاري رفع الصورة...', 'info');
         const rawUrl = await this.uploadToImgBB(file);
-        
+
         if (!rawUrl) throw new Error('فشل رفع الصورة إلى السيرفر');
 
         // إضافة طابع زمني لكسر الكاش في المتصفح
@@ -1348,32 +1348,50 @@ async uploadCoverPicture(event) {
                 this.userData.photos = this.userData.photos.slice(0, 12);
             }
         }
-        // حفظ البيانات الجديدة فوق القديمة في الكاش المحلي
+
         if (typeof this.saveUserData === 'function') {
             this.saveUserData(this.userData);
         }
 
-   
-if (targetType === 'profile') {
-    const profileImg = document.getElementById('mainProfilePic'); // 👈 المعرّف الصحيح لديك
-    if (profileImg) profileImg.src = imageUrl;
-    
-    // إذا كانت هناك صورة مصغرة في الشريط العلوي أو مربع النشر، حدّثها أيضاً إن وجدت
-    document.querySelectorAll('.user-avatar-small, #headerProfilePic').forEach(img => {
-        img.src = imageUrl;
-    });
-    
-    this.showMessage('تم تحديث الصورة الشخصية بنجاح!', 'success');
-} else {
-    const coverEl = document.getElementById('coverPhoto'); // 👈 المعرّف الصحيح للغلاف
-    if (coverEl) coverEl.style.backgroundImage = `url('${imageUrl}')`;
-    
-    const removeBtn = document.getElementById('removeCoverBtn');
-    if (removeBtn) removeBtn.style.display = 'block';
-    
-    this.showMessage('تم تحديث صورة الغلاف بنجاح!', 'success');
-}
+        // 3. تحديث الواجهة مباشرة
+        if (targetType === 'profile') {
+            const profileImg = document.getElementById('mainProfilePic');
+            if (profileImg) profileImg.src = imageUrl;
+
+            document.querySelectorAll('.user-avatar-small, #headerProfilePic').forEach(img => {
+                img.src = imageUrl;
+            });
+
+            this.showMessage('تم تحديث الصورة الشخصية بنجاح!', 'success');
+        } else {
+            const coverEl = document.getElementById('coverPhoto');
+            if (coverEl) coverEl.style.backgroundImage = `url('${imageUrl}')`;
+
+            const removeBtn = document.getElementById('removeCoverBtn');
+            if (removeBtn) removeBtn.style.display = 'block';
+
+            this.showMessage('تم تحديث صورة الغلاف بنجاح!', 'success');
+        }
+
+        // إغلاق نافذة الخيارات إن كانت مفتوحة
+        const modal = document.getElementById('coverOptionsModal');
+        if (modal) modal.style.display = 'none';
+
+        if (window.photoManager) {
+            window.photoManager.loadUserPhotos();
+            window.photoManager.loadRecentPhotos();
+        }
+
+    } catch (error) {
+        console.error('Error uploading picture:', error);
+        this.showMessage('حدث خطأ أثناء تحديث الصورة', 'error');
+    } finally {
+        // تصفير حقل الإدخال لكي يعمل عند اختيار صورة أخرى دون مسح الكاش
+        event.target.value = '';
     }
+}
+
+   
         async logout() {
     try {
 
