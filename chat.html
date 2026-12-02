@@ -221,10 +221,14 @@
         });
     }
 
-    function loadFriendsAutomatically(myUid) {
-        const friendsListEl = document.getElementById('friendsList');
+   function loadFriendsAutomatically(myUid) {
+    const friendsListEl = document.getElementById('friendsList');
 
-        db.collection('users').doc(myUid).collection('friends').onSnapshot(async (snapshot) => {
+    // ✅ القراءة من مجموعة chats الموحدة بدلاً من users/{uid}/friends
+    db.collection('chats')
+        .where('participants', 'array-contains', myUid)
+        .where('status', '==', 'accepted')
+        .onSnapshot(async (snapshot) => {
             if (snapshot.empty) {
                 friendsListEl.innerHTML = '<p style="text-align:center; color:#65676b; margin-top:20px;">لا يوجد أصدقاء حالياً. أضف أصدقاء من المقترحين ليظهروا هنا!</p>';
                 return;
@@ -232,25 +236,31 @@
 
             friendsListEl.innerHTML = '';
 
+            // قراءة معرف الصديق القادم من الرابط (عند الضغط على مراسلة في friends.html)
+            const urlParams = new URLSearchParams(window.location.search);
+            const targetUserIdFromUrl = urlParams.get('userId');
+
             for (const doc of snapshot.docs) {
-                const friendId = doc.id;
-                const friendSubData = doc.data();
+                const chatData = doc.data();
+                // استخراج معرف الطرف الآخر من مصفوفة المشاركين
+                const friendId = chatData.participants.find(id => id !== myUid);
+                if (!friendId) continue;
 
                 const userDoc = await db.collection('users').doc(friendId).get();
-                const userData = userDoc.exists ? userDoc.data() : friendSubData;
-                
-                const name = userData.name || friendSubData.name || "مستخدم LEB-Book";
+                const userData = userDoc.exists ? userDoc.data() : {};
+
+                const name = userData.name || "مستخدم LEB-Book";
                 const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=1877f2&color=fff&bold=true`;
-                const photo = (userData.profilePicture && userData.profilePicture.trim() !== "") 
-                    ? userData.profilePicture 
-                    : (friendSubData.profilePicture || fallbackAvatar);
+                const photo = (userData.profilePicture && userData.profilePicture.trim() !== "")
+                    ? userData.profilePicture
+                    : fallbackAvatar;
 
                 const item = document.createElement('div');
                 item.className = `friend-item ${activeFriendId === friendId ? 'active' : ''}`;
                 item.id = `friend-item-${friendId}`;
                 item.innerHTML = `
                     <div class="avatar-wrapper">
-                        <img src="${photo}" onerror="this.src='${fallbackAvatar}'" class="avatar" alt="${name}">
+                        <img src="${photo}" onerror="this.onerror=null; this.src='${fallbackAvatar}'" class="avatar" alt="${name}">
                         <span class="status-dot" id="dot-${friendId}"></span>
                     </div>
                     <div class="friend-info">
@@ -264,11 +274,18 @@
                 friendsListEl.appendChild(item);
 
                 listenToFriendStatus(friendId);
-
                 listenToUnreadMessages(myUid, friendId);
+
+                // ✅ فتح المحادثة تلقائياً إذا جاء المستخدم من زر "مراسلة" في صفحة الأصدقاء
+                if (targetUserIdFromUrl === friendId && !activeFriendId) {
+                    openChat(friendId, name, photo, fallbackAvatar);
+                }
             }
+        }, (error) => {
+            console.error('❌ خطأ في تحميل الأصدقاء في الشات:', error);
         });
-    }
+}
+
 
     function listenToFriendStatus(friendId) {
         rtdb.ref('/status/' + friendId).on('value', (snap) => {
