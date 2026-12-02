@@ -1885,8 +1885,8 @@
                         registerBtn.disabled = true;
                         registerBtn.textContent = 'جاري إنشاء الحساب...';
 
-                        let profileUrl = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='300' height='300' viewBox='0 0 300 300'><defs><linearGradient id='g' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' stop-color='%231e3a8a'/><stop offset='100%' stop-color='%233b82f6'/></linearGradient></defs><rect width='300' height='300' fill='url(%23g)'/><circle cx='150' cy='115' r='45' fill='rgba(255,255,255,0.2)'/><path d='M75 245 C75 195, 225 195, 225 245' fill='rgba(255,255,255,0.2)'/><text x='50%' y='53%' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Arial, sans-serif' font-size='34' font-weight='bold' letter-spacing='2'>LEB-BOOK</text></svg>";
-                        let coverUrl = '';
+                        let profileUrl = "user.svg ";
+                        let coverUrl = 'LEB.svg';
 
                         if (profilePicture) {
                             profileUrl =
@@ -1986,7 +1986,7 @@
         throw new Error('فشل رفع الصورة');
     } catch (error) {
         console.error('Error uploading to ImgBB:', error);
-        return 'https://i.pravatar.cc/300';
+        return 'user.svg';
     }
 }
                 // ==========================================
@@ -3737,7 +3737,7 @@
                 }
 
                 resetProfilePictureUI() {
-                    const defaultImage = 'https://i.pravatar.cc/300';
+                    const defaultImage = 'user.svg';
                     [
                         'headerProfilePic',
                         'mainProfilePic',
