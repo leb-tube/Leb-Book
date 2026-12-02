@@ -2849,8 +2849,7 @@
                                 userData?.name || user.displayName || 'مستخدم',
                             userPhoto:
                                 userData?.profilePicture ||
-                                user.photoURL ||
-                                'LEB.svg',
+                                user.photoURL ||'LEB.svg',
                             content: content,
                             imageUrl: imageUrl,
                             videoData: videoData,
@@ -3739,7 +3738,7 @@
                 }
 
                 resetProfilePictureUI() {
-                    const defaultImage = 'user.svg';
+                    const defaultImage = 'LEB.svg';
                     [
                         'headerProfilePic',
                         'mainProfilePic',
@@ -4206,7 +4205,7 @@
                                         if (picEl)
                                             picEl.src =
                                                 userData.profilePicture ||
-                                                'user.svg';
+                                                'LEB.svg';
                                     }
                                 } catch (e) {
                                     console.warn('public header:', e);
@@ -5125,7 +5124,7 @@
                         userPhoto:
                             userData.photoURL ||
                             userData.profilePicture ||
-                            'user.svg',
+                            'LEB.svg',
                         text: commentText,
                         timestamp:
                             firebase.firestore.FieldValue.serverTimestamp(),
@@ -5213,7 +5212,7 @@
                         userPhoto:
                             userData.photoURL ||
                             userData.profilePicture ||
-                            'user.svg',
+                            'LEB.svg',
                         text: commentText,
                         timestamp:
                             firebase.firestore.FieldValue.serverTimestamp(),
@@ -6238,7 +6237,7 @@
                             userName: userData?.name || 'مستخدم',
                             userPhoto:
                                 userData?.profilePicture ||
-                                'user.svg',
+                                'LEB.svg',
                             content: content,
                             imageUrl: imageUrl,
                             videoData: videoData,
@@ -6635,7 +6634,7 @@
                         userName: userData?.name || 'مستخدم',
                         userPhoto:
                             userData?.profilePicture ||
-                            'LEB.svg',
+                            'user.svg',
                         text: comment,
                         createdAt: new Date().toISOString(),
                     };
