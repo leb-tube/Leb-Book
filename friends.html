@@ -303,28 +303,33 @@
             drawFriendsCards(cardsData);
         }
 
-        function drawFriendsCards(list) {
-            const container = document.getElementById('friendsList');
-            if (list.length === 0) {
-                container.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;">لا توجد نتائج مطابقة</div>';
-                return;
-            }
-            container.innerHTML = list.map(item => {
-                const name = item.user.name || 'مستخدم';
-                const img = item.user.profilePicture || getAvatar(name);
-                return `
-                    <div class="card">
-                        <img src="${img}" onerror="this.src='${getAvatar(name)}'">
-                        <h4>${name}</h4>
-                        <p>${item.user.job || 'صديق'}</p>
-                        <div class="actions">
-                            <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); openFloatingChatWith('${friendId}')"><i class="fas fa-comment"></i> مراسلة</button>
-                            <button type="button" class="btn btn-danger" onclick="deleteChatRelation('${item.chatId}', this, true)">إزالة</button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
+       function drawFriendsCards(list) {
+    const container = document.getElementById('friendsList');
+    if (list.length === 0) {
+        container.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;">لا توجد نتائج مطابقة</div>';
+        return;
+    }
+    container.innerHTML = list.map(item => {
+        const name = item.user.name || 'مستخدم';
+        const img = item.user.profilePicture || getAvatar(name);
+        return `
+            <div class="card">
+                <img src="${img}" alt="${name}" onerror="this.onerror=null; this.src='${getAvatar(name)}';">
+                <h4>${name}</h4>
+                <p>${item.user.job || 'صديق'}</p>
+                <div class="actions">
+                    <button type="button" class="btn btn-primary" onclick="openChat('${item.chatId}', '${item.userId}')">
+                        <i class="fas fa-comment"></i> مراسلة
+                    </button>
+                    <button type="button" class="btn btn-danger" onclick="deleteChatRelation('${item.chatId}', this, true)">
+                        إزالة
+                    </button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
         function openChat(chatId, friendId) {
          window.location.href = `chat.html?chatId=${chatId}&userId=${friendId}`;
         }
