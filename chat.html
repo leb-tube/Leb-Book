@@ -87,12 +87,13 @@
 
 <div class="chat-container">
     
-    <div class="sidebar" id="sidebar">
-        <div class="sidebar-header">
-            <h3>المحادثات</h3>
-             
-            <button id="clearChatBtn" onclick="clearCurrentChat()" style="display:none; background:#fee2e2; color:#dc2626; border:none; padding:8px 14px; border-radius:8px; cursor:pointer; font-weight:bold; font-size:13px;">🗑️ مسح المحادثة</button>
-        </div>
+   <div class="sidebar-header">
+    <h3>المحادثات</h3>
+    <div style="display:flex; gap:6px;">
+        <a href="friends.html" class="close-btn">👥 الأصدقاء</a>
+        <button id="clearChatBtn" onclick="clearCurrentChat()" style="display:none; background:#fee2e2; color:#dc2626; border:none; padding:6px 12px; border-radius:8px; cursor:pointer; font-weight:bold; font-size:13px;">🗑️ مسح</button>
+    </div>
+</div>
         <div class="friends-list" id="friendsList">
             <p style="text-align:center; color:#65676b; margin-top:20px;">جاري تحميل الأصدقاء...</p>
         </div>
@@ -192,15 +193,20 @@
         }
     }
 
-    auth.onAuthStateChanged(user => {
-        if (!user) {
-            document.body.innerHTML = '<div style="display:flex;height:100vh;align-items:center;justify-content:center;font-family:sans-serif;text-align:center;padding:20px;"><h3>🔒 يرجى تسجيل الدخول في LEB-Book أولاً لاستخدام المحادثات.</h3></div>';
-            return;
-        }
+   auth.onAuthStateChanged(user => {
+    if (user) {
         currentUser = user;
         setupPresence(user.uid);
         loadFriendsAutomatically(user.uid);
-    });
+    } else {
+        setTimeout(() => {
+            if (!auth.currentUser) {
+                document.body.innerHTML = '<div style="display:flex;height:100vh;align-items:center;justify-content:center;font-family:sans-serif;text-align:center;padding:20px;"><h3>🔒 يرجى تسجيل الدخول في LEB-Book أولاً لاستخدام المحادثات.</h3></div>';
+            }
+        }, 1000);
+    }
+});
+
 
     function setupPresence(uid) {
         const userStatusRef = rtdb.ref('/status/' + uid);
