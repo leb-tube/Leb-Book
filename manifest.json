@@ -1,11 +1,12 @@
 {
-  "id": "/",
+  "id": "/Leb-Book/",
   "name": "LEB-Book | منصة التواصل العربية",
   "short_name": "LebBook",
-  "start_url": "/",
+  "start_url": "/Leb-Book/",
+  "scope": "/Leb-Book/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#000000",
+  "theme_color": "#1a56db",
   "icons": [
     {
       "src": "icon-192.png",
