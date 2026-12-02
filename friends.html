@@ -226,10 +226,12 @@
             btn.classList.add('active');
         }
 
-        function getAvatar(name) {
-            const letter = (name || 'م').charAt(0).toUpperCase();
-            return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="%231877f2"/><text x="50%" y="54%" font-size="34" fill="white" text-anchor="middle" dominant-baseline="middle" font-family="Arial">${letter}</text></svg>`;
-        }
+       function getAvatar(name) {
+    const letter = (name || 'م').charAt(0).toUpperCase();
+    const svg = `<svg xmlns="http://w3.org" width="80" height="80"><rect width="80" height="80" fill="#1877f2"/><text x="50%" y="54%" font-size="34" fill="white" text-anchor="middle" dominant-baseline="middle" font-family="Arial">${letter}</text></svg>`;
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
 
         function getChatId(uid1, uid2) {
             return [uid1, uid2].sort().join('_');
