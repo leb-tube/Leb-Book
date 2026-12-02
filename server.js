@@ -6,24 +6,43 @@ const FormData = require('form-data');
 
 const app = express();
 const upload = multer();
-app.use(cors()); // للسماح لموقعك بالاتصال بالسيرفر
+app.use(cors());
 
+// 1. مسار رفع الصور إلى ImgBB
 app.post('/upload', upload.single('image'), async (req, res) => {
   try {
     const form = new FormData();
     form.append('image', req.file.buffer.toString('base64'));
 
-    // المفتاح يُسحب سراً من إعدادات Render ولا يظهر في الكود
     const response = await axios.post(
       `https://imgbb.com{process.env.IMGBB_API_KEY}`,
       form,
       { headers: form.getHeaders() }
     );
 
-    // إرجاع رابط الصورة النهائي فقط للمتصفح
     res.json({ url: response.data.data.url });
   } catch (error) {
-    res.status(500).json({ error: 'فشل رفع الصورة' });
+    res.status(500).json({ error: 'فشل رفع الصورة إلى ImgBB' });
+  }
+});
+
+// 2. مسار رفع الصور أو الفيديوهات إلى Cloudinary
+app.post('/upload-cloudinary', upload.single('file'), async (req, res) => {
+  try {
+    const form = new FormData();
+    form.append('file', req.file.buffer, { filename: req.file.originalname });
+    form.append('upload_preset', process.env.CLOUDINARY_UPLOAD_PRESET);
+
+    const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+    const response = await axios.post(
+      `https://cloudinary.com{cloudName}/auto/upload`,
+      form,
+      { headers: form.getHeaders() }
+    );
+
+    res.json({ url: response.data.secure_url });
+  } catch (error) {
+    res.status(500).json({ error: 'فشل الرفع إلى Cloudinary' });
   }
 });
 
