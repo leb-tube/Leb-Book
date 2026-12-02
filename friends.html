@@ -235,14 +235,21 @@
             return [uid1, uid2].sort().join('_');
         }
 
-        firebase.auth().onAuthStateChanged(user => {
-            if (user) {
-                currentUser = user;
-                listenToChats();
-            } else {
+       firebase.auth().onAuthStateChanged(user => {
+    if (user) {
+        currentUser = user;
+        console.log('✅ تم التعرف على المستخدم:', user.uid);
+        listenToChats();
+    } else {
+        // انتظر ثانية واحدة للتأكد من أن Firebase أنهى قراءة الجلسة من المتصفح
+        setTimeout(() => {
+            if (!firebase.auth().currentUser) {
+                alert('انتهت الجلسة أو لم يتم تسجيل الدخول، سيتم تحويلك للرئيسية');
                 window.location.href = 'index.html';
             }
-        });
+        }, 1000);
+    }
+});
 
         function listenToChats() {
             db.collection('chats')
