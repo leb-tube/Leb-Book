@@ -37,587 +37,478 @@
             }
         </script>
     </head>
-    <body>
-        <div class="auth-modal" id="authModal">
-            <div class="auth-content">
-                <button class="close-btn" id="closeAuthBtn">×</button>
-                <div class="auth-tabs">
-                    <div class="auth-tab active" data-tab="login">
-                        تسجيل الدخول
-                    </div>
-                    <div class="auth-tab" data-tab="register">إنشاء حساب</div>
+<body>
+    <div class="auth-modal" id="authModal">
+        <div class="auth-content">
+            <button class="close-btn" id="closeAuthBtn">×</button>
+            <div class="auth-tabs">
+                <div class="auth-tab active" data-tab="login">تسجيل الدخول</div>
+                <div class="auth-tab" data-tab="register">إنشاء حساب</div>
+            </div>
+
+            <div class="auth-form active" id="loginForm">
+                <h2>مرحباً بعودتك!</h2>
+                <div class="auth-error" id="loginError"></div>
+                <div class="auth-success" id="loginSuccess"></div>
+                <input type="email" class="auth-input" id="loginEmail" placeholder="البريد الإلكتروني" />
+                <input type="password" class="auth-input" id="loginPassword" placeholder="كلمة المرور" />
+                <button class="auth-btn" id="loginBtn">تسجيل الدخول</button>
+
+                <div class="forgot-password-link" style="text-align: center; margin-top: 15px">
+                    <a href="#" id="forgotPasswordLink" style="color: #1a73e8; text-decoration: none; font-size: 14px;">
+                        <i class="fas fa-key"></i> نسيت كلمة المرور؟
+                    </a>
+                </div>
+            </div>
+
+            <div class="auth-form" id="registerForm">
+                <h2>انضم إلى LEB-Book</h2>
+                <div class="auth-error" id="registerError"></div>
+                <div class="auth-success" id="registerSuccess"></div>
+                <input type="text" class="auth-input" id="registerName" placeholder="الاسم الكامل" />
+                <input type="email" class="auth-input" id="registerEmail" placeholder="البريد الإلكتروني" />
+                <input type="password" class="auth-input" id="registerPassword" placeholder="كلمة المرور" />
+
+                <div class="profile-upload">
+                    <label class="upload-label" style="display: inline-block; padding: 12px 24px; background: #f0f2f5; border: 2px dashed #e4e6eb; border-radius: 12px; cursor: pointer; transition: all 0.3s ease; color: #65676b; font-weight: 600; margin-bottom: 15px;">
+                        <i class="fas fa-camera"></i> اختر صورة شخصية
+                        <input type="file" id="profilePictureInput" accept="image/*" style="display: none" />
+                    </label>
+                    <img class="preview-image" id="profilePreview" alt="معاينة الصورة" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; margin: 15px auto; border: 4px solid #e4e6eb; display: none;" />
                 </div>
 
-                <div class="auth-form active" id="loginForm">
-                    <h2>مرحباً بعودتك!</h2>
-                    <div class="auth-error" id="loginError"></div>
-                    <div class="auth-success" id="loginSuccess"></div>
-                    <input
-                        type="email"
-                        class="auth-input"
-                        id="loginEmail"
-                        placeholder="البريد الإلكتروني"
-                    />
-                    <input
-                        type="password"
-                        class="auth-input"
-                        id="loginPassword"
-                        placeholder="كلمة المرور"
-                    />
-                    <button class="auth-btn" id="loginBtn">تسجيل الدخول</button>
-
-                    <div
-                        class="forgot-password-link"
-                        style="text-align: center; margin-top: 15px"
-                    >
-                        <a
-                            href="#"
-                            id="forgotPasswordLink"
-                            style="
-                                color: #1a73e8;
-                                text-decoration: none;
-                                font-size: 14px;
-                            "
-                        >
-                            <i class="fas fa-key"></i> نسيت كلمة المرور؟
-                        </a>
-                    </div>
+                <div class="cover-upload">
+                    <label class="upload-label" style="display: inline-block; padding: 12px 24px; background: #f0f2f5; border: 2px dashed #e4e6eb; border-radius: 12px; cursor: pointer; transition: all 0.3s ease; color: #65676b; font-weight: 600;">
+                        <i class="fas fa-image"></i> اختر صورة الغلاف (اختياري)
+                        <input type="file" id="coverPictureInput" accept="image/*" style="display: none" />
+                    </label>
+                    <img class="preview-cover" id="coverPreview" alt="معاينة الغلاف" style="width: 100%; height: 120px; object-fit: cover; border-radius: 8px; margin-top: 15px; display: none;" />
                 </div>
 
-                <div class="auth-form" id="registerForm">
-                    <h2>انضم إلى LEB-Book</h2>
-                    <div class="auth-error" id="registerError"></div>
-                    <div class="auth-success" id="registerSuccess"></div>
-                    <input
-                        type="text"
-                        class="auth-input"
-                        id="registerName"
-                        placeholder="الاسم الكامل"
-                    />
-                    <input
-                        type="email"
-                        class="auth-input"
-                        id="registerEmail"
-                        placeholder="البريد الإلكتروني"
-                    />
-                    <input
-                        type="password"
-                        class="auth-input"
-                        id="registerPassword"
-                        placeholder="كلمة المرور"
-                    />
+                <button class="auth-btn" id="registerBtn">إنشاء حساب</button>
+            </div>
+        </div>
+    </div>
 
-                    <div class="profile-upload">
-                        <label
-                            class="upload-label"
-                            style="
-                                display: inline-block;
-                                padding: 12px 24px;
-                                background: #f0f2f5;
-                                border: 2px dashed #e4e6eb;
-                                border-radius: 12px;
-                                cursor: pointer;
-                                transition: all 0.3s ease;
-                                color: #65676b;
-                                font-weight: 600;
-                                margin-bottom: 15px;
-                            "
-                        >
-                            <i class="fas fa-camera"></i> اختر صورة شخصية
-                            <input
-                                type="file"
-                                id="profilePictureInput"
-                                accept="image/*"
-                                style="display: none"
-                            />
-                        </label>
-                        <img
-                            class="preview-image"
-                            id="profilePreview"
-                            alt="معاينة الصورة"
-                            style="
-                                width: 120px;
-                                height: 120px;
-                                border-radius: 50%;
-                                object-fit: cover;
-                                margin: 15px auto;
-                                border: 4px solid #e4e6eb;
-                                display: none;
-                            "
-                        />
+    <div id="forgotPasswordModal" class="modal-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); z-index: 10000; justify-content: center; align-items: center;">
+        <div class="modal-content" style="background: white; border-radius: 12px; width: 90%; max-width: 400px; padding: 30px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);">
+            <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 style="margin: 0; color: #333; font-size: 22px">
+                    <i class="fas fa-key" style="color: #1a73e8; margin-left: 8px"></i>
+                    إعادة تعيين كلمة المرور
+                </h3>
+                <button id="closeForgotPassword" style="background: none; border: none; font-size: 28px; cursor: pointer; color: #666;">×</button>
+            </div>
+
+            <div class="modal-body">
+                <div id="resetMessage" style="padding: 12px; border-radius: 8px; margin-bottom: 20px; display: none;"></div>
+                <p style="color: #666; margin-bottom: 20px; line-height: 1.5;">
+                    أدخل بريدك الإلكتروني المسجل وسنرسل لك رابطاً لإعادة تعيين كلمة المرور.
+                </p>
+
+                <div class="form-group" style="margin-bottom: 25px">
+                    <label style="display: block; margin-bottom: 8px; color: #333; font-weight: 600;">البريد الإلكتروني</label>
+                    <input type="email" id="resetEmail" style="width: 100%; padding: 14px; border: 2px solid #e4e6eb; border-radius: 8px; font-size: 16px; transition: border-color 0.3s;" placeholder="example@email.com" />
+                    <div style="font-size: 12px; color: #666; margin-top: 6px;">
+                        <i class="fas fa-info-circle"></i> تأكد من صحة البريد الإلكتروني
                     </div>
-
-                    <div class="cover-upload">
-                        <label
-                            class="upload-label"
-                            style="
-                                display: inline-block;
-                                padding: 12px 24px;
-                                background: #f0f2f5;
-                                border: 2px dashed #e4e6eb;
-                                border-radius: 12px;
-                                cursor: pointer;
-                                transition: all 0.3s ease;
-                                color: #65676b;
-                                font-weight: 600;
-                            "
-                        >
-                            <i class="fas fa-image"></i> اختر صورة الغلاف
-                            (اختياري)
-                            <input
-                                type="file"
-                                id="coverPictureInput"
-                                accept="image/*"
-                                style="display: none"
-                            />
-                        </label>
-                        <img
-                            class="preview-cover"
-                            id="coverPreview"
-                            alt="معاينة الغلاف"
-                            style="
-                                width: 100%;
-                                height: 120px;
-                                object-fit: cover;
-                                border-radius: 8px;
-                                margin-top: 15px;
-                                display: none;
-                            "
-                        />
-                    </div>
-
-                    <button class="auth-btn" id="registerBtn">
-                        إنشاء حساب
-                    </button>
                 </div>
+            </div>
+
+            <div class="modal-footer" style="display: flex; gap: 12px; margin-top: 25px">
+                <button id="cancelResetBtn" style="flex: 1; padding: 14px; background: #f0f2f5; border: none; border-radius: 8px; color: #333; font-weight: 600; cursor: pointer; transition: background 0.3s;">إلغاء</button>
+                <button id="sendResetBtn" style="flex: 1; padding: 14px; background: #1a73e8; border: none; border-radius: 8px; color: white; font-weight: 600; cursor: pointer; transition: background 0.3s;">
+                    <i class="fas fa-paper-plane"></i> إرسال الرابط
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <header class="top-header">
+        <a href="#" class="logo" onclick="goToHome()">
+            <i class="fas fa-play-circle logo-icon"></i>
+            <span>LEB-Book</span>
+        </a>
+        <input type="text" class="search-bar" placeholder="🔍 ابحث في LEB-Book..." />
+        <div class="user-menu" id="userMenu">
+            <img src="user.svg" alt="صورة الملف الشخصي" class="profile-pic-small" id="headerProfilePic" />
+            <span id="headerUserName">زائر</span>
+
+            <div class="dropdown-menu" id="dropdownMenu">
+                <a href="#" class="dropdown-item" id="profileBtn">
+                    <i class="fas fa-user"></i>
+                    <span>الملف الشخصي</span>
+                </a>
+                <a href="#" class="dropdown-item" id="changeProfileBtn">
+                    <i class="fas fa-camera"></i>
+                    <span>تغيير الصورة</span>
+                </a>
+                <a href="#" class="dropdown-item" id="changeCoverBtnDropdown">
+                    <i class="fas fa-image"></i>
+                    <span>تغيير الغلاف</span>
+                </a>
+                <a href="#" class="dropdown-item" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>تسجيل الخروج</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="logged-out-content" id="loggedOutContent">
+        <div class="logo-top">
+            <h2><i class="fas fa-play-circle"></i> LEB-Book</h2>
+            <p>منصة التواصل العربية الرائدة</p>
+        </div>
+        <div class="auth-buttons">
+            <button class="login-prompt-btn" id="showLoginBtn">تسجيل الدخول</button>
+            <button class="login-prompt-btn" id="showRegisterBtn">إنشاء حساب</button>
+        </div>
+
+        <div class="main-content">
+            <h1>مرحباً بك في LEB-Book</h1>
+            <p>
+                انضم إلى مجتمعنا المتميز لتشارك اللحظات، تتواصل مع الأصدقاء،
+                وتكتشف محتوى رائع من حول العالم العربي
+            </p>
+        </div>
+
+        <div class="features">
+            <div class="feature-item">
+                <i class="fas fa-users"></i>
+                <h3>تواصل مع الأصدقاء</h3>
+                <p>ابق على اتصال مع أصدقائك وشاركهم لحظاتك المميزة</p>
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-share-alt"></i>
+                <h3>شارك محتواك</h3>
+                <p>انشر منشوراتك، صورك، وفيديوهاتك مع مجتمع LEB-Book</p>
+            </div>
+            <div class="feature-item">
+                <i class="fas fa-comments"></i>
+                <h3>تفاعل مع المحتوى</h3>
+                <p>علق، شارك، وأعجب بما يعجبك من محتوى متنوع</p>
+            </div>
+        </div>
+    </div>
+
+    <header class="main-header" id="mainHeader">
+        <div class="cover-photo-container">
+            <div class="cover-photo" id="coverPhoto"></div>
+
+            <div class="cover-controls" id="coverControls">
+                <button class="cover-btn change" id="changeCoverBtnMain">
+                    <i class="fas fa-camera"></i>
+                    تغيير الغلاف
+                </button>
+                <button class="cover-btn remove" id="removeCoverBtn" style="display: none">
+                    <i class="fas fa-trash"></i>
+                    إزالة الغلاف
+                </button>
             </div>
         </div>
 
-        <div
-            id="forgotPasswordModal"
-            class="modal-overlay"
-            style="
-                display: none;
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                background: rgba(0, 0, 0, 0.7);
-                z-index: 10000;
-                justify-content: center;
-                align-items: center;
-            "
-        >
-            <div
-                class="modal-content"
-                style="
-                    background: white;
-                    border-radius: 12px;
-                    width: 90%;
-                    max-width: 400px;
-                    padding: 30px;
-                    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-                "
-            >
-                <div
-                    class="modal-header"
-                    style="
-                        display: flex;
-                        justify-content: space-between;
-                        align-items: center;
-                        margin-bottom: 20px;
-                    "
-                >
-                    <h3 style="margin: 0; color: #333; font-size: 22px">
-                        <i
-                            class="fas fa-key"
-                            style="color: #1a73e8; margin-left: 8px"
-                        ></i>
-                        إعادة تعيين كلمة المرور
-                    </h3>
-                    <button
-                        id="closeForgotPassword"
-                        style="
-                            background: none;
-                            border: none;
-                            font-size: 28px;
-                            cursor: pointer;
-                            color: #666;
-                        "
-                    >
-                        ×
-                    </button>
+        <div class="profile-section">
+            <div class="profile-pic-container" id="profileUploadBtn">
+                <img src="user.svg" alt="صورة الملف الشخصي" class="profile-pic-large" id="mainProfilePic" />
+            </div>
+            <div class="profile-info">
+                <h1 class="profile-name" id="mainProfileName">زائر</h1>
+            </div>
+        </div>
+
+        <nav class="nav-bar">
+            <div class="nav-container">
+                <a href="#posts" class="nav-item active" data-page="posts">
+                    <i class="fas fa-newspaper"></i>
+                    <span class="nav-text">المنشورات</span>
+                </a>
+
+                <a href="#public" class="nav-item" data-page="public">
+                    <i class="fas fa-globe"></i>
+                    <span class="nav-text">عامة</span>
+                </a>
+
+                <a href="#about" class="nav-item" data-page="about">
+                    <i class="fas fa-info-circle"></i>
+                    <span class="nav-text">حول</span>
+                </a>
+
+                <a href="friends.html" class="nav-store">
+                    <i class="fas fa-user-friends"></i>
+                    <span class="nav-text">الأصدقاء</span>
+                </a>
+
+                <a href="#photos" class="nav-item" data-page="photos">
+                    <i class="fas fa-images"></i>
+                    <span class="nav-text">الصور</span>
+                </a>
+
+                <a href="#videos" class="nav-item" data-page="videos">
+                    <i class="fas fa-video"></i>
+                    <span class="nav-text">الفيديوهات</span>
+                </a>
+
+                <a href="https://leb-tube.github.io/OLFIX/" class="nav-store" target="_blank" rel="noopener noreferrer">
+                    <i class="fas fa-store"></i>
+                    <span class="nav-text">المتجر</span>
+                </a>
+
+                <a href="#more" class="nav-item" data-page="more">
+                    <i class="fas fa-ellipsis-h"></i>
+                    <span class="nav-text">المزيد</span>
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <div class="confirm-modal" id="confirmModal">
+        <div class="confirm-content">
+            <h3><i class="fas fa-exclamation-triangle"></i> تأكيد الحذف</h3>
+            <p id="confirmMessage">هل أنت متأكد من رغبتك في حذف هذا المنشور؟</p>
+            <div class="confirm-buttons">
+                <button class="confirm-btn cancel" id="confirmCancel">إلغاء</button>
+                <button class="confirm-btn delete" id="confirmDelete">حذف</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="edit-modal" id="editModal">
+        <div class="edit-content" style="max-width: 450px; max-height: 90vh; overflow-y: auto; padding-bottom: 20px;">
+            <button class="edit-close-btn" onclick="closeEditModal()">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <h3>
+                <svg class="static-icon" viewBox="0 0 24 24">
+                    <path fill="currentColor" d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z" />
+                </svg>
+                تعديل المنشور
+            </h3>
+
+            <textarea class="edit-textarea" id="editPostContent" placeholder="قم بتعديل منشورك هنا..." oninput="autoResizeTextarea(this)"></textarea>
+
+            <div class="char-counter">
+                <span id="charCount">0</span>/<span>1000</span> حرف
+            </div>
+
+            <div class="edit-buttons">
+                <button class="confirm-btn cancel" onclick="closeEditModal()">
+                    <svg class="static-icon" viewBox="0 0 24 24">
+                        <path fill="currentColor" d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z" />
+                    </svg>
+                    إلغاء
+                </button>
+                <button class="confirm-btn save" onclick="saveEditedPost()">
+                    <svg class="static-icon" viewBox="0 0 24 24">
+                        <path fill="currentColor" d="M15,9H5V5H15M12,19A3,3 0 0,1 9,16A3,3 0 0,1 12,13A3,3 0 0,1 15,16A3,3 0 0,1 12,19M17,3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V7L17,3Z" />
+                    </svg>
+                    حفظ التعديلات
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-container" id="mainContainer">
+        <!-- الشريط الجانبي الأيسر -->
+        <aside class="left-sidebar">
+            <div class="intro-section">
+                <h4><i class="fas fa-info-circle"></i> التعريف</h4>
+                <p><i class="fas fa-map-marker-alt"></i> بيروت، لبنان</p>
+                <p><i class="fas fa-briefcase"></i> مصمم جرافيك</p>
+                <p><i class="fas fa-graduation-cap"></i> الجامعة اللبنانية</p>
+                <p><i class="fas fa-calendar-alt"></i> انضم منذ ٢٠٢٣</p>
+            </div>
+
+            <div class="photos-section">
+                <div class="sidebar-title">
+                    <h4><i class="fas fa-images"></i> صوري</h4>
+                    <a href="#" class="see-all" onclick="viewAllPhotos()">عرض الكل</a>
                 </div>
+                <div class="photos-grid" id="userPhotos"></div>
+            </div>
+        </aside>
 
-                <div class="modal-body">
-                    <div
-                        id="resetMessage"
-                        style="
-                            padding: 12px;
-                            border-radius: 8px;
-                            margin-bottom: 20px;
-                            display: none;
-                        "
-                    ></div>
-
-                    <p
-                        style="
-                            color: #666;
-                            margin-bottom: 20px;
-                            line-height: 1.5;
-                        "
-                    >
-                        أدخل بريدك الإلكتروني المسجل وسنرسل لك رابطاً لإعادة
-                        تعيين كلمة المرور.
-                    </p>
-
-                    <div class="form-group" style="margin-bottom: 25px">
-                        <label
-                            style="
-                                display: block;
-                                margin-bottom: 8px;
-                                color: #333;
-                                font-weight: 600;
-                            "
-                            >البريد الإلكتروني</label
-                        >
-                        <input
-                            type="email"
-                            id="resetEmail"
-                            style="
-                                width: 100%;
-                                padding: 14px;
-                                border: 2px solid #e4e6eb;
-                                border-radius: 8px;
-                                font-size: 16px;
-                                transition: border-color 0.3s;
-                            "
-                            placeholder="example@email.com"
-                        />
-                        <div
-                            style="
-                                font-size: 12px;
-                                color: #666;
-                                margin-top: 6px;
-                            "
-                        >
-                            <i class="fas fa-info-circle"></i> تأكد من صحة
-                            البريد الإلكتروني
+        <!-- المحتوى الرئيسي -->
+        <main class="main-content">
+            <!-- نموذج النشر (create-post) -->
+            <section class="create-post">
+                <div class="post-user-info">
+                    <img src="user.svg" alt="صورة الملف الشخصي" id="postProfilePic" />
+                    <div>
+                        <strong id="postUserName">زائر</strong>
+                        <div class="post-meta">
+                            <select id="postPrivacy" style="border: none; background: none; color: #65676b; font-size: 14px; padding: 5px;">
+                                <option value="public">🌍 عام للجميع</option>
+                                <option value="friends">👥 الأصدقاء فقط</option>
+                                <option value="private">🔒 خاص بي فقط</option>
+                            </select>
                         </div>
                     </div>
                 </div>
+                <textarea placeholder="ما الذي يدور في ذهنك؟" id="postContent"></textarea>
 
-                <div
-                    class="modal-footer"
-                    style="display: flex; gap: 12px; margin-top: 25px"
-                >
-                    <button
-                        id="cancelResetBtn"
-                        style="
-                            flex: 1;
-                            padding: 14px;
-                            background: #f0f2f5;
-                            border: none;
-                            border-radius: 8px;
-                            color: #333;
-                            font-weight: 600;
-                            cursor: pointer;
-                            transition: background 0.3s;
-                        "
-                    >
-                        إلغاء
-                    </button>
-                    <button
-                        id="sendResetBtn"
-                        style="
-                            flex: 1;
-                            padding: 14px;
-                            background: #1a73e8;
-                            border: none;
-                            border-radius: 8px;
-                            color: white;
-                            font-weight: 600;
-                            cursor: pointer;
-                            transition: background 0.3s;
-                        "
-                    >
-                        <i class="fas fa-paper-plane"></i> إرسال الرابط
+                <div id="imagePreviewContainer" style="display: none; margin-bottom: 15px">
+                    <img id="postImagePreview" alt="معاينة الصورة" style="max-width: 100%; max-height: 300px; border-radius: 12px; display: block;" />
+                    <button type="button" onclick="removePostImage()" style="margin-top: 10px; padding: 8px 16px; background: #ff4444; color: white; border: none; border-radius: 8px; cursor: pointer;">
+                        <i class="fas fa-trash"></i> حذف الصورة
                     </button>
                 </div>
-            </div>
-        </div>
 
-        <header class="top-header">
-            <a href="#" class="logo" onclick="goToHome()">
-                <i class="fas fa-play-circle logo-icon"></i>
-                <span>LEB-Book</span>
-            </a>
-            <input
-                type="text"
-                class="search-bar"
-                placeholder="🔍 ابحث في LEB-Book..."
-            />
-            <div class="user-menu" id="userMenu">
-                <img
-                    src="user.svg"
-                    alt="صورة الملف الشخصي"
-                    class="profile-pic-small"
-                    id="headerProfilePic"
-                />
-                <span id="headerUserName">زائر</span>
-
-                <div class="dropdown-menu" id="dropdownMenu">
-                    <a href="#" class="dropdown-item" id="profileBtn">
-                        <i class="fas fa-user"></i>
-                        <span>الملف الشخصي</span>
-                    </a>
-                    <a href="#" class="dropdown-item" id="changeProfileBtn">
-                        <i class="fas fa-camera"></i>
-                        <span>تغيير الصورة</span>
-                    </a>
-                    <a
-                        href="#"
-                        class="dropdown-item"
-                        id="changeCoverBtnDropdown"
-                    >
-                        <i class="fas fa-image"></i>
-                        <span>تغيير الغلاف</span>
-                    </a>
-                    <a href="#" class="dropdown-item" id="logoutBtn">
-                        <i class="fas fa-sign-out-alt"></i>
-                        <span>تسجيل الخروج</span>
-                    </a>
-                </div>
-            </div>
-        </header>
-
-        <div class="logged-out-content" id="loggedOutContent">
-            <div class="logo-top">
-                <h2><i class="fas fa-play-circle"></i> LEB-Book</h2>
-                <p>منصة التواصل العربية الرائدة</p>
-            </div>
-            <div class="auth-buttons">
-                <button class="login-prompt-btn" id="showLoginBtn">
-                    تسجيل الدخول
-                </button>
-                <button class="login-prompt-btn" id="showRegisterBtn">
-                    إنشاء حساب
-                </button>
-            </div>
-
-            <div class="main-content">
-                <h1>مرحباً بك في LEB-Book</h1>
-                <p>
-                    انضم إلى مجتمعنا المتميز لتشارك اللحظات، تتواصل مع الأصدقاء،
-                    وتكتشف محتوى رائع من حول العالم العربي
-                </p>
-            </div>
-
-            <div class="features">
-                <div class="feature-item">
-                    <i class="fas fa-users"></i>
-                    <h3>تواصل مع الأصدقاء</h3>
-                    <p>ابق على اتصال مع أصدقائك وشاركهم لحظاتك المميزة</p>
-                </div>
-                <div class="feature-item">
-                    <i class="fas fa-share-alt"></i>
-                    <h3>شارك محتواك</h3>
-                    <p>انشر منشوراتك، صورك، وفيديوهاتك مع مجتمع LEB-Book</p>
-                </div>
-                <div class="feature-item">
-                    <i class="fas fa-comments"></i>
-                    <h3>تفاعل مع المحتوى</h3>
-                    <p>علق، شارك، وأعجب بما يعجبك من محتوى متنوع</p>
-                </div>
-            </div>
-        </div>
-
-        <header class="main-header" id="mainHeader">
-            <div class="cover-photo-container">
-                <div class="cover-photo" id="coverPhoto"></div>
-
-                <div class="cover-controls" id="coverControls">
-                    <button class="cover-btn change" id="changeCoverBtnMain">
-                        <i class="fas fa-camera"></i>
-                        تغيير الغلاف
+                <div class="post-options">
+                    <button type="button" class="upload-btn" onclick="document.getElementById('postImageUpload').click()">
+                        <i class="fas fa-image"></i> صورة
                     </button>
-                    <button
-                        class="cover-btn remove"
-                        id="removeCoverBtn"
-                        style="display: none"
-                    >
-                        <i class="fas fa-trash"></i>
-                        إزالة الغلاف
+                    <button type="button" class="upload-btn" onclick="window.openVideoOptions('post')">
+                        <i class="fas fa-video"></i> فيديو
                     </button>
-                </div>
-            </div>
-
-            <div class="profile-section">
-                <div class="profile-pic-container" id="profileUploadBtn">
-                    <img
-                        src="user.svg"
-                        alt="صورة الملف الشخصي"
-                        class="profile-pic-large"
-                        id="mainProfilePic"
-                    />
-                </div>
-                <div class="profile-info">
-                    <h1 class="profile-name" id="mainProfileName">زائر</h1>
-                </div>
-            </div>
-
-            <nav class="nav-bar">
-                <div class="nav-container">
-                    <a href="#posts" class="nav-item active" data-page="posts">
-                        <i class="fas fa-newspaper"></i>
-                        <span class="nav-text">المنشورات</span>
-                    </a>
-
-                    <a href="#public" class="nav-item" data-page="public">
-                        <i class="fas fa-globe"></i>
-                        <span class="nav-text">عامة</span>
-                    </a>
-
-                    <a href="#about" class="nav-item" data-page="about">
-                        <i class="fas fa-info-circle"></i>
-                        <span class="nav-text">حول</span>
-                    </a>
-
-                    <a href="friends.html" class="nav-store">
-                        <i class="fas fa-user-friends"></i>
-                        <span class="nav-text">الأصدقاء</span>
-                    </a>
-
-                    <a href="#photos" class="nav-item" data-page="photos">
-                        <i class="fas fa-images"></i>
-                        <span class="nav-text">الصور</span>
-                    </a>
-
-                    <a href="#videos" class="nav-item" data-page="videos">
-                        <i class="fas fa-video"></i>
-                        <span class="nav-text">الفيديوهات</span>
-                    </a>
-
-                    <a
-                        href="https://leb-tube.github.io/OLFIX/"
-                        class="nav-store"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        <i class="fas fa-store"></i>
-                        <span class="nav-text">المتجر</span>
-                    </a>
-
-                    <a href="#more" class="nav-item" data-page="more">
-                        <i class="fas fa-ellipsis-h"></i>
-                        <span class="nav-text">المزيد</span>
-                    </a>
-                </div>
-            </nav>
-        </header>
-
-        <div class="confirm-modal" id="confirmModal">
-            <div class="confirm-content">
-                <h3><i class="fas fa-exclamation-triangle"></i> تأكيد الحذف</h3>
-                <p id="confirmMessage">
-                    هل أنت متأكد من رغبتك في حذف هذا المنشور؟
-                </p>
-                <div class="confirm-buttons">
-                    <button class="confirm-btn cancel" id="confirmCancel">
-                        إلغاء
-                    </button>
-                    <button class="confirm-btn delete" id="confirmDelete">
-                        حذف
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <div class="edit-modal" id="editModal">
-            <div
-                class="edit-content"
-                style="
-                    max-width: 450px;
-                    max-height: 90vh;
-                    overflow-y: auto;
-                    padding-bottom: 20px;
-                "
-            >
-                <button class="edit-close-btn" onclick="closeEditModal()">
-                    <i class="fas fa-times"></i>
-                </button>
-
-                <h3>
-                    <svg class="static-icon" viewBox="0 0 24 24">
-                        <path
-                            fill="currentColor"
-                            d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z"
-                        />
-                    </svg>
-                    تعديل المنشور
-                </h3>
-
-                <textarea
-                    class="edit-textarea"
-                    id="editPostContent"
-                    placeholder="قم بتعديل منشورك هنا..."
-                    oninput="autoResizeTextarea(this)"
-                ></textarea>
-
-                <div class="char-counter">
-                    <span id="charCount">0</span>/<span>1000</span> حرف
+                    <button type="button" class="post-btn" onclick="createPost()">نشر</button>
                 </div>
 
-                <div class="edit-buttons">
-                    <button
-                        class="confirm-btn cancel"
-                        onclick="closeEditModal()"
-                    >
-                        <svg class="static-icon" viewBox="0 0 24 24">
-                            <path
-                                fill="currentColor"
-                                d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"
-                            />
-                        </svg>
-                        إلغاء
-                    </button>
-                    <button class="confirm-btn save" onclick="saveEditedPost()">
-                        <svg class="static-icon" viewBox="0 0 24 24">
-                            <path
-                                fill="currentColor"
-                                d="M15,9H5V5H15M12,19A3,3 0 0,1 9,16A3,3 0 0,1 12,13A3,3 0 0,1 15,16A3,3 0 0,1 12,19M17,3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V7L17,3Z"
-                            />
-                        </svg>
-                        حفظ التعديلات
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <div class="main-container" id="mainContainer">
-            <aside class="left-sidebar">
-                <div class="intro-section">
-                    <h4><i class="fas fa-info-circle"></i> التعريف</h4>
-                    <p><i class="fas fa-map-marker-alt"></i> بيروت، لبنان</p>
-                    <p><i class="fas fa-briefcase"></i> مصمم جرافيك</p>
-                    <p>
-                        <i class="fas fa-graduation-cap"></i> الجامعة اللبنانية
-                    </p>
-                    <p><i class="fas fa-calendar-alt"></i> انضم منذ ٢٠٢٣</p>
-                </div>
-
-                <div class="photos-section">
-                    <div class="sidebar-title">
-                        <h4><i class="fas fa-images"></i> صوري</h4>
-                        <a href="#" class="see-all" onclick="viewAllPhotos()"
-                            >عرض الكل</a
-                        >
+                <div id="videoLinkContainer" style="display: none; margin: 10px 0; padding: 12px; background: #f0f2f5; border-radius: 10px; border: 1px solid #ccd0d5;">
+                    <div style="display: flex; gap: 8px; align-items: center">
+                        <input type="url" id="videoLinkInput" placeholder="الصق رابط فيديو YouTube أو MP4..." style="flex: 1; padding: 9px 14px; border: 1px solid #ccd0d5; border-radius: 8px; font-size: 14px; background: #fff; outline: none;" oninput="window.postManager.handleVideoLink(this.value)" />
+                        <button type="button" onclick="window.postManager.removeVideoLink()" style="background: #e4e6eb; border: none; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-weight: bold;">✕</button>
                     </div>
-                    <div class="photos-grid" id="userPhotos"></div>
+                    <div id="videoLinkPreview" style="margin-top: 8px"></div>
                 </div>
-                <div class="leb-books-widget">
-                    <div class="leb-books-header">
+
+                <input type="file" id="postImageUpload" accept="image/*" style="display: none" onchange="window.postManager.previewPostImage(event)" />
+                <input type="file" id="videoFileInput" accept="video/mp4,video/webm,video/ogg" style="display: none" onchange="previewPostVideoFile(event)" />
+            </section>
+
+            <!-- صفحة المنشورات -->
+            <div id="postsFeed" class="main-content-section"></div>
+
+            <!-- صفحة حول -->
+            <div id="aboutPage" class="page-content" style="display: none">
+                <div class="about-page">
+                    <h2>حول المستخدم</h2>
+                    <div class="info-item">
+                        <i class="fas fa-user"></i>
+                        <div>
+                            <strong>الاسم:</strong>
+                            <span id="aboutName">لم يتم التحديد</span>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-birthday-cake"></i>
+                        <div>
+                            <strong>تاريخ الميلاد:</strong>
+                            <span id="aboutBirthday">لم يتم التحديد</span>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-briefcase"></i>
+                        <div>
+                            <strong>المهنة:</strong>
+                            <span id="aboutJob">لم يتم التحديد</span>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-graduation-cap"></i>
+                        <div>
+                            <strong>التعليم:</strong>
+                            <span id="aboutEducation">لم يتم التحديد</span>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <strong>المكان:</strong>
+                            <span id="aboutLocation">لم يتم التحديد</span>
+                        </div>
+                    </div>
+                    <button type="button" class="edit-info-btn" onclick="editAboutInfo()">
+                        <i class="fas fa-edit"></i> تعديل المعلومات
+                    </button>
+                </div>
+            </div>
+
+            <!-- صفحة الصور -->
+            <div id="photosPage" class="page-content" style="display: none">
+                <div class="photos-page">
+                    <h2>الصور</h2>
+                    <div id="photosGrid" class="photos-masonry"></div>
+                </div>
+            </div>
+
+            <!-- صفحة الفيديوهات -->
+            <div id="videosPage" class="page-content" style="display: none">
+                <div class="videos-page">
+                    <h2>الفيديوهات</h2>
+                    <div id="videosGrid" class="video-grid"></div>
+                </div>
+            </div>
+
+            <!-- الصفحة العامة -->
+            <div id="publicPage" class="page-content" style="display: none">
+                <div class="public-page">
+                    <div class="page-header" style="margin-bottom: 20px">
+                        <h2 style="color: #1c1e21; margin-bottom: 10px">
+                            <i class="fas fa-globe" style="color: #1877f2; margin-left: 10px"></i>
+                            الصفحة العامة
+                        </h2>
+                        <p style="color: #65676b; font-size: 14px">منشورات جميع مستخدمي LEB-Book</p>
+                    </div>
+
+                    <!-- نموذج النشر في الصفحة العامة -->
+                    <div class="create-post public-post" style="background: white; border-radius: 16px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);">
+                        <div class="post-user-info">
+                            <img src="user.svg" alt="صورة الملف الشخصي" id="publicPostProfilePic" />
+                            <div>
+                                <strong id="publicPostUserName">زائر</strong>
+                                <div class="post-meta">
+                                    <select id="publicPostPrivacy" style="border: none; background: none; color: #65676b; font-size: 14px; padding: 5px;">
+                                        <option value="public">🌍 عام للجميع</option>
+                                        <option value="friends">👥 الأصدقاء فقط</option>
+                                        <option value="private">🔒 خاص بي فقط</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <textarea placeholder="شارك شيئاً مع المجتمع..." id="publicPostContent"></textarea>
+
+                        <div id="publicImagePreviewContainer" style="display: none; margin: 10px 0">
+                            <img id="publicPostImagePreview" style="max-width: 100%; border-radius: 10px" />
+                            <button type="button" onclick="removePublicPostImage()" style="background: #e4e6eb; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; margin-top: 6px;">إزالة الصورة</button>
+                        </div>
+
+                        <div id="publicVideoLinkWrapper" style="display: none; margin: 10px 0"></div>
+
+                        <div class="post-options">
+                            <button type="button" class="upload-btn" onclick="document.getElementById('publicPostImageUpload').click()">
+                                <i class="fas fa-image"></i> صورة
+                            </button>
+                            <button type="button" class="upload-btn" onclick="window.openVideoOptions('public')">
+                                <i class="fas fa-video"></i> فيديو
+                            </button>
+                            <button type="button" class="post-btn" onclick="createPublicPost()">نشر للعامة</button>
+                        </div>
+
+                        <input type="file" id="publicPostImageUpload" accept="image/*" style="display: none" onchange="previewPublicPostImage(event)" />
+                        <input type="file" id="publicVideoFileInput" accept="video/mp4,video/webm,video/ogg" style="display: none" onchange="previewPublicVideoFile(event)" />
+                    </div>
+
+                    <!-- قائمة المنشورات العامة -->
+                    <div id="publicPostsFeed" class="posts-feed"></div>
+                </div>
+            </div>
+        </main>
+
+        <!-- الشريط الجانبي الأيمن -->
+        <aside class="right-sidebar">
+            <div class="birthdays-section">
+                <h4><i class="fas fa-birthday-cake"></i> أعياد الميلاد</h4>
+                <div id="birthdaysList">
+                    <p style="color: #65676b; text-align: center; padding: 20px;">
+                        لا توجد أعياد ميلاد قريبة
+                    </p>
+                </div>
+            </div>
+
+            <div class="leb-books-widget">
+                <div class="leb-books-header">
                         <h4><i class="fas fa-book-open"></i> مكتبتي الرقمية</h4>
                         <a
                             href="https://leb-tube.github.io/maktabti-market-of-books/"
@@ -660,520 +551,43 @@
                             <i class="fas fa-chevron-left"></i>
                         </button>
                     </div>
-                </div>
-            </aside>
-            <main class="main-content">
-                <!-- ✅ نموذج النشر (create-post) - يظهر فقط في صفحة المنشورات -->
-                <section class="create-post">
-                    <div class="post-user-info">
-                        <img
-                            src="user.svg"
-                            alt="صورة الملف الشخصي"
-                            id="postProfilePic"
-                        />
-                        <div>
-                            <strong id="postUserName">زائر</strong>
-                            <div class="post-meta">
-                                <select
-                                    id="postPrivacy"
-                                    style="
-                                        border: none;
-                                        background: none;
-                                        color: #65676b;
-                                        font-size: 14px;
-                                        padding: 5px;
-                                    "
-                                >
-                                    <option value="public">
-                                        🌍 عام للجميع
-                                    </option>
-                                    <option value="friends">
-                                        👥 الأصدقاء فقط
-                                    </option>
-                                    <option value="private">
-                                        🔒 خاص بي فقط
-                                    </option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    <textarea
-                        placeholder="ما الذي يدور في ذهنك؟"
-                        id="postContent"
-                    ></textarea>
-
-                    <div
-                        id="imagePreviewContainer"
-                        style="display: none; margin-bottom: 15px"
-                    >
-                        <img
-                            id="postImagePreview"
-                            alt="معاينة الصورة"
-                            style="
-                                max-width: 100%;
-                                max-height: 300px;
-                                border-radius: 12px;
-                                display: block;
-                            "
-                        />
-                        <button
-                            onclick="removePostImage()"
-                            style="
-                                margin-top: 10px;
-                                padding: 8px 16px;
-                                background: #ff4444;
-                                color: white;
-                                border: none;
-                                border-radius: 8px;
-                                cursor: pointer;
-                            "
-                        >
-                            <i class="fas fa-trash"></i> حذف الصورة
-                        </button>
-                    </div>
-
-                    <div class="post-options">
-                        <button
-                            class="upload-btn"
-                            onclick="
-                                document
-                                    .getElementById('postImageUpload')
-                                    .click()
-                            "
-                        >
-                            <i class="fas fa-image"></i> صورة
-                        </button>
-                        <button
-                            class="upload-btn"
-                            onclick="window.openVideoOptions('post')"
-                        >
-                            <i class="fas fa-video"></i> فيديو
-                        </button>
-                        <button class="post-btn" onclick="createPost()">
-                            نشر
-                        </button>
-                    </div>
-
-                    <div
-                        id="videoLinkContainer"
-                        style="
-                            display: none;
-                            margin: 10px 0;
-                            padding: 12px;
-                            background: #f0f2f5;
-                            border-radius: 10px;
-                            border: 1px solid #ccd0d5;
-                        "
-                    >
-                        <div
-                            style="display: flex; gap: 8px; align-items: center"
-                        >
-                            <input
-                                type="url"
-                                id="videoLinkInput"
-                                placeholder="الصق رابط فيديو YouTube أو MP4..."
-                                style="
-                                    flex: 1;
-                                    padding: 9px 14px;
-                                    border: 1px solid #ccd0d5;
-                                    border-radius: 8px;
-                                    font-size: 14px;
-                                    background: #fff;
-                                    outline: none;
-                                "
-                                oninput="
-                                    window.postManager.handleVideoLink(
-                                        this.value,
-                                    )
-                                "
-                            />
-                            <button
-                                type="button"
-                                onclick="window.postManager.removeVideoLink()"
-                                style="
-                                    background: #e4e6eb;
-                                    border: none;
-                                    width: 34px;
-                                    height: 34px;
-                                    border-radius: 50%;
-                                    cursor: pointer;
-                                    font-weight: bold;
-                                "
-                            >
-                                ✕
-                            </button>
-                        </div>
-                        <div
-                            id="videoLinkPreview"
-                            style="margin-top: 8px"
-                        ></div>
-                    </div>
-
-                    <input
-                        type="file"
-                        id="postImageUpload"
-                        accept="image/*"
-                        style="display: none"
-                        onchange="window.postManager.previewPostImage(event)"
-                    />
-
-                    <input
-                        type="file"
-                        id="videoFileInput"
-                        accept="video/mp4,video/webm,video/ogg"
-                        style="display: none"
-                        onchange="previewPostVideoFile(event)"
-                    />
-                </section>
-
-                <!-- ✅ صفحة المنشورات -->
-                <div id="postsFeed" class="main-content-section"></div>
-
-                <!-- ✅ صفحة حول -->
-                <div id="aboutPage" class="page-content" style="display: none">
-                    <div class="about-page">
-                        <h2>حول المستخدم</h2>
-                        <div class="info-item">
-                            <i class="fas fa-user"></i>
-                            <div>
-                                <strong>الاسم:</strong>
-                                <span id="aboutName">لم يتم التحديد</span>
-                            </div>
-                        </div>
-                        <div class="info-item">
-                            <i class="fas fa-birthday-cake"></i>
-                            <div>
-                                <strong>تاريخ الميلاد:</strong>
-                                <span id="aboutBirthday">لم يتم التحديد</span>
-                            </div>
-                        </div>
-                        <div class="info-item">
-                            <i class="fas fa-briefcase"></i>
-                            <div>
-                                <strong>المهنة:</strong>
-                                <span id="aboutJob">لم يتم التحديد</span>
-                            </div>
-                        </div>
-                        <div class="info-item">
-                            <i class="fas fa-graduation-cap"></i>
-                            <div>
-                                <strong>التعليم:</strong>
-                                <span id="aboutEducation">لم يتم التحديد</span>
-                            </div>
-                        </div>
-                        <div class="info-item">
-                            <i class="fas fa-map-marker-alt"></i>
-                            <div>
-                                <strong>المكان:</strong>
-                                <span id="aboutLocation">لم يتم التحديد</span>
-                            </div>
-                        </div>
-                        <button class="edit-info-btn" onclick="editAboutInfo()">
-                            <i class="fas fa-edit"></i> تعديل المعلومات
-                        </button>
-                    </div>
-                </div>
-
-                <!-- ✅ صفحة الصور -->
-                <div id="photosPage" class="page-content" style="display: none">
-                    <div class="photos-page">
-                        <h2>الصور</h2>
-                        <div id="photosGrid" class="photos-masonry"></div>
-                    </div>
-                </div>
-
-                <!-- ✅ صفحة الفيديوهات -->
-                <div id="videosPage" class="page-content" style="display: none">
-                    <div class="videos-page">
-                        <h2>الفيديوهات</h2>
-                        <div id="videosGrid" class="video-grid"></div>
-                    </div>
-                </div>
-
-                <!-- ✅ الصفحة العامة -->
-                <div id="publicPage" class="page-content" style="display: none">
-                    <div class="public-page">
-                        <div class="page-header" style="margin-bottom: 20px">
-                            <h2 style="color: #1c1e21; margin-bottom: 10px">
-                                <i
-                                    class="fas fa-globe"
-                                    style="color: #1877f2; margin-left: 10px"
-                                ></i>
-                                الصفحة العامة
-                            </h2>
-                            <p style="color: #65676b; font-size: 14px">
-                                منشورات جميع مستخدمي LEB-Book
-                            </p>
-                        </div>
-
-                        <!-- ✅ نموذج النشر في الصفحة العامة (مرة واحدة فقط) -->
-                        <div
-                            class="create-post public-post"
-                            style="
-                                background: white;
-                                border-radius: 16px;
-                                padding: 20px;
-                                margin-bottom: 20px;
-                                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-                            "
-                        >
-                            <div class="post-user-info">
-                                <img
-                                    src="user.svg"
-                                    alt="صورة الملف الشخصي"
-                                    id="publicPostProfilePic"
-                                />
-                                <div>
-                                    <strong id="publicPostUserName"
-                                        >زائر</strong
-                                    >
-                                    <div class="post-meta">
-                                        <select
-                                            id="publicPostPrivacy"
-                                            style="
-                                                border: none;
-                                                background: none;
-                                                color: #65676b;
-                                                font-size: 14px;
-                                                padding: 5px;
-                                            "
-                                        >
-                                            <option value="public">
-                                                🌍 عام للجميع
-                                            </option>
-                                            <option value="friends">
-                                                👥 الأصدقاء فقط
-                                            </option>
-                                            <option value="private">
-                                                🔒 خاص بي فقط
-                                            </option>
-                                        </select>
-                                    </div>
-                                </div>
-                            </div>
-                            <textarea
-                                placeholder="شارك شيئاً مع المجتمع..."
-                                id="publicPostContent"
-                            ></textarea>
-
-                            <div
-                                id="publicImagePreviewContainer"
-                                style="display: none; margin: 10px 0"
-                            >
-                                <img
-                                    id="publicPostImagePreview"
-                                    style="max-width: 100%; border-radius: 10px"
-                                />
-                                <button
-                                    type="button"
-                                    onclick="removePublicPostImage()"
-                                    style="
-                                        background: #e4e6eb;
-                                        border: none;
-                                        padding: 6px 12px;
-                                        border-radius: 6px;
-                                        cursor: pointer;
-                                        margin-top: 6px;
-                                    "
-                                >
-                                    إزالة الصورة
-                                </button>
-                            </div>
-
-                            <div
-                                id="publicVideoLinkWrapper"
-                                style="display: none; margin: 10px 0"
-                            ></div>
-
-                            <div class="post-options">
-                                <button
-                                    class="upload-btn"
-                                    onclick="
-                                        document
-                                            .getElementById(
-                                                'publicPostImageUpload',
-                                            )
-                                            .click()
-                                    "
-                                >
-                                    <i class="fas fa-image"></i> صورة
-                                </button>
-                                <button
-                                    class="upload-btn"
-                                    onclick="window.openVideoOptions('public')"
-                                >
-                                    <i class="fas fa-video"></i> فيديو
-                                </button>
-                                <button
-                                    class="post-btn"
-                                    onclick="createPublicPost()"
-                                >
-                                    نشر للعامة
-                                </button>
-                            </div>
-
-                            <input
-                                type="file"
-                                id="publicPostImageUpload"
-                                accept="image/*"
-                                style="display: none"
-                                onchange="previewPublicPostImage(event)"
-                            />
-                            <input
-                                type="file"
-                                id="publicVideoFileInput"
-                                accept="video/mp4,video/webm,video/ogg"
-                                style="display: none"
-                                onchange="previewPublicVideoFile(event)"
-                            />
-                        </div>
-
-                        <!-- ✅ قائمة المنشورات العامة -->
-                        <div id="publicPostsFeed" class="posts-feed"></div>
-                    </div>
-                </div>
-            </main>
-
-            <aside class="right-sidebar">
-                <div class="birthdays-section">
-                    <h4><i class="fas fa-birthday-cake"></i> أعياد الميلاد</h4>
-                    <div id="birthdaysList">
-                        <p
-                            style="
-                                color: #65676b;
-                                text-align: center;
-                                padding: 20px;
-                            "
-                        >
-                            لا توجد أعياد ميلاد قريبة
-                        </p>
-                    </div>
-                </div>
-
-                <div class="mini-store-box">
-                    <div class="sidebar-title">
-                        <h4><i class="fas fa-store"></i> من متجر OLFIX</h4>
-                        <a
-                            href="https://leb-tube.github.io/OLFIX/"
-                            target="_blank"
-                            class="see-all"
-                            >زيارة المتجر</a
-                        >
-                    </div>
-
-                    <div class="mini-products-list" id="miniProductsContainer">
-                        <p
-                            style="
-                                font-size: 13px;
-                                color: #65676b;
-                                text-align: center;
-                            "
-                        >
-                            جاري جلب أحدث العروض...
-                        </p>
-                    </div>
-                </div>
-            </aside>
-        </div>
-
-        <div
-            id="coverOptionsModal"
-            style="
-                display: none;
-                position: fixed;
-                inset: 0;
-                background: rgba(0, 0, 0, 0.6);
-                z-index: 9999;
-                align-items: center;
-                justify-content: center;
-            "
-        >
-            <div
-                style="
-                    background: #fff;
-                    padding: 20px;
-                    border-radius: 10px;
-                    width: 90%;
-                    max-width: 500px;
-                    max-height: 80vh;
-                    overflow-y: auto;
-                    direction: rtl;
-                "
-            >
-                <div
-                    style="
-                        display: flex;
-                        justify-content: space-between;
-                        align-items: center;
-                        margin-bottom: 15px;
-                    "
-                >
-                    <h3 style="margin: 0">تغيير صورة الغلاف</h3>
-                    <button
-                        id="closeCoverModal"
-                        style="
-                            border: none;
-                            background: none;
-                            font-size: 20px;
-                            cursor: pointer;
-                        "
-                    >
-                        &times;
-                    </button>
-                </div>
-
-                <button
-                    id="uploadNewCoverBtn"
-                    style="
-                        width: 100%;
-                        padding: 12px;
-                        background: #1877f2;
-                        color: #fff;
-                        border: none;
-                        border-radius: 6px;
-                        cursor: pointer;
-                        font-weight: bold;
-                        margin-bottom: 15px;
-                    "
-                >
-                    <i class="fas fa-upload"></i> تحميل صورة جديدة من الجهاز
-                </button>
-
-                <hr
-                    style="
-                        border: 0;
-                        border-top: 1px solid #eee;
-                        margin: 15px 0;
-                    "
-                />
-                <h4 style="margin-bottom: 10px; color: #555">
-                    أو اختر من صورك المحفوظة:
-                </h4>
-
-                <div
-                    id="savedCoversGallery"
-                    style="
-                        display: grid;
-                        grid-template-columns: repeat(3, 1fr);
-                        gap: 10px;
-                    "
-                ></div>
             </div>
+
+            <div class="mini-store-box">
+                <div class="sidebar-title">
+                    <h4><i class="fas fa-store"></i> من متجر OLFIX</h4>
+                    <a href="https://leb-tube.github.io/OLFIX/" target="_blank" rel="noopener noreferrer" class="see-all">زيارة المتجر</a>
+                </div>
+
+                <div class="mini-products-list" id="miniProductsContainer">
+                    <p style="font-size: 13px; color: #65676b; text-align: center;">
+                        جاري جلب أحدث العروض...
+                    </p>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <div id="coverOptionsModal" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 9999; align-items: center; justify-content: center;">
+        <div style="background: #fff; padding: 20px; border-radius: 10px; width: 90%; max-width: 500px; max-height: 80vh; overflow-y: auto; direction: rtl;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h3 style="margin: 0">تغيير صورة الغلاف</h3>
+                <button id="closeCoverModal" style="border: none; background: none; font-size: 20px; cursor: pointer;">&times;</button>
+            </div>
+
+            <button id="uploadNewCoverBtn" style="width: 100%; padding: 12px; background: #1877f2; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; margin-bottom: 15px;">
+                <i class="fas fa-upload"></i> تحميل صورة جديدة من الجهاز
+            </button>
+
+            <hr style="border: 0; border-top: 1px solid #eee; margin: 15px 0;" />
+            <h4 style="margin-bottom: 10px; color: #555">أو اختر من صورك المحفوظة:</h4>
+
+            <div id="savedCoversGallery" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;"></div>
         </div>
+    </div>
 
-        <input
-            type="file"
-            id="profileUploadInput"
-            accept="image/*"
-            style="display: none"
-        />
-        <input
-            type="file"
-            id="coverUploadInput"
-            accept="image/*"
-            style="display: none"
-        />
-
+    <input type="file" id="profileUploadInput" accept="image/*" style="display: none" />
+    <input type="file" id="coverUploadInput" accept="image/*" style="display: none" />
         <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
         <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
         <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
@@ -8982,91 +8396,122 @@
             }
 
             const maktabtiDb = maktabtiApp.firestore();
+let autoSlideInterval;
 
-            function scrollBooksList(amount) {
-                const list = document.getElementById('miniBooksContainer');
-                if (list) {
-                    list.scrollBy({ left: amount, behavior: 'smooth' });
-                }
+    // دالة التنقل المحسّنة (تقلب كتاباً كاملاً في كل مرة وتعود للبداية عند النهاية)
+    function scrollBooksList(amount) {
+        const list = document.getElementById('miniBooksContainer');
+        if (!list) return;
+
+        const slideWidth = list.clientWidth;
+        const maxScroll = list.scrollWidth - slideWidth;
+        const isRTL = getComputedStyle(list).direction === 'rtl';
+
+        if (isRTL) {
+            if (amount < 0 && Math.abs(list.scrollLeft) >= maxScroll - 5) {
+                list.scrollTo({ left: 0, behavior: 'smooth' });
+            } else {
+                list.scrollBy({ left: amount > 0 ? slideWidth : -slideWidth, behavior: 'smooth' });
+            }
+        } else {
+            if (amount > 0 && list.scrollLeft >= maxScroll - 5) {
+                list.scrollTo({ left: 0, behavior: 'smooth' });
+            } else {
+                list.scrollBy({ left: amount > 0 ? slideWidth : -slideWidth, behavior: 'smooth' });
+            }
+        }
+    }
+
+    // دالة تشغيل التقليب التلقائي
+    function startAutoBookFlip() {
+        const list = document.getElementById('miniBooksContainer');
+        if (!list) return;
+
+        clearInterval(autoSlideInterval);
+        autoSlideInterval = setInterval(() => {
+            scrollBooksList(-130); // الانتقال للكتاب التالي
+        }, 3500); // يقلب كل 3.5 ثوانٍ
+
+        // إيقاف التقليب مؤقتاً عند تمرير الفأرة ليتمكن الزائر من النقر
+        list.onmouseenter = () => clearInterval(autoSlideInterval);
+        list.onmouseleave = () => {
+            clearInterval(autoSlideInterval);
+            autoSlideInterval = setInterval(() => scrollBooksList(-130), 3500);
+        };
+    }
+
+    async function loadRandomBooks() {
+        const container = document.getElementById('miniBooksContainer');
+        const storeUrl = 'https://leb-tube.github.io/maktabti-market-of-books/';
+
+        if (!container) return;
+
+        try {
+            const snapshot = await maktabtiDb
+                .collection('Books')
+                .limit(15)
+                .get();
+
+            let allBooks = [];
+            snapshot.forEach((doc) => {
+                allBooks.push({ id: doc.id, ...doc.data() });
+            });
+
+            if (allBooks.length === 0) {
+                container.innerHTML =
+                    '<p style="font-size:12px; color:#65676b; text-align:center; width:100%;">لا توجد كتب متاحة حالياً</p>';
+                return;
             }
 
-            async function loadRandomBooks() {
-                const container = document.getElementById('miniBooksContainer');
-                const storeUrl =
-                    'https://leb-tube.github.io/maktabti-market-of-books/';
+            const randomBooks = allBooks
+                .sort(() => 0.5 - Math.random())
+                .slice(0, 8);
 
-                if (!container) return;
+            container.innerHTML = randomBooks
+                .map((book) => {
+                    const title = book.title || book.name || 'كتاب مميز';
+                    const price = book.price ? book.price + ' $' : 'تصفح';
 
-                try {
-                    const snapshot = await maktabtiDb
-                        .collection('Books')
-                        .limit(15)
-                        .get();
+                    let cover =
+                        book.cover ||
+                        book.image ||
+                        book.imageUrl ||
+                        book.coverUrl ||
+                        book.img ||
+                        book.photo ||
+                        book.thumbnail;
 
-                    let allBooks = [];
-                    snapshot.forEach((doc) => {
-                        allBooks.push({ id: doc.id, ...doc.data() });
-                    });
+                    if (!cover && Array.isArray(book.images) && book.images.length > 0)
+                        cover = book.images[0];
+                    if (!cover && Array.isArray(book.imageUrls) && book.imageUrls.length > 0)
+                        cover = book.imageUrls[0];
+                    if (!cover) cover = 'https://placeholder.com';
 
-                    if (allBooks.length === 0) {
-                        container.innerHTML =
-                            '<p style="font-size:12px; color:#65676b; text-align:center; width:100%;">لا توجد كتب متاحة حالياً</p>';
-                        return;
-                    }
+                    return `
+                        <a href="${storeUrl}" target="_blank" class="leb-book-card" title="${title}">
+                            <img src="${cover}" alt="${title}" class="leb-book-cover" onerror="this.src='https://placeholder.com'">
+                            <div class="leb-book-info">
+                                <span class="leb-book-price">${price}</span>
+                                <span class="leb-book-cta">اطلب الكتاب</span>
+                            </div>
+                        </a>
+                    `;
+                })
+                .join('');
 
-                    const randomBooks = allBooks
-                        .sort(() => 0.5 - Math.random())
-                        .slice(0, 8);
-
-                    container.innerHTML = randomBooks
-                        .map((book) => {
-                            const title =
-                                book.title || book.name || 'كتاب مميز';
-                            const price = book.price
-                                ? book.price + ' $'
-                                : 'تصفح';
-
-                            let cover =
-                                book.cover ||
-                                book.image ||
-                                book.imageUrl ||
-                                book.coverUrl ||
-                                book.img ||
-                                book.photo ||
-                                book.thumbnail;
-                            if (
-                                !cover &&
-                                Array.isArray(book.images) &&
-                                book.images.length > 0
-                            )
-                                cover = book.images;
-                            if (
-                                !cover &&
-                                Array.isArray(book.imageUrls) &&
-                                book.imageUrls.length > 0
-                            )
-                                cover = book.imageUrls;
-                            if (!cover) cover = 'https://placeholder.com';
-
-                            return `
-                <a href="${storeUrl}" target="_blank" class="leb-book-card" title="${title}">
-                    <img src="${cover}" alt="" class="leb-book-cover" onerror="this.src='https://placeholder.com'">
-                    <div class="leb-book-info">
-                        <span class="leb-book-price">${price}</span>
-                        <span class="leb-book-cta">اطلب الكتاب</span>
-                    </div>
-                </a>
-            `;
-                        })
-                        .join('');
-                } catch (error) {
-                    console.error('خطأ في جلب الكتب:', error);
-                    container.innerHTML =
-                        '<p style="font-size:12px; color:#ef4444; text-align:center; width:100%;">تعذر تحميل الكتب</p>';
-                }
+            // بدء التقليب التلقائي مباشرة بعد رسم الكتب
+            if (randomBooks.length > 1) {
+                startAutoBookFlip();
             }
 
-            document.addEventListener('DOMContentLoaded', loadRandomBooks);
+        } catch (error) {
+            console.error('خطأ في جلب الكتب:', error);
+            container.innerHTML =
+                '<p style="font-size:12px; color:#ef4444; text-align:center; width:100%;">تعذر تحميل الكتب</p>';
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadRandomBooks);
 
             //--------قسم الفيديو
             // ===== معاينة فيديو صفحة المنشورات =====
