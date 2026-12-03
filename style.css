@@ -2135,24 +2135,25 @@ transition: transform 0.3s ease;
 
 /* تخطيط الصفحة الرئيسي */
 .main-container {
-    display: none; /* يتم تغييرها إلى grid عبر JavaScript عند الحاجة */
-    grid-template-columns: 300px 1fr 320px;
-    gap: 20px;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 20px;
+    display: none;
 }
-
-/* شريط التنقل العلوي */
+body.user-logged-in .main-container {
+    display: grid;
+}
+ /* =========================================
+   ناف بار — الأساس (Desktop)
+   ========================================= */
 .nav-bar {
     background: #ffffff;
     border-radius: 12px;
     padding: 10px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-    margin-bottom: 30px;
+    margin: 15px auto 20px auto;
     position: sticky;
-    top: 10px;
-    z-index: 100;
+    top: 70px;
+    z-index: 999;
+    max-width: 1200px;
+    width: calc(100% - 20px);
 }
 
 .nav-container {
@@ -2163,7 +2164,6 @@ transition: transform 0.3s ease;
     gap: 5px;
 }
 
-/* عناصر القائمة وزر المتجر */
 .nav-item,
 .nav-store {
     display: flex;
@@ -2181,7 +2181,6 @@ transition: transform 0.3s ease;
     transition: all 0.3s ease;
 }
 
-/* الأيقونات داخل القائمة */
 .nav-item i,
 .nav-store i {
     font-size: 1.6em;
@@ -2189,27 +2188,21 @@ transition: transform 0.3s ease;
     transition: transform 0.3s ease;
 }
 
-/* النصوص أسفل الأيقونات */
 .nav-item .nav-text,
 .nav-store .nav-text {
     font-size: 0.85rem;
     font-weight: 500;
 }
 
-/* تأثيرات التمرير (Hover) */
 .nav-item:hover,
 .nav-store:hover {
     color: var(--royal-primary, #1877f2);
     background: var(--royal-soft, rgba(24, 119, 242, 0.08));
     transform: translateY(-2px);
 }
-
 .nav-item:hover i,
-.nav-store:hover i {
-    transform: scale(1.1);
-}
+.nav-store:hover i { transform: scale(1.1); }
 
-/* حالة العنصر النشط (Active) */
 .nav-item.active,
 .nav-store.active {
     color: var(--royal-primary, #1877f2);
@@ -2217,7 +2210,6 @@ transition: transform 0.3s ease;
     font-weight: 700;
 }
 
-/* الخط السفلي للعنصر النشط */
 .nav-item.active::after,
 .nav-store.active::after {
     content: '';
@@ -2231,54 +2223,64 @@ transition: transform 0.3s ease;
     border-radius: 2px;
 }
 
-/* لون خاص لزر المتجر (اختياري في حال أردت تمييزه) */
-.nav-item.store {
-    color: #4CAF50;
-}
-
-.nav-item.store:hover {
-    color: #388E3C;
-    background: rgba(76, 175, 80, 0.08);
-}
+.nav-item.store { color: #4CAF50; }
+.nav-item.store:hover { color: #388E3C; background: rgba(76, 175, 80, 0.08); }
 
 /* =========================================
-   تحسينات شاشات الهاتف (Mobile Responsive)
+   الهاتف — الإصلاح الجوهري
    ========================================= */
 @media (max-width: 768px) {
-    /* تحويل محتوى الصفحة إلى عمود واحد */
-    .main-container {
-        grid-template-columns: 1fr;
-        padding: 10px;
-        gap: 15px;
+
+    /* 1) اسمح لـ main-header بالتمدد العمودي وعدم قصّ الناف */
+    .main-header {
+        overflow: visible !important;
+        margin-top: 60px;
     }
 
+    /* 2) الغلاف على الهاتف أطول بنسبة معقولة */
+    .cover-photo-container {
+        height: 180px !important;
+    }
+
+    /* 3) الناف: flex أفقي + تمرير أفقي إن ضاق العرض */
     .nav-bar {
-        padding: 6px;
-        margin-bottom: 15px;
-        top: 5px;
+        position: sticky;
+        top: 65px;
+        margin: 10px auto 15px auto;
+        padding: 6px 4px;
+        width: calc(100% - 16px);
+        z-index: 999;
     }
 
     .nav-container {
-        gap: 2px;
-        padding: 0 2px;
+        display: flex !important;          /* ليس grid */
+        flex-wrap: nowrap !important;      /* لا يلتف */
+        justify-content: flex-start;
+        gap: 4px;
+        overflow-x: auto;                  /* مرّر أفقياً */
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 0;
     }
+    .nav-container::-webkit-scrollbar { display: none; }
 
     .nav-item,
     .nav-store {
-        min-width: auto; /* السماح للعناصر بالتقلص لتناسب عرض الشاشة */
-        flex: 1;         /* توزيع العرض بالتساوي */
-        padding: 10px 4px;
+        flex: 0 0 auto;                    /* لا يتمدد ولا ينكمش */
+        min-width: 68px;
+        padding: 8px 6px;
     }
 
     .nav-item i,
     .nav-store i {
-        font-size: 1.3em;
-        margin-bottom: 4px;
+        font-size: 1.2em;
+        margin-bottom: 3px;
     }
 
     .nav-item .nav-text,
     .nav-store .nav-text {
-        font-size: 0.72rem;
+        font-size: 0.7rem;
+        white-space: nowrap;
     }
 
     .nav-item.active::after,
@@ -2287,6 +2289,11 @@ transition: transform 0.3s ease;
         width: 22px;
     }
 }
+
+/* =========================================
+   تحسينات شاشات الهاتف (Mobile Responsive)
+   ========================================= */
+ 
 
 
 /* 3. توحيد جميع الأزرار الأساسية (نشر، دخول، تعديل، إضافة صديق) */
@@ -2447,14 +2454,7 @@ body {
     box-shadow: 0 4px 16px rgba(15, 23, 42, 0.22) !important;
 }
  
-.main-container {
-    display: grid;
-    grid-template-columns: 280px 1fr 280px;
-    gap: 20px;
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 20px;
-}
+
 
 @media (max-width: 1200px) {
     .main-container {
@@ -4712,88 +4712,7 @@ overflow-y: auto;
     animation: pulse 2s infinite;
 }
 
-/* للموبايل */
-@media (max-width: 768px) {
-  /* إظهار شريط التبويبات وتنسيقه أفقياً على الهاتف */
-  .nav-tabs,
-  .profile-nav,
-  .tabs-container {
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-    width: 100% !important;
-    overflow-x: auto !important;
-    background: #ffffff !important;
-    padding: 8px 4px !important;
-  }
-
-  /* إخفاء التبويب الأول (المنشورات) والتبويب الأخير (المزيد) */
-  .nav-tabs > *:first-child,
-  .nav-tabs > *:last-child,
-  .profile-nav > *:first-child,
-  .profile-nav > *:last-child {
-    display: none !important;
-  }
-
-  /* تنسيق أيقونة المتجر */
-  .nav-store i {
-    font-size: 1.4em !important;
-  }
-
-  .nav-store .nav-text {
-    font-size: 0.75rem !important;
-  }
-}
-
-
-/* مؤشر جديد للمنتجات */
-.nav-store::after {
-    content: '';
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    width: 8px;
-    height: 8px;
-    background: #FF9800;
-    border-radius: 50%;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-}
-
-.nav-store.has-new::after {
-    opacity: 1;
-    animation: blink 1.5s infinite;
-}
-
-@keyframes blink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.5; }
-}
-
-/* تأثير التوهج */
-.nav-store.glow {
-    box-shadow: 0 0 15px rgba(76, 175, 80, 0.5);
-}
-
-/* نسخة مبسطة إذا أردت */
-.nav-store.simple {
-    color: #666;
-    border: none;
-    background: none;
-}
-
-.nav-store.simple:hover {
-    color: #4CAF50;
-    background: none;
-    transform: none;
-    box-shadow: none;
-}
-
-.nav-store.simple:hover i {
-    transform: scale(1.1);
-}
+ 
 .share-modal-overlay {
     position: fixed;
     inset: 0;
