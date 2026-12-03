@@ -5587,4 +5587,46 @@ html, body {
     color: #ffffff !important;
   }
 }
+@media (max-width: 768px) {
+  /* 1. إجبار شريط التبويبات على الظهور في الهاتف وتنسيقه بشكل أفقي مريح */
+  .nav-tabs,
+  .profile-tabs,
+  .profile-nav {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    width: 100% !important;
+    padding: 8px 5px !important;
+    background-color: #ffffff !important;
+    overflow-x: auto !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+
+  /* 2. تنسيق كل أيقونة ونصها لتناسب شاشة الهاتف الصغيرة دون تداخل */
+  .nav-tabs > *,
+  .profile-tabs > *,
+  .profile-nav > * {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 11px !important;
+    padding: 4px !important;
+    min-width: auto !important;
+    flex: 1 !important;
+  }
+
+  /* 3. إخفاء التبويب الأول (المنشورات) والتبويب الأخير (المزيد) المعلمين بـ X */
+  .nav-tabs > *:first-child,
+  .nav-tabs > *:last-child,
+  .profile-tabs > *:first-child,
+  .profile-tabs > *:last-child,
+  .profile-nav > *:first-child,
+  .profile-nav > *:last-child {
+    display: none !important;
+  }
+}
 
