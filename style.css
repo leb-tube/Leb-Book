@@ -2125,61 +2125,169 @@ transition: transform 0.3s ease;
     box-shadow: 0 4px 15px rgba(15, 23, 42, 0.05) !important;
 }
 
-      /* الحاوية الرئيسية - Navigation Container */
+/* إعدادات عامة */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* تخطيط الصفحة الرئيسي */
+.main-container {
+    display: none; /* يتم تغييرها إلى grid عبر JavaScript عند الحاجة */
+    grid-template-columns: 300px 1fr 320px;
+    gap: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* شريط التنقل العلوي */
+.nav-bar {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    margin-bottom: 30px;
+    position: sticky;
+    top: 10px;
+    z-index: 100;
+}
+
 .nav-container {
     display: flex;
-            justify-content: space-around;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 5px;
-}
-.nav-store {
-    display: flex;
-    flex-direction: column; /* يضع النص أسفل الأيقونة */
-    align-items: center;    /* يوسط الأيقونة والنص أفقياً */
-    justify-content: center;
-    gap: 4px;               /* مسافة صغيرة بين الأيقونة والنص */
-    text-decoration: none;  /* إزالة الخط السفلي للرابط */
-    color: inherit;         /* يأخذ نفس لون أزرار الشريط */
-    padding: 8px 12px;
-    cursor: pointer;
-    transition: 0.2s;
+    justify-content: space-around;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
 }
 
-.nav-store i {
-    font-size: 18px;        /* حجم الأيقونة */
-}
-
-.nav-store .nav-text {
-    font-size: 12px;        /* حجم النص أسفل الأيقونة */
-}
-
-.nav-store:hover {
-    color: #1877f2;         /* لون التمرير (يمكنك تغييره حسب لون موقعك) */
-}
-
+/* عناصر القائمة وزر المتجر */
 .nav-item,
 .nav-store {
-    color: #475569 !important;
-    border-color: transparent !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: #475569;
+    padding: 12px 15px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    min-width: 90px;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.3s ease;
 }
+
+/* الأيقونات داخل القائمة */
+.nav-item i,
+.nav-store i {
+    font-size: 1.6em;
+    margin-bottom: 6px;
+    transition: transform 0.3s ease;
+}
+
+/* النصوص أسفل الأيقونات */
+.nav-item .nav-text,
+.nav-store .nav-text {
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+/* تأثيرات التمرير (Hover) */
 .nav-item:hover,
 .nav-store:hover {
-    color: var(--royal-primary) !important;
-    background: var(--royal-soft) !important;
-    box-shadow: none !important;
+    color: var(--royal-primary, #1877f2);
+    background: var(--royal-soft, rgba(24, 119, 242, 0.08));
+    transform: translateY(-2px);
 }
 
-.nav-item.active {
-    color: var(--royal-primary) !important;
-    background: var(--royal-soft) !important;
-    font-weight: 700 !important;
+.nav-item:hover i,
+.nav-store:hover i {
+    transform: scale(1.1);
 }
 
-.nav-item::after,
-.nav-item.active::after {
-    background: var(--royal-primary) !important;
+/* حالة العنصر النشط (Active) */
+.nav-item.active,
+.nav-store.active {
+    color: var(--royal-primary, #1877f2);
+    background: var(--royal-soft, rgba(24, 119, 242, 0.1));
+    font-weight: 700;
 }
+
+/* الخط السفلي للعنصر النشط */
+.nav-item.active::after,
+.nav-store.active::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 30px;
+    height: 3px;
+    background: var(--royal-primary, #1877f2);
+    border-radius: 2px;
+}
+
+/* لون خاص لزر المتجر (اختياري في حال أردت تمييزه) */
+.nav-item.store {
+    color: #4CAF50;
+}
+
+.nav-item.store:hover {
+    color: #388E3C;
+    background: rgba(76, 175, 80, 0.08);
+}
+
+/* =========================================
+   تحسينات شاشات الهاتف (Mobile Responsive)
+   ========================================= */
+@media (max-width: 768px) {
+    /* تحويل محتوى الصفحة إلى عمود واحد */
+    .main-container {
+        grid-template-columns: 1fr;
+        padding: 10px;
+        gap: 15px;
+    }
+
+    .nav-bar {
+        padding: 6px;
+        margin-bottom: 15px;
+        top: 5px;
+    }
+
+    .nav-container {
+        gap: 2px;
+        padding: 0 2px;
+    }
+
+    .nav-item,
+    .nav-store {
+        min-width: auto; /* السماح للعناصر بالتقلص لتناسب عرض الشاشة */
+        flex: 1;         /* توزيع العرض بالتساوي */
+        padding: 10px 4px;
+    }
+
+    .nav-item i,
+    .nav-store i {
+        font-size: 1.3em;
+        margin-bottom: 4px;
+    }
+
+    .nav-item .nav-text,
+    .nav-store .nav-text {
+        font-size: 0.72rem;
+    }
+
+    .nav-item.active::after,
+    .nav-store.active::after {
+        bottom: 2px;
+        width: 22px;
+    }
+}
+
 
 /* 3. توحيد جميع الأزرار الأساسية (نشر، دخول، تعديل، إضافة صديق) */
 .post-btn,
@@ -2317,46 +2425,7 @@ transition: transform 0.3s ease;
 }
 
 /* تحسينات للهاتف (Mobile) */
-@media (max-width: 768px) {
-    .nav-container {
-        gap: 2px;
-        padding: 0 5px;
-        justify-content: space-around; /* توزيع متساوي على كامل عرض الموبايل */
-    }
-
-    .nav-item {
-        padding: 15px 10px;
-        font-size: 13px; /* تصغير الخط قليلاً */
-        flex: 1;
-    }
-    
-    .nav-item::after {
-        bottom: 2px; /* رفع الخط قليلاً في الموبايل */
-    }
-}
-
-
-        .nav-item.active {
-            color: #1877f2;
-            border-bottom-color: #1877f2;
-        }
-
-        /* تخطيط الصفحة الرئيسي */
-        .main-container {
-            display: none;
-            grid-template-columns: 300px 1fr 320px ;
-            gap: 20px;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-        }
  
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
 
 :root {
     --royal-dark: #0f172a;      /* كحلي ملكي عميق */
@@ -4555,85 +4624,8 @@ overflow-y: auto;
     animation: modalFadeIn 0.3s ease-out;
 }
  
-        
-        .nav-bar {
-            background: white;
-            border-radius: 12px;
-            padding: 10px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-            margin-bottom: 30px;
-            position: sticky;
-            top: 10px;
-            z-index: 100;
-        }
-        
-        .nav-container {
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 5px;
-        }
-        
-        .nav-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-decoration: none;
-            color: #666;
-            padding: 12px 15px;
-            border-radius: 10px;
-            transition: all 0.3s ease;
-            min-width: 90px;
-            position: relative;
-        }
-        
-        .nav-item i {
-            font-size: 1.6em;
-            margin-bottom: 6px;
-            transition: all 0.3s ease;
-        }
-        
-        .nav-item .nav-text {
-            font-size: 0.85rem;
-            font-weight: 500;
-        }
-        
-        .nav-item:hover {
-            color: #2196F3;
-            background: rgba(33, 150, 243, 0.05);
-            transform: translateY(-2px);
-        }
-        
-        .nav-item:hover i {
-            transform: scale(1.1);
-        }
-        
-        .nav-item.active {
-            color: #2196F3;
-            background: rgba(33, 150, 243, 0.1);
-        }
-        
-        .nav-item.active::after {
-            content: '';
-            position: absolute;
-            bottom: -2px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 30px;
-            height: 3px;
-            background: #2196F3;
-            border-radius: 2px;
-        }
-        
-        .nav-item.store {
-            color: #4CAF50;
-        }
-        
-        .nav-item.store:hover {
-            color: #388E3C;
-            background: rgba(76, 175, 80, 0.05);
-        }
+
+       
         
         .badge {
             position: absolute;
@@ -4650,24 +4642,7 @@ overflow-y: auto;
             justify-content: center;
         }
         
-        @media (max-width: 768px) {
-            .nav-container {
-                gap: 2px;
-            }
-            
-            .nav-item {
-                min-width: 70px;
-                padding: 10px 8px;
-            }
-            
-            .nav-item i {
-                font-size: 1.4em;
-            }
-            
-            .nav-text {
-                font-size: 0.75rem;
-            }
-        }
+        
         
         .info-box {
             background: #e3f2fd;
@@ -5037,18 +5012,42 @@ body.chat-is-open {
     border: none;
   }
 
-  @media (max-width: 768px) {
-    .chat-modal-box {
-      width: 100%;
-      height: 100%;
-      border-radius: 0;
-    }
-    .floating-chat-btn {
-      bottom: 16px;
-      left: 16px;
-      padding: 12px 18px;
-    }
+/* =========================================
+   تعديلات نافذة الشات على الهاتف
+   ========================================= */
+@media (max-width: 768px) {
+  /* جعل الخلفية تملأ الشاشة بالكامل بدون هوامش تضغط الصندوق */
+  .chat-modal-overlay {
+    padding: 0 !important;
+    height: 100dvh !important; /* يتجاوب مع ظهور وإخفاء لوحة مفاتيح الهاتف */
   }
+
+  /* جعل صندوق الشات يملأ الشاشة بالكامل وكسر قاعدة 82vh السابقة */
+  .chat-modal-box {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+  }
+
+  /* ضبط زر الإغلاق ليكون واضحاً ومناسباً للإصبع */
+  .close-chat-modal {
+    top: 12px;
+    left: 12px;
+    width: 38px;
+    height: 38px;
+  }
+
+  /* تصغير زر المحادثة العائم قليلاً في الزاوية */
+  .floating-chat-btn {
+    bottom: 16px;
+    left: 16px;
+    padding: 12px 18px;
+    font-size: 14px;
+  }
+}
+
 /* =========================================
    بطاقة أحدث منتجات المتجر (Mini Store)
 ========================================= */
@@ -5302,4 +5301,3 @@ body.chat-is-open {
 .unified-comment-item .comment-menu-wrapper.active {
     opacity: 1;
 }
-
