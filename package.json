@@ -10,3 +10,6 @@
     "form-data": "^4.0.0"
   }
 }
+"scripts": {
+  "build": "echo 'No build step required' && exit 0"
+}
