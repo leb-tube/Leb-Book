@@ -4744,12 +4744,19 @@ overflow-y: auto;
 
 /* للموبايل */
 @media (max-width: 768px) {
-    .nav-store {
-        min-width: 70px;
-        padding: 10px 8px;
-        border-width: 1px;
-    }
-    
+
+  .nav-tabs {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    justify-content: space-around !important;
+    width: 100% !important;
+  }
+      .nav-tabs > *:first-child,
+  .nav-tabs > *:last-child {
+    display: none !important;
+  }
+}
     .nav-store i {
         font-size: 1.6em;
     }
