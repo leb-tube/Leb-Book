@@ -2771,15 +2771,6 @@ body {
 }
 
 /* Responsive Design */
-@media (max-width: 576px) {
-    .friends-list {
-        grid-template-columns: 1fr;
-    }
-    
-    .friends-tabs {
-        flex-direction: column;
-    }
-    
 
 
 /* Animation for Loading */
