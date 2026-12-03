@@ -5798,20 +5798,20 @@
                     }
                 }
 
-                addLoadMoreButton(container) {
+               addLoadMoreButton(container) {
                     container.querySelector('.load-more-btn')?.remove();
                     const btn = document.createElement('button');
                     btn.className = 'load-more-btn';
                     btn.textContent = 'تحميل المزيد';
-                    btn.style.cssText =
-                        'margin:20px auto; display:block; padding:10px 20px; cursor:pointer;';
+    
                     btn.onclick = () => {
-                        btn.disabled = true;
-                        btn.textContent = 'جاري التحميل...';
-                        this.loadPublicPosts(false);
-                    };
-                    container.appendChild(btn);
+                    btn.disabled = true;
+                    btn.textContent = 'جاري التحميل...';
+                    this.loadPublicPosts(false);
+                };
+                  container.appendChild(btn);
                 }
+
 
                 processPostContent(content) {
                     if (!content) return '';
