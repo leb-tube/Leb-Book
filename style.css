@@ -299,7 +299,7 @@ body.user-logged-in #dropdownMenu.active {
    تخطيط الصفحة الرئيسي (الأعمدة الثلاثة بعرض 1200px)
 ========================================= */
 .main-container {
-    display: grid !important;
+    display: grid;
     grid-template-columns: 260px 1fr 260px; /* ضبط عرض الأعمدة الجانبية لتناسب 1200px */
     gap: 20px;
     width: 100%;
