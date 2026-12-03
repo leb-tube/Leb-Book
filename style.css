@@ -5308,59 +5308,55 @@ body.chat-is-open {
     }
 }
 @media (max-width: 768px) {
-  /* 1. إظهار شريط التبويبات وتنسيقه أفقياً على الهاتف */
-  .nav-tabs,
-  .profile-nav,
-  .main-nav,
-  nav:has(.nav-item) {
+  /* 1. إظهار شريط التنقل والحاوية الداخلية على الهاتف */
+  .nav-bar {
+    display: block !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    border-top: 1px solid #e5e7eb !important;
+    border-bottom: 1px solid #e5e7eb !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+
+  .nav-container {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
     justify-content: space-around !important;
     align-items: center !important;
     width: 100% !important;
-    background: #ffffff !important;
     padding: 6px 2px !important;
     overflow-x: auto !important;
-    visibility: visible !important;
-    opacity: 1 !important;
   }
 
-  /* 2. تنسيق كل من .nav-item و .nav-store لتناسب شاشة الهاتف */
-  .nav-item,
-  .nav-store {
+  /* 2. تنسيق الأيقونات الست لتتناسب مع عرض شاشة الهاتف */
+  .nav-container .nav-item,
+  .nav-container .nav-store {
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
     gap: 3px !important;
-    padding: 4px 6px !important;
-    min-width: auto !important;
+    padding: 4px 4px !important;
     flex: 1 !important;
+    min-width: 0 !important;
   }
 
-  .nav-item i,
-  .nav-store i {
+  .nav-container .nav-item i,
+  .nav-container .nav-store i {
     font-size: 16px !important;
   }
 
-  .nav-item .nav-text,
-  .nav-store .nav-text {
+  .nav-container .nav-text {
     display: inline-block !important;
     font-size: 11px !important;
     white-space: nowrap !important;
   }
 
-  /* 3. إخفاء "المنشورات" (العنصر الأول) و "المزيد" (data-page="more") فقط */
-  .nav-item[data-page="posts"],
-  .nav-item[data-page="home"],
-  .nav-item[data-page="more"],
-  nav:has(.nav-item) > a:first-child,
-  .nav-tabs > a:first-child {
+  /* 3. إخفاء "المنشورات" و "المزيد" فقط */
+  .nav-container .nav-item[data-page="posts"],
+  .nav-container .nav-item[data-page="more"] {
     display: none !important;
   }
 }
-
- 
-
-
