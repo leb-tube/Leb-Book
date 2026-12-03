@@ -5316,3 +5316,39 @@ body.chat-is-open {
     font-weight: 500 !important;
     transition: color 0.2s ease !important;
 }
+/* التنسيق الأساسي للزر (للهواتف العادية والشاشات الكبيرة) */
+.submit-comment-btn {
+  background: #1877f2;
+  color: #fff;
+  border: none;
+  padding: 0 16px;
+  height: 36px;
+  border-radius: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: bold;
+  flex-shrink: 0;
+  transition: background 0.2s ease;
+}
+
+.submit-comment-btn i {
+  font-size: 12px;
+}
+
+/* تنسيق مخصص للشاشات الصغيرة جداً مثل 320px */
+@media (max-width: 375px) {
+  .submit-comment-btn {
+    padding: 0 10px;       /* تقليل الحشو الجانبي لتوفير مساحة لحقل النص */
+    height: 32px;          /* تقليل الارتفاع قليلاً */
+    font-size: 11px;       /* تصغير حجم الخط */
+    gap: 4px;              /* تقليل المسافة بين النص والأيقونة */
+  }
+
+  .submit-comment-btn i {
+    font-size: 10px;       /* تصغير الأيقونة */
+  }
+}
