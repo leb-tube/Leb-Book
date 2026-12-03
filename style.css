@@ -4739,27 +4739,39 @@ overflow-y: auto;
 
 /* للموبايل */
 @media (max-width: 768px) {
-
-  .nav-tabs {
+  /* إظهار شريط التبويبات وتنسيقه أفقياً على الهاتف */
+  .nav-tabs,
+  .profile-nav,
+  .tabs-container {
     display: flex !important;
+    flex-direction: row !important;
     flex-wrap: nowrap !important;
-    overflow-x: auto !important;
-    justify-content: space-around !important;
+    justify-content: space-between !important;
+    align-items: center !important;
     width: 100% !important;
+    overflow-x: auto !important;
+    background: #ffffff !important;
+    padding: 8px 4px !important;
   }
-      .nav-tabs > *:first-child,
-  .nav-tabs > *:last-child {
+
+  /* إخفاء التبويب الأول (المنشورات) والتبويب الأخير (المزيد) */
+  .nav-tabs > *:first-child,
+  .nav-tabs > *:last-child,
+  .profile-nav > *:first-child,
+  .profile-nav > *:last-child {
     display: none !important;
   }
+
+  /* تنسيق أيقونة المتجر */
+  .nav-store i {
+    font-size: 1.4em !important;
+  }
+
+  .nav-store .nav-text {
+    font-size: 0.75rem !important;
+  }
 }
-    .nav-store i {
-        font-size: 1.6em;
-    }
-    
-    .nav-store .nav-text {
-        font-size: 0.75rem;
-    }
-}
+
 
 /* مؤشر جديد للمنتجات */
 .nav-store::after {
