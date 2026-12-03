@@ -5307,6 +5307,59 @@ body.chat-is-open {
         opacity: 1;
     }
 }
+@media (max-width: 768px) {
+  /* 1. إظهار شريط التبويبات وتنسيقه أفقياً على الهاتف */
+  .nav-tabs,
+  .profile-nav,
+  .main-nav,
+  nav:has(.nav-item) {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: space-around !important;
+    align-items: center !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    padding: 6px 2px !important;
+    overflow-x: auto !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+
+  /* 2. تنسيق كل من .nav-item و .nav-store لتناسب شاشة الهاتف */
+  .nav-item,
+  .nav-store {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    padding: 4px 6px !important;
+    min-width: auto !important;
+    flex: 1 !important;
+  }
+
+  .nav-item i,
+  .nav-store i {
+    font-size: 16px !important;
+  }
+
+  .nav-item .nav-text,
+  .nav-store .nav-text {
+    display: inline-block !important;
+    font-size: 11px !important;
+    white-space: nowrap !important;
+  }
+
+  /* 3. إخفاء "المنشورات" (العنصر الأول) و "المزيد" (data-page="more") فقط */
+  .nav-item[data-page="posts"],
+  .nav-item[data-page="home"],
+  .nav-item[data-page="more"],
+  nav:has(.nav-item) > a:first-child,
+  .nav-tabs > a:first-child {
+    display: none !important;
+  }
+}
 
  
 
