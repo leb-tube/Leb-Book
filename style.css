@@ -5397,3 +5397,46 @@ body.chat-is-open {
     display: none;          /* إخفاء كلمة "المحادثات" لتوفير مساحة الشاشة */
   }
 }
+/* التنسيق الأساسي للزر */
+.load-more-btn {
+  display: block;
+  margin: 20px auto;
+  padding: 10px 28px;
+  background-color: #f0f2f5;
+  color: #1877f2;
+  border: 1px solid #dce1e7;
+  border-radius: 25px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.load-more-btn:hover:not(:disabled) {
+  background-color: #e4e6eb;
+  border-color: #ccd2d9;
+}
+
+.load-more-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* تنسيق الزر أثناء "جاري التحميل..." */
+.load-more-btn:disabled {
+  background-color: #e4e6eb;
+  color: #8a8d91;
+  border-color: #dce1e7;
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+/* تنسيق مخصص للشاشات الصغيرة Mobile S (320px) */
+@media (max-width: 375px) {
+  .load-more-btn {
+    width: 90%;
+    max-width: 260px;
+    padding: 9px 16px;
+    font-size: 13px;
+    margin: 15px auto;
+  }
+}
