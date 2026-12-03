@@ -2771,7 +2771,49 @@ body {
 }
 
 /* Responsive Design */
+@media (max-width: 576px) {
+    /* 1. قائمة الأصدقاء تبقى عمودية (هذا ممتاز للهاتف) */
+    .friends-list {
+        grid-template-columns: 1fr;
+    }
+    
+    /* 2. تبويبات الأصدقاء: نجعلها أفقية وقابلة للتمرير بدلاً من التكدس العمودي */
+    .friends-tabs {
+        flex-direction: row !important;
+        overflow-x: auto !important;
+        white-space: nowrap !important;
+        padding-bottom: 10px !important;
+    }
+    
+    /* 3. أزرار إنشاء المنشور (صورة، فيديو، نشر): أفقية ومرنة */
+    .post-options {
+        display: flex !important;
+        flex-direction: row !important; 
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        gap: 8px !important;
+    }
 
+    /* زر "نشر للعامة" سيأخذ سطراً كاملاً تحتهما */
+    .post-options .post-btn {
+        flex: 1 1 100% !important;
+        margin-top: 5px !important;
+    }
+    
+    /* 4. أزرار التفاعل (أعجبني، تعليق، مشاركة): أفقية ومتناسقة */
+    .post-actions {
+        display: flex !important;
+        flex-direction: row !important;
+        justify-content: space-between !important;
+        gap: 2px !important;
+    }
+    
+    /* تصغير الخطوط قليلاً لتناسب شاشة 320px */
+    .post-actions .action-btn {
+        padding: 8px 2px !important;
+        font-size: 12px !important;
+    }
+}
 
 /* Animation for Loading */
 @keyframes fadeIn {
