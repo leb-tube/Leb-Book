@@ -4555,10 +4555,6 @@ overflow-y: auto;
     animation: modalFadeIn 0.3s ease-out;
 }
  
- 
-</style>
-   <style>
-     
         
         .nav-bar {
             background: white;
@@ -4681,8 +4677,7 @@ overflow-y: auto;
             margin: 20px 0;
             color: #1565c0;
         }
-    </style>
- <style>
+
 .nav-store {
     display: flex;
     flex-direction: column;
@@ -4931,10 +4926,6 @@ overflow-y: auto;
     to { opacity: 1; transform: scale(1); }
 }
 
- </style>
-
-<!-- بداية نظام المحادثة العائم -->
-<style>
   /* زر المحادثة العائم أسفل الشاشة */
   .floating-chat-btn {
     position: fixed;
@@ -5122,235 +5113,11 @@ body.chat-is-open {
     transition: transform 0.2s ease;
 }
  /* =========================================
-/* =========================================
-   بطاقة أشخاص قد تعرفهم (شريط تمرير أفقي)
-========================================= */
-.leb-people-card {
-    background: #ffffff;
-    border-radius: 16px;
-    padding: 16px;
-    margin: 0 0 20px 0;
-    width: 100%;
-    box-sizing: border-box;
-    border: 1px solid rgba(30, 58, 138, 0.14);
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-    direction: rtl;
-    position: relative;
-}
 
-.leb-people-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 14px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #e4e6eb;
-}
-
-.leb-people-header h4 {
-    font-size: 15px;
-    font-weight: 700;
-    color: #1c1e21;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0;
-}
-
-.leb-people-header h4 i {
-    color: #1e3a8a;
-}
-
-.leb-people-all {
-    display: none;
-    font-size: 12.5px;
-    font-weight: 600;
-    color: #1e3a8a;
-    text-decoration: none;
-    background: #eff6ff;
-    padding: 4px 10px;
-    border-radius: 20px;
-    white-space: nowrap;
-    transition: all 0.2s ease;
-}
-
-.leb-people-all.visible {
-    display: inline-block;
-}
-
-.leb-people-all:hover {
-    background: #1e3a8a;
-    color: #ffffff;
-}
-
-/* هذا السطر هو الذي يثبت الأسهم داخل صندوق "أشخاص قد تعرفهم" تحديداً */
-.leb-people-slider-wrapper {
-    position: relative !important;
-    display: flex;
-    align-items: center;
-    width: 100%;
-}
-
-/* أزرار الأسهم الدائرية (يمين ويسار) */
-.leb-slider-arrow {
-    position: absolute !important;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    background: #ffffff;
-    border: 1px solid rgba(30, 58, 138, 0.25);
-    color: #1e3a8a;
-    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    z-index: 20;
-    transition: all 0.2s ease;
-}
-
-.leb-slider-arrow:hover {
-    background: #1e3a8a;
-    color: #ffffff;
-    transform: translateY(-50%) scale(1.08);
-}
-
-.leb-slider-arrow.right { right: -12px; }
-.leb-slider-arrow.left { left: -12px; }
-
-/* حاوية التمرير الأفقي */
-.leb-people-list {
-    display: flex;
-    flex-direction: row;
-    gap: 12px;
-    overflow-x: auto;
-    scroll-behavior: smooth;
-    padding: 4px 2px;
-    width: 100%;
-    scrollbar-width: none;
-}
-
-.leb-people-list::-webkit-scrollbar {
-    display: none;
-}
-
-/* تصميم البطاقة المربعة المصغرة */
-.leb-person-row {
-    flex: 0 0 155px;
-    width: 155px;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    padding: 16px 10px 12px;
-    background: #f8fafc;
-    border: 1px solid rgba(30, 58, 138, 0.12);
-    border-radius: 14px;
-    transition: all 0.25s ease;
-}
-
-.leb-person-row:hover {
-    background: #eff6ff;
-    border-color: #1e3a8a;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 14px rgba(30, 58, 138, 0.12);
-}
-
-/* زر الإخفاء (×) */
-.leb-person-dismiss {
-    position: absolute;
-    top: 8px;
-    left: 8px;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    background: rgba(15, 23, 42, 0.06);
-    border: none;
-    color: #64748b;
-    font-size: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.leb-person-dismiss:hover {
-    background: #ef4444;
-    color: #ffffff;
-}
-
-.leb-person-details {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 100%;
-    margin-bottom: 10px;
-}
-
-.leb-person-img {
-    width: 58px;
-    height: 58px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 2px solid #ffffff;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
-    margin-bottom: 8px;
-}
-
-.leb-person-text {
-    width: 100%;
-    text-align: center;
-}
-
-.leb-person-text strong {
-    display: block;
-    font-size: 13.5px;
-    font-weight: 700;
-    color: #1c1e21;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    margin-bottom: 2px;
-}
-
-.leb-person-text span {
-    display: block;
-    font-size: 11px;
-    color: #65676b;
-}
-
-.leb-person-add-btn {
-    width: 100%;
-    padding: 7px 10px;
-    border-radius: 8px;
-    border: none;
-    background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    box-shadow: 0 2px 6px rgba(30, 58, 138, 0.2);
-    transition: all 0.2s ease;
-    margin-top: auto;
-}
-
-.leb-person-add-btn:hover {
-    background: #0f172a;
-}
 /* =========================================
    بطاقة متجر الكتب (مكتبتي الرقمية) في الشريط الأيمن
 ========================================= */
-/* =========================================
-   بطاقة متجر الكتب (شريط سحب أفقي مع أسهم دائرية)
-========================================= */
+
 .leb-books-widget {
     background: #ffffff;
     border-radius: 16px;
