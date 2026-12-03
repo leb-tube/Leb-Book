@@ -874,15 +874,12 @@ body.chat-is-open .post-menu-btn {
 
 /* ===== صفحة المنشورات العامة ===== */
 .public-page {
-    width: 120% !important;
+    width: 100% !important;
     max-width: 1200px !important;
     min-width: 0 !important;
     padding: 15px !important;
     box-sizing: border-box !important;
-    
-    /* للتحكم بالإزاحة يميناً ويساراً: */
-    position: relative !important;
-    transform: translateX(8.33%) !important; /* قيمة موجبة تدفعه لليمين ليتوسط تماماً */
+
 }
 
 
@@ -5130,183 +5127,8 @@ body.chat-is-open {
     transition: transform 0.2s ease;
 }
  /* =========================================
+ 
 
-/* =========================================
-   بطاقة متجر الكتب (مكتبتي الرقمية) في الشريط الأيمن
-========================================= */
-
-.leb-books-widget {
-    background: #ffffff;
-    border-radius: 16px;
-    padding: 16px;
-    margin-bottom: 20px;
-    border: 1px solid rgba(30, 58, 138, 0.14);
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-    direction: rtl;
-    position: relative;
-}
-
-.leb-books-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 14px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #e4e6eb;
-}
-
-.leb-books-header h4 {
-    font-size: 15px;
-    font-weight: 700;
-    color: #1c1e21;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0;
-}
-
-.leb-books-header h4 i {
-    color: #1e3a8a;
-}
-
-.leb-books-all {
-    font-size: 12.5px;
-    font-weight: 600;
-    color: #1e3a8a;
-    text-decoration: none;
-    background: #eff6ff;
-    padding: 4px 10px;
-    border-radius: 20px;
-    transition: all 0.2s ease;
-}
-
-.leb-books-all:hover {
-    background: #1e3a8a;
-    color: #ffffff;
-}
-
-/* حاوية الأسهم والقائمة (تمنع نزول الأسهم للأسفل) */
-.leb-books-slider-wrapper {
-    position: relative !important;
-    display: flex !important;
-    align-items: center !important;
-    width: 100% !important;
-}
-
-/* تنسيق أزرار الأسهم الدائرية يمين ويسار */
-.leb-books-arrow {
-    position: absolute !important;
-    top: 50% !important;
-    transform: translateY(-50%) !important;
-    width: 28px !important;
-    height: 28px !important;
-    border-radius: 50% !important;
-    background: #ffffff !important;
-    border: 1px solid rgba(30, 58, 138, 0.25) !important;
-    color: #1e3a8a !important;
-    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2) !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    cursor: pointer !important;
-    z-index: 20 !important;
-    transition: all 0.2s ease !important;
-}
-
-.leb-books-arrow:hover {
-    background: #1e3a8a !important;
-    color: #ffffff !important;
-    transform: translateY(-50%) scale(1.08) !important;
-}
-
-.leb-books-arrow.right { right: -10px !important; }
-.leb-books-arrow.left { left: -10px !important; }
-
-/* تحويل العرض من شبكة عمودية إلى شريط سحب أفقي */
-.leb-books-grid {
-    display: flex !important;
-    flex-direction: row !important;
-    gap: 10px !important;
-    overflow-x: auto !important;
-    scroll-behavior: smooth !important;
-    padding: 4px 2px !important;
-    width: 100% !important;
-    scrollbar-width: none !important;
-}
-
-.leb-books-grid::-webkit-scrollbar {
-    display: none !important;
-}
-
-/* بطاقة الكتاب الفردية بعرض ثابت */
-.leb-book-card {
-    flex: 0 0 112px !important;
-    width: 112px !important;
-    display: flex !important;
-    flex-direction: column !important;
-    background: #f8fafc !important;
-    border: 1px solid rgba(30, 58, 138, 0.12) !important;
-    border-radius: 12px !important;
-    overflow: hidden !important;
-    text-decoration: none !important;
-    transition: all 0.25s ease !important;
-}
-
-.leb-book-card:hover {
-    transform: translateY(-3px) !important;
-    border-color: #1e3a8a !important;
-    background: #eff6ff !important;
-    box-shadow: 0 6px 14px rgba(30, 58, 138, 0.14) !important;
-}
-
-.leb-book-cover {
-    width: 100% !important;
-    height: 155px !important;
-    object-fit: cover !important;
-    background: #e2e8f0 !important;
-    display: block !important;
-}
-
-.leb-book-info {
-    padding: 8px 6px !important;
-    text-align: center !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 5px !important;
-}
-
-.leb-book-price {
-    font-size: 13px !important;
-    font-weight: 800 !important;
-    color: #16a34a !important;
-}
-
-.leb-book-cta {
-    display: block !important;
-    width: 100% !important;
-    padding: 5px 4px !important;
-    background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%) !important;
-    color: #ffffff !important;
-    font-size: 11px !important;
-    font-weight: 600 !important;
-    border-radius: 6px !important;
-    transition: background 0.2s ease !important;
-}
-
-.leb-book-card:hover .leb-book-cta {
-    background: #0f172a !important;
-}
-/* إخفاء زر النقاط الثلاث في الحالة العادية */
-.unified-comment-item .comment-menu-wrapper {
-    opacity: 0;
-    transition: opacity 0.2s ease;
-}
-
-/* إظهار زر النقاط الثلاث عند مرور الماوس فوق التعليق أو عندما تكون القائمة مفتوحة */
-.unified-comment-item:hover .comment-menu-wrapper,
-.unified-comment-item .comment-menu-wrapper.active {
-    opacity: 1;
-}
 @media (max-width: 768px) {
     /* سحب أزرار الغلاف للأعلى وتوزيعها */
     .cover-controls {
@@ -5409,4 +5231,88 @@ body.chat-is-open {
     .action-btn span {
         font-size: 11px !important;
     }
+} 
+.leb-books-slider-wrapper {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 10px;
+}
+
+/* جعل الحاوية تعرض كتاباً واحداً في كل مرة بانتقال ناعم */
+#miniBooksContainer.leb-books-grid {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: hidden !important;
+    scroll-behavior: smooth !important;
+    gap: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+}
+
+/* جعل كل بطاقة كتاب قديمة تأخذ 100% من عرض الشاشة */
+#miniBooksContainer .leb-book-card {
+    min-width: 100% !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    flex-shrink: 0 !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    background: #ffffff;
+    border: 1px solid #e4e6eb;
+    border-radius: 10px;
+    padding: 12px 10px;
+}
+
+/* إظهار الغلاف كاملاً بوضوح كشاشة عرض */
+#miniBooksContainer .leb-book-cover {
+    width: 100% !important;
+    height: 195px !important;
+    object-fit: contain !important;
+    margin-bottom: 10px !important;
+    border-radius: 6px;
+}
+
+/* تنسيق السعر وزر الطلب في الأسفل */
+#miniBooksContainer .leb-book-info {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    padding-top: 8px;
+    border-top: 1px solid #f0f2f5;
+}
+
+/* تثبيت أزرار الأسهم فوق الشاشة */
+.leb-books-arrow {
+    position: absolute !important;
+    top: 42% !important;
+    transform: translateY(-50%) !important;
+    z-index: 10 !important;
+    background: rgba(255, 255, 255, 0.85) !important;
+    backdrop-filter: blur(4px) !important;
+    border: 1px solid rgba(0, 0, 0, 0.08) !important;
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 50% !important;
+    color: #333 !important;
+    cursor: pointer !important;
+    opacity: 0.7;
+    transition: all 0.2s ease !important;
+}
+
+.leb-books-slider-wrapper:hover .leb-books-arrow {
+    opacity: 1;
+}
+.leb-books-arrow.right { right: 8px !important; }
+.leb-books-arrow.left { left: 8px !important; }
+.leb-book-cta {
+    all: unset !important;
+    font-size: 13px !important;
+    color: #65676b !important;
+    font-weight: 500 !important;
+    transition: color 0.2s ease !important;
 }
