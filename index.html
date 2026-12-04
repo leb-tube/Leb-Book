@@ -2192,7 +2192,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                     selectedVideoFile,
                     (percent) => this.showUploadProgress(percent),
                 );
-                 removePostImage();
+                 
                 // تغليف الرابط بنفس الشكل المتوقع في قاعدة البيانات
                 videoData = {
                     type: 'direct_video',
@@ -2208,6 +2208,10 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                 return;
             } finally {
                 this.hideUploadProgress();
+                this.postImagePreview.src = '';
+        this.imagePreviewContainer.style.display = 'none';
+        this.postImageUpload.value = '';
+        this.currentPostImage = null;
             }
         } else if (this.videoLink) {
             videoData = this.videoLink;
