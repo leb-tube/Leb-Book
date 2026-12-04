@@ -356,7 +356,7 @@
                 </div>
 
                 <div class="post-options">
-                    <button type="button" class="upload-btn" onclick="document.getElementById('postImageUpload').click()">
+                    <button type="button" class="upload-btn" onclick="document.getElementById('previewPublicPostImage').click()">
                         <i class="fas fa-image"></i> صورة
                     </button>
                     <button type="button" class="upload-btn" onclick="window.openVideoOptions('post')">
@@ -4892,7 +4892,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                     e.preventDefault();
                 }
             });
-PostManager.prototype.previewPostImage = window.previewPostImage;
+
             function scrollToTop() {
                 return new Promise((resolve) => {
                     const currentScroll =
