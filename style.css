@@ -637,9 +637,7 @@ body.user-logged-out .top-header {
 .left-sidebar, .right-sidebar {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  position: flex;
-  top: 76px;
+  gap: 16px; 
 }
 
 .intro-section, .photos-section, .birthdays-section, .leb-books-widget, .mini-store-box {
@@ -860,7 +858,29 @@ body.user-logged-out .top-header {
   color: var(--primary);
   font-weight: 600;
 }
+@media (min-width: 769px) {
+  .left-sidebar, .right-sidebar {
+    position: sticky;
+    top: 76px;
+    height: calc(100vh - 90px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
 
+@media (max-width: 768px) {
+  .left-sidebar, .right-sidebar {
+    position: static;
+    height: auto;
+    overflow: visible;
+    top: auto;
+  }
+}
+@media (max-width: 768px) {
+  .leb-books-arrow {
+    display: none; /* أو اجعلها داخل الحاوية */
+  }
+}
 /* ==========================================================================
    6. صفحة المنشورات (Posts Page & Feed) - شاملة الطبقات الداخلية
    ========================================================================== */
@@ -1676,95 +1696,4 @@ body.user-logged-out .top-header {
   margin-bottom: 14px;
 }
 
-/* ==========================================================================
-   12. التجاوب مع الشاشات المختلفة (Responsive Design)
-   ========================================================================== */
-@media (max-width: 1024px) {
-  .main-container {
-    grid-template-columns: 280px minmax(0, 1fr);
-  }
-  .right-sidebar {
-    display: none;
-  }
-}
 
-@media (max-width: 768px) {
-  .main-container {
-    grid-template-columns: 1fr;
-    padding: 0 10px 80px;
-  }
-  .left-sidebar {
-    position: static;
-  }
-  .cover-photo-container {
-    height: 200px;
-  }
-  .profile-section {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-  }
-  .profile-pic-container {
-    margin-top: -65px;
-  }
-  .profile-pic-large {
-    width: 130px;
-    height: 130px;
-  }
-  .search-bar {
-    max-width: 180px;
-  }
-  .user-menu span {
-    display: none;
-  }
-}
-/* توزيع أزرار الغلاف على الزوايا العلوية في الشاشات الصغيرة */
-@media (max-width: 480px) {
-  .cover-controls {
-    top: 10px;
-    bottom: auto;
-    left: 10px;
-    right: 10px;
-    width: auto;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    z-index: 15;
-  }
-
-  .cover-btn {
-    padding: 6px 10px;
-    font-size: 12px;
-    backdrop-filter: blur(4px);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-  }
-}
-/* شريط تمرير مخفي يظهر فقط عند مرور الماوس فوق الشريط الجانبي */
-/* تثبيت الأشرطة الجانبية وجعلها تستجيب لعجلة الماوس فوراً */
-.right-sidebar,
-.left-sidebar {
-  position: sticky;
-  top: 75px; /* المسافة أسفل الشريط العلوي الثابت (عدّلها حسب ارتفاع الهيدر لديك) */
-  height: calc(100vh - 90px); /* يحدد ارتفاع الشريط ليتناسب مع الشاشة */
-  overflow-y: auto; /* يُفعّل التمرير الداخلي المستقل للشريط */
-  overscroll-behavior: contain; /* يمنع تمرير الصفحة الرئيسية عند انتهاء تمرير الشريط */
-  padding-bottom: 20px;
-}
-
-/* تنسيق شريط التمرير ليظهر بنعومة عند الوقوف بالماوس فقط */
-.right-sidebar::-webkit-scrollbar,
-.left-sidebar::-webkit-scrollbar {
-  width: 6px;
-}
-
-.right-sidebar::-webkit-scrollbar-thumb,
-.left-sidebar::-webkit-scrollbar-thumb {
-  background-color: transparent;
-  border-radius: 10px;
-}
-
-.right-sidebar:hover::-webkit-scrollbar-thumb,
-.left-sidebar:hover::-webkit-scrollbar-thumb {
-  background-color: #cbd5e1;
-}
- 
