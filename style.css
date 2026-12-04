@@ -1170,25 +1170,7 @@ margin-top: 20px;
         flex-shrink: 0 !important; /* منع الأيقونة من الانكماش */
     }
 }
-/* ===== الشريط الجانبي ===== */
-.left-sidebar > div, .right-sidebar > div {
-   background: white;
-    border-radius: 16px;
-    padding: 20px;
-    margin-bottom: 20px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-    border: 1px solid #e4e6eb;
-}
-.left-sidebar {
-width: 100% !important;
-    max-width: 1200px !important;
-    min-width: 0 !important;
-    padding: 15px !important;
-    box-sizing: border-box !important;
-
-    /* إزاحة العنصر نحو اليمين */
-    transform: translateX(0px) !important; 
-}
+ 
 /* ===== نافذة تأكيد الحذف ===== */
 .confirm-modal {
     display: none;
@@ -1304,16 +1286,7 @@ width: 100% !important;
     min-height: 32px;
 }
 
-/* ===== قسم التعريف في الشريط الجانبي ===== */
-.left-sidebar .intro-section {
-    background: white;
-    border-radius: 12px;
-    padding: 18px;
-    margin-bottom: 20px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    font-size: 14px;
-}
-
+ 
 /* ===== أزرار التحرير ===== */
 .edit-buttons {
     display: flex;
@@ -2290,8 +2263,7 @@ body.user-logged-in .main-container {
         width: 22px;
     }
 }
-
- /* الحاوية الرئيسية للصفحة العامة */
+/* الحاوية الرئيسية للصفحة العامة */
 .public-page {
   background: white;
   border-radius: 16px;
@@ -2420,10 +2392,153 @@ body.user-logged-in .main-container {
     padding: 15px !important;
   }
 }
+/* الحاوية الرئيسية للشريط الجانبي الأيمن */
+.right-sidebar {
+  width: 300px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  direction: rtl;
+  box-sizing: border-box;
+}
+
+/* توحيد تصميم البطاقات الثلاث */
+.birthdays-section,
+.leb-books-widget,
+.mini-store-box {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e4e6eb;
+  box-sizing: border-box;
+}
+
+/* تنسيق العناوين ورؤوس البطاقات */
+.birthdays-section h4,
+.leb-books-header h4,
+.sidebar-title h4 {
+  margin: 0;
+  font-size: 16px;
+  color: #1c1e21;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.birthdays-section h4 {
+  margin-bottom: 12px;
+}
+
+.birthdays-section h4 i {
+  color: #f3425f;
+}
+
+.leb-books-header h4 i {
+  color: #1877f2;
+}
+
+.sidebar-title h4 i {
+  color: #42b72a;
+}
+
+/* رأس بطاقة المكتبة والمتجر (العنوان + رابط تصفح الكل) */
+.leb-books-header,
+.sidebar-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.leb-books-all,
+.see-all {
+  font-size: 13px;
+  color: #1877f2;
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.leb-books-all:hover,
+.see-all:hover {
+  text-decoration: underline;
+  color: #166fe5;
+}
+
+/* --- قسم سلايدر مكتبتي الرقمية --- */
+.leb-books-slider-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.leb-books-grid {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  padding: 4px 2px;
+  width: 100%;
+  scrollbar-width: none; /* إخفاء شريط التمرير في فايرفوكس */
+}
+
+.leb-books-grid::-webkit-scrollbar {
+  display: none; /* إخفاء شريط التمرير في كروم وسفاري */
+}
+
+/* أزرار الأسهم يمين ويسار السلايدر */
+.leb-books-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid #ccd0d5;
+  color: #1c1e21;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  transition: all 0.2s ease;
+}
+
+.leb-books-arrow:hover {
+  background: #1877f2;
+  color: #ffffff;
+  border-color: #1877f2;
+}
+
+.leb-books-arrow.right {
+  right: -10px;
+}
+
+.leb-books-arrow.left {
+  left: -10px;
+}
+
+/* --- قسم قائمة منتجات متجر OLFIX --- */
+.mini-products-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* تجاوب الشريط الجانبي على الشاشات المتوسطة والصغيرة */
+@media (max-width: 992px) {
+  .right-sidebar {
+    width: 100%;
+    max-width: 680px;
+    margin: 0 auto 20px auto;
+  }
+}
 
  
-
-
 /* 3. توحيد جميع الأزرار الأساسية (نشر، دخول، تعديل، إضافة صديق) */
 .post-btn,
 .auth-btn,
@@ -2456,20 +2571,7 @@ body.user-logged-in .main-container {
     transform: translateY(-1px);
     box-shadow: 0 6px 16px rgba(15, 23, 42, 0.3) !important;
 }
-
-/* 4. توحيد الأيقونات، الروابط، العدادات، والتبويبات */
-.see-all,
-.info-item i,
-.intro-section h4 i,
-.sidebar-title h4 i,
-.birthdays-section h4 i,
-.post-content a,
-.public-post-action-btn.liked,
-.public-post-action-btn.liked i,
-.card-info .job,
-.auth-tab.active {
-    color: var(--royal-primary) !important;
-}
+ 
 
 .auth-tab.active,
 .friends-tabs button.active {
@@ -2483,17 +2585,7 @@ body.user-logged-in .main-container {
     background: linear-gradient(135deg, var(--royal-dark), var(--royal-primary)) !important;
     color: #ffffff !important;
 }
-
-/* 5. توحيد إطار البطاقات الجانبية والمنشورات */
-.left-sidebar > div,
-.right-sidebar > div,
-.create-post,
-.post,
-.public-post-item {
-    border: 1px solid var(--royal-border) !important;
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04) !important;
-}
-
+ 
 /* 6. توحيد زر المحادثة العائم */
 .floating-chat-btn {
     background: linear-gradient(135deg, var(--royal-dark) 0%, var(--royal-primary) 100%) !important;
@@ -3015,7 +3107,7 @@ iframe {
             .main-container {
                 grid-template-columns: 1fr;
             }
-            .left-sidebar { display: none; }
+           
             
             .profile-section {
                 flex-direction: column;
@@ -3048,30 +3140,7 @@ iframe {
             min-width: 0;
         }
 
-        /* الشريط الجانبي */
-        .left-sidebar > div, .right-sidebar > div {
-          background: white;
-            border-radius: 16px;
-            padding: 20px;
-            margin-bottom: 20px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-            border: 1px solid #e4e6eb;
-        }
-
-        .sidebar-title {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
-        }
-
-        .sidebar-title h4 {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            color: #1c1e21;
-        }
-
+       
         .see-all {
             color: #1877f2;
             font-size: 14px;
@@ -3595,56 +3664,7 @@ overflow-y: auto;
         #postsFeed {
             display:flex;
         }
-
-        /* تحسينات للشريط الجانبي */
-        .left-sidebar .photos-grid,
-        .right-sidebar .photos-grid {
-          display: grid !important;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            margin: 10px 0;
-        }
-
-        .left-sidebar .photos-grid img,
-        .right-sidebar .photos-grid img {
-            width: 100%;
-            height: 80px;
-            object-fit: cover;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .left-sidebar .photos-grid img:hover,
-        .right-sidebar .photos-grid img:hover {
-            transform: scale(1.05);
-            opacity: 0.9;
-        }
-
-       
-        /* إضافة مظهر للصور الحديثة */
-        .recent-photos-section .photos-grid {
-            display: grid !important;
-        }
-
-        /* تحسين المظهر العام */
-        .main-content-section {
-            display: block;
-        }
-
-        @media (max-width: 768px) {
-            .photos-masonry {
-                columns: 2 150px;
-            }
-            
-            .video-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            .friends-grid {
-                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-            }
-        }
+ 
 /* تنسيقات بطاقات الأصدقاء */
 .friend-card {
     background: white;
@@ -5028,14 +5048,6 @@ overflow-y: auto;
 }
 
  
-body.chat-is-open .post-menu-btn,
-body.chat-is-open .public-post-options-btn,
-body.chat-is-open .cover-controls,
-body.chat-is-open .floating-chat-btn {
-    visibility: hidden !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
-}
 
 /* منع تمرير الصفحة الخلفية أثناء فتح الشات */
 body.chat-is-open {
