@@ -2255,8 +2255,9 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
             ),
         };
 
-        const postRef = await db.collection('posts').add(postData);
+            const postRef = await db.collection('posts').add(postData);
 
+        // 1. تنظيف النص
         if (this.postContent) {
             this.postContent.value = '';
             this.postContent.style.height = 'auto';
@@ -2267,10 +2268,43 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
             postContentEl.style.height = 'auto';
         }
 
+        // 2. تنظيف رابط الفيديو (استدعاء دالتك الموجودة)
+        if (typeof this.removeVideoLink === 'function') {
+            this.removeVideoLink();
+        }
+
+        // 3. تنظيف ملف الفيديو المرفوع من الجهاز
+        if (videoFileInput) {
+            videoFileInput.value = '';
+        }
+        // استدعِ دالة إزالة معاينة الفيديو المرفوع إن وجدت لديك، أو نظف حاويته يدوياً:
+        if (typeof this.removeVideoFile === 'function') {
+            this.removeVideoFile(); // استبدلها باسم دالتك إن وجدت
+        } else {
+            const videoPreview = document.getElementById('videoPreview'); // ضع ID معاينة الفيديو لديك
+            const videoContainer = document.getElementById('videoContainer'); // ضع ID حاوية الفيديو لديك
+            if (videoPreview) videoPreview.innerHTML = '';
+            if (videoContainer) videoContainer.style.display = 'none';
+        }
+
+        // 4. تنظيف الصورة المرفوعة
+        this.currentPostImage = null;
+        if (typeof this.removeImage === 'function') {
+            this.removeImage(); // استبدلها باسم دالة حذف الصورة لديك
+        } else {
+            const imageInput = document.getElementById('postImageInput'); // ضع ID حقل الصورة لديك
+            const imagePreview = document.getElementById('imagePreview'); // ضع ID معاينة الصورة لديك
+            const imageContainer = document.getElementById('imagePreviewContainer'); // ضع ID حاوية الصورة لديك
+            if (imageInput) imageInput.value = '';
+            if (imagePreview) imagePreview.innerHTML = ''; // أو imagePreview.src = ''
+            if (imageContainer) imageContainer.style.display = 'none';
+        }
+
         this.showMessage('تم نشر المنشور بنجاح!', 'success');
         await this.loadPosts();
         this.updateRelatedComponents(imageUrl, videoData, privacy);
         this.closePostModal();
+
 
     } catch (error) {
         console.error('Error creating post:', error);
