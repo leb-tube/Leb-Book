@@ -1682,11 +1682,11 @@ body.user-logged-out .top-header {
 /* 1. الشاشات الكبيرة فقط (1025px فأكثر): sticky */
 @media (min-width: 1025px) {
   .left-sidebar, .right-sidebar {
-    position: sticky  ;
-    top: 76px  ;
-    height: calc(100vh - 90px) t;
+    position: sticky !important  ;
+    top: 76px  !important;
+    height: calc(100vh - 90px)  ;
     overflow-y: auto !important;
-    overscroll-behavior: contain t;
+    overscroll-behavior: contain !important ;
   }
 }
 
@@ -1744,18 +1744,38 @@ body.user-logged-out .top-header {
  /* ==========================================================================
    الحل السحري: منع أي تمرير أفقي مهما كان السبب
    ========================================================================== */
-html {
-  overflow-x: hidden !important;
-  width: 100vw !important;
-  max-width: 100vw !important;
-  position: relative !important;
-}
+/* ==========================================================================
+   إصلاح الانزياح بمقدار 11px (السبب: margin سالب أو padding غير متوازن)
+   ========================================================================== */
+@media (max-width: 768px) {
+  /* إجبار الحاوية الرئيسية على البقاء داخل حدود الشاشة */
+  .main-container {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    box-sizing: border-box !important;
+  }
 
-body {
-  overflow-x: hidden !important;
-  width: 100% !important;
-  max-width: 100vw !important;
-  position: relative !important;
-  /* هذا السطر هو السر: يمنع أي عنصر من كسر الصفحة */
-  contain: paint !important; 
+  /* إجبار الأشرطة الجانبية والمحتوى على عدم تجاوز الحاوية */
+  .left-sidebar, 
+  .main-content,
+  .right-sidebar {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* منع أي عنصر من كسر الصفحة */
+  body, html {
+    overflow-x: hidden !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+  }
 }
