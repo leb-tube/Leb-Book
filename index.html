@@ -2014,6 +2014,35 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                         );
                     }
                 }
+                 previewPostImage(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const maxSize = 5 * 1024 * 1024; // 5MB
+        const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+        
+        if (file.size > maxSize) {
+            this.showMessage('حجم الصورة كبير جداً. الحد الأقصى 5MB', 'error');
+            return;
+        }
+        
+        if (!allowedTypes.includes(file.type)) {
+            this.showMessage('نوع الملف غير مدعوم. الرجاء اختيار صورة', 'error');
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            this.postImagePreview.src = e.target.result;
+            this.postImagePreview.classList.add('lazyloaded');
+            this.imagePreviewContainer.style.display = 'block';
+            this.currentPostImage = file;
+        };
+        reader.onerror = () => {
+            this.showMessage('حدث خطأ في قراءة الملف', 'error');
+        };
+        reader.readAsDataURL(file);
+    }
 
              async createPost() {
     const currentUserId = sessionStorage.getItem('currentUserId');
