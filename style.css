@@ -5652,3 +5652,100 @@ body.chat-is-open {
         font-size: 11px !important;
     }
 }
+/* =========================================================
+   1. إصلاح الشريط الجانبي الموجود في العمود الأيسر (.right-sidebar)
+   ========================================================= */
+.right-sidebar {
+  width: 300px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  box-sizing: border-box;
+  /* جعل شريط التمرير في جهة اليمين (القريبة من وسط الصفحة) */
+  direction: ltr; 
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
+}
+
+/* إعادة اتجاه المحتوى الداخلي للبطاقات إلى العربية من اليمين لليسار */
+.right-sidebar > * {
+  direction: rtl;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* منع خروج سلايدر الكتب عن حدود بطاقة المكتبة */
+.leb-books-widget {
+  overflow: hidden;
+  width: 100%;
+}
+
+.leb-books-slider-wrapper {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* =========================================================
+   2. إصلاح انزياح الصفحة العامة ودخولها تحت السايدبار (#publicPage)
+   ========================================================= */
+#publicPage {
+  flex: 1;
+  min-width: 0; /* يمنع العنصر من التمدد والدخول تحت السايدبار */
+  width: 100%;
+  max-width: 100%;
+  background-color: #ffffff;
+  padding: 16px;
+  box-sizing: border-box;
+  direction: rtl;
+  overflow: hidden; /* يقص أي انزياح أفقي */
+}
+
+#publicPage > .public-page {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 0 20px 0 !important;
+  padding: 20px !important;
+  background-color: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #e4e6eb;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  box-sizing: border-box !important;
+  transform: none !important;
+  position: static !important;
+  left: auto !important;
+  right: auto !important;
+}
+
+#publicPage .create-post.public-post {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 0 24px 0 !important;
+  padding: 18px !important;
+  box-sizing: border-box !important;
+  transform: none !important;
+  position: relative !important;
+  left: auto !important;
+  right: auto !important;
+  overflow: hidden;
+}
+
+/* ضمان عدم خروج مربع النص أو الأزرار عن الحدود */
+#publicPage .create-post.public-post textarea {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+#publicPage .create-post.public-post .post-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  box-sizing: border-box;
+  gap: 8px;
+}
