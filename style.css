@@ -401,7 +401,57 @@ body.user-logged-in #dropdownMenu.active {
     position: relative;
     z-index: 1; /* خفض الطبقة من 10 إلى 1 */
 }
+.public-page {
+ background: white;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border: 1px solid #e4e6eb;
+    margin-bottom: 20px;
+    
+    /* إزاحة العنصر نحو اليمين */
+    transform: translateX(40px) !important; 
+}
+.create-post.public-post {
+   background: none;
+    border: none;
+    color: #65676b;
+    cursor: pointer;
+    font-size: 20px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex; /* تصحيح display: relative إلى flex */
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s ease;
+    position: relative;
+    z-index: 1; /* خفض الطبقة من 10 إلى 1 *
+}
 
+
+
+.create-post.public-post textarea {
+     width: 100%;
+            height: 120px;
+            padding: 15px;
+            border: 2px solid #e4e6eb;
+            border-radius: 12px;
+            resize: none;
+            margin-bottom: 15px;
+            font-size: 16px;
+            font-family: inherit;
+}
+
+.create-public-post-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center
+}
+
+.create-post.public-post:hover {
+    border-color: #ccd0d5;
+}
 /* إخفاء زر الثلاث نقاط تلقائياً بمجرد فتح نافذة الشات */
 body:has(.chat-modal-overlay.open) .post-menu-btn,
 body:has(.chat-modal-overlay.open) .public-post-options-btn,
@@ -842,48 +892,7 @@ body.chat-is-open .post-menu-btn {
 }
 
 /* ===== صفحة المنشورات العامة ===== */
-.public-page {
-    width: 100% !important;
-    max-width: 1200px !important;
-    min-width: 0 !important;
-    padding: 15px !important;
-    box-sizing: border-box !important;
-    
-    /* إزاحة العنصر نحو اليمين */
-    transform: translateX(40px) !important; 
-}
-.create-post.public-post {
-    background: white;
-    border-radius: 16px;
-    padding: 20px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-    border: 1px solid #e4e6eb;
-    margin-bottom: 20px;
-}
 
-
-
-.create-post.public-post textarea {
-            width: 100%;
-            height: 120px;
-            padding: 15px;
-            border: 2px solid #e4e6eb;
-            border-radius: 12px;
-            resize: none;
-            margin-bottom: 15px;
-            font-size: 16px;
-            font-family: inherit;
-}
-
-.create-public-post-actions {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-}
-
-.create-post.public-post:hover {
-    border-color: #ccd0d5;
-}
 .post-filters {
     display: flex;
     gap: 10px;
