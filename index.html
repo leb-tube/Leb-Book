@@ -2192,7 +2192,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                     selectedVideoFile,
                     (percent) => this.showUploadProgress(percent),
                 );
-
+                 removePostImage();
                 // تغليف الرابط بنفس الشكل المتوقع في قاعدة البيانات
                 videoData = {
                     type: 'direct_video',
@@ -2637,14 +2637,14 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                 }
 
                 resetPostForm() {
-                    this.postContent.value = '';
-                    this.removePostImage();
-                    this.removeVideoLink();
+                   this.postContent.value = '';
+                   this.removePostImage();
+                   this.removeVideoLink();
 
-                    // ✅ تصفير حقل ملف الفيديو
-                    const videoFileInput =
-                        document.getElementById('videoFileInput');
-                    if (videoFileInput) videoFileInput.value = '';
+    // ✅ تصفير حقل ملف الفيديو
+                 const videoFileInput = document.getElementById('videoFileInput');
+                 if (videoFileInput) videoFileInput.value = '';
+               }
                 }
 
                 updateRelatedComponents(imageUrl, videoData, privacy) {
@@ -4210,11 +4210,11 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                     menu.style.display = 'block';
                 }
             };
-            window.removePostImage = function () {
-                if (window.postManager) {
-                    window.postManager.removePostImage();
-                }
-            };
+    window.removePostImage = function() {
+        if (window.postManager) {
+            window.postManager.removePostImage();
+        }
+    };
 
             window.removeVideoLink = function () {
                 if (window.postManager) {
