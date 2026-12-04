@@ -208,6 +208,316 @@ body {
         .auth-success.active {
             display: block;
         }
+/* =========================================================
+   1. الطبقة الخارجية (الأب): #publicPage
+   ========================================================= */
+#publicPage {
+  width: 100%;
+  background-color: #ffffff; /* الخلفية البيضاء للحاوية الخارجية */
+  padding: 16px;
+  box-sizing: border-box;
+  direction: rtl;
+  overflow-x: hidden; /* يمنع خروج أي عنصر عن عرض شاشة الهاتف */
+}
+
+/* =========================================================
+   2. الطبقة الداخلية (الابن المباشر): .public-page
+   ========================================================= */
+#publicPage > .public-page {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto 20px auto;
+  background-color: #ffffff;
+  border-radius: 16px;
+  padding: 20px;
+  border: 1px solid #e4e6eb;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  box-sizing: border-box;
+  transform: none !important; /* إلغاء الإزاحة القديمة التي أخرجت العنصر من الشاشة */
+}
+
+/* رأس الصفحة العامة */
+#publicPage .page-header {
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+#publicPage .page-header h2 {
+  margin: 0 0 6px 0;
+  font-size: 20px;
+  color: #1c1e21;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#publicPage .page-header p {
+  margin: 0;
+  color: #65676b;
+  font-size: 14px;
+}
+
+/* =========================================================
+   3. طبقة نموذج النشر: .create-post.public-post
+   ========================================================= */
+#publicPage .create-post.public-post {
+  width: 100%;
+  background: #ffffff !important;
+  border-radius: 16px !important;
+  padding: 18px !important;
+  margin-bottom: 24px !important;
+  border: 1px solid #e4e6eb;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 1;
+}
+
+/* معلومات الناشر (الصورة + الاسم + الخصوصية) */
+#publicPage .create-post.public-post .post-user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+#publicPage .create-post.public-post .post-user-info img {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #e4e6eb;
+  flex-shrink: 0;
+}
+
+#publicPage .create-post.public-post .post-user-info strong {
+  display: block;
+  font-size: 16px;
+  color: #1c1e21;
+  margin-bottom: 2px;
+}
+
+#publicPage .create-post.public-post .post-meta select {
+  background-color: #f0f2f5 !important;
+  color: #4b4f56 !important;
+  border: none !important;
+  border-radius: 6px;
+  padding: 4px 8px !important;
+  font-size: 13px !important;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+
+/* مربع كتابة النص */
+#publicPage .create-post.public-post textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 14px;
+  border: 1.5px solid #e4e6eb;
+  border-radius: 12px;
+  resize: none;
+  margin-bottom: 14px;
+  font-size: 15px;
+  font-family: inherit;
+  color: #1c1e21;
+  background-color: #f8f9fa;
+  box-sizing: border-box;
+  transition: all 0.25s ease;
+}
+
+#publicPage .create-post.public-post textarea:focus {
+  background-color: #ffffff;
+  border-color: #1877f2;
+  outline: none;
+}
+
+/* معاينة الصورة والفيديو */
+#publicPage #publicImagePreviewContainer,
+#publicPage #publicVideoLinkWrapper {
+  width: 100%;
+  margin: 10px 0 14px 0;
+  box-sizing: border-box;
+}
+
+#publicPage #publicPostImagePreview {
+  width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
+
+/* =========================================================
+   4. أزرار خيارات النشر: .post-options
+   ========================================================= */
+#publicPage .create-post.public-post .post-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid #f0f2f5;
+  flex-wrap: wrap;
+}
+
+#publicPage .create-post.public-post .upload-btn {
+  background-color: #f0f2f5;
+  color: #4b4f56;
+  border: none;
+  padding: 9px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.2s ease;
+}
+
+#publicPage .create-post.public-post .upload-btn:hover {
+  background-color: #e4e6eb;
+}
+
+#publicPage .create-post.public-post .upload-btn i.fa-image {
+  color: #45bd62;
+}
+
+#publicPage .create-post.public-post .upload-btn i.fa-video {
+  color: #f3425f;
+}
+
+#publicPage .create-post.public-post .post-btn {
+  background-color: #1877f2;
+  color: #ffffff;
+  border: none;
+  padding: 9px 22px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-right: auto;
+  transition: background 0.2s ease;
+}
+
+#publicPage .create-post.public-post .post-btn:hover {
+  background-color: #166fe5;
+}
+
+/* =========================================================
+   5. قائمة المنشورات وأزرار التفاعل (Post Actions) في #publicPostsFeed
+   ========================================================= */
+#publicPostsFeed {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+/* بطاقة المنشور الفردي */
+#publicPostsFeed .post,
+#publicPostsFeed .post-card {
+  background: #ffffff;
+  border: 1px solid #e4e6eb;
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* شريط أزرار التفاعل أسفل كل منشور (إعجاب، تعليق، مشاركة) */
+#publicPostsFeed .post-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #e4e6eb;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#publicPostsFeed .post-actions button,
+#publicPostsFeed .post-action-btn {
+  flex: 1;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 6px;
+  color: #65676b;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+#publicPostsFeed .post-actions button:hover,
+#publicPostsFeed .post-action-btn:hover {
+  background-color: #f0f2f5;
+  color: #1c1e21;
+}
+
+#publicPostsFeed .post-actions button.liked,
+#publicPostsFeed .post-action-btn.active {
+  color: #1877f2;
+}
+
+/* =========================================================
+   6. التجاوب الدقيق مع شاشات الهواتف (Responsive)
+   ========================================================= */
+@media (max-width: 600px) {
+  #publicPage {
+    padding: 8px; /* تقليل الهوامش الخارجية لاستغلال عرض شاشة الهاتف */
+  }
+
+  #publicPage > .public-page {
+    padding: 14px;
+    border-radius: 12px;
+  }
+
+  #publicPage .create-post.public-post {
+    padding: 14px !important;
+    border-radius: 12px !important;
+  }
+
+  /* ترتيب الأزرار على الهاتف لتكون مريحة للمس ولا تخرج عن الشاشة */
+  #publicPage .create-post.public-post .post-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  #publicPage .create-post.public-post .upload-btn {
+    width: 100%;
+    padding: 10px;
+  }
+
+  /* جعل زر "نشر للعامة" يأخذ العرض الكامل في صف مستقل أسفل أزرار الرفع */
+  #publicPage .create-post.public-post .post-btn {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin-right: 0;
+    padding: 11px;
+    font-size: 15px;
+  }
+
+  /* ضبط أزرار التفاعل داخل المنشورات على الشاشات الضيقة جداً */
+  #publicPostsFeed .post-actions button,
+  #publicPostsFeed .post-action-btn {
+    font-size: 13px;
+    padding: 8px 4px;
+    gap: 4px;
+  }
+}
 
 
 /* ===== الهيدر العلوي ===== */
@@ -401,15 +711,6 @@ body.user-logged-in #dropdownMenu.active {
     z-index: 1; /* خفض الطبقة من 10 إلى 1 */
 }
 
-/* إخفاء زر الثلاث نقاط تلقائياً بمجرد فتح نافذة الشات */
-body:has(.chat-modal-overlay.open) .post-menu-btn,
-body:has(.chat-modal-overlay.open) .public-post-options-btn,
-body:has(.chat-modal-overlay.open) .post-options-wrapper,
-body.chat-is-open .post-menu-btn {
-    display: none !important;
-}
-
-
 .post-menu-btn:hover {
   background: #f0f2f5;
 }
@@ -469,39 +770,7 @@ body.chat-is-open .post-menu-btn {
 
 /* ===== المنشورات ===== */
 
-.create-post.public-post {
-    width: 100%;
-    max-width: 1200px; /* نفس عرض الهيدر العلوي تماماً */
-    margin: 0 auto 20px auto; /* توسيط العنصر تماماً مثل الهيدر */
-    box-sizing: border-box; /* يمنع تمدد الصندوق بسبب الـ padding: 20px */
-}
 
-
-
-.create-post.public-post textarea {
-    width: 100%;
-    height: 120px;
-    padding: 15px;
-    border: 2px solid #e4e6eb;
-    border-radius: 12px;
-    resize: none;
-    margin-bottom: 15px;
-    font-size: 16px;
-    font-family: inherit;
-    box-sizing: border-box;
-}
-
-.create-post.public-post .post-options {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-
-.create-post.public-post:hover {
-    border-color: #ccd0d5;
-}
 .post-user-info {
     display: flex;
     gap: 15px;
@@ -2696,13 +2965,6 @@ body {
     color: var(--text-primary);
 }
 
-/* Public Page */
-.public-page {
-    background: var(--white);
-    border-radius: 12px;
-    padding: 30px;
-    box-shadow: var(--shadow);
-}
 
 .post-filters {
     display: flex;
@@ -5338,19 +5600,7 @@ body.chat-is-open {
         gap: 2px !important;
     }
 
-    .public-post-action-btn, 
-    .action-btn {
-        padding: 8px 2px !important;
-        font-size: 12px !important;
-        gap: 4px !important;
-        white-space: nowrap !important;
-    }
-
-    .public-post-action-btn i, post-options,
-    .action-btn i {
-        font-size: 14px !important;
-    }
-
+   
     /* 2. إصلاح حقل التعليق وزر "إضافة" */
     /* استهداف زر الإضافة بناءً على الحدث الخاص به */
     button[onclick^="window.submitUnifiedComment"] {
@@ -5368,15 +5618,7 @@ body.chat-is-open {
         min-width: 0 !important; /* يمنع الحقل من دفع الزر خارج الشاشة */
     }
 }
-@media (max-width: 480px) {
-    .public-post-item, 
-    .create-post, 
-    .post {
-        width: 100% !important;
-        padding: 12px !important;
-        box-sizing: border-box !important;
-    }
-}
+
 /* إصلاح أزرار التفاعل في صفحة المنشورات الرئيسية (post-actions) */
 @media (max-width: 576px) {
     /* 1. إجبار الأزرار على البقاء أفقية وإلغاء الترتيب العمودي القديم */
