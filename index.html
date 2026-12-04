@@ -372,7 +372,7 @@
                     </div>
                     <div id="videoLinkPreview" style="margin-top: 8px"></div>
                 </div>
-                    PostManager.prototype.previewPostImage = window.previewPostImage;
+                   
                 <input type="file" id="postImageUpload" accept="image/*" style="display: none" onchange="window.postManager.previewPostImage(event)" />
                 <input type="file" id="videoFileInput" accept="video/mp4,video/webm,video/ogg" style="display: none" onchange="previewPostVideoFile(event)" />
             </section>
@@ -8376,7 +8376,7 @@ let autoSlideInterval;
 if (typeof AuthManager !== 'undefined') {
     AuthManager.prototype.uploadToCloudinary = uploadToCloudinaryGlobal;
 }
-            
+       PostManager.prototype.previewPostImage = window.previewPostImage;      
         </script>
 
         <button
