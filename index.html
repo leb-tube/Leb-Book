@@ -659,7 +659,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         xhr.send(formData);
     });
 }
-            PostManager.prototype.previewPostImage = window.previewPostImage;
+           
            
             class LazyLoader {
                 constructor() {
@@ -8372,6 +8372,7 @@ let autoSlideInterval;
             
 
  PostManager.prototype.uploadToCloudinary = uploadToCloudinaryGlobal;
+ PostManager.prototype.previewPostImage = window.previewPostImage;           
 if (typeof AuthManager !== 'undefined') {
     AuthManager.prototype.uploadToCloudinary = uploadToCloudinaryGlobal;
 }
