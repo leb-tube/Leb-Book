@@ -1991,10 +1991,9 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                     return processed;
                 }
 
-                setupEventListeners() {
-                    this.postImageUpload?.addEventListener('change', (e) =>
-                        this.previewPostImage(),
-                    );
+               fileInput.addEventListener('change', function(event) {
+    this.previewPostImage(event); 
+});
 
                     const confirmCancel =
                         document.getElementById('confirmCancel');
