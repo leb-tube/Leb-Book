@@ -470,39 +470,7 @@ body.chat-is-open .post-menu-btn {
 
 /* ===== المنشورات ===== */
 
-.create-post.public-post {
-    width: 100%;
-    max-width: 1200px; /* نفس عرض الهيدر العلوي تماماً */
-    margin: 0 auto 20px auto; /* توسيط العنصر تماماً مثل الهيدر */
-    box-sizing: border-box; /* يمنع تمدد الصندوق بسبب الـ padding: 20px */
-}
 
-
-
-.create-post.public-post textarea {
-    width: 100%;
-    height: 120px;
-    padding: 15px;
-    border: 2px solid #e4e6eb;
-    border-radius: 12px;
-    resize: none;
-    margin-bottom: 15px;
-    font-size: 16px;
-    font-family: inherit;
-    box-sizing: border-box;
-}
-
-.create-post.public-post .post-options {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-
-.create-post.public-post:hover {
-    border-color: #ccd0d5;
-}
 .post-user-info {
     display: flex;
     gap: 15px;
@@ -884,7 +852,38 @@ body.chat-is-open .post-menu-btn {
     /* إزاحة العنصر نحو اليمين */
     transform: translateX(40px) !important; 
 }
+.create-post.public-post {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border: 1px solid #e4e6eb;
+    margin-bottom: 20px;
+}
 
+
+
+.create-post.public-post textarea {
+            width: 100%;
+            height: 120px;
+            padding: 15px;
+            border: 2px solid #e4e6eb;
+            border-radius: 12px;
+            resize: none;
+            margin-bottom: 15px;
+            font-size: 16px;
+            font-family: inherit;
+}
+
+.create-public-post-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+}
+
+.create-post.public-post:hover {
+    border-color: #ccd0d5;
+}
 .post-filters {
     display: flex;
     gap: 10px;
