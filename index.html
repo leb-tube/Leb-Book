@@ -5459,54 +5459,63 @@ if (vType === 'youtube' || video.youtubeId) {
                     document.getElementById('publicVideoUrlInput')?.focus();
                 }
 
-                previewPublicVideoLink(url) {
-                    const previewArea = document.getElementById(
-                        'publicVideoPreviewArea',
-                    );
-                    if (!previewArea) return;
+              previewPublicVideoLink(url) {
+    const previewArea = document.getElementById('publicVideoPreviewArea');
+    if (!previewArea) return;
 
-                    const trimmedUrl = (url || '').trim();
-                    if (!trimmedUrl) {
-                        previewArea.innerHTML = '';
-                        this.publicVideoLink = null;
-                        return;
-                    }
+    const trimmedUrl = (url || '').trim();
+    if (!trimmedUrl) {
+        previewArea.innerHTML = '';
+        this.publicVideoLink = null;
+        return;
+    }
 
-                    const ytMatch = trimmedUrl.match(
-                        /(?:youtube\.com\/(?:watch\?v=|embed\/|v\/|shorts\/)|youtu\.be\/)([^&\n?#]+)/,
-                    );
-                    if (ytMatch && ytMatch[1]) {
-                        const videoId = ytMatch[1];
-                        this.publicVideoLink = {
-                            url: trimmedUrl,
-                            type: 'youtube',
-                            id: videoId,
-                        };
-                        previewArea.innerHTML = `
-                <div style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden; border-radius:8px; background:#000;">
-                    <iframe src="https://www.youtube.com/embed/${videoId}"
-                            style="position:absolute; top:0; left:0; width:100%; height:100%; border:0;"
-                            allowfullscreen></iframe>
-                </div>`;
-                        return;
-                    }
+    // 1. التحقق من روابط يوتيوب (بما فيها Shorts)
+    const ytMatch = trimmedUrl.match(
+        /(?:youtube\.com\/(?:watch\?v=|embed\/|v\/|shorts\/)|youtu\.be\/)([^&\n?#]+)/,
+    );
+    if (ytMatch && ytMatch[1]) {
+        const videoId = ytMatch[1];
+        this.publicVideoLink = {
+            url: trimmedUrl,
+            type: 'youtube',
+            id: videoId,
+        };
+        previewArea.innerHTML = `
+            <div style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden; border-radius:8px; background:#000;">
+                <iframe src="https://www.youtube.com/embed/${videoId}"
+                        style="position:absolute; top:0; left:0; width:100%; height:100%; border:0;"
+                        allowfullscreen></iframe>
+            </div>`;
+        return;
+    }
 
-                    if (trimmedUrl.match(/\.(mp4|webm|ogg)(\?.*)?$/i)) {
-                        this.publicVideoLink = {
-                            url: trimmedUrl,
-                            type: 'direct_video',
-                        };
-                        previewArea.innerHTML = `
-                <video controls preload="metadata" style="width:100%; max-height:220px; border-radius:8px; background:#000;">
-                    <source src="${trimmedUrl}" type="video/mp4">
-                </video>`;
-                        return;
-                    }
+    // 2. التحقق من روابط الفيديو المباشرة (ومنها Cloudinary)
+    if (trimmedUrl.match(/\.(mp4|webm|ogg)(\?.*)?$/i)) {
+        // تحسين رابط Cloudinary تلقائياً إن وُجد
+        let finalUrl = trimmedUrl;
+        if (finalUrl.includes('https://cloudinary.com') && finalUrl.includes('/video/upload/') && !finalUrl.includes('q_auto')) {
+            finalUrl = finalUrl.replace('/video/upload/', '/video/upload/q_auto,f_auto,w_720/');
+        }
 
-                    previewArea.innerHTML =
-                        '<div style="padding:10px; text-align:center; color:#65676b;">رابط غير مدعوم</div>';
-                    this.publicVideoLink = null;
-                }
+        // حفظ الرابط المحسّن ليتم نشره بنفس السرعة والجودة
+        this.publicVideoLink = {
+            url: finalUrl,
+            type: 'direct_video',
+        };
+
+        previewArea.innerHTML = `
+            <video controls preload="auto" playsinline style="width:100%; max-height:220px; border-radius:8px; background:#000;">
+                <source src="${finalUrl}" type="video/mp4">
+            </video>`;
+        return;
+    }
+
+    previewArea.innerHTML =
+        '<div style="padding:10px; text-align:center; color:#65676b;">رابط غير مدعوم</div>';
+    this.publicVideoLink = null;
+}
+
 
                 removePublicVideoLink() {
                     this.publicVideoLink = null;
