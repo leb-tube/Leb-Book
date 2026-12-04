@@ -1683,10 +1683,10 @@ body.user-logged-out .top-header {
 @media (min-width: 1025px) {
   .left-sidebar, .right-sidebar {
     position: sticky  ;
-    top: 76px !important;
-    height: calc(100vh - 90px) !important;
+    top: 76px  ;
+    height: calc(100vh - 90px) t;
     overflow-y: auto !important;
-    overscroll-behavior: contain !important;
+    overscroll-behavior: contain t;
   }
 }
 
