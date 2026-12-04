@@ -401,71 +401,7 @@ body.user-logged-in #dropdownMenu.active {
     position: relative;
     z-index: 1; /* خفض الطبقة من 10 إلى 1 */
 }
- .public-page {
-  background: white;
-  border-radius: 16px;
-  padding: 20px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  border: 1px solid #e4e6eb;
-  margin-bottom: 20px;
-  /* إزاحة العنصر نحو اليمين */
-  transform: translateX(40px) !important;
-}
-
-/* حاوية إنشاء المنشور */
-.create-post.public-post {
-  position: relative;
-  z-index: 1; /* تم إصلاح إغلاق التعليق هنا */
-  width: 100%;
-}
-
-/* مربع كتابة النص */
-.create-post.public-post textarea {
-  width: 100%;
-  height: 120px;
-  padding: 15px;
-  border: 2px solid #e4e6eb;
-  border-radius: 12px;
-  resize: none;
-  margin-bottom: 15px;
-  font-size: 16px;
-  font-family: inherit;
-  box-sizing: border-box; /* لمنع خروج الحواف عن العرض المحدد */
-  transition: border-color 0.3s ease;
-}
-
-.create-post.public-post textarea:hover,
-.create-post.public-post textarea:focus {
-  border-color: #ccd0d5;
-  outline: none;
-}
-
-/* شريط الأزرار أسفل مربع النص */
-.create-public-post-actions {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-/* تنسيق الأزرار الدائرية داخل شريط الأدوات */
-.create-public-post-actions button {
-  background: none;
-  border: none;
-  color: #65676b;
-  cursor: pointer;
-  font-size: 20px;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.3s ease;
-}
-
-.create-public-post-actions button:hover {
-  background: #f0f2f5;
-}
+  
 
 /* إخفاء زر الثلاث نقاط تلقائياً بمجرد فتح نافذة الشات */
 body:has(.chat-modal-overlay.open) .post-menu-btn,
@@ -1465,30 +1401,7 @@ width: 100% !important;
         height: 60px;
     }
     
-    .public-page {
-        padding: 15px;
-    }
-    
-    .public-post-item {
-        padding: 15px;
-    }
-    
-    .post-filters {
-        flex-wrap: wrap;
-    }
-    
-    .filter-btn {
-        padding: 8px 12px;
-        font-size: 12px;
-    }
-    
    
-    
-    .btn-action {
-        width: 100%;
-        justify-content: center;
-    }
-}
 
 /* ===== تنسيقات النصوص ===== */
 .arabic-text {
@@ -2378,9 +2291,136 @@ body.user-logged-in .main-container {
     }
 }
 
-/* =========================================
-   تحسينات شاشات الهاتف (Mobile Responsive)
-   ========================================= */
+ /* الحاوية الرئيسية للصفحة العامة */
+.public-page {
+  background: white;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e4e6eb;
+  margin: 0 auto 20px auto; /* توسيط العنصر وإلغاء الإزاحة */
+  width: 100%;
+  max-width: 680px; /* أقصى عرض للشاشات الكبيرة */
+  box-sizing: border-box; /* يمنع خروج الحواف عن الشاشة */
+  direction: rtl; /* ضمان اتجاه النص من اليمين لليسار */
+}
+
+/* حاوية إنشاء المنشور */
+.create-post.public-post {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* معلومات المستخدم (الصورة + الاسم + الخصوصية) */
+.create-post.public-post .post-user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.create-post.public-post .post-user-info img {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0; /* يمنع انكماش الصورة */
+}
+
+.create-post.public-post .post-user-info strong {
+  display: block;
+  font-size: 16px;
+  color: #1c1e21;
+}
+
+.create-post.public-post .post-meta select {
+  cursor: pointer;
+  outline: none;
+  padding: 2px 0 !important;
+}
+
+/* مربع كتابة المنشور */
+.create-post.public-post textarea {
+  width: 100%;
+  height: 120px;
+  padding: 15px;
+  border: 2px solid #e4e6eb;
+  border-radius: 12px;
+  resize: none;
+  margin-bottom: 15px;
+  font-size: 16px;
+  font-family: inherit;
+  box-sizing: border-box;
+  transition: border-color 0.3s ease;
+}
+
+.create-post.public-post textarea:hover,
+.create-post.public-post textarea:focus {
+  border-color: #1877f2;
+  outline: none;
+}
+
+/* شريط خيارات المنشور (صورة - فيديو - نشر) */
+.create-post.public-post .post-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* أزرار رفع الصور والفيديو */
+.create-post.public-post .upload-btn {
+  background: #f0f2f5;
+  border: none;
+  color: #65676b;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.2s ease;
+}
+
+.create-post.public-post .upload-btn:hover {
+  background: #e4e6eb;
+}
+
+/* زر النشر للعامة */
+.create-post.public-post .post-btn {
+  background: #1877f2;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: bold;
+  margin-right: auto; /* يدفع زر النشر إلى أقصى اليسار */
+  transition: background 0.2s ease;
+}
+
+.create-post.public-post .post-btn:hover {
+  background: #166fe5;
+}
+
+/* تحسين العرض على شاشات الموبايل الصغيرة */
+@media (max-width: 480px) {
+  .public-page {
+    padding: 15px;
+    border-radius: 12px;
+  }
+  
+  .create-post.public-post {
+    padding: 15px !important;
+  }
+}
+
  
 
 
@@ -2722,14 +2762,7 @@ body {
     color: var(--text-primary);
 }
 
-/* Public Page */
-.public-page {
-    background: var(--white);
-    border-radius: 12px;
-    padding: 30px;
-    box-shadow: var(--shadow);
-}
-
+ 
 .post-filters {
     display: flex;
     gap: 10px;
