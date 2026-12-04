@@ -1366,7 +1366,7 @@ async uploadToCloudinary(fileInput, onProgress) {
 
     // ⚠️ ضع بيانات حسابك من Cloudinary هنا
     const cloudName = 'xjw59rex';
-    const imagePreset = 'اUP-IMG-tocloudy';
+    const imagePreset = 'UP-IMG-tocloudy';
     const videoPreset = 'upload-to-cloudy';
 
     const isVideo = file.type.startsWith('video/');
@@ -1377,8 +1377,7 @@ async uploadToCloudinary(fileInput, onProgress) {
     formData.append('file', file);
     formData.append('upload_preset', uploadPreset);
 
-   const url = `https://cloudinary.com{cloudName}/${resourceType}/upload`;
-
+  const url = `https://cloudinary.com{cloudName}/${resourceType}/upload`;
 
     return new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest();
