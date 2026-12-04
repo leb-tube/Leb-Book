@@ -3731,17 +3731,11 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                             videoCard.className = 'video-card';
                             let videoContent = '';
 
-                            const vType =
-                                video.type ||
-                                (video.youtubeId
-                                    ? 'youtube'
-                                    : video.url
-                                      ? 'direct_video'
-                                      : null);
+const vType = video.type || (video.youtubeId ? 'youtube' : (video.url ? 'direct_video' : null));
 
-                            if (vType === 'youtube' || video.youtubeId) {
-                                const ytId = video.youtubeId || video.id;
-                                videoContent = `
+if (vType === 'youtube' || video.youtubeId) {
+    const ytId = video.youtubeId || video.id;
+    videoContent = `
         <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 12px;">
             <iframe src="https://www.youtube-nocookie.com/embed/${ytId}"
                     style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;"
@@ -3749,22 +3743,11 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                     referrerpolicy="strict-origin-when-cross-origin"
                     allowfullscreen></iframe>
         </div>`;
-                            } else if (
-                                (vType === 'direct_video' ||
-                                    vType === 'direct') &&
-                                video.url
-                            ) {
-                                const poster = video.url.includes(
-                                    '/video/upload/',
-                                )
-                                    ? video.url
-                                          .replace(
-                                              '/video/upload/',
-                                              '/video/upload/so_0/',
-                                          )
-                                          .replace(/\.(mp4|webm|mov)$/i, '.jpg')
-                                    : '';
-                                videoContent = `
+           } else if ((vType === 'direct_video' || vType === 'direct') && video.url) {
+    const poster = video.url.includes('/video/upload/')
+        ? video.url.replace('/video/upload/', '/video/upload/so_0/').replace(/\.(mp4|webm|mov)$/i, '.jpg')
+        : '';
+    videoContent = `
         <div style="margin: 15px 0; border-radius: 12px; overflow: hidden; background: #000;">
             <video controls controlsList="nodownload" preload="metadata" playsinline
                    ${poster ? `poster="${poster}"` : ''}
@@ -3773,8 +3756,8 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                 متصفحك لا يدعم تشغيل الفيديو.
             </video>
         </div>`;
-                            } else {
-                                videoContent = `
+} else {
+    videoContent = `
         <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 12px; background: #f0f2f5;">
             <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center;">
                 <svg class="static-icon" viewBox="0 0 24 24" style="font-size: 48px; color: #65676b;">
@@ -3783,31 +3766,20 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                 <p style="margin-top: 10px; color: #1c1e21;">رابط فيديو</p>
             </div>
         </div>`;
-                            }
-
-                            const deleteButton = video.postId
-                                ? `
+}
+  const deleteButton = video.postId ? `
                 <button class="delete-video-btn" onclick="deleteVideo('${video.postId}', this)">
                     <svg class="static-icon" viewBox="0 0 24 24">
                         <path fill="currentColor" d="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z"/>
                     </svg> حذف الفيديو
-                </button>`
-                                : '';
+                </button>` : '';
 
-                            const likeStyle = video.isLiked
-                                ? 'color: #1877f2; font-weight: bold;'
-                                : '';
-                            const likedClass = video.isLiked ? 'liked' : '';
-                            const likesDisplay =
-                                video.likesCount > 0
-                                    ? '(' + video.likesCount + ')'
-                                    : '';
-                            const sharesDisplay =
-                                video.sharesCount > 0
-                                    ? '(' + video.sharesCount + ')'
-                                    : '';
+            const likeStyle = video.isLiked ? 'color: #1877f2; font-weight: bold;' : '';
+            const likedClass = video.isLiked ? 'liked' : '';
+            const likesDisplay = video.likesCount > 0 ? '(' + video.likesCount + ')' : '';
+            const sharesDisplay = video.sharesCount > 0 ? '(' + video.sharesCount + ')' : '';
 
-                            videoCard.innerHTML = `
+            videoCard.innerHTML = `
                 ${videoContent}
                 <div style="padding: 15px; background: white; position: relative;">
                     <h4 style="margin: 0 0 10px 0; color: #1c1e21;">${video.title}</h4>
