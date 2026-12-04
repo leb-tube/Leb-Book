@@ -1741,33 +1741,5 @@ body.user-logged-out .top-header {
   }
 }
 /* ==========================================================================
-/* ==========================================================================
-   الحماية النهائية من الانزياح بسبب السلايدر
-   ========================================================================== */
-html, body {
-  overflow-x: hidden !important;
-  width: 100% !important;
-  max-width: 100vw !important;
-}
-
-/* منع أي عنصر من كسر الصفحة */
-*, *::before, *::after {
-  max-width: 100vw !important;
-  box-sizing: border-box !important;
-}
-
-/* إجبار السلايدر على البقاء داخل حدوده */
-.leb-books-grid, 
-.leb-books-slider-wrapper,
-#miniBooksContainer {
-  max-width: 100% !important;
-  overflow-x: auto !important;
-  box-sizing: border-box !important;
-}
-
-/* إخفاء شريط التمرير في السلايدر */
-.leb-books-grid::-webkit-scrollbar,
-#miniBooksContainer::-webkit-scrollbar {
-  display: none !important;
-}
-
+ 
+ 
