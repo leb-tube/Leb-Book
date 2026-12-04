@@ -1261,8 +1261,66 @@
                         loginBtn.textContent = 'تسجيل الدخول';
                     }
                 }
+// الدالة الموحدة لرفع الصور والفيديوهات إلى Cloudinary
+async uploadToCloudinary(fileInput, onProgress) {
+    const file = fileInput instanceof FileList ? fileInput[0] : fileInput;
+    if (!file) throw new Error('لم يتم اختيار أي ملف');
 
-              async register() {
+    // ⚠️ ضع بيانات حسابك من Cloudinary هنا
+    const cloudName = 'xjw59rex';
+    const imagePreset = 'UP-IMG-tocloudy';
+    const videoPreset = 'upload-to-cloudy';
+
+    const isVideo = file.type.startsWith('video/');
+    const resourceType = isVideo ? 'video' : 'image';
+    const uploadPreset = isVideo ? videoPreset : imagePreset;
+
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('upload_preset', uploadPreset);
+
+    // ✅ Correct endpoint
+    const url = `https://api.cloudinary.com/v1_1/${cloudName}/${resourceType}/upload`;
+
+    return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', url);
+
+        xhr.upload.onprogress = (e) => {
+            if (e.lengthComputable && typeof onProgress === 'function') {
+                const percent = Math.round((e.loaded / e.total) * 100);
+                onProgress(percent);
+            }
+        };
+
+        xhr.onload = () => {
+            if (xhr.status >= 200 && xhr.status < 300) {
+                try {
+                    const response = JSON.parse(xhr.responseText);
+                    resolve(response.secure_url); // or resolve(response) if you need full data
+                } catch (err) {
+                    reject(new Error('استجابة غير صالحة من الخادم'));
+                }
+            } else {
+                let msg = `فشل الرفع (${xhr.status})`;
+                try {
+                    const err = JSON.parse(xhr.responseText);
+                    if (err?.error?.message) msg = err.error.message;
+                } catch {}
+                console.error('❌ Cloudinary error:', xhr.status, xhr.responseText);
+                reject(new Error(msg));
+            }
+        };
+
+        xhr.onerror = () => {
+            console.error('❌ فشل الاتصال بهذا الرابط تحديداً:', url);
+            reject(new Error('فشل الاتصال بالخادم (تحقق من الرابط أو CSP)'));
+        };
+
+        xhr.send(formData);
+    });
+}
+   async register() {
     const name = document.getElementById('registerName').value.trim();
     const email = document.getElementById('registerEmail').value.trim();
     const password = document.getElementById('registerPassword').value.trim();
@@ -1355,66 +1413,7 @@
     } finally {
         registerBtn.disabled = false;
         registerBtn.textContent = 'إنشاء حساب';
-    }
-                           // الدالة الموحدة لرفع الصور والفيديوهات إلى Cloudinary
-async uploadToCloudinary(fileInput, onProgress) {
-    const file = fileInput instanceof FileList ? fileInput[0] : fileInput;
-    if (!file) throw new Error('لم يتم اختيار أي ملف');
-
-    // ⚠️ ضع بيانات حسابك من Cloudinary هنا
-    const cloudName = 'xjw59rex';
-    const imagePreset = 'UP-IMG-tocloudy';
-    const videoPreset = 'upload-to-cloudy';
-
-    const isVideo = file.type.startsWith('video/');
-    const resourceType = isVideo ? 'video' : 'image';
-    const uploadPreset = isVideo ? videoPreset : imagePreset;
-
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('upload_preset', uploadPreset);
-
-    // ✅ Correct endpoint
-    const url = `https://api.cloudinary.com/v1_1/${cloudName}/${resourceType}/upload`;
-
-    return new Promise((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-        xhr.open('POST', url);
-
-        xhr.upload.onprogress = (e) => {
-            if (e.lengthComputable && typeof onProgress === 'function') {
-                const percent = Math.round((e.loaded / e.total) * 100);
-                onProgress(percent);
-            }
-        };
-
-        xhr.onload = () => {
-            if (xhr.status >= 200 && xhr.status < 300) {
-                try {
-                    const response = JSON.parse(xhr.responseText);
-                    resolve(response.secure_url); // or resolve(response) if you need full data
-                } catch (err) {
-                    reject(new Error('استجابة غير صالحة من الخادم'));
-                }
-            } else {
-                let msg = `فشل الرفع (${xhr.status})`;
-                try {
-                    const err = JSON.parse(xhr.responseText);
-                    if (err?.error?.message) msg = err.error.message;
-                } catch {}
-                console.error('❌ Cloudinary error:', xhr.status, xhr.responseText);
-                reject(new Error(msg));
-            }
-        };
-
-        xhr.onerror = () => {
-            console.error('❌ فشل الاتصال بهذا الرابط تحديداً:', url);
-            reject(new Error('فشل الاتصال بالخادم (تحقق من الرابط أو CSP)'));
-        };
-
-        xhr.send(formData);
-    });
-}
+    } 
 }
 
 
