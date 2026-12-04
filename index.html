@@ -8325,30 +8325,26 @@ async createPublicPost() {
 let autoSlideInterval;
 
     // دالة التنقل المحسّنة (تقلب كتاباً كاملاً في كل مرة وتعود للبداية عند النهاية)
-   function scrollBooksList(amount) {
+  function scrollBooksList(amount) {
     const list = document.getElementById('miniBooksContainer');
     if (!list) return;
 
-    // منع تمرير الصفحة بأكملها عند التمرير داخل السلايدر
-    list.style.overflowX = 'auto'; 
+    // إجبار الحاوية على التمرير الداخلي فقط
+    list.style.overflowX = 'auto';
     
     const slideWidth = list.clientWidth;
     const maxScroll = list.scrollWidth - slideWidth;
-    const isRTL = getComputedStyle(list).direction === 'rtl';
+    
+    // في RTL: scrollLeft يبدأ من 0 وينتهي بقيمة سالبة
+    let currentScroll = Math.abs(list.scrollLeft);
 
-    // إذا وصلنا للنهاية، نعود للبداية
-    if (isRTL) {
-        if (amount < 0 && Math.abs(list.scrollLeft) >= maxScroll - 5) {
-            list.scrollTo({ left: 0, behavior: 'smooth' });
-        } else {
-            list.scrollBy({ left: amount > 0 ? slideWidth : -slideWidth, behavior: 'smooth' });
-        }
+    if (currentScroll >= maxScroll - 5) {
+        // العودة للبداية
+        list.scrollTo({ left: 0, behavior: 'smooth' });
     } else {
-        if (amount > 0 && list.scrollLeft >= maxScroll - 5) {
-            list.scrollTo({ left: 0, behavior: 'smooth' });
-        } else {
-            list.scrollBy({ left: amount > 0 ? slideWidth : -slideWidth, behavior: 'smooth' });
-        }
+        // التمرير خطوة واحدة فقط
+        let newScroll = currentScroll + slideWidth;
+        list.scrollTo({ left: -newScroll, behavior: 'smooth' });
     }
 }
     // دالة تشغيل التقليب التلقائي
@@ -8356,7 +8352,7 @@ let autoSlideInterval;
         const list = document.getElementById('miniBooksContainer');
         if (!list) return;
 
-        //clearInterval(autoSlideInterval);
+        clearInterval(autoSlideInterval);
         autoSlideInterval = setInterval(() => {
             scrollBooksList(-130); // الانتقال للكتاب التالي
         }, 3500); // يقلب كل 3.5 ثوانٍ
