@@ -1740,3 +1740,32 @@ body.user-logged-out .top-header {
     display: none !important;
   }
 }
+/* ==========================================================================
+   حل مشكلة الانزياح الأفقي (Horizontal Scroll) في شاشات الموبايل
+   ========================================================================== */
+
+html, body {
+  max-width: 100vw;
+  overflow-x: hidden !important;
+}
+
+/* التأكد من أن الحاوية الرئيسية لا تتجاوز عرض الشاشة */
+.main-container {
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+/* منع أي عناصر داخلية من كسر حدود الشاشة */
+@media (max-width: 768px) {
+  .post, .create-post, .video-card, .photos-page, .photo-card, .main-header, .top-header {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  
+  /* إصلاح محتمل لأزرار الغلاف */
+  .cover-controls {
+    left: 10px !important;
+    right: auto !important;
+  }
+}
