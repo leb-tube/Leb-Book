@@ -2137,16 +2137,15 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         if (videoLinkContainer) videoLinkContainer.style.display = 'none';
         this.videoLink = null;
     }
-            
-             async createPost() {
+ async createPost() {
     const currentUserId = sessionStorage.getItem('currentUserId');
     if (!currentUserId) {
         this.showMessage('يجب تسجيل الدخول أولاً', 'error');
-        window.authSystem.openAuthModal('login');
+        window.authSystem?.openAuthModal('login');
         return;
     }
 
-    const content = this.postContent.value.trim();
+    const content = this.postContent ? this.postContent.value.trim() : '';
     const privacy = document.getElementById('postPrivacy')?.value || 'friends';
 
     // 1. جلب ملف الفيديو المختار
@@ -2182,7 +2181,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         return;
     }
 
-    this.showLoading(true);
+    if (typeof this.showLoading === 'function') this.showLoading(true);
 
     try {
         let imageUrl = null;
@@ -2191,21 +2190,29 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         // --- 1. رفع الصورة إلى Cloudinary ---
         if (this.currentPostImage) {
             try {
-                imageUrl = await this.uploadToCloudinary(this.currentPostImage);
+                if (typeof this.uploadToCloudinary === 'function') {
+                    imageUrl = await this.uploadToCloudinary(this.currentPostImage);
+                } else {
+                    imageUrl = await uploadToCloudinaryGlobal(this.currentPostImage);
+                }
             } catch (imgErr) {
                 console.error('فشل رفع الصورة:', imgErr);
                 throw new Error('فشل رفع صورة المنشور، يرجى المحاولة مرة أخرى');
             }
-        } 
+        }
+
         // --- 2. رفع الفيديو إلى Cloudinary مع تتبع التقدم ---
         if (selectedVideoFile) {
             try {
-                this.showUploadProgress(0);
-                const uploadedVideoUrl = await this.uploadToCloudinary(
-                    selectedVideoFile,
-                    (percent) => this.showUploadProgress(percent),
-                );
-                 
+                if (typeof this.showUploadProgress === 'function') this.showUploadProgress(0);
+                const progressCallback = (percent) => {
+                    if (typeof this.showUploadProgress === 'function') this.showUploadProgress(percent);
+                };
+
+                const uploadedVideoUrl = typeof this.uploadToCloudinary === 'function'
+                    ? await this.uploadToCloudinary(selectedVideoFile, progressCallback)
+                    : await uploadToCloudinaryGlobal(selectedVideoFile, progressCallback);
+
                 // تغليف الرابط بنفس الشكل المتوقع في قاعدة البيانات
                 videoData = {
                     type: 'direct_video',
@@ -2217,10 +2224,10 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                     'حدث خطأ في رفع الفيديو: ' + error.message,
                     'error',
                 );
-                this.showLoading(false);
+                if (typeof this.showLoading === 'function') this.showLoading(false);
                 return;
             } finally {
-                this.hideUploadProgress();
+                if (typeof this.hideUploadProgress === 'function') this.hideUploadProgress();
             }
         } else if (this.videoLink) {
             videoData = this.videoLink;
@@ -2230,7 +2237,9 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         const user = window.authSystem.currentUser;
         const userData = window.authSystem.getUserData();
 
-        const links = this.extractLinksFromContent(content);
+        const links = typeof this.extractLinksFromContent === 'function'
+            ? this.extractLinksFromContent(content)
+            : [];
         const hasLinks = links.length > 0;
 
         const postData = {
@@ -2248,16 +2257,14 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
             views: 0,
             hasLinks: hasLinks,
             links: links,
-            contentType: this.getContentType(
-                content,
-                imageUrl,
-                videoData,
-            ),
+            contentType: typeof this.getContentType === 'function'
+                ? this.getContentType(content, imageUrl, videoData)
+                : 'text',
         };
 
-            const postRef = await db.collection('posts').add(postData);
+        const postRef = await db.collection('posts').add(postData);
 
-        // 1. تنظيف النص
+        // --- 4. التنظيف الشامل للحقول والمعاينات بعد النشر ---
         if (this.postContent) {
             this.postContent.value = '';
             this.postContent.style.height = 'auto';
@@ -2267,48 +2274,41 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
             postContentEl.value = '';
             postContentEl.style.height = 'auto';
         }
-         this.removePostImage();
 
-        // 3. تنظيف رابط الفيديو
-        this.removeVideoLink();
-
-        // 4. تنظيف ملف الفيديو المرفوع من الجهاز (إن وجد)
-        if (videoFileInput) {
-            videoFileInput.value = '';
-        }
-
-        // 3. تنظيف ملف الفيديو المرفوع من الجهاز
-        if (videoFileInput) {
-            videoFileInput.value = '';
-        }
-        // استدعِ دالة إزالة معاينة الفيديو المرفوع إن وجدت لديك، أو نظف حاويته يدوياً:
-        if (typeof this.removeVideoFile === 'function') {
-            this.removeVideoFile(); // استبدلها باسم دالتك إن وجدت
+        // تنظيف الصورة
+        if (typeof this.removePostImage === 'function') {
+            this.removePostImage();
         } else {
-            const videoPreview = document.getElementById('videoPreview'); // ضع ID معاينة الفيديو لديك
-            const videoContainer = document.getElementById('videoContainer'); // ضع ID حاوية الفيديو لديك
+            this.currentPostImage = null;
+            if (this.postImagePreview) this.postImagePreview.src = '';
+            if (this.imagePreviewContainer) this.imagePreviewContainer.style.display = 'none';
+            if (this.postImageUpload) this.postImageUpload.value = '';
+        }
+
+        // تنظيف رابط الفيديو
+        if (typeof this.removeVideoLink === 'function') {
+            this.removeVideoLink();
+        }
+
+        // تنظيف ملف الفيديو المرفوع من الجهاز
+        if (videoFileInput) {
+            videoFileInput.value = '';
+        }
+        if (typeof this.removeVideoFile === 'function') {
+            this.removeVideoFile();
+        } else {
+            const videoPreview = document.getElementById('videoPreview');
+            const videoContainer = document.getElementById('videoContainer');
             if (videoPreview) videoPreview.innerHTML = '';
             if (videoContainer) videoContainer.style.display = 'none';
         }
 
-        // 4. تنظيف الصورة المرفوعة
-        this.currentPostImage = null;
-        if (typeof this.removeImage === 'function') {
-            this.removeImage(); // استبدلها باسم دالة حذف الصورة لديك
-        } else {
-            const imageInput = document.getElementById('postImageInput'); // ضع ID حقل الصورة لديك
-            const imagePreview = document.getElementById('imagePreview'); // ضع ID معاينة الصورة لديك
-            const imageContainer = document.getElementById('imagePreviewContainer'); // ضع ID حاوية الصورة لديك
-            if (imageInput) imageInput.value = '';
-            if (imagePreview) imagePreview.innerHTML = ''; // أو imagePreview.src = ''
-            if (imageContainer) imageContainer.style.display = 'none';
-        }
-
         this.showMessage('تم نشر المنشور بنجاح!', 'success');
-        await this.loadPosts();
-        this.updateRelatedComponents(imageUrl, videoData, privacy);
-        this.closePostModal();
-
+        if (typeof this.loadPosts === 'function') await this.loadPosts();
+        if (typeof this.updateRelatedComponents === 'function') {
+            this.updateRelatedComponents(imageUrl, videoData, privacy);
+        }
+        if (typeof this.closePostModal === 'function') this.closePostModal();
 
     } catch (error) {
         console.error('Error creating post:', error);
@@ -2318,7 +2318,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
             'error',
         );
     } finally {
-        this.showLoading(false);
+        if (typeof this.showLoading === 'function') this.showLoading(false);
     }
 }
 
@@ -5520,7 +5520,9 @@ if (vType === 'youtube' || video.youtubeId) {
                 }
 
                 // ===== النشر =====
-  async createPublicPost() {
+
+
+async createPublicPost() {
     const currentUser = window.authSystem?.currentUser;
     if (!currentUser) {
         alert('يجب تسجيل الدخول أولاً');
@@ -5546,24 +5548,42 @@ if (vType === 'youtube' || video.youtubeId) {
     if (typeof this.showLoading === 'function') this.showLoading(true);
 
     try {
+        // 1. رفع الصورة عبر الدالة العامة uploadToCloudinaryGlobal
         let imageUrl = null;
         if (this.publicPostImage) {
-            imageUrl = await this.uploadToCloudinary(this.publicPostImage);
+            imageUrl = typeof this.uploadToCloudinary === 'function'
+                ? await this.uploadToCloudinary(this.publicPostImage)
+                : await uploadToCloudinaryGlobal(this.publicPostImage);
         }
 
+        // 2. رفع الفيديو عبر الدالة العامة uploadToCloudinaryGlobal وتغليفه بنفس الهيكل المتوقع
         let videoData = null;
         if (this.publicVideoFile) {
-            const uploadedVideoUrl = await this.uploadToCloudinary(this.publicVideoFile);
-            videoData = {
-                type: 'direct_video',
-                url: uploadedVideoUrl,
+            if (typeof this.showUploadProgress === 'function') this.showUploadProgress(0);
+            const progressCallback = (percent) => {
+                if (typeof this.showUploadProgress === 'function') this.showUploadProgress(percent);
             };
+
+            try {
+                const uploadedVideoUrl = typeof this.uploadToCloudinary === 'function'
+                    ? await this.uploadToCloudinary(this.publicVideoFile, progressCallback)
+                    : await uploadToCloudinaryGlobal(this.publicVideoFile, progressCallback);
+
+                videoData = {
+                    type: 'direct_video',
+                    url: uploadedVideoUrl,
+                };
+            } finally {
+                if (typeof this.hideUploadProgress === 'function') this.hideUploadProgress();
+            }
         } else if (this.publicVideoLink) {
             videoData = this.publicVideoLink;
         }
 
         const userData = window.authSystem.getUserData();
-        const links = typeof this.extractLinksFromContent === 'function' ? this.extractLinksFromContent(content) : [];
+        const links = typeof this.extractLinksFromContent === 'function'
+            ? this.extractLinksFromContent(content)
+            : [];
 
         const postData = {
             userId: currentUser.uid,
@@ -5580,26 +5600,29 @@ if (vType === 'youtube' || video.youtubeId) {
             views: 0,
             hasLinks: links.length > 0,
             links: links,
-            contentType: typeof this.getContentType === 'function' ? this.getContentType(content, imageUrl, videoData) : 'text',
+            contentType: typeof this.getContentType === 'function'
+                ? this.getContentType(content, imageUrl, videoData)
+                : 'text',
         };
 
         await db.collection('posts').add(postData);
 
         this.showMessage('تم نشر المنشور بنجاح!', 'success');
-        
+
         // التنظيف الآمن لجميع الحقول والمعاينات
-        if (contentEl) contentEl.value = '';
+        if (contentEl) {
+            contentEl.value = '';
+            contentEl.style.height = 'auto';
+        }
         if (typeof this.removePublicPostImage === 'function') this.removePublicPostImage();
         if (typeof this.removePublicVideoLink === 'function') this.removePublicVideoLink();
-        
+
         this.publicVideoFile = null;
         const videoInput = document.getElementById('publicVideoFileInput');
         if (videoInput) videoInput.value = '';
-        
-        // أضف هنا دالة إخفاء معاينة الفيديو المرفوع من الجهاز إن وجدت لديك، مثل:
-        // if (typeof this.removePublicVideoFile === 'function') this.removePublicVideoFile();
+        if (typeof this.removePublicVideoFile === 'function') this.removePublicVideoFile();
 
-        await this.loadPublicPosts(true);
+        if (typeof this.loadPublicPosts === 'function') await this.loadPublicPosts(true);
     } catch (error) {
         console.error('Error creating public post:', error);
         this.showMessage('حدث خطأ أثناء النشر: ' + error.message, 'error');
@@ -5607,6 +5630,7 @@ if (vType === 'youtube' || video.youtubeId) {
         if (typeof this.showLoading === 'function') this.showLoading(false);
     }
 }
+
                 removePostImage() {
                     this.postImagePreview.src = '';
                     this.imagePreviewContainer.style.display = 'none';
