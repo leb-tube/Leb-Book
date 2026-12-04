@@ -3604,7 +3604,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                                 );
                             }
                         }
-
+PostManager.prototype.previewPostImage = window.previewPostImage; 
                         const defaultVideos = [
                             {
                                 title: 'ما للقوافي في حضرت امام علي خشعت',
@@ -5295,7 +5295,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                 setupEventListeners() {
                     // لا حاجة لمستمع زر الفيديو — openVideoOptions يتولى الأمر
                 }
-PostManager.prototype.previewPostImage = window.previewPostImage; 
+
                 // ===== الصورة =====
                 previewPublicPostImage(event) {
                     const file = event.target.files[0];
