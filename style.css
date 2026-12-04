@@ -1740,18 +1740,18 @@ body.user-logged-out .top-header {
   }
 }
 /* شريط تمرير مخفي يظهر فقط عند مرور الماوس فوق الشريط الجانبي */
-.right-sidebar, .left-sidebar {
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
-  transition: scrollbar-color 0.3s ease;
+/* تثبيت الأشرطة الجانبية وجعلها تستجيب لعجلة الماوس فوراً */
+.right-sidebar,
+.left-sidebar {
+  position: sticky;
+  top: 75px; /* المسافة أسفل الشريط العلوي الثابت (عدّلها حسب ارتفاع الهيدر لديك) */
+  height: calc(100vh - 90px); /* يحدد ارتفاع الشريط ليتناسب مع الشاشة */
+  overflow-y: auto; /* يُفعّل التمرير الداخلي المستقل للشريط */
+  overscroll-behavior: contain; /* يمنع تمرير الصفحة الرئيسية عند انتهاء تمرير الشريط */
+  padding-bottom: 20px;
 }
 
-.right-sidebar:hover, .left-sidebar:hover {
-  scrollbar-color: #cbd5e1 transparent;
-}
-
-/* لمتصفحات Chrome و Edge و Safari */
+/* تنسيق شريط التمرير ليظهر بنعومة عند الوقوف بالماوس فقط */
 .right-sidebar::-webkit-scrollbar,
 .left-sidebar::-webkit-scrollbar {
   width: 6px;
@@ -1766,12 +1766,4 @@ body.user-logged-out .top-header {
 .right-sidebar:hover::-webkit-scrollbar-thumb,
 .left-sidebar:hover::-webkit-scrollbar-thumb {
   background-color: #cbd5e1;
-}
-
-/* تفاعل ناعم للبطاقات داخل الأشرطة عند مرور الماوس */
-.right-sidebar .widget-box:hover,
-.left-sidebar .widget-box:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
-  transition: all 0.25s ease;
 }
