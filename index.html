@@ -2164,16 +2164,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         xhr.send(formData);
     });
 }
-            // في أي مكان بعد تعريف AuthManager و PostManager
-AuthManager.prototype.uploadToCloudinary = uploadToCloudinaryGlobal;
-PostManager.prototype.uploadToCloudinary = uploadToCloudinaryGlobal;
-
-// واربط previewPostImage أيضاً
-if (typeof window.previewPostImage === 'function') {
-    PostManager.prototype.previewPostImage = window.previewPostImage;
-}
-
-          
+           
 
                 showUploadProgress(percent) {
                     let el = document.getElementById('videoUploadProgress');
