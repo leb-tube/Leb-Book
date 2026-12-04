@@ -5412,7 +5412,7 @@ async uploadToCloudinary(fileInput, onProgress) {
                 }
 
                 // ===== النشر =====
-               async createPublicPost() {
+      async createPublicPost() {
     const currentUser = window.authSystem?.currentUser;
     if (!currentUser) {
         alert('يجب تسجيل الدخول أولاً');
@@ -5498,11 +5498,6 @@ async uploadToCloudinary(fileInput, onProgress) {
     }
 }
 
-                    postTextarea.addEventListener('input', function () {
-                        this.style.height = 'auto'; // إعادة ضبط الارتفاع لحساب التقلص عند المسح
-                        this.style.height = this.scrollHeight + 'px'; // تمديد الارتفاع ليطابق طول النص
-                    });
-                }
 
                 removePostImage() {
                     this.postImagePreview.src = '';
