@@ -869,16 +869,28 @@ body.user-logged-out .top-header {
 }
 
 @media (max-width: 768px) {
-  .left-sidebar, .right-sidebar {
-    position: static;
-    height: auto;
-    overflow: visible;
-    top: auto;
+  .main-container {
+    grid-template-columns: 1fr !important;
+  }
+  .left-sidebar,
+  .right-sidebar {
+    position: static !important;
+    height: auto !important;
+    overflow: visible !important;
+    top: auto !important;
   }
 }
 @media (max-width: 768px) {
   .leb-books-arrow {
     display: none; /* أو اجعلها داخل الحاوية */
+  }
+}
+@media (max-width: 1024px) {
+  .main-container {
+    grid-template-columns: 280px minmax(0, 1fr) !important;
+  }
+  .right-sidebar {
+    display: none !important;
   }
 }
 /* ==========================================================================
