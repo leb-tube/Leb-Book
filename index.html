@@ -2112,7 +2112,21 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         `;
         this.videoLink = { url: trimmedUrl, type: 'link' };
     }
-
+ extractYouTubeId(url) {
+        const patterns = [
+            /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/,
+            /youtube\.com\/v\/([^&\n?#]+)/,
+            /youtube\.com\/user\/.*#.*\/[^\/]+\/([^&\n?#]+)/
+        ];
+        
+        for (const pattern of patterns) {
+            const match = url.match(pattern);
+            if (match && match[1]) {
+                return match[1];
+            }
+        }
+        return null;
+    }
     removeVideoLink() {
         const videoLinkInput = document.getElementById('videoLinkInput');
         const videoLinkPreview = document.getElementById('videoLinkPreview');
