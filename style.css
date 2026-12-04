@@ -874,7 +874,7 @@ body.chat-is-open .post-menu-btn {
 
 /* ===== صفحة المنشورات العامة ===== */
 .public-page {
-    width: 120% !important;
+    width: 100% !important;
     max-width: 1200px !important;
     min-width: 0 !important;
     padding: 25px !important;
