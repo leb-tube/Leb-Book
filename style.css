@@ -1767,3 +1767,32 @@ body.user-logged-out .top-header {
 .left-sidebar:hover::-webkit-scrollbar-thumb {
   background-color: #cbd5e1;
 }
+/* تثبيت الأشرطة الجانبية في الشاشات الكبيرة فقط (عندما تكون بجانب المحتوى) */
+@media (min-width: 992px) {
+  .right-sidebar,
+  .left-sidebar {
+    position: sticky;
+    top: 75px; /* المسافة أسفل الشريط العلوي الثابت */
+    height: calc(100vh - 90px); /* يحدد ارتفاع الشريط ليتناسب مع الشاشة */
+    overflow-y: auto; /* يُفعّل التمرير الداخلي المستقل للشريط */
+    overscroll-behavior: contain; /* يمنع تمرير الصفحة الرئيسية عند انتهاء تمرير الشريط */
+    padding-bottom: 20px;
+  }
+
+  /* تنسيق شريط التمرير ليظهر بنعومة عند الوقوف بالماوس فقط */
+  .right-sidebar::-webkit-scrollbar,
+  .left-sidebar::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .right-sidebar::-webkit-scrollbar-thumb,
+  .left-sidebar::-webkit-scrollbar-thumb {
+    background-color: transparent;
+    border-radius: 10px;
+  }
+
+  .right-sidebar:hover::-webkit-scrollbar-thumb,
+  .left-sidebar:hover::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+  }
+}
