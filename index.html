@@ -659,8 +659,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         xhr.send(formData);
     });
 }
-            PostManager.prototype.uploadToCloudinary = uploadToCloudinaryGlobal;
-AuthManager.prototype.uploadToCloudinary = uploadToCloudinaryGlobal;
+           
             class LazyLoader {
                 constructor() {
                     this.observer = null;
@@ -5038,7 +5037,8 @@ AuthManager.prototype.uploadToCloudinary = uploadToCloudinaryGlobal;
                     }
                 });
             };
-
+ PostManager.prototype.uploadToCloudinary = uploadToCloudinaryGlobal;
+AuthManager.prototype.uploadToCloudinary = uploadToCloudinaryGlobal;
             window.saveAboutInfo = async function () {
                 const name = document
                     .getElementById('editUserName')
