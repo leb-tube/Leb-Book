@@ -1708,4 +1708,33 @@ body.user-logged-out .top-header {
   margin-bottom: 14px;
 }
 
-
+/* ========== إصلاح إجباري لقاعدة 768px ========== */
+@media (max-width: 768px) {
+  .main-container {
+    grid-template-columns: 1fr !important;
+  }
+  .right-sidebar {
+    display: none !important;
+  }
+  .cover-photo-container {
+    height: 200px !important;
+  }
+  .profile-section {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+  }
+  .profile-pic-container {
+    margin-top: -65px !important;
+  }
+  .profile-pic-large {
+    width: 130px !important;
+    height: 130px !important;
+  }
+  .search-bar {
+    max-width: 180px !important;
+  }
+  .user-menu span {
+    display: none !important;
+  }
+}
