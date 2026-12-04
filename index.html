@@ -2121,7 +2121,57 @@
         this.showLoading(false);
     }
 }
+// ===== دالة عامة موحدة — خارج كل الكلاسات =====
+async function uploadToCloudinaryGlobal(fileInput, onProgress) {
+    const file = fileInput instanceof FileList ? fileInput[0] : fileInput;
+    if (!file) throw new Error('لم يتم اختيار أي ملف');
 
+    const cloudName = 'xjw59rex';
+    const imagePreset = 'UP-IMG-tocloudy';
+    const videoPreset = 'upload-to-cloudy';
+
+    const isVideo = file.type.startsWith('video/');
+    const resourceType = isVideo ? 'video' : 'image';
+    const uploadPreset = isVideo ? videoPreset : imagePreset;
+
+    if (!uploadPreset) throw new Error(`Upload preset مفقود للنوع ${resourceType}`);
+
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('upload_preset', uploadPreset);
+
+    const url = `https://api.cloudinary.com/v1_1/${cloudName}/${resourceType}/upload`;
+
+    return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', url);
+        xhr.upload.onprogress = (e) => {
+            if (e.lengthComputable && typeof onProgress === 'function') {
+                onProgress(Math.round((e.loaded / e.total) * 100));
+            }
+        };
+        xhr.onload = () => {
+            if (xhr.status >= 200 && xhr.status < 300) {
+                try { resolve(JSON.parse(xhr.responseText).secure_url); }
+                catch { reject(new Error('استجابة غير صالحة')); }
+            } else {
+                let msg = `فشل الرفع (${xhr.status})`;
+                try { msg = JSON.parse(xhr.responseText)?.error?.message || msg; } catch {}
+                reject(new Error(msg));
+            }
+        };
+        xhr.onerror = () => reject(new Error('فشل الاتصال بالخادم'));
+        xhr.send(formData);
+    });
+}
+            // في أي مكان بعد تعريف AuthManager و PostManager
+AuthManager.prototype.uploadToCloudinary = uploadToCloudinaryGlobal;
+PostManager.prototype.uploadToCloudinary = uploadToCloudinaryGlobal;
+
+// واربط previewPostImage أيضاً
+if (typeof window.previewPostImage === 'function') {
+    PostManager.prototype.previewPostImage = window.previewPostImage;
+}
 
           
 
@@ -8330,57 +8380,7 @@ let autoSlideInterval;
             };
             
 
-// ===== دالة عامة موحدة — خارج كل الكلاسات =====
-async function uploadToCloudinaryGlobal(fileInput, onProgress) {
-    const file = fileInput instanceof FileList ? fileInput[0] : fileInput;
-    if (!file) throw new Error('لم يتم اختيار أي ملف');
 
-    const cloudName = 'xjw59rex';
-    const imagePreset = 'UP-IMG-tocloudy';
-    const videoPreset = 'upload-to-cloudy';
-
-    const isVideo = file.type.startsWith('video/');
-    const resourceType = isVideo ? 'video' : 'image';
-    const uploadPreset = isVideo ? videoPreset : imagePreset;
-
-    if (!uploadPreset) throw new Error(`Upload preset مفقود للنوع ${resourceType}`);
-
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('upload_preset', uploadPreset);
-
-    const url = `https://api.cloudinary.com/v1_1/${cloudName}/${resourceType}/upload`;
-
-    return new Promise((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-        xhr.open('POST', url);
-        xhr.upload.onprogress = (e) => {
-            if (e.lengthComputable && typeof onProgress === 'function') {
-                onProgress(Math.round((e.loaded / e.total) * 100));
-            }
-        };
-        xhr.onload = () => {
-            if (xhr.status >= 200 && xhr.status < 300) {
-                try { resolve(JSON.parse(xhr.responseText).secure_url); }
-                catch { reject(new Error('استجابة غير صالحة')); }
-            } else {
-                let msg = `فشل الرفع (${xhr.status})`;
-                try { msg = JSON.parse(xhr.responseText)?.error?.message || msg; } catch {}
-                reject(new Error(msg));
-            }
-        };
-        xhr.onerror = () => reject(new Error('فشل الاتصال بالخادم'));
-        xhr.send(formData);
-    });
-}
-            // في أي مكان بعد تعريف AuthManager و PostManager
-AuthManager.prototype.uploadToCloudinary = uploadToCloudinaryGlobal;
-PostManager.prototype.uploadToCloudinary = uploadToCloudinaryGlobal;
-
-// واربط previewPostImage أيضاً
-if (typeof window.previewPostImage === 'function') {
-    PostManager.prototype.previewPostImage = window.previewPostImage;
-}
             
         </script>
 
