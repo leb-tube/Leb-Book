@@ -290,13 +290,6 @@ body.user-logged-in #dropdownMenu.active {
     overflow: hidden;
 }
 
-.main-content {
-    width: 100%;
-    max-width: 1200px; /* نفس عرض الهيدر العلوي بالضبط */
-    margin: 0 auto;    /* توسيط تام */
-    padding: 0;        /* إزالة أي مسافة تضغط المحتوى للداخل */
-    box-sizing: border-box;
-}
 
 
 /* =========================================
@@ -315,7 +308,15 @@ body.user-logged-in #dropdownMenu.active {
     z-index: 1;
 }
 
- 
+ .main-content {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border: 1px solid #e4e6eb;
+    margin-bottom: 20px;
+}
+
  
 /* ===== إنشاء منشور ===== */
 .create-post {
