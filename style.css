@@ -1742,4 +1742,18 @@ body.user-logged-out .top-header {
 }
 /* ==========================================================================
  
- 
+ /* إجبار السلايدر على التمرير داخل حدوده فقط */
+.leb-books-grid, 
+#miniBooksContainer {
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* منع أي عنصر من كسر الصفحة */
+body, html {
+  overflow-x: hidden !important;
+  max-width: 100vw !important;
+}
