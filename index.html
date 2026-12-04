@@ -8325,29 +8325,32 @@ async createPublicPost() {
 let autoSlideInterval;
 
     // دالة التنقل المحسّنة (تقلب كتاباً كاملاً في كل مرة وتعود للبداية عند النهاية)
-    function scrollBooksList(amount) {
-        const list = document.getElementById('miniBooksContainer');
-        if (!list) return;
+   function scrollBooksList(amount) {
+    const list = document.getElementById('miniBooksContainer');
+    if (!list) return;
 
-        const slideWidth = list.clientWidth;
-        const maxScroll = list.scrollWidth - slideWidth;
-        const isRTL = getComputedStyle(list).direction === 'rtl';
+    // منع تمرير الصفحة بأكملها عند التمرير داخل السلايدر
+    list.style.overflowX = 'auto'; 
+    
+    const slideWidth = list.clientWidth;
+    const maxScroll = list.scrollWidth - slideWidth;
+    const isRTL = getComputedStyle(list).direction === 'rtl';
 
-        if (isRTL) {
-            if (amount < 0 && Math.abs(list.scrollLeft) >= maxScroll - 5) {
-                list.scrollTo({ left: 0, behavior: 'smooth' });
-            } else {
-                list.scrollBy({ left: amount > 0 ? slideWidth : -slideWidth, behavior: 'smooth' });
-            }
+    // إذا وصلنا للنهاية، نعود للبداية
+    if (isRTL) {
+        if (amount < 0 && Math.abs(list.scrollLeft) >= maxScroll - 5) {
+            list.scrollTo({ left: 0, behavior: 'smooth' });
         } else {
-            if (amount > 0 && list.scrollLeft >= maxScroll - 5) {
-                list.scrollTo({ left: 0, behavior: 'smooth' });
-            } else {
-                list.scrollBy({ left: amount > 0 ? slideWidth : -slideWidth, behavior: 'smooth' });
-            }
+            list.scrollBy({ left: amount > 0 ? slideWidth : -slideWidth, behavior: 'smooth' });
+        }
+    } else {
+        if (amount > 0 && list.scrollLeft >= maxScroll - 5) {
+            list.scrollTo({ left: 0, behavior: 'smooth' });
+        } else {
+            list.scrollBy({ left: amount > 0 ? slideWidth : -slideWidth, behavior: 'smooth' });
         }
     }
-
+}
     // دالة تشغيل التقليب التلقائي
     function startAutoBookFlip() {
         const list = document.getElementById('miniBooksContainer');
