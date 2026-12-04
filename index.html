@@ -4892,7 +4892,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                     e.preventDefault();
                 }
             });
-
+PostManager.prototype.previewPostImage = window.previewPostImage;
             function scrollToTop() {
                 return new Promise((resolve) => {
                     const currentScroll =
@@ -8372,7 +8372,7 @@ let autoSlideInterval;
             
 
  PostManager.prototype.uploadToCloudinary = uploadToCloudinaryGlobal;
- PostManager.prototype.previewPostImage = window.previewPostImage;           
+            
 if (typeof AuthManager !== 'undefined') {
     AuthManager.prototype.uploadToCloudinary = uploadToCloudinaryGlobal;
 }
