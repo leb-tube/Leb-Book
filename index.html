@@ -2267,10 +2267,14 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
             postContentEl.value = '';
             postContentEl.style.height = 'auto';
         }
+         this.removePostImage();
 
-        // 2. تنظيف رابط الفيديو (استدعاء دالتك الموجودة)
-        if (typeof this.removeVideoLink === 'function') {
-            this.removeVideoLink();
+        // 3. تنظيف رابط الفيديو
+        this.removeVideoLink();
+
+        // 4. تنظيف ملف الفيديو المرفوع من الجهاز (إن وجد)
+        if (videoFileInput) {
+            videoFileInput.value = '';
         }
 
         // 3. تنظيف ملف الفيديو المرفوع من الجهاز
