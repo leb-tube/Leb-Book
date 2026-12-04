@@ -5520,46 +5520,40 @@ if (vType === 'youtube' || video.youtubeId) {
                 }
 
                 // ===== النشر =====
-      async createPublicPost() {
+  async createPublicPost() {
     const currentUser = window.authSystem?.currentUser;
     if (!currentUser) {
         alert('يجب تسجيل الدخول أولاً');
-        window.authSystem.openAuthModal('login');
+        window.authSystem?.openAuthModal('login');
         return;
     }
 
-    const content = document
-        .getElementById('publicPostContent')
-        .value.trim();
-    const privacy =
-        document.getElementById('publicPostPrivacy')?.value ||
-        'public';
+    const contentEl = document.getElementById('publicPostContent');
+    const content = contentEl ? contentEl.value.trim() : '';
+    const privacy = document.getElementById('publicPostPrivacy')?.value || 'public';
 
-    if (
-        !content &&
-        !this.publicPostImage &&
-        !this.publicVideoFile &&
-        !this.publicVideoLink
-    ) {
+    if (!content && !this.publicPostImage && !this.publicVideoFile && !this.publicVideoLink) {
         alert('يرجى كتابة محتوى أو إضافة صورة أو فيديو');
         return;
     }
 
+    // التحقق من حجم الفيديو (100MB)
+    if (this.publicVideoFile && this.publicVideoFile.size > 100 * 1024 * 1024) {
+        this.showMessage('حجم الفيديو يتجاوز 100 ميغابايت. يرجى اختيار فيديو أصغر.', 'error');
+        return;
+    }
+
+    if (typeof this.showLoading === 'function') this.showLoading(true);
+
     try {
-        // 1. رفع الصورة عبر الدالة الموحدة
         let imageUrl = null;
         if (this.publicPostImage) {
-            imageUrl = await this.uploadToCloudinary(
-                this.publicPostImage,
-            );
+            imageUrl = await this.uploadToCloudinary(this.publicPostImage);
         }
 
-        // 2. رفع الفيديو عبر الدالة الموحدة وتغليفه بنفس الهيكل المتوقع
         let videoData = null;
         if (this.publicVideoFile) {
-            const uploadedVideoUrl = await this.uploadToCloudinary(
-                this.publicVideoFile,
-            );
+            const uploadedVideoUrl = await this.uploadToCloudinary(this.publicVideoFile);
             videoData = {
                 type: 'direct_video',
                 url: uploadedVideoUrl,
@@ -5569,44 +5563,50 @@ if (vType === 'youtube' || video.youtubeId) {
         }
 
         const userData = window.authSystem.getUserData();
+        const links = typeof this.extractLinksFromContent === 'function' ? this.extractLinksFromContent(content) : [];
+
         const postData = {
             userId: currentUser.uid,
-            userName: userData?.name || 'مستخدم',
-            userPhoto:
-                userData?.profilePicture ||
-                'user.svg',
+            userName: userData?.name || currentUser.displayName || 'مستخدم',
+            userPhoto: userData?.profilePicture || currentUser.photoURL || 'user.svg',
             content: content,
             imageUrl: imageUrl,
             videoData: videoData,
             privacy: privacy,
-            timestamp:
-                firebase.firestore.FieldValue.serverTimestamp(),
+            timestamp: firebase.firestore.FieldValue.serverTimestamp(),
             likes: [],
             comments: [],
             shares: 0,
             views: 0,
+            hasLinks: links.length > 0,
+            links: links,
+            contentType: typeof this.getContentType === 'function' ? this.getContentType(content, imageUrl, videoData) : 'text',
         };
 
         await db.collection('posts').add(postData);
 
         this.showMessage('تم نشر المنشور بنجاح!', 'success');
-        document.getElementById('publicPostContent').value = '';
-        this.removePublicPostImage();
-        this.removePublicVideoLink();
+        
+        // التنظيف الآمن لجميع الحقول والمعاينات
+        if (contentEl) contentEl.value = '';
+        if (typeof this.removePublicPostImage === 'function') this.removePublicPostImage();
+        if (typeof this.removePublicVideoLink === 'function') this.removePublicVideoLink();
+        
         this.publicVideoFile = null;
-        document.getElementById('publicVideoFileInput').value = '';
+        const videoInput = document.getElementById('publicVideoFileInput');
+        if (videoInput) videoInput.value = '';
+        
+        // أضف هنا دالة إخفاء معاينة الفيديو المرفوع من الجهاز إن وجدت لديك، مثل:
+        // if (typeof this.removePublicVideoFile === 'function') this.removePublicVideoFile();
 
-        this.loadPublicPosts(true);
+        await this.loadPublicPosts(true);
     } catch (error) {
         console.error('Error creating public post:', error);
-        this.showMessage(
-            'حدث خطأ أثناء النشر: ' + error.message,
-            'error',
-        );
+        this.showMessage('حدث خطأ أثناء النشر: ' + error.message, 'error');
+    } finally {
+        if (typeof this.showLoading === 'function') this.showLoading(false);
     }
 }
-
-
                 removePostImage() {
                     this.postImagePreview.src = '';
                     this.imagePreviewContainer.style.display = 'none';
