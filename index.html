@@ -2269,15 +2269,25 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
             this.postContent.value = '';
             this.postContent.style.height = 'auto';
         }
-        const postContentEl = document.getElementById('postContent');
-        if (postContentEl) {
-            postContentEl.value = '';
-            postContentEl.style.height = 'auto';
-        }
+const postContentEl = document.getElementById('postContent');
+if (postContentEl) {
+    postContentEl.value = '';
+    postContentEl.style.height = 'auto';
+}
 
-        // تنظيف الصورة
-        if (typeof this.removePostImage === 'function') {
-            this.removePostImage();
+// 2. تنظيف الصورة
+this.removePostImage();
+
+// 3. تنظيف رابط الفيديو (يوتيوب / كلوديناري)
+if (typeof window.removePublicVideoPreview === 'function') {
+    window.removePublicVideoPreview();
+}
+
+// 4. تنظيف ملف الفيديو المرفوع من الجهاز
+if (typeof window.removePostVideoPreview === 'function') {
+    window.removePostVideoPreview();
+}
+            
         } else {
             this.currentPostImage = null;
             if (this.postImagePreview) this.postImagePreview.src = '';
