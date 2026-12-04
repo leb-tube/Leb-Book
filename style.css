@@ -1682,7 +1682,7 @@ body.user-logged-out .top-header {
 /* 1. الشاشات الكبيرة فقط (1025px فأكثر): sticky */
 @media (min-width: 1025px) {
   .left-sidebar, .right-sidebar {
-    position: sticky !important;
+    position: sticky  ;
     top: 76px !important;
     height: calc(100vh - 90px) !important;
     overflow-y: auto !important;
