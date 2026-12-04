@@ -1739,3 +1739,39 @@ body.user-logged-out .top-header {
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
   }
 }
+/* شريط تمرير مخفي يظهر فقط عند مرور الماوس فوق الشريط الجانبي */
+.right-sidebar, .left-sidebar {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  transition: scrollbar-color 0.3s ease;
+}
+
+.right-sidebar:hover, .left-sidebar:hover {
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+/* لمتصفحات Chrome و Edge و Safari */
+.right-sidebar::-webkit-scrollbar,
+.left-sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.right-sidebar::-webkit-scrollbar-thumb,
+.left-sidebar::-webkit-scrollbar-thumb {
+  background-color: transparent;
+  border-radius: 10px;
+}
+
+.right-sidebar:hover::-webkit-scrollbar-thumb,
+.left-sidebar:hover::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+}
+
+/* تفاعل ناعم للبطاقات داخل الأشرطة عند مرور الماوس */
+.right-sidebar .widget-box:hover,
+.left-sidebar .widget-box:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  transition: all 0.25s ease;
+}
