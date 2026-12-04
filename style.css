@@ -1718,3 +1718,24 @@ body.user-logged-out .top-header {
     display: none;
   }
 }
+/* توزيع أزرار الغلاف على الزوايا العلوية في الشاشات الصغيرة */
+@media (max-width: 480px) {
+  .cover-controls {
+    top: 10px;
+    bottom: auto;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 15;
+  }
+
+  .cover-btn {
+    padding: 6px 10px;
+    font-size: 12px;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  }
+}
