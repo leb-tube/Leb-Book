@@ -1824,3 +1824,6 @@ html, body {
     right: auto !important;
   }
 }
+html, body {
+  overflow-x: clip !important; /* clip أقوى من hidden ويمنع التمرير تماماً */
+}
