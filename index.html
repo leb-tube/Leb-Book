@@ -2183,7 +2183,52 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                 throw new Error('فشل رفع صورة المنشور، يرجى المحاولة مرة أخرى');
             }
         }
+  const user = window.authSystem.currentUser;
+        const userData = window.authSystem.getUserData();
 
+        const links = this.extractLinksFromContent(content);
+        const hasLinks = links.length > 0;
+
+        const postData = {
+            userId: user.uid,
+            userName: userData?.name || user.displayName || 'مستخدم',
+            userPhoto: userData?.profilePicture || user.photoURL || 'https://i.pravatar.cc/48',
+            content: content,
+            imageUrl: imageUrl,
+            videoData: videoData,
+            privacy: privacy,
+            timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+            likes: [],
+            comments: [],
+            shares: 0,
+            views: 0,
+            hasLinks: hasLinks,
+            links: links,
+            contentType: this.getContentType(content, imageUrl, videoData)
+        };
+
+        const postRef = await db.collection('posts').add(postData);
+if (this.postContent) {
+            this.postContent.value = '';
+            this.postContent.style.height = 'auto';
+        }
+        const postContentEl = document.getElementById('postContent');
+        if (postContentEl) {
+            postContentEl.value = '';
+            postContentEl.style.height = 'auto';
+        }
+        this.showMessage('تم نشر المنشور بنجاح!', 'success');
+        await this.loadPosts();
+        this.updateRelatedComponents(imageUrl, videoData, privacy);
+        this.closePostModal();
+
+    } catch (error) {
+        console.error('Error creating post:', error);
+        this.showMessage('حدث خطأ أثناء النشر: ' + (error.message || 'يرجى المحاولة مرة أخرى'), 'error');
+    } finally {
+        this.showLoading(false);
+    }
+}
         // --- 2. رفع الفيديو إلى Cloudinary مع تتبع التقدم ---
         if (selectedVideoFile) {
             try {
@@ -2208,10 +2253,6 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                 return;
             } finally {
                 this.hideUploadProgress();
-                this.postImagePreview.src = '';
-        this.imagePreviewContainer.style.display = 'none';
-        this.postImageUpload.value = '';
-        this.currentPostImage = null;
             }
         } else if (this.videoLink) {
             videoData = this.videoLink;
