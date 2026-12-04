@@ -290,16 +290,20 @@ body.user-logged-in #dropdownMenu.active {
     overflow: hidden;
 }
 
-.main-header > * {
+.main-content {
     width: 100%;
+    max-width: 1200px; /* نفس عرض الهيدر العلوي بالضبط */
+    margin: 0 auto;    /* توسيط تام */
+    padding: 0;        /* إزالة أي مسافة تضغط المحتوى للداخل */
     box-sizing: border-box;
 }
+
 
 /* =========================================
    تخطيط الصفحة الرئيسي (الأعمدة الثلاثة بعرض 1200px)
 ========================================= */
 .main-container {
-    display: grid !important;
+    display: grid;
     grid-template-columns: 260px 1fr 260px; /* ضبط عرض الأعمدة الجانبية لتناسب 1200px */
     gap: 20px;
     width: 100%;
@@ -466,14 +470,13 @@ body.chat-is-open .post-menu-btn {
 /* ===== المنشورات ===== */
 
 .create-post.public-post {
-    background: white;
-    border-radius: 16px;
-    padding: 20px;
-    margin-bottom: 20px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-    position: relative;
-    overflow: visible;
+    width: 100%;
+    max-width: 1200px; /* نفس عرض الهيدر العلوي تماماً */
+    margin: 0 auto 20px auto; /* توسيط العنصر تماماً مثل الهيدر */
+    box-sizing: border-box; /* يمنع تمدد الصندوق بسبب الـ padding: 20px */
 }
+
+
 
 .create-post.public-post textarea {
     width: 100%;
@@ -501,21 +504,22 @@ body.chat-is-open .post-menu-btn {
 }
 .post-user-info {
     display: flex;
-    gap: 12px;
+    gap: 15px;
     align-items: center;
-    margin-bottom: 12px;
+    margin-bottom: 20px;
 }
 
 .post-user-info img {
-    width: 40px;
-    height: 40px;
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
     object-fit: cover;
+    border: 2px solid #e4e6eb;
 }
 
 #publicPostContent {
     width: 100%;
-    border: none;
+    border: 2px solid #e4e6eb;
     resize: none;
     font-size: 16px;
     min-height: 80px;
@@ -658,7 +662,7 @@ body.chat-is-open .post-menu-btn {
     padding-top: 12px;
     margin-top: 10px;
 }
-
+ 
 .upload-btn {
     background: none;
     border: none;
@@ -677,7 +681,7 @@ body.chat-is-open .post-menu-btn {
     background: #1877f2;
     color: white;
     border: none;
-    padding: 8px 24px;
+    padding: 8px 20px;
     border-radius: 8px;
     font-weight: 600;
     cursor: pointer;
@@ -870,22 +874,14 @@ body.chat-is-open .post-menu-btn {
 
 /* ===== صفحة المنشورات العامة ===== */
 .public-page {
-    background: white;
-    border-radius: 16px;
-    padding: 25px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-    overflow: visible;
-
-    /* Sizing Logic */
-    width: 700px;      /* Desired width */
-    max-width: 99.99%;    /* Shrink if screen is small (prevents touching edges) */
-    min-width: 400px;  /* STOP shrinking once it hits 400px */
- bottom:20px;
-    /* Centering */
-    margin:  0 auto; 
+    width: 100% !important;
+    max-width: 1200px !important;
+    min-width: 0 !important;
+    padding: 15px !important;
+    box-sizing: border-box !important;
     
-    /* Ensures padding doesn't "push" the width wider than 700px */
-    box-sizing: border-box; 
+    /* إزاحة العنصر نحو اليمين */
+    transform: translateX(30px) !important; 
 }
 
 .post-filters {
@@ -1144,12 +1140,76 @@ body.chat-is-open .post-menu-btn {
 }
 
 .video-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 20px;
-    margin-top: 20px;
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr));
+gap: 15px; /* تقليل الفجوة قليلاً على الموبايل يعطي مساحة أكبر للبطاقة */
+margin-top: 20px;
 }
+/* =========================================
+   إصلاح بطاقة الفيديو (العنوان والأزرار) للهواتف
+   ========================================= */
+@media (max-width: 480px) {
+    /* 1. إصلاح الحاوية الرئيسية للبطاقة (تقليل الحواف) */
+    .video-card > div[style*="padding: 15px"] {
+        padding: 10px !important;
+    }
 
+    /* 2. إصلاح العنوان والوصف (منع خروج النص) */
+    .video-card h4 {
+        font-size: 15px !important;
+        line-height: 1.4 !important;
+        margin-bottom: 8px !important;
+        word-wrap: break-word !important;
+        white-space: normal !important;
+    }
+
+    .video-card p {
+        font-size: 13px !important;
+        line-height: 1.4 !important;
+        margin-bottom: 12px !important;
+        word-wrap: break-word !important;
+        white-space: normal !important;
+    }
+
+    /* 3. إصلاح زر الحذف (ليأخذ عرض الشاشة أو يتناسب معها) */
+    .delete-video-btn {
+        width: 100% !important;
+        justify-content: center !important;
+        margin-bottom: 10px !important;
+        padding: 8px !important;
+        font-size: 13px !important;
+    }
+
+    /* 4. إصلاح حاوية أزرار التفاعل (أعجبني، مشاركة) */
+    .video-actions {
+        display: flex !important;
+        flex-wrap: wrap !important; /* السماح بالالتفاف إذا ضاقت المساحة */
+        gap: 6px !important;
+        width: 100% !important;
+        margin-top: 5px !important;
+    }
+
+    /* 5. إصلاح أزرار التفاعل (أعجبني، مشاركة) */
+    .video-like-btn, 
+    .video-share-btn {
+        flex: 1 1 auto !important; /* توزيع المساحة بالتساوي */
+        padding: 8px 5px !important;
+        font-size: 12px !important;
+        white-space: nowrap !important;
+        border-radius: 8px !important;
+        background: #f0f2f5 !important; /* إضافة خلفية خفيفة لتمييز الزر */
+        color: #1c1e21 !important;
+    }
+
+    /* 6. تصغير أيقونات الـ SVG لتناسب الأزرار */
+    .video-like-btn svg, 
+    .video-share-btn svg, 
+    .delete-video-btn svg {
+        width: 16px !important;
+        height: 16px !important;
+        flex-shrink: 0 !important; /* منع الأيقونة من الانكماش */
+    }
+}
 /* ===== الشريط الجانبي ===== */
 .left-sidebar > div, .right-sidebar > div {
    background: white;
@@ -2119,67 +2179,177 @@ transition: transform 0.3s ease;
 .friends-updating {
     animation: bounceCount 0.3s ease;
 }
-        /* شريط التنقل */
- .nav-bar {
-    border: 1px solid var(--royal-border) !important;
-    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.05) !important;
+
+/* إعدادات عامة */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
-      /* الحاوية الرئيسية - Navigation Container */
+/* تخطيط الصفحة الرئيسي */
+.main-container {
+    display: none;
+}
+body.user-logged-in .main-container {
+    display: grid;
+}
+ /* =========================================
+   ناف بار — الأساس (Desktop)
+   ========================================= */
+.nav-bar {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    margin: 15px auto 20px auto;
+    position: sticky;
+    top: 70px;
+    z-index: 999;
+    max-width: 1200px;
+    width: calc(100% - 20px);
+}
+
 .nav-container {
     display: flex;
-            justify-content: space-around;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 5px;
-}
-.nav-store {
-    display: flex;
-    flex-direction: column; /* يضع النص أسفل الأيقونة */
-    align-items: center;    /* يوسط الأيقونة والنص أفقياً */
-    justify-content: center;
-    gap: 4px;               /* مسافة صغيرة بين الأيقونة والنص */
-    text-decoration: none;  /* إزالة الخط السفلي للرابط */
-    color: inherit;         /* يأخذ نفس لون أزرار الشريط */
-    padding: 8px 12px;
-    cursor: pointer;
-    transition: 0.2s;
-}
-
-.nav-store i {
-    font-size: 18px;        /* حجم الأيقونة */
-}
-
-.nav-store .nav-text {
-    font-size: 12px;        /* حجم النص أسفل الأيقونة */
-}
-
-.nav-store:hover {
-    color: #1877f2;         /* لون التمرير (يمكنك تغييره حسب لون موقعك) */
+    justify-content: space-around;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
 }
 
 .nav-item,
 .nav-store {
-    color: #475569 !important;
-    border-color: transparent !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: #475569;
+    padding: 12px 15px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    min-width: 90px;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.3s ease;
 }
+
+.nav-item i,
+.nav-store i {
+    font-size: 1.6em;
+    margin-bottom: 6px;
+    transition: transform 0.3s ease;
+}
+
+.nav-item .nav-text,
+.nav-store .nav-text {
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
 .nav-item:hover,
 .nav-store:hover {
-    color: var(--royal-primary) !important;
-    background: var(--royal-soft) !important;
-    box-shadow: none !important;
+    color: var(--royal-primary, #1877f2);
+    background: var(--royal-soft, rgba(24, 119, 242, 0.08));
+    transform: translateY(-2px);
+}
+.nav-item:hover i,
+.nav-store:hover i { transform: scale(1.1); }
+
+.nav-item.active,
+.nav-store.active {
+    color: var(--royal-primary, #1877f2);
+    background: var(--royal-soft, rgba(24, 119, 242, 0.1));
+    font-weight: 700;
 }
 
-.nav-item.active {
-    color: var(--royal-primary) !important;
-    background: var(--royal-soft) !important;
-    font-weight: 700 !important;
+.nav-item.active::after,
+.nav-store.active::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 30px;
+    height: 3px;
+    background: var(--royal-primary, #1877f2);
+    border-radius: 2px;
 }
 
-.nav-item::after,
-.nav-item.active::after {
-    background: var(--royal-primary) !important;
+.nav-item.store { color: #4CAF50; }
+.nav-item.store:hover { color: #388E3C; background: rgba(76, 175, 80, 0.08); }
+
+/* =========================================
+   الهاتف — الإصلاح الجوهري
+   ========================================= */
+@media (max-width: 768px) {
+
+    /* 1) اسمح لـ main-header بالتمدد العمودي وعدم قصّ الناف */
+    .main-header {
+        overflow: visible !important;
+        margin-top: 60px;
+    }
+
+    /* 2) الغلاف على الهاتف أطول بنسبة معقولة */
+    .cover-photo-container {
+        height: 180px !important;
+    }
+
+    /* 3) الناف: flex أفقي + تمرير أفقي إن ضاق العرض */
+    .nav-bar {
+        position: sticky;
+        top: 65px;
+        margin: 10px auto 15px auto;
+        padding: 6px 4px;
+        width: calc(100% - 16px);
+        z-index: 999;
+    }
+
+    .nav-container {
+        display: flex !important;          /* ليس grid */
+        flex-wrap: nowrap !important;      /* لا يلتف */
+        justify-content: flex-start;
+        gap: 4px;
+        overflow-x: auto;                  /* مرّر أفقياً */
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 0;
+    }
+    .nav-container::-webkit-scrollbar { display: none; }
+
+    .nav-item,
+    .nav-store {
+        flex: 0 0 auto;                    /* لا يتمدد ولا ينكمش */
+        min-width: 68px;
+        padding: 8px 6px;
+    }
+
+    .nav-item i,
+    .nav-store i {
+        font-size: 1.2em;
+        margin-bottom: 3px;
+    }
+
+    .nav-item .nav-text,
+    .nav-store .nav-text {
+        font-size: 0.7rem;
+        white-space: nowrap;
+    }
+
+    .nav-item.active::after,
+    .nav-store.active::after {
+        bottom: 2px;
+        width: 22px;
+    }
 }
+
+/* =========================================
+   تحسينات شاشات الهاتف (Mobile Responsive)
+   ========================================= */
+ 
+
 
 /* 3. توحيد جميع الأزرار الأساسية (نشر، دخول، تعديل، إضافة صديق) */
 .post-btn,
@@ -2317,46 +2487,7 @@ transition: transform 0.3s ease;
 }
 
 /* تحسينات للهاتف (Mobile) */
-@media (max-width: 768px) {
-    .nav-container {
-        gap: 2px;
-        padding: 0 5px;
-        justify-content: space-around; /* توزيع متساوي على كامل عرض الموبايل */
-    }
-
-    .nav-item {
-        padding: 15px 10px;
-        font-size: 13px; /* تصغير الخط قليلاً */
-        flex: 1;
-    }
-    
-    .nav-item::after {
-        bottom: 2px; /* رفع الخط قليلاً في الموبايل */
-    }
-}
-
-
-        .nav-item.active {
-            color: #1877f2;
-            border-bottom-color: #1877f2;
-        }
-
-        /* تخطيط الصفحة الرئيسي */
-        .main-container {
-            display: none;
-            grid-template-columns: 300px 1fr 320px ;
-            gap: 20px;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-        }
  
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
 
 :root {
     --royal-dark: #0f172a;      /* كحلي ملكي عميق */
@@ -2378,14 +2509,7 @@ body {
     box-shadow: 0 4px 16px rgba(15, 23, 42, 0.22) !important;
 }
  
-.main-container {
-    display: grid;
-    grid-template-columns: 280px 1fr 280px;
-    gap: 20px;
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 20px;
-}
+
 
 @media (max-width: 1200px) {
     .main-container {
@@ -2641,21 +2765,46 @@ body {
 
 /* Responsive Design */
 @media (max-width: 576px) {
+    /* 1. قائمة الأصدقاء تبقى عمودية (هذا ممتاز للهاتف) */
     .friends-list {
         grid-template-columns: 1fr;
     }
     
+    /* 2. تبويبات الأصدقاء: نجعلها أفقية وقابلة للتمرير بدلاً من التكدس العمودي */
     .friends-tabs {
-        flex-direction: column;
+        flex-direction: row !important;
+        overflow-x: auto !important;
+        white-space: nowrap !important;
+        padding-bottom: 10px !important;
     }
     
+    /* 3. أزرار إنشاء المنشور (صورة، فيديو، نشر): أفقية ومرنة */
     .post-options {
-        flex-direction: column;
+        display: flex !important;
+        flex-direction: row !important; 
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        gap: 8px !important;
+    }
+
+    /* زر "نشر للعامة" سيأخذ سطراً كاملاً تحتهما */
+    .post-options .post-btn {
+        flex: 1 1 100% !important;
+        margin-top: 5px !important;
     }
     
+    /* 4. أزرار التفاعل (أعجبني، تعليق، مشاركة): أفقية ومتناسقة */
     .post-actions {
-        flex-direction: column;
-        gap: 10px;
+        display: flex !important;
+        flex-direction: row !important;
+        justify-content: space-between !important;
+        gap: 2px !important;
+    }
+    
+    /* تصغير الخطوط قليلاً لتناسب شاشة 320px */
+    .post-actions .action-btn {
+        padding: 8px 2px !important;
+        font-size: 12px !important;
     }
 }
 
@@ -4555,89 +4704,8 @@ overflow-y: auto;
     animation: modalFadeIn 0.3s ease-out;
 }
  
- 
-</style>
-   <style>
-     
-        
-        .nav-bar {
-            background: white;
-            border-radius: 12px;
-            padding: 10px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-            margin-bottom: 30px;
-            position: sticky;
-            top: 10px;
-            z-index: 100;
-        }
-        
-        .nav-container {
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 5px;
-        }
-        
-        .nav-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-decoration: none;
-            color: #666;
-            padding: 12px 15px;
-            border-radius: 10px;
-            transition: all 0.3s ease;
-            min-width: 90px;
-            position: relative;
-        }
-        
-        .nav-item i {
-            font-size: 1.6em;
-            margin-bottom: 6px;
-            transition: all 0.3s ease;
-        }
-        
-        .nav-item .nav-text {
-            font-size: 0.85rem;
-            font-weight: 500;
-        }
-        
-        .nav-item:hover {
-            color: #2196F3;
-            background: rgba(33, 150, 243, 0.05);
-            transform: translateY(-2px);
-        }
-        
-        .nav-item:hover i {
-            transform: scale(1.1);
-        }
-        
-        .nav-item.active {
-            color: #2196F3;
-            background: rgba(33, 150, 243, 0.1);
-        }
-        
-        .nav-item.active::after {
-            content: '';
-            position: absolute;
-            bottom: -2px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 30px;
-            height: 3px;
-            background: #2196F3;
-            border-radius: 2px;
-        }
-        
-        .nav-item.store {
-            color: #4CAF50;
-        }
-        
-        .nav-item.store:hover {
-            color: #388E3C;
-            background: rgba(76, 175, 80, 0.05);
-        }
+
+       
         
         .badge {
             position: absolute;
@@ -4654,24 +4722,7 @@ overflow-y: auto;
             justify-content: center;
         }
         
-        @media (max-width: 768px) {
-            .nav-container {
-                gap: 2px;
-            }
-            
-            .nav-item {
-                min-width: 70px;
-                padding: 10px 8px;
-            }
-            
-            .nav-item i {
-                font-size: 1.4em;
-            }
-            
-            .nav-text {
-                font-size: 0.75rem;
-            }
-        }
+        
         
         .info-box {
             background: #e3f2fd;
@@ -4681,8 +4732,7 @@ overflow-y: auto;
             margin: 20px 0;
             color: #1565c0;
         }
-    </style>
- <style>
+
 .nav-store {
     display: flex;
     flex-direction: column;
@@ -4742,69 +4792,7 @@ overflow-y: auto;
     animation: pulse 2s infinite;
 }
 
-/* للموبايل */
-@media (max-width: 768px) {
-    .nav-store {
-        min-width: 70px;
-        padding: 10px 8px;
-        border-width: 1px;
-    }
-    
-    .nav-store i {
-        font-size: 1.6em;
-    }
-    
-    .nav-store .nav-text {
-        font-size: 0.75rem;
-    }
-}
-
-/* مؤشر جديد للمنتجات */
-.nav-store::after {
-    content: '';
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    width: 8px;
-    height: 8px;
-    background: #FF9800;
-    border-radius: 50%;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-}
-
-.nav-store.has-new::after {
-    opacity: 1;
-    animation: blink 1.5s infinite;
-}
-
-@keyframes blink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.5; }
-}
-
-/* تأثير التوهج */
-.nav-store.glow {
-    box-shadow: 0 0 15px rgba(76, 175, 80, 0.5);
-}
-
-/* نسخة مبسطة إذا أردت */
-.nav-store.simple {
-    color: #666;
-    border: none;
-    background: none;
-}
-
-.nav-store.simple:hover {
-    color: #4CAF50;
-    background: none;
-    transform: none;
-    box-shadow: none;
-}
-
-.nav-store.simple:hover i {
-    transform: scale(1.1);
-}
+ 
 .share-modal-overlay {
     position: fixed;
     inset: 0;
@@ -4924,10 +4912,6 @@ overflow-y: auto;
     to { opacity: 1; transform: scale(1); }
 }
 
- </style>
-
-<!-- بداية نظام المحادثة العائم -->
-<style>
   /* زر المحادثة العائم أسفل الشاشة */
   .floating-chat-btn {
     position: fixed;
@@ -4977,7 +4961,7 @@ overflow-y: auto;
     box-shadow: 0 25px 50px rgba(0, 0, 0, 0.45) !important;
 }
 
-/* إخفاء أزرار المنشورات والغلاف والزر العائم مؤقتاً أثناء فتح الشات */
+ 
 body.chat-is-open .post-menu-btn,
 body.chat-is-open .public-post-options-btn,
 body.chat-is-open .cover-controls,
@@ -5027,18 +5011,42 @@ body.chat-is-open {
     border: none;
   }
 
-  @media (max-width: 768px) {
-    .chat-modal-box {
-      width: 100%;
-      height: 100%;
-      border-radius: 0;
-    }
-    .floating-chat-btn {
-      bottom: 16px;
-      left: 16px;
-      padding: 12px 18px;
-    }
+/* =========================================
+   تعديلات نافذة الشات على الهاتف
+   ========================================= */
+@media (max-width: 768px) {
+  /* جعل الخلفية تملأ الشاشة بالكامل بدون هوامش تضغط الصندوق */
+  .chat-modal-overlay {
+    padding: 0 !important;
+    height: 100dvh !important; /* يتجاوب مع ظهور وإخفاء لوحة مفاتيح الهاتف */
   }
+
+  /* جعل صندوق الشات يملأ الشاشة بالكامل وكسر قاعدة 82vh السابقة */
+  .chat-modal-box {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+  }
+
+  /* ضبط زر الإغلاق ليكون واضحاً ومناسباً للإصبع */
+  .close-chat-modal {
+    top: 12px;
+    left: 12px;
+    width: 38px;
+    height: 38px;
+  }
+
+  /* تصغير زر المحادثة العائم قليلاً في الزاوية */
+  .floating-chat-btn {
+    bottom: 16px;
+    left: 16px;
+    padding: 12px 18px;
+    font-size: 14px;
+  }
+}
+
 /* =========================================
    بطاقة أحدث منتجات المتجر (Mini Store)
 ========================================= */
@@ -5115,444 +5123,315 @@ body.chat-is-open {
     transition: transform 0.2s ease;
 }
  /* =========================================
-/* =========================================
-   بطاقة أشخاص قد تعرفهم (شريط تمرير أفقي)
-========================================= */
-.leb-people-card {
-    background: #ffffff;
-    border-radius: 16px;
-    padding: 16px;
-    margin: 0 0 20px 0;
-    width: 100%;
-    box-sizing: border-box;
-    border: 1px solid rgba(30, 58, 138, 0.14);
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-    direction: rtl;
-    position: relative;
-}
+ 
 
-.leb-people-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 14px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #e4e6eb;
-}
+@media (max-width: 768px) {
+    /* سحب أزرار الغلاف للأعلى وتوزيعها */
+    .cover-controls {
+        bottom: auto !important;
+        top: 15px !important;
+        left: 15px !important;
+        right: 15px !important;
+        justify-content: space-between !important;
+        gap: 5px !important;
+    }
 
-.leb-people-header h4 {
-    font-size: 15px;
-    font-weight: 700;
-    color: #1c1e21;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0;
+    /* تصغير حجم أزرار الغلاف لتناسب الشاشة */
+    .cover-btn {
+        padding: 8px 12px !important;
+        font-size: 12px !important;
+        min-width: auto !important;
+        border-radius: 8px !important;
+    }
+    
+    .cover-btn i {
+        font-size: 14px !important;
+    }
 }
+@media (max-width: 480px) {
+    /* 1. إصلاح أزرار التفاعل (أعجبني، تعليق، مشاركة) */
+     
+    .post-actions {
+        flex-wrap: nowrap !important;
+        gap: 2px !important;
+    }
 
-.leb-people-header h4 i {
-    color: #1e3a8a;
+    .public-post-action-btn, 
+    .action-btn {
+        padding: 8px 2px !important;
+        font-size: 12px !important;
+        gap: 4px !important;
+        white-space: nowrap !important;
+    }
+
+    .public-post-action-btn i, post-options,
+    .action-btn i {
+        font-size: 14px !important;
+    }
+
+    /* 2. إصلاح حقل التعليق وزر "إضافة" */
+    /* استهداف زر الإضافة بناءً على الحدث الخاص به */
+    button[onclick^="window.submitUnifiedComment"] {
+        padding: 0 10px !important;
+        font-size: 12px !important;
+        height: 32px !important;
+    }
+
+    /* تصغير حقل الإدخال ليتسع الزر بجانبه */
+    input[placeholder*="اكتب تعليقاً"],
+    .comment-input {
+        font-size: 13px !important;
+        padding: 0 8px !important;
+        height: 32px !important;
+        min-width: 0 !important; /* يمنع الحقل من دفع الزر خارج الشاشة */
+    }
 }
-
-.leb-people-all {
-    display: none;
-    font-size: 12.5px;
-    font-weight: 600;
-    color: #1e3a8a;
-    text-decoration: none;
-    background: #eff6ff;
-    padding: 4px 10px;
-    border-radius: 20px;
-    white-space: nowrap;
-    transition: all 0.2s ease;
+@media (max-width: 480px) {
+    .public-post-item, 
+    .create-post, 
+    .post {
+        width: 100% !important;
+        padding: 12px !important;
+        box-sizing: border-box !important;
+    }
 }
+/* إصلاح أزرار التفاعل في صفحة المنشورات الرئيسية (post-actions) */
+@media (max-width: 576px) {
+    /* 1. إجبار الأزرار على البقاء أفقية وإلغاء الترتيب العمودي القديم */
+    .post-actions {
+        display: flex !important;
+        flex-direction: row !important; 
+        justify-content: space-between !important;
+        gap: 2px !important;
+        padding-top: 10px !important;
+    }
 
-.leb-people-all.visible {
-    display: inline-block;
-}
+    /* 2. توزيع الأزرار بالتساوي وتصغير الحواف */
+    .action-btn {
+        flex: 1 !important; 
+        padding: 8px 2px !important;
+        font-size: 12px !important;
+        gap: 4px !important;
+        white-space: nowrap !important; /* منع النص من النزول لسطر جديد */
+        min-width: 0 !important; /* السماح للزر بالانكماش إذا ضاقت الشاشة */
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
 
-.leb-people-all:hover {
-    background: #1e3a8a;
-    color: #ffffff;
-}
+    /* 3. تصغير الأيقونات والنصوص لتناسب شاشة 320px */
+    .action-btn i {
+        font-size: 14px !important;
+    }
 
-/* هذا السطر هو الذي يثبت الأسهم داخل صندوق "أشخاص قد تعرفهم" تحديداً */
-.leb-people-slider-wrapper {
-    position: relative !important;
-    display: flex;
-    align-items: center;
-    width: 100%;
-}
-
-/* أزرار الأسهم الدائرية (يمين ويسار) */
-.leb-slider-arrow {
-    position: absolute !important;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    background: #ffffff;
-    border: 1px solid rgba(30, 58, 138, 0.25);
-    color: #1e3a8a;
-    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    z-index: 20;
-    transition: all 0.2s ease;
-}
-
-.leb-slider-arrow:hover {
-    background: #1e3a8a;
-    color: #ffffff;
-    transform: translateY(-50%) scale(1.08);
-}
-
-.leb-slider-arrow.right { right: -12px; }
-.leb-slider-arrow.left { left: -12px; }
-
-/* حاوية التمرير الأفقي */
-.leb-people-list {
-    display: flex;
-    flex-direction: row;
-    gap: 12px;
-    overflow-x: auto;
-    scroll-behavior: smooth;
-    padding: 4px 2px;
-    width: 100%;
-    scrollbar-width: none;
-}
-
-.leb-people-list::-webkit-scrollbar {
-    display: none;
-}
-
-/* تصميم البطاقة المربعة المصغرة */
-.leb-person-row {
-    flex: 0 0 155px;
-    width: 155px;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    padding: 16px 10px 12px;
-    background: #f8fafc;
-    border: 1px solid rgba(30, 58, 138, 0.12);
-    border-radius: 14px;
-    transition: all 0.25s ease;
-}
-
-.leb-person-row:hover {
-    background: #eff6ff;
-    border-color: #1e3a8a;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 14px rgba(30, 58, 138, 0.12);
-}
-
-/* زر الإخفاء (×) */
-.leb-person-dismiss {
-    position: absolute;
-    top: 8px;
-    left: 8px;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    background: rgba(15, 23, 42, 0.06);
-    border: none;
-    color: #64748b;
-    font-size: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.leb-person-dismiss:hover {
-    background: #ef4444;
-    color: #ffffff;
-}
-
-.leb-person-details {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 100%;
-    margin-bottom: 10px;
-}
-
-.leb-person-img {
-    width: 58px;
-    height: 58px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 2px solid #ffffff;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
-    margin-bottom: 8px;
-}
-
-.leb-person-text {
-    width: 100%;
-    text-align: center;
-}
-
-.leb-person-text strong {
-    display: block;
-    font-size: 13.5px;
-    font-weight: 700;
-    color: #1c1e21;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    margin-bottom: 2px;
-}
-
-.leb-person-text span {
-    display: block;
-    font-size: 11px;
-    color: #65676b;
-}
-
-.leb-person-add-btn {
-    width: 100%;
-    padding: 7px 10px;
-    border-radius: 8px;
-    border: none;
-    background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    box-shadow: 0 2px 6px rgba(30, 58, 138, 0.2);
-    transition: all 0.2s ease;
-    margin-top: auto;
-}
-
-.leb-person-add-btn:hover {
-    background: #0f172a;
-}
-/* =========================================
-   بطاقة متجر الكتب (مكتبتي الرقمية) في الشريط الأيمن
-========================================= */
-/* =========================================
-   بطاقة متجر الكتب (شريط سحب أفقي مع أسهم دائرية)
-========================================= */
-.leb-books-widget {
-    background: #ffffff;
-    border-radius: 16px;
-    padding: 16px;
-    margin-bottom: 20px;
-    border: 1px solid rgba(30, 58, 138, 0.14);
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-    direction: rtl;
-    position: relative;
-}
-
-.leb-books-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 14px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #e4e6eb;
-}
-
-.leb-books-header h4 {
-    font-size: 15px;
-    font-weight: 700;
-    color: #1c1e21;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0;
-}
-
-.leb-books-header h4 i {
-    color: #1e3a8a;
-}
-
-.leb-books-all {
-    font-size: 12.5px;
-    font-weight: 600;
-    color: #1e3a8a;
-    text-decoration: none;
-    background: #eff6ff;
-    padding: 4px 10px;
-    border-radius: 20px;
-    transition: all 0.2s ease;
-}
-
-.leb-books-all:hover {
-    background: #1e3a8a;
-    color: #ffffff;
-}
-
-/* حاوية الأسهم والقائمة (تمنع نزول الأسهم للأسفل) */
+    .action-btn span {
+        font-size: 11px !important;
+    }
+} 
 .leb-books-slider-wrapper {
-    position: relative !important;
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 10px;
+}
+
+/* جعل الحاوية تعرض كتاباً واحداً في كل مرة بانتقال ناعم */
+#miniBooksContainer.leb-books-grid {
     display: flex !important;
-    align-items: center !important;
+    flex-wrap: nowrap !important;
+    overflow-x: hidden !important;
+    scroll-behavior: smooth !important;
+    gap: 0 !important;
+    padding: 0 !important;
     width: 100% !important;
 }
 
-/* تنسيق أزرار الأسهم الدائرية يمين ويسار */
+/* جعل كل بطاقة كتاب قديمة تأخذ 100% من عرض الشاشة */
+#miniBooksContainer .leb-book-card {
+    min-width: 100% !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    flex-shrink: 0 !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    background: #ffffff;
+    border: 1px solid #e4e6eb;
+    border-radius: 10px;
+    padding: 12px 10px;
+}
+
+/* إظهار الغلاف كاملاً بوضوح كشاشة عرض */
+#miniBooksContainer .leb-book-cover {
+    width: 100% !important;
+    height: 195px !important;
+    object-fit: contain !important;
+    margin-bottom: 10px !important;
+    border-radius: 6px;
+}
+
+/* تنسيق السعر وزر الطلب في الأسفل */
+#miniBooksContainer .leb-book-info {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    padding-top: 8px;
+    border-top: 1px solid #f0f2f5;
+}
+
+/* تثبيت أزرار الأسهم فوق الشاشة */
 .leb-books-arrow {
     position: absolute !important;
-    top: 50% !important;
+    top: 42% !important;
     transform: translateY(-50%) !important;
+    z-index: 10 !important;
+    background: rgba(255, 255, 255, 0.85) !important;
+    backdrop-filter: blur(4px) !important;
+    border: 1px solid rgba(0, 0, 0, 0.08) !important;
     width: 28px !important;
     height: 28px !important;
     border-radius: 50% !important;
-    background: #ffffff !important;
-    border: 1px solid rgba(30, 58, 138, 0.25) !important;
-    color: #1e3a8a !important;
-    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2) !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
+    color: #333 !important;
     cursor: pointer !important;
-    z-index: 20 !important;
+    opacity: 0.7;
     transition: all 0.2s ease !important;
 }
 
-.leb-books-arrow:hover {
-    background: #1e3a8a !important;
-    color: #ffffff !important;
-    transform: translateY(-50%) scale(1.08) !important;
-}
-
-.leb-books-arrow.right { right: -10px !important; }
-.leb-books-arrow.left { left: -10px !important; }
-
-/* تحويل العرض من شبكة عمودية إلى شريط سحب أفقي */
-.leb-books-grid {
-    display: flex !important;
-    flex-direction: row !important;
-    gap: 10px !important;
-    overflow-x: auto !important;
-    scroll-behavior: smooth !important;
-    padding: 4px 2px !important;
-    width: 100% !important;
-    scrollbar-width: none !important;
-}
-
-.leb-books-grid::-webkit-scrollbar {
-    display: none !important;
-}
-
-/* بطاقة الكتاب الفردية بعرض ثابت */
-.leb-book-card {
-    flex: 0 0 112px !important;
-    width: 112px !important;
-    display: flex !important;
-    flex-direction: column !important;
-    background: #f8fafc !important;
-    border: 1px solid rgba(30, 58, 138, 0.12) !important;
-    border-radius: 12px !important;
-    overflow: hidden !important;
-    text-decoration: none !important;
-    transition: all 0.25s ease !important;
-}
-
-.leb-book-card:hover {
-    transform: translateY(-3px) !important;
-    border-color: #1e3a8a !important;
-    background: #eff6ff !important;
-    box-shadow: 0 6px 14px rgba(30, 58, 138, 0.14) !important;
-}
-
-.leb-book-cover {
-    width: 100% !important;
-    height: 155px !important;
-    object-fit: cover !important;
-    background: #e2e8f0 !important;
-    display: block !important;
-}
-
-.leb-book-info {
-    padding: 8px 6px !important;
-    text-align: center !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 5px !important;
-}
-
-.leb-book-price {
-    font-size: 13px !important;
-    font-weight: 800 !important;
-    color: #16a34a !important;
-}
-
-.leb-book-cta {
-    display: block !important;
-    width: 100% !important;
-    padding: 5px 4px !important;
-    background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%) !important;
-    color: #ffffff !important;
-    font-size: 11px !important;
-    font-weight: 600 !important;
-    border-radius: 6px !important;
-    transition: background 0.2s ease !important;
-}
-
-.leb-book-card:hover .leb-book-cta {
-    background: #0f172a !important;
-}
-/* إخفاء زر النقاط الثلاث في الحالة العادية */
-.unified-comment-item .comment-menu-wrapper {
-    opacity: 0;
-    transition: opacity 0.2s ease;
-}
-
-/* إظهار زر النقاط الثلاث عند مرور الماوس فوق التعليق أو عندما تكون القائمة مفتوحة */
-.unified-comment-item:hover .comment-menu-wrapper,
-.unified-comment-item .comment-menu-wrapper.active {
+.leb-books-slider-wrapper:hover .leb-books-arrow {
     opacity: 1;
 }
-@media (hover: none) {
-    .unified-comment-item .comment-menu-wrapper {
-        opacity: 1;
-    }
+.leb-books-arrow.right { right: 8px !important; }
+.leb-books-arrow.left { left: 8px !important; }
+.leb-book-cta {
+    all: unset !important;
+    font-size: 13px !important;
+    color: #65676b !important;
+    font-weight: 500 !important;
+    transition: color 0.2s ease !important;
+}
+/* التنسيق الأساسي للزر (للهواتف العادية والشاشات الكبيرة) */
+.submit-comment-btn {
+  background: #1877f2;
+  color: #fff;
+  border: none;
+  padding: 0 16px;
+  height: 36px;
+  border-radius: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: bold;
+  flex-shrink: 0;
+  transition: background 0.2s ease;
 }
 
- 
-html, body {
-    max-width: 100%;
-    overflow-x: hidden !important;
+.submit-comment-btn i {
+  font-size: 12px;
 }
 
- 
-@media (max-width: 768px) {
-    body {
-        padding: 0 !important;  
-    }
+/* تنسيق مخصص للشاشات الصغيرة جداً مثل 320px */
+@media (max-width: 375px) {
+  .submit-comment-btn {
+    padding: 0 10px;       /* تقليل الحشو الجانبي لتوفير مساحة لحقل النص */
+    height: 32px;          /* تقليل الارتفاع قليلاً */
+    font-size: 11px;       /* تصغير حجم الخط */
+    gap: 4px;              /* تقليل المسافة بين النص والأيقونة */
+  }
 
-    .public-page {
-        width: 100% !important;
-        min-width: 0 !important; /* إلغاء الـ 400px التي تسبب الخروج عن الشاشة */
-        max-width: 100% !important;
-        padding: 15px 10px !important;
-        border-radius: 0 !important;
-    }
-
-    .main-container {
-        width: 100% !important;
-        max-width: 100% !important;
-        padding: 10px !important;
-        margin: 0 !important;
-        grid-template-columns: 1fr !important;
-    }
-
-    .top-header {
-        padding: 0 10px !important;
-    }
+  .submit-comment-btn i {
+    font-size: 10px;       /* تصغير الأيقونة */
+  }
+}
+/* التنسيق الأساسي للزر العائم (للشاشات المتوسطة والكبيرة) */
+.floating-chat-btn {
+  position: fixed;
+  bottom: 20px;
+  left: 20px; /* أو right: 20px حسب اتجاه موقعك */
+  z-index: 999;
+  background-color: #1877f2;
+  color: #ffffff;
+  border: none;
+  border-radius: 50px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  transition: all 0.25s ease;
 }
 
- 
+.floating-chat-btn:hover {
+  background-color: #166fe5;
+  transform: translateY(-2px);
+}
+
+/* تنسيق مخصص للشاشات الصغيرة جداً مثل 320px */
+@media (max-width: 375px) {
+  .floating-chat-btn {
+    bottom: 12px;           /* تقريب الزر من الحافة السفلية */
+    left: 12px;             /* تقريب الزر من الحافة الجانبية */
+    width: 44px;            /* عرض ثابت لجعله دائرياً */
+    height: 44px;           /* ارتفاع ثابت لجعله دائرياً */
+    padding: 0;             /* إزالة الحشو */
+    border-radius: 50%;     /* تحويله إلى دائرة كاملة */
+    font-size: 18px;        /* تكبير أيقونة المحادثة قليلاً لتكون واضحة */
+    gap: 0;
+  }
+
+  .floating-chat-btn span {
+    display: none;          /* إخفاء كلمة "المحادثات" لتوفير مساحة الشاشة */
+  }
+}
+/* التنسيق الأساسي للزر */
+.load-more-btn {
+  display: block;
+  margin: 20px auto;
+  padding: 10px 28px;
+  background-color: #f0f2f5;
+  color: #1877f2;
+  border: 1px solid #dce1e7;
+  border-radius: 25px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.load-more-btn:hover:not(:disabled) {
+  background-color: #e4e6eb;
+  border-color: #ccd2d9;
+}
+
+.load-more-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* تنسيق الزر أثناء "جاري التحميل..." */
+.load-more-btn:disabled {
+  background-color: #e4e6eb;
+  color: #8a8d91;
+  border-color: #dce1e7;
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+/* تنسيق مخصص للشاشات الصغيرة Mobile S (320px) */
+@media (max-width: 375px) {
+  .load-more-btn {
+    width: 90%;
+    max-width: 260px;
+    padding: 9px 16px;
+    font-size: 13px;
+    margin: 15px auto;
+  }
+}
