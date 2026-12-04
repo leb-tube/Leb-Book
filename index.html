@@ -1377,7 +1377,8 @@ async uploadToCloudinary(fileInput, onProgress) {
     formData.append('file', file);
     formData.append('upload_preset', uploadPreset);
 
-    const url = `https://cloudinary.com{cloudName}/${resourceType}/upload`;
+   const url = `https://cloudinary.com{cloudName}/${resourceType}/upload`;
+
 
     return new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest();
