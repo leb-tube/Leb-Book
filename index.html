@@ -348,7 +348,7 @@
                 </div>
                 <textarea placeholder="ما الذي يدور في ذهنك؟" id="postContent"></textarea>
 
-                <div id="imagePreviewContainer" style="display: block; margin-bottom: 15px">
+                <div id="imagePreviewContainer" style="display: none; margin-bottom: 15px">
                     <img id="postImagePreview" alt="معاينة الصورة" style="max-width: 100%; max-height: 300px; border-radius: 12px; display: block;" />
                     <button type="button" onclick="removePostImage()" style="margin-top: 10px; padding: 8px 16px; background: #ff4444; color: white; border: none; border-radius: 8px; cursor: pointer;">
                         <i class="fas fa-trash"></i> حذف الصورة
@@ -356,7 +356,7 @@
                 </div>
 
                 <div class="post-options">
-                    <button type="button" class="upload-btn" onclick="document.getElementById('postImageUpload').click()">
+                    <button class="upload-btn" onclick="document.getElementById('postImageUpload').click()">
                         <i class="fas fa-image"></i> صورة
                     </button>
                     <button type="button" class="upload-btn" onclick="window.openVideoOptions('post')">
@@ -1926,24 +1926,21 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
 
             class PostManager {
                 constructor() {
-                    this.postsFeed = document.getElementById('postsFeed');
-                    this.postContent = document.getElementById('postContent');
-                    this.postImageUpload =
-                        document.getElementById('postImageUpload');
-                    this.postImagePreview =
-                        document.getElementById('postImagePreview');
-                    this.imagePreviewContainer = document.getElementById(
-                        'imagePreviewContainer',
-                    );
-                    this.currentPostImage = null;
-                    this.editingPostId = null;
-                    this.videoLink = null;
-                    this.postToDelete = null;
-                    this.init();
+        this.postsFeed = document.getElementById('postsFeed');
+        this.postContent = document.getElementById('postContent');
+        this.postImageUpload = document.getElementById('postImageUpload');
+        this.postImagePreview = document.getElementById('postImagePreview');
+        this.imagePreviewContainer = document.getElementById('imagePreviewContainer');
+        this.currentPostImage = null;
+        this.editingPostId = null;
+        this.videoLink = null;
+        this.postToDelete = null;
+        this.init();
                 }
 
                 init() {
                     this.setupEventListeners();
+                    this.setupScrollArrows();
                 }
 
                 processPostContent(text) {
@@ -2227,10 +2224,10 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                 }
 
                 removePostImage() {
-                    this.postImagePreview.src = '';
-                    this.imagePreviewContainer.style.display = 'none';
-                    this.postImageUpload.value = '';
-                    this.currentPostImage = null;
+                   this.postImagePreview.src = '';
+                   this.imagePreviewContainer.style.display = 'none';
+                   this.postImageUpload.value = '';
+                   this.currentPostImage = null;
                 }
 
                 async loadPosts() {
@@ -5312,12 +5309,10 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                 }
 
                 removePublicPostImage() {
-                    this.publicPostImage = null;
-                    document.getElementById('publicPostImagePreview').src = '';
-                    document.getElementById(
-                        'publicImagePreviewContainer',
-                    ).style.display = 'none';
-                    document.getElementById('publicPostImageUpload').value = '';
+        this.publicPostImage = null;
+        document.getElementById('publicPostImagePreview').src = '';
+        document.getElementById('publicImagePreviewContainer').style.display = 'none';
+        document.getElementById('publicPostImageUpload').value = '';
                 }
 
                 // ===== رابط الفيديو =====
