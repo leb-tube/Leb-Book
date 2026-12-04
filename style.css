@@ -5205,38 +5205,7 @@ body.chat-is-open {
     }
 }
 /* إصلاح أزرار التفاعل في صفحة المنشورات الرئيسية (post-actions) */
-@media (max-width: 576px) {
-    /* 1. إجبار الأزرار على البقاء أفقية وإلغاء الترتيب العمودي القديم */
-    .post-actions {
-        display: flex !important;
-        flex-direction: row !important; 
-        justify-content: space-between !important;
-        gap: 2px !important;
-        padding-top: 10px !important;
-    }
 
-    /* 2. توزيع الأزرار بالتساوي وتصغير الحواف */
-    .action-btn {
-        flex: 1 !important; 
-        padding: 8px 2px !important;
-        font-size: 12px !important;
-        gap: 4px !important;
-        white-space: nowrap !important; /* منع النص من النزول لسطر جديد */
-        min-width: 0 !important; /* السماح للزر بالانكماش إذا ضاقت الشاشة */
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-    }
-
-    /* 3. تصغير الأيقونات والنصوص لتناسب شاشة 320px */
-    .action-btn i {
-        font-size: 14px !important;
-    }
-
-    .action-btn span {
-        font-size: 11px !important;
-    }
-} 
 .leb-books-slider-wrapper {
     position: relative;
     width: 100%;
