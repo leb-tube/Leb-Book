@@ -1356,10 +1356,7 @@
         registerBtn.disabled = false;
         registerBtn.textContent = 'إنشاء حساب';
     }
-}
-
-
-         // الدالة الموحدة لرفع الصور والفيديوهات إلى Cloudinary
+                           // الدالة الموحدة لرفع الصور والفيديوهات إلى Cloudinary
 async uploadToCloudinary(fileInput, onProgress) {
     const file = fileInput instanceof FileList ? fileInput[0] : fileInput;
     if (!file) throw new Error('لم يتم اختيار أي ملف');
@@ -1418,6 +1415,10 @@ async uploadToCloudinary(fileInput, onProgress) {
         xhr.send(formData);
     });
 }
+}
+
+
+
                 // ==========================================
                 // دوال إدارة الصور المحسّنة (الرفع، الضغط، والمعرض)
                 // ==========================================
