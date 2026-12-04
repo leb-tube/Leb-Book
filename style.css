@@ -1744,28 +1744,65 @@ body.user-logged-out .top-header {
    حل مشكلة الانزياح الأفقي (Horizontal Scroll) في شاشات الموبايل
    ========================================================================== */
 
-html, body {
-  max-width: 100vw;
+/* ==========================================================================
+   الحل الجذري لمشكلة الانزياح الأفقي في RTL
+   ========================================================================== */
+
+/* 1. منع أي عنصر من تجاوز عرض الشاشة */
+body, html {
   overflow-x: hidden !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
-/* التأكد من أن الحاوية الرئيسية لا تتجاوز عرض الشاشة */
-.main-container {
-  width: 100%;
-  max-width: 100vw;
-  overflow-x: hidden;
-}
-
-/* منع أي عناصر داخلية من كسر حدود الشاشة */
+/* 2. إصلاح الشريط العلوي على الموبايل */
 @media (max-width: 768px) {
-  .post, .create-post, .video-card, .photos-page, .photo-card, .main-header, .top-header {
-    max-width: 100% !important;
+  .top-header {
+    padding: 0 10px !important;
+    gap: 8px !important;
+    width: 100% !important;
     box-sizing: border-box !important;
   }
-  
-  /* إصلاح محتمل لأزرار الغلاف */
+
+  .search-bar {
+    max-width: 140px !important; /* تصغير البحث أكثر ليتسع */
+    min-width: 80px !important;
+  }
+
+  /* إخفاء النص في القائمة العلوية إذا لزم الأمر */
+  .user-menu span {
+    display: none !important;
+  }
+
+  /* 3. إصلاح شريط التنقل (Nav) */
+  .nav-bar, .nav-container {
+    width: 100% !important;
+    max-width: 100vw !important;
+    box-sizing: border-box !important;
+    padding: 0 5px !important;
+  }
+
+  /* 4. إصلاح الحاوية الرئيسية والأشرطة الجانبية */
+  .main-container, .left-sidebar, .main-content {
+    width: 100% !important;
+    max-width: 100vw !important;
+    box-sizing: border-box !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  /* 5. إصلاح أزرار الغلاف التي تخرج عن الحاوية */
   .cover-controls {
     left: 10px !important;
     right: auto !important;
+    max-width: calc(100% - 20px) !important;
+  }
+
+  /* 6. إصلاح الشبكات (Grids) */
+  .photos-grid, .video-grid, .leb-books-grid {
+    width: 100% !important;
+    max-width: 100% !important;
   }
 }
