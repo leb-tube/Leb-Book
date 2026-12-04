@@ -881,7 +881,7 @@ body.chat-is-open .post-menu-btn {
     box-sizing: border-box !important;
     
     /* إزاحة العنصر نحو اليمين */
-    transform: translateX(20px) !important; 
+    transform: translateX(25px) !important; 
 }
 
 .post-filters {
