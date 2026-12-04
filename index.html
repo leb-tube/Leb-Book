@@ -2291,9 +2291,9 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         }
 
         // تنظيف ملف الفيديو المرفوع من الجهاز
-        if (videoFileInput) {
-            videoFileInput.value = '';
-        }
+        if (typeof window.removePublicVideoPreview === 'function') {
+    window.removePublicVideoPreview();
+}
         if (typeof this.removeVideoFile === 'function') {
             this.removeVideoFile();
         } else {
