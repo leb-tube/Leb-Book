@@ -1748,61 +1748,48 @@ body.user-logged-out .top-header {
    الحل الجذري لمشكلة الانزياح الأفقي في RTL
    ========================================================================== */
 
-/* 1. منع أي عنصر من تجاوز عرض الشاشة */
-body, html {
+/* ==========================================================================
+   إصلاح اتجاه شريط التمرير والانزياح الأفقي في RTL
+   ========================================================================== */
+
+/* 1. التأكد من أن الاتجاه العام للمستند هو RTL */
+html, body {
+  direction: rtl !important;
   overflow-x: hidden !important;
   width: 100% !important;
   max-width: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
 }
 
-/* 2. إصلاح الشريط العلوي على الموبايل */
-@media (max-width: 768px) {
-  .top-header {
-    padding: 0 10px !important;
-    gap: 8px !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
-  }
+/* 2. إجبار الشريط الجانبي على البقاء في سياق RTL */
+.left-sidebar, .right-sidebar {
+  direction: rtl !important;
+  overflow-x: hidden !important;
+}
 
-  .search-bar {
-    max-width: 140px !important; /* تصغير البحث أكثر ليتسع */
-    min-width: 80px !important;
+/* 3. إصلاح شريط التمرير ليكون على اليمين (أو إخفاؤه إذا لم تكن تريده) */
+@media (min-width: 1025px) {
+  .left-sidebar, .right-sidebar {
+    /* إجبار شريط التمرير على البقاء في اليمين */
+    direction: rtl; 
   }
+}
 
-  /* إخفاء النص في القائمة العلوية إذا لزم الأمر */
-  .user-menu span {
-    display: none !important;
-  }
+/* 4. الحل الجذري: منع أي عنصر من كسر حدود الشاشة (السبب الحقيقي للانزياح) */
+* {
+  max-width: 100vw;
+}
 
-  /* 3. إصلاح شريط التنقل (Nav) */
-  .nav-bar, .nav-container {
-    width: 100% !important;
-    max-width: 100vw !important;
-    box-sizing: border-box !important;
-    padding: 0 5px !important;
-  }
-
-  /* 4. إصلاح الحاوية الرئيسية والأشرطة الجانبية */
-  .main-container, .left-sidebar, .main-content {
+@media (max-width: 1024px) {
+  .main-container {
     width: 100% !important;
     max-width: 100vw !important;
-    box-sizing: border-box !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
+    overflow-x: hidden !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
   }
-
-  /* 5. إصلاح أزرار الغلاف التي تخرج عن الحاوية */
-  .cover-controls {
-    left: 10px !important;
-    right: auto !important;
-    max-width: calc(100% - 20px) !important;
-  }
-
-  /* 6. إصلاح الشبكات (Grids) */
-  .photos-grid, .video-grid, .leb-books-grid {
-    width: 100% !important;
-    max-width: 100% !important;
+  
+  /* إخفاء أي شريط تمرير جانبي في الموبايل والتابلت */
+  .left-sidebar {
+    overflow: visible !important;
   }
 }
