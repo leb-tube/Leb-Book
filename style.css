@@ -1741,19 +1741,21 @@ body.user-logged-out .top-header {
   }
 }
 /* ==========================================================================
- 
- /* إجبار السلايدر على التمرير داخل حدوده فقط */
-.leb-books-grid, 
-#miniBooksContainer {
-  overflow-x: auto !important;
-  overflow-y: hidden !important;
-  max-width: 100% !important;
-  width: 100% !important;
-  box-sizing: border-box !important;
+ /* ==========================================================================
+   الحل السحري: منع أي تمرير أفقي مهما كان السبب
+   ========================================================================== */
+html {
+  overflow-x: hidden !important;
+  width: 100vw !important;
+  max-width: 100vw !important;
+  position: relative !important;
 }
 
-/* منع أي عنصر من كسر الصفحة */
-body, html {
+body {
   overflow-x: hidden !important;
+  width: 100% !important;
   max-width: 100vw !important;
+  position: relative !important;
+  /* هذا السطر هو السر: يمنع أي عنصر من كسر الصفحة */
+  contain: paint !important; 
 }
