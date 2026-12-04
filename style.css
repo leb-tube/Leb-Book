@@ -319,7 +319,7 @@ body.user-logged-out .top-header {
 }
 
 .features {
-  display: grid;
+  display: none;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 20px;
   max-width: 900px;
