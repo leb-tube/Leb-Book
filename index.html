@@ -2182,53 +2182,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                 console.error('فشل رفع الصورة:', imgErr);
                 throw new Error('فشل رفع صورة المنشور، يرجى المحاولة مرة أخرى');
             }
-        }
-  const user = window.authSystem.currentUser;
-        const userData = window.authSystem.getUserData();
-
-        const links = this.extractLinksFromContent(content);
-        const hasLinks = links.length > 0;
-
-        const postData = {
-            userId: user.uid,
-            userName: userData?.name || user.displayName || 'مستخدم',
-            userPhoto: userData?.profilePicture || user.photoURL || 'https://i.pravatar.cc/48',
-            content: content,
-            imageUrl: imageUrl,
-            videoData: videoData,
-            privacy: privacy,
-            timestamp: firebase.firestore.FieldValue.serverTimestamp(),
-            likes: [],
-            comments: [],
-            shares: 0,
-            views: 0,
-            hasLinks: hasLinks,
-            links: links,
-            contentType: this.getContentType(content, imageUrl, videoData)
-        };
-
-        const postRef = await db.collection('posts').add(postData);
-if (this.postContent) {
-            this.postContent.value = '';
-            this.postContent.style.height = 'auto';
-        }
-        const postContentEl = document.getElementById('postContent');
-        if (postContentEl) {
-            postContentEl.value = '';
-            postContentEl.style.height = 'auto';
-        }
-        this.showMessage('تم نشر المنشور بنجاح!', 'success');
-        await this.loadPosts();
-        this.updateRelatedComponents(imageUrl, videoData, privacy);
-        this.closePostModal();
-
-    } catch (error) {
-        console.error('Error creating post:', error);
-        this.showMessage('حدث خطأ أثناء النشر: ' + (error.message || 'يرجى المحاولة مرة أخرى'), 'error');
-    } finally {
-        this.showLoading(false);
-    }
-}
+        } 
         // --- 2. رفع الفيديو إلى Cloudinary مع تتبع التقدم ---
         if (selectedVideoFile) {
             try {
@@ -2365,18 +2319,12 @@ if (this.postContent) {
 
                     return [...httpMatches, ...wwwMatches];
                 }
-
-                getContentType(content, imageUrl, videoData) {
-                    if (imageUrl) return 'image';
-                    if (videoData) return 'video';
-                    if (
-                        content &&
-                        this.extractLinksFromContent(content).length > 0
-                    )
-                        return 'link';
-                    return 'text';
-                }
-
+  getContentType(content, imageUrl, videoData) {
+        if (imageUrl) return 'image';
+        if (videoData) return 'video';
+        if (content && this.extractLinksFromContent(content).length > 0) return 'link';
+        return 'text';
+    }
                 removePostImage() {
                    this.postImagePreview.src = '';
                    this.imagePreviewContainer.style.display = 'none';
@@ -2681,16 +2629,15 @@ if (this.postContent) {
                     }
                 }
 
-                resetPostForm() {
-                   this.postContent.value = '';
-                   this.removePostImage();
-                   this.removeVideoLink();
+ resetPostForm() {
+    this.postContent.value = '';
+    this.removePostImage();
+    this.removeVideoLink();
 
     // ✅ تصفير حقل ملف الفيديو
-                 const videoFileInput = document.getElementById('videoFileInput');
-                 if (videoFileInput) videoFileInput.value = '';
-               }
-                }
+    const videoFileInput = document.getElementById('videoFileInput');
+    if (videoFileInput) videoFileInput.value = '';
+}
 
                 updateRelatedComponents(imageUrl, videoData, privacy) {
                     if (imageUrl && window.photoManager) {
@@ -2715,21 +2662,20 @@ if (this.postContent) {
                     }
                 }
 
-                closePostModal() {
-                    const postModal =
-                        document.getElementById('createPostModal');
-                    if (postModal && postModal.style.display === 'block') {
-                        postModal.style.display = 'none';
-                    }
-                }
+            closePostModal() {
+        const postModal = document.getElementById('createPostModal');
+        if (postModal && postModal.style.display === 'block') {
+            postModal.style.display = 'none';
+        }
+    }
 
-                closeConfirmModal() {
-                    const modal = document.getElementById('confirmModal');
-                    if (modal) modal.style.display = 'none';
-                }
+      closeConfirmModal() {
+        const modal = document.getElementById('confirmModal');
+        if (modal) modal.style.display = 'none';
+    }
 
-                createEmptyStateHTML(title, message) {
-                    return `
+    createEmptyStateHTML(title, message) {
+        return `
             <div class="empty-state">
                 <div class="empty-state-icon">
                     <i class="far fa-newspaper"></i>
@@ -2738,7 +2684,7 @@ if (this.postContent) {
                 <p>${message}</p>
             </div>
         `;
-                }
+    }
 
                 createLoadingHTML(message) {
                     return `
