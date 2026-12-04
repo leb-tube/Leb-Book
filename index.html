@@ -8371,7 +8371,9 @@ let autoSlideInterval;
             
 
  PostManager.prototype.uploadToCloudinary = uploadToCloudinaryGlobal;
-AuthManager.prototype.uploadToCloudinary = uploadToCloudinaryGlobal;
+if (typeof AuthManager !== 'undefined') {
+    AuthManager.prototype.uploadToCloudinary = uploadToCloudinaryGlobal;
+}
             
         </script>
 
