@@ -1390,27 +1390,10 @@ async uploadToCloudinary(fileInput, onProgress) {
             }
         };
 
-        xhr.onload = () => {
-            try {
-                const result = JSON.parse(xhr.responseText);
-                if (xhr.status >= 200 && xhr.status < 300 && result.secure_url) {
-                    resolve(result.secure_url);
-                } else {
-                    reject(new Error(result.error?.message || 'فشل الرفع إلى Cloudinary'));
-                }
-            } catch (err) {
-                reject(new Error('استجابة غير صالحة من الخادم'));
-            }
-        };
-
-        xhr.onerror = () => reject(new Error('فشل الاتصال بالخادم'));
-        xhr.ontimeout = () => reject(new Error('انتهت مهلة الرفع، حاول مرة أخرى'));
-        xhr.timeout = 10 * 60 * 1000;
-
-        xhr.send(formData);
-    });
-}
-
+    xhr.onerror = () => {
+    console.error('❌ فشل الاتصال بهذا الرابط تحديداً:', url);
+    reject(new Error('فشل الاتصال بالخادم (تحقق من الرابط أو CSP)'));
+};
                 // ==========================================
                 // دوال إدارة الصور المحسّنة (الرفع، الضغط، والمعرض)
                 // ==========================================
