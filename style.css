@@ -858,41 +858,7 @@ body.user-logged-out .top-header {
   color: var(--primary);
   font-weight: 600;
 }
-@media (min-width: 769px) {
-  .left-sidebar, .right-sidebar {
-    position: sticky;
-    top: 76px;
-    height: calc(100vh - 90px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-}
 
-@media (max-width: 768px) {
-  .main-container {
-    grid-template-columns: 1fr !important;
-  }
-  .left-sidebar,
-  .right-sidebar {
-    position: static !important;
-    height: auto !important;
-    overflow: visible !important;
-    top: auto !important;
-  }
-}
-@media (max-width: 768px) {
-  .leb-books-arrow {
-    display: none; /* أو اجعلها داخل الحاوية */
-  }
-}
-@media (max-width: 1024px) {
-  .main-container {
-    grid-template-columns: 280px minmax(0, 1fr) !important;
-  }
-  .right-sidebar {
-    display: none !important;
-  }
-}
 /* ==========================================================================
    6. صفحة المنشورات (Posts Page & Feed) - شاملة الطبقات الداخلية
    ========================================================================== */
@@ -1709,12 +1675,45 @@ body.user-logged-out .top-header {
 }
 
 /* ========== إصلاح إجباري لقاعدة 768px ========== */
+/* ==========================================================================
+   التجاوب مع الشاشات المختلفة (Responsive Design) — مرتبة من الأكبر للأصغر
+   ========================================================================== */
+
+/* 1. الشاشات الكبيرة فقط (1025px فأكثر): sticky */
+@media (min-width: 1025px) {
+  .left-sidebar, .right-sidebar {
+    position: sticky !important;
+    top: 76px !important;
+    height: calc(100vh - 90px) !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+  }
+}
+
+/* 2. 1024px وأقل: عمودان + إخفاء اليمين */
+@media (max-width: 1024px) {
+  .main-container {
+    grid-template-columns: 280px minmax(0, 1fr) !important;
+  }
+  .right-sidebar {
+    display: none !important;
+  }
+}
+
+/* 3. 768px وأقل: عمود واحد + إلغاء sticky */
 @media (max-width: 768px) {
   .main-container {
     grid-template-columns: 1fr !important;
   }
+  .left-sidebar, .right-sidebar {
+    position: static !important;
+    height: auto !important;
+    overflow: visible !important;
+    top: auto !important;
+    display: flex !important;
+  }
   .right-sidebar {
-    display: none !important;
+    display: none !important; /* يبقى مخفياً */
   }
   .cover-photo-container {
     height: 200px !important;
@@ -1735,6 +1734,9 @@ body.user-logged-out .top-header {
     max-width: 180px !important;
   }
   .user-menu span {
+    display: none !important;
+  }
+  .leb-books-arrow {
     display: none !important;
   }
 }
