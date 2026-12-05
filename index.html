@@ -1671,6 +1671,14 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
     }
 }
 
+      // 5. دوال التوافق (لتعمل مع أي استدعاءات قديمة في الكود دون الحاجة لتعديل HTML)
+                async uploadProfilePicture(event) {
+                    return this.handleImageUpload(event, 'profile');
+                }
+
+                async uploadCoverPicture(event) {
+                    return this.handleImageUpload(event, 'cover');
+                }
 
           
 
