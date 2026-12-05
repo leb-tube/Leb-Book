@@ -2943,68 +2943,87 @@ if (typeof window.removePostVideoPreview === 'function') {
                     }
                 }
 
-                async loadUserPhotos() {
-                    try {
-                        const userData = window.authSystem?.getUserData();
-                        const photosContainer =
-                            document.getElementById('userPhotos');
-                        if (!photosContainer) return;
+async loadUserPhotos() {
+    try {
+        const userData = window.authSystem?.getUserData();
+        const photosContainer = document.getElementById('userPhotos');
+        if (!photosContainer) return;
 
-                        photosContainer.innerHTML = '';
-                        let allUserPhotos = [];
+        photosContainer.innerHTML = '';
+        let allUserPhotos = [];
+        const addedCleanUrls = new Set(); // لتتبع الروابط ومنع التكرار نهائياً
 
-                        if (userData?.albums) {
-                            userData.albums.forEach((album) => {
-                                if (
-                                    Array.isArray(album.photos) &&
-                                    album.photos.length > 0
-                                ) {
-                                    album.photos.forEach((photo, idx) => {
-                                        allUserPhotos.push({
-                                            url: photo.url || photo,
-                                            type: album.type || 'photo',
-                                            index: idx,
-                                            albumName: album.name || 'ألبوم',
-                                        });
-                                    });
-                                }
-                            });
-                        } else if (Array.isArray(userData?.photos)) {
-                            userData.photos.forEach((url, idx) => {
-                                if (url) {
-                                    allUserPhotos.push({
-                                        url: url,
-                                        type: 'photo',
-                                        index: idx,
-                                        albumName: 'صوري',
-                                    });
-                                }
-                            });
-                        }
+        // دالة مساعدة لإزالة ?t=... للمقارنة الدقيقة
+        const getCleanUrl = (url) => (url ? url.split('?')[0] : '');
 
-                        if (userData?.profilePicture) {
+        // 1. إضافة الصورة الشخصية أولاً (ليظهر عليها زر الحذف وخيارات البروفايل)
+        if (userData?.profilePicture) {
+            const cleanUrl = getCleanUrl(userData.profilePicture);
+            addedCleanUrls.add(cleanUrl);
+            allUserPhotos.push({
+                url: userData.profilePicture,
+                type: 'profile',
+                index: -1,
+                albumName: 'الصورة الشخصية',
+            });
+        }
+
+        // 2. إضافة صورة الغلاف ثانياً
+        if (userData?.coverPicture) {
+            const cleanUrl = getCleanUrl(userData.coverPicture);
+            if (!addedCleanUrls.has(cleanUrl)) {
+                addedCleanUrls.add(cleanUrl);
+                allUserPhotos.push({
+                    url: userData.coverPicture,
+                    type: 'cover',
+                    index: -2,
+                    albumName: 'صورة الغلاف',
+                });
+            }
+        }
+
+        // 3. إضافة باقي الصور من الألبومات أو مصفوفة photos بدون تكرار
+        if (userData?.albums) {
+            userData.albums.forEach((album) => {
+                if (Array.isArray(album.photos) && album.photos.length > 0) {
+                    album.photos.forEach((photo, idx) => {
+                        const rawUrl = photo.url || photo;
+                        const cleanUrl = getCleanUrl(rawUrl);
+                        if (cleanUrl && !addedCleanUrls.has(cleanUrl)) {
+                            addedCleanUrls.add(cleanUrl);
                             allUserPhotos.push({
-                                url: userData.profilePicture,
-                                type: 'profile',
-                                index: -1,
-                                albumName: 'الصورة الشخصية',
+                                url: rawUrl,
+                                type: album.type || 'photo',
+                                index: idx,
+                                albumName: album.name || 'ألبوم',
                             });
                         }
+                    });
+                }
+            });
+        } else if (Array.isArray(userData?.photos)) {
+            userData.photos.forEach((url, idx) => {
+                const cleanUrl = getCleanUrl(url);
+                if (cleanUrl && !addedCleanUrls.has(cleanUrl)) {
+                    addedCleanUrls.add(cleanUrl);
+                    allUserPhotos.push({
+                        url: url,
+                        type: 'photo',
+                        index: idx,
+                        albumName: 'صوري',
+                    });
+                }
+            });
+        }
 
-                        if (userData?.coverPicture) {
-                            allUserPhotos.push({
-                                url: userData.coverPicture,
-                                type: 'cover',
-                                index: -2,
-                                albumName: 'صورة الغلاف',
-                            });
-                        }
+        // --- باقي كود العرض الخاص بك يظل كما هو تماماً من هنا ---
+        if (allUserPhotos.length === 0) {
+            photosContainer.innerHTML =
+                '<p style="color:#65676b; text-align:center; padding:20px;">لا توجد صور</p>';
+            return;
+        }
+     
 
-                        if (allUserPhotos.length === 0) {
-                            photosContainer.innerHTML =
-                                '<p style="color:#65676b; text-align:center; padding:20px;">لا توجد صور</p>';
-                            return;
-                        }
 
                         const photosToShow = allUserPhotos.slice(0, 6);
                         photosToShow.forEach((photo) => {
