@@ -1671,6 +1671,69 @@ body.user-logged-out .top-header {
   color: var(--text-secondary);
   margin-bottom: 14px;
 }
+@media (min-width: 1025px) {
+  .left-sidebar, .right-sidebar {
+    position: sticky !important  ;
+    top: 76px  !important;
+    height: calc(100vh - 90px)  ;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important ;
+  }
+}
+
+/* 2. 1024px وأقل: عمودان + إخفاء اليمين */
+@media (max-width: 1024px) {
+  .main-container {
+    grid-template-columns: 280px minmax(0, 1fr) !important;
+  }
+  .right-sidebar {
+    display: none !important;
+  }
+}
+
+/* 3. 768px وأقل: عمود واحد + إلغاء sticky */
+@media (max-width: 768px) {
+  .main-container {
+    grid-template-columns: 1fr !important;
+  }
+  .left-sidebar, .right-sidebar {
+    position: static !important;
+    height: auto !important;
+    overflow: visible !important;
+    top: auto !important;
+    display: flex !important;
+  }
+  .right-sidebar {
+    display: none !important; /* يبقى مخفياً */
+  }
+  .cover-photo-container {
+    height: 200px !important;
+  }
+  .profile-section {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+  }
+  .profile-pic-container {
+    margin-top: -65px !important;
+  }
+  .profile-pic-large {
+    width: 130px !important;
+    height: 130px !important;
+  }
+  .search-bar {
+    max-width: 180px !important;
+  }
+
+  .leb-books-arrow {
+    display: none !important;
+  }
+}
+.cover-controls {
+  top: 10px !important;
+  bottom: auto !important;
+  z-index: 20 !important;
+}
 
 
 /* ==========================================================================
