@@ -2264,7 +2264,33 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         };
 
         const postRef = await db.collection('posts').add(postData);
+         // ✅ إضافة صورة المنشور إلى مصفوفة صور المستخدم وتحديث الواجهة فوراً
+        if (imageUrl && user) {
+            await db.collection('users').doc(user.uid).update({
+                photos: firebase.firestore.FieldValue.arrayUnion(imageUrl)
+            });
 
+            // تحديث البيانات المحلية للمستخدم (الكاش)
+            if (window.authSystem && window.authSystem.userData) {
+                if (!Array.isArray(window.authSystem.userData.photos)) {
+                    window.authSystem.userData.photos = [];
+                }
+                if (!window.authSystem.userData.photos.includes(imageUrl)) {
+                    window.authSystem.userData.photos.unshift(imageUrl);
+                }
+                if (typeof window.authSystem.saveUserData === 'function') {
+                    window.authSystem.saveUserData(window.authSystem.userData);
+                }
+            }
+
+            // تحديث قسم "صوري" فوراً في الواجهة
+            if (window.photoManager) {
+                window.photoManager.loadUserPhotos();
+                if (typeof window.photoManager.loadRecentPhotos === 'function') {
+                    window.photoManager.loadRecentPhotos();
+                }
+            }
+        }
         // --- 4. التنظيف الشامل للحقول والمعاينات بعد النشر ---
         if (this.postContent) {
             this.postContent.value = '';
