@@ -32,9 +32,15 @@
     }
     .feed::-webkit-scrollbar { display: none; }
     .slide {
-      width: 100%; height: 100vh; scroll-snap-align: start;
-      display: flex; justify-content: center; align-items: center; gap: 16px;
-    }
+  width: 100%;
+  height: 100vh;
+  scroll-snap-align: start;
+  display: flex;
+  justify-content: center; /* يوسّط مشغل الفيديو في الشاشة */
+  align-items: center;
+  position: relative; /* ضروري لكي نتمكن من وضع الأزرار فوق الشاشة */
+  /* تم إزالة gap: 16px لأننا سنستخدم position للأزرار */
+}
     .player-box {
       position: relative; width: 405px; max-width: 100vw;
       height: 90vh; max-height: 760px; background: #0d0d0d;
