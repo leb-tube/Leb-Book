@@ -404,20 +404,31 @@
               m.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: slide.dataset.id }), '*');
             }
 
-            const postId = slide.dataset.id;
-            if (postId && !sessionStorage.getItem('viewed_' + postId)) {
-              slide._viewTimer = setTimeout(() => {
-                sessionStorage.setItem('viewed_' + postId, '1');
-                const viewsSpans = slide.querySelectorAll('.views-count, .views-count-bottom');
-                db.collection('posts').doc(postId).update({
-                  views: firebase.firestore.FieldValue.increment(1)
-                }).then(() => {
-                  viewsSpans.forEach(span => {
-                    span.textContent = (parseInt(span.textContent) || 0) + 1;
-                  });
-                }).catch(() => {});
-              }, 2000);
-            }
+           const postId = slide.dataset.id;
+if (postId && !sessionStorage.getItem('viewed_' + postId)) {
+  slide._viewTimer = setTimeout(() => {
+    // نتحقق أولاً أن المستخدم مسجل دخول لأن قواعد الأمان تشترط ذلك
+    if (!auth.currentUser) {
+      console.log("لم تُحتسب المشاهدة لأن المستخدم زائر غير مسجل");
+      return;
+    }
+
+    const viewsSpans = slide.querySelectorAll('.views-count, .views-count-bottom');
+    
+    db.collection('posts').doc(postId).set({
+      views: firebase.firestore.FieldValue.increment(1)
+    }, { merge: true }).then(() => {
+      // لا نحفظ في sessionStorage إلا بعد نجاح الزيادة فعلياً
+      sessionStorage.setItem('viewed_' + postId, '1');
+      viewsSpans.forEach(span => {
+        span.textContent = (parseInt(span.textContent) || 0) + 1;
+      });
+      console.log("تم احتساب مشاهدة بنجاح للمنشور:", postId);
+    }).catch((err) => {
+      console.error("خطأ في تحديث المشاهدات:", err.message);
+    });
+  }, 2500); // 2.5 ثانية لضمان اكتمال تحميل الجلسة
+}
           } else {
             clearTimeout(slide._viewTimer);
             playerBox.classList.remove('paused');
