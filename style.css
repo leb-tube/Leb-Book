@@ -1739,58 +1739,51 @@ body.user-logged-out .top-header {
   }
 }
 /* ==========================================================================
-@media (max-width: 480px) {
-    /* 1. ضبط الحاوية الرئيسية للهيدر */
-    .top-header {
+ @media (max-width: 480px) {
+    /* 1. إعطاء مساحة آمنة أعلى الصفحة لكي لا يغطي الهيدر الثابت محتوى البروفايل */
+    body {
+        padding-top: 60px !important; /* عدّل الرقم إذا كان ارتفاع الهيدر لديك أكبر أو أصغر */
+        overflow-x: hidden !important;
+    }
+
+    /* 2. ضمان ظهور الغلاف بارتفاع واضح وعدم اختفائه */
+    .cover-photo, #coverPhoto, .cover-container {
+        display: block !important;
+        height: 150px !important;
+        min-height: 150px !important;
         width: 100% !important;
-        max-width: 100vw !important;
-        padding: 8px 8px !important;
-        gap: 6px !important;
-        box-sizing: border-box !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: space-between !important;
-        left: 0 !important;
-        right: 0 !important;
+        position: relative !important;
+        overflow: hidden !important;
     }
 
-    /* 2. ضبط الشعار ومنعه من الانكماش أو كسر السطر */
-    .top-header .logo {
-        font-size: 15px !important;
+    /* 3. ضبط صورة البروفايل لتبقى في منتصفها الصحيح دون الصعود للهيدر */
+    .profile-pic-container {
+        position: relative !important;
+        margin: -45px auto 10px auto !important; /* تداخل متوازن مع الغلاف فقط */
+        z-index: 10 !important;
+        width: 95px !important;
+        height: 95px !important;
+    }
+
+    /* 4. فصل شريط التبويبات (المنشورات / حول) تماماً عن صورة البروفايل */
+    .profile-tabs, .nav-tabs, .tabs-container {
+        clear: both !important;
+        display: flex !important;
+        width: 100% !important;
+        margin-top: 15px !important;
+        position: relative !important;
+        overflow-x: auto !important; /* تمرير أفقي سلس إذا زادت التبويبات */
         white-space: nowrap !important;
-        flex-shrink: 0 !important;
-        display: flex !important;
-        align-items: center !important;
-        gap: 4px !important;
     }
 
-    /* 3. جعل شريط البحث مرناً ليأخذ المساحة المتبقية فقط دون دفع العناصر */
-    .top-header .search-bar {
-        min-width: 0 !important;
-        width: auto !important;
-        flex: 1 !important;
-        max-width: 130px !important;
-        font-size: 12px !important;
-        padding: 5px 8px !important;
-    }
-
-    /* 4. ضبط قائمة المستخدم وإخفاء الاسم الطويل في الهيدر الضيق والاكتفاء بالصورة */
-    .top-header .user-menu {
-        flex-shrink: 0 !important;
-        padding: 2px !important;
-        gap: 4px !important;
-    }
-
-    #headerUserName {
-        display: none !important; /* إخفاء الاسم بجانب الصورة في الهيدر لتوفير مساحة كبيرة */
-    }
-
-    /* 5. ضمان فتح القائمة المنسدلة داخل حدود الشاشة وعدم خروجها لليسار */
-    .dropdown-menu {
-        left: 0 !important;
-        right: auto !important;
-        max-width: 220px !important;
+    /* 5. ضبط بطاقة (التعريف) وجميع البطاقات لتتوسط الشاشة دون قص الحواف */
+    .intro-card, .profile-card, .post-card, .card {
+        width: calc(100% - 16px) !important; /* يترك 8px هوامش متساوية يميناً ويساراً */
+        max-width: 100% !important;
+        margin: 10px auto !important;
+        box-sizing: border-box !important;
     }
 }
+
 
 
