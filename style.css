@@ -541,14 +541,11 @@ body.user-logged-out .top-header {
 }
 
 .profile-section {
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: 0 20px 16px;
-  display: flex;
-  align-items: flex-end;
-  gap: 20px;
-  position: relative;
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
 }
+
 
 .profile-pic-container {
   margin-top: -75px;
