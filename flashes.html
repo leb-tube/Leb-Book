@@ -314,10 +314,10 @@
  function commitRealView(postId, slide) {
   if (!postId) return;
   if (slide.dataset.counted === 'pending' || slide.dataset.counted === 'true') return;
-  // أُزيل فحص sessionStorage
+  sessionStorage.removeItem('viewed_' + postId);
 
   slide.dataset.counted = 'pending';
-  const fail = () => { slide.dataset.counted = 'false'; };
+  const fail = () => { slide.dataset.counted = 'true'; };
 
   const save = (user) => {
     if (!user) return fail();
