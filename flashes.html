@@ -347,45 +347,53 @@
         return `<video class="media" src="${cleanUrl}" loop ${isMuted ? 'muted' : ''} playsinline preload="metadata" onerror="this.closest('.slide').remove()"></video>`;
       }
 
-            const observer = new IntersectionObserver((entries) => {
+      const observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
           const m = entry.target;
           const slide = m.closest('.slide');
-          
+          if (!slide) return;
+
           if (entry.isIntersecting) {
-            // 1. تشغيل الفيديو (الكود القديم)
-            if (m.tagName === 'VIDEO') { m.muted = isMuted; m.play().catch(() => {}); }
-            else if (m.contentWindow) {
+            // 1. تشغيل الفيديو
+            if (m.tagName === 'VIDEO') {
+              m.muted = isMuted;
+              m.play().catch(() => {});
+            } else if (m.contentWindow) {
               m.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*');
               m.contentWindow.postMessage(JSON.stringify({ event: 'command', func: isMuted ? 'mute' : 'unMute', args: [] }), '*');
             }
 
-            // 2. إضافة المشاهدة (جديد)
-            // نتأكد أننا لم نحسب المشاهدة لنفس الفيديو مرتين في نفس الجلسة
-            if (!slide.dataset.viewed) {
-              slide.dataset.viewed = "true"; // وضع علامة
-              
-              const postId = slide.dataset.id;
+            // 2. زيادة المشاهدات
+            const postId = slide.dataset.id;
+            // إذا كان العنصر لا يحمل علامة "تمت المشاهدة"، نقوم بزيادتها
+            if (postId && slide.dataset.viewed !== "true") {
+              slide.dataset.viewed = "true"; // ضع العلامة فوراً لمنع التكرار
+
               const viewsSpan = slide.querySelector('.views-count');
               
-              if (postId) {
-                // زيادة العداد في قاعدة البيانات
-                db.collection('posts').doc(postId).update({
-                  views: firebase.firestore.FieldValue.increment(1)
-                }).then(() => {
-                  // تحديث العداد في الواجهة
-                  if (viewsSpan) {
-                    let currentViews = parseInt(viewsSpan.textContent) || 0;
-                    viewsSpan.textContent = currentViews + 1;
-                  }
-                }).catch(err => console.log("خطأ في تحديث المشاهدات", err));
-              }
+              // تحديث في Firebase
+              db.collection('posts').doc(postId).update({
+                views: firebase.firestore.FieldValue.increment(1)
+              }).then(() => {
+                // تحديث الواجهة فور نجاح العملية
+                if (viewsSpan) {
+                  let currentViews = parseInt(viewsSpan.textContent) || 0;
+                  viewsSpan.textContent = currentViews + 1;
+                  console.log("✅ تم تحديث المشاهدة للمنشور:", postId, "العدد الجديد:", currentViews + 1);
+                }
+              }).catch((err) => {
+                console.error("❌ فشل تحديث المشاهدة:", err);
+                // إذا فشل التحديث، نزيل العلامة لكي نحاول مرة أخرى
+                slide.dataset.viewed = "false";
+              });
             }
 
           } else {
-            // إيقاف الفيديو (الكود القديم)
-            if (m.tagName === 'VIDEO') { m.pause(); m.currentTime = 0; }
-            else if (m.contentWindow) {
+            // إيقاف الفيديو
+            if (m.tagName === 'VIDEO') {
+              m.pause();
+              m.currentTime = 0;
+            } else if (m.contentWindow) {
               m.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*');
             }
           }
