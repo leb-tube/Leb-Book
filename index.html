@@ -2144,10 +2144,6 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         this.videoLink = null;
     }
  async createPost() {
-       if (this.isCreatingPost) return;
-    this.isCreatingPost = true;
-
-    try {
     const currentUserId = sessionStorage.getItem('currentUserId');
     if (!currentUserId) {
         this.showMessage('يجب تسجيل الدخول أولاً', 'error');
@@ -2368,11 +2364,7 @@ if (typeof window.removePostVideoPreview === 'function') {
         if (typeof this.showLoading === 'function') this.showLoading(false);
     }
 }
-      } finally {
-        this.isCreatingPost = false;
-        if (typeof this.showLoading === 'function') this.showLoading(false);
-    }
-}
+     
 
                 showUploadProgress(percent) {
                     let el = document.getElementById('videoUploadProgress');
