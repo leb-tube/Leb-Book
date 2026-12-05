@@ -2570,7 +2570,7 @@ if (typeof window.removePostVideoPreview === 'function') {
             </button>
             <button class="action-btn" onclick="window.focusUnifiedComment('${postId}')">
                 <i class="far fa-comment"></i>
-                <span>تعليق (<span data-comment-count="${postId}">${post.comments?.length || 0}</span>)</span>
+                <span>. (<span data-comment-count="${postId}">${post.comments?.length || 0}</span>)</span>
             </button>
             <button class="action-btn" onclick="window.shareUnifiedPost('${postId}')">
                 <i class="fas fa-share"></i>
@@ -4563,7 +4563,7 @@ if (vType === 'youtube' || video.youtubeId) {
                         if (commentCount) {
                             const currentCount =
                                 parseInt(commentCount.textContent) || 0;
-                            commentCount.textContent = `${currentCount + 1} تعليق${currentCount + 1 !== 1 ? 'ات' : ''}`;
+                            commentCount.textContent = `${currentCount + 1} .${currentCount + 1 !== 1 ? 'ات' : ''}`;
                         }
                     }
 
