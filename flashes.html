@@ -468,7 +468,7 @@
         isLoading = true;
         debug.style.display = 'block';
         debug.textContent = '2. جاري جلب الفيديوهات...';
-        allow update: if request.auth != null;
+       
         try {
           let queryRef = db.collection('posts').limit(50); 
           if (lastDoc) queryRef = queryRef.startAfter(lastDoc);
