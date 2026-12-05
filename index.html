@@ -2271,12 +2271,12 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
 
         const postRef = await db.collection('posts').add(postData);
          // ✅ إضافة صورة المنشور إلى مصفوفة صور المستخدم وتحديث الواجهة فوراً
+               // ✅ حفظ صورة المنشور في مصفوفة صور المستخدم والكاش فقط
         if (imageUrl && user) {
             await db.collection('users').doc(user.uid).update({
                 photos: firebase.firestore.FieldValue.arrayUnion(imageUrl)
             });
 
-            // تحديث البيانات المحلية للمستخدم (الكاش)
             if (window.authSystem && window.authSystem.userData) {
                 if (!Array.isArray(window.authSystem.userData.photos)) {
                     window.authSystem.userData.photos = [];
@@ -2288,6 +2288,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                     window.authSystem.saveUserData(window.authSystem.userData);
                 }
             }
+        }
 
             // تحديث قسم "صوري" فوراً في الواجهة
             if (window.photoManager) {
