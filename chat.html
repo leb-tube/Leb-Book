@@ -1,109 +1,438 @@
-/* =========================================
-   زر المحادثة العائم والنافذة المنبثقة (للصفحة الرئيسية فقط)
-========================================= */
-.floating-chat-btn {
-  position: fixed;
-  bottom: 24px;
-  left: 24px;
-  background: linear-gradient(135deg, #1877f2 0%, #0052d4 100%);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 50px;
-  padding: 13px 22px;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 10px 25px rgba(24, 119, 242, 0.35);
-  z-index: 9998;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  transition: all 0.3s ease;
-}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LEB-Book Chat - المحادثات</title>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <style>
+        :root {
+            --primary: #1877f2;
+            --primary-hover: #166fe5;
+            --bg-main: #f0f2f5;
+            --bg-chat: #ffffff;
+            --msg-sent: #1877f2;
+            --msg-received: #e4e6eb;
+            --online: #31a24c;
+            --text-dark: #050505;
+            --text-muted: #65676b;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
+        html, body { width: 100%; height: 100dvh; background-color: var(--bg-main); overflow: hidden; }
+        
+        .chat-container { width: 100%; height: 100dvh; background: var(--bg-chat); display: flex; overflow: hidden; }
+        
+        /* القائمة الجانبية */
+        .sidebar { width: 320px; height: 100%; border-left: 1px solid #e5e7eb; display: flex; flex-direction: column; background: #fff; flex-shrink: 0; }
+        .sidebar-header { padding: 14px 16px; border-bottom: 1px solid #f0f2f5; display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 64px; }
+        .sidebar-header h3 { font-size: 20px; color: var(--text-dark); }
 
-.floating-chat-btn:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 14px 30px rgba(24, 119, 242, 0.45);
-}
+        /* القائمة المنسدلة في الرأس */
+        .chat-header-actions { position: relative; display: inline-flex; align-items: center; margin-left: 42px; }
+        .chat-dots-btn { width: 34px; height: 34px; border-radius: 50%; border: none; background: #f1f5f9; color: #334155; font-size: 20px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+        .chat-dots-btn:hover { background: #e2e8f0; }
+        
+        .chat-dropdown-menu { display: none; position: absolute; top: 40px; left: 0; min-width: 165px; background: #ffffff; border-radius: 12px; padding: 6px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.05); z-index: 1000; flex-direction: column; gap: 4px; }
+        .chat-dropdown-menu.show { display: flex; }
+        .chat-dropdown-menu .dropdown-item { width: 100%; border: none; background: transparent; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 600; color: #1e293b; cursor: pointer; display: flex; align-items: center; gap: 8px; text-align: right; transition: 0.15s; }
+        .chat-dropdown-menu .dropdown-item:hover { background: #f1f5f9; }
+        .chat-dropdown-menu .dropdown-item.danger { color: #dc2626; }
+        .chat-dropdown-menu .dropdown-item.danger:hover { background: #fef2f2; }
 
-.chat-modal-overlay {
-  display: none;
-  position: fixed !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100dvh !important;
-  padding: 68px 20px 20px 20px !important;
-  background: rgba(15, 23, 42, 0.65) !important;
-  backdrop-filter: blur(8px) !important;
-  z-index: 999999 !important;
-  justify-content: center;
-  align-items: center;
-  box-sizing: border-box !important;
-}
+        /* قائمة الأصدقاء */
+        .friends-list { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; }
+        .friend-item { display: flex; align-items: center; padding: 10px 12px; border-radius: 12px; cursor: pointer; transition: 0.2s; margin-bottom: 4px; width: 100%; }
+        .friend-item:hover { background: #f2f3f5; }
+        .friend-item.active { background: #e7f3ff; }
+        
+        .avatar-wrapper { position: relative; margin-left: 12px; flex-shrink: 0; }
+        .avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 1px solid #eee; }
+        .status-dot { width: 13px; height: 13px; border-radius: 50%; background: #bcc0c4; position: absolute; bottom: 2px; right: 2px; border: 2px solid #fff; transition: 0.3s; }
+        .status-dot.online { background: var(--online); }
+        
+        .friend-info { flex: 1; min-width: 0; }
+        .friend-name { font-weight: 600; color: var(--text-dark); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .friend-status-text { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+        .unread-badge { background: #e41e3f; color: white; font-size: 11px; min-width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-weight: bold; padding: 0 6px; margin-right: 6px; }
 
-.chat-modal-overlay.open {
-  display: flex !important;
-}
+        /* منطقة المحادثة */
+        .chat-area { flex: 1; height: 100%; display: flex; flex-direction: column; background: #f8f9fa; min-width: 0; }
+        .chat-header { padding: 12px 16px; background: #fff; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; gap: 10px; min-height: 64px; padding-left: 52px; }
+        .mobile-back-btn { display: none; background: #f0f2f5; border: none; padding: 7px 10px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px; flex-shrink: 0; }
+        .chat-header-info { flex: 1; min-width: 0; }
+        .chat-header-info h4 { font-size: 15px; color: var(--text-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .chat-header-info span { font-size: 12px; color: var(--text-muted); display: block; }
 
-.chat-modal-box {
-  width: 92%;
-  max-width: 850px;
-  height: 82vh !important;
-  background: #ffffff;
-  border-radius: 20px;
-  overflow: hidden;
-  position: relative;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
-  box-sizing: border-box !important;
-}
+        .messages-box { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .empty-state { margin: auto; text-align: center; color: var(--text-muted); padding: 20px; }
+        
+        .message { max-width: 78%; padding: 10px 14px; border-radius: 18px; font-size: 14px; line-height: 1.45; word-wrap: break-word; position: relative; }
+        .message.sent { align-self: flex-start; background: var(--msg-sent); color: white; border-bottom-right-radius: 4px; }
+        .message.received { align-self: flex-end; background: var(--msg-received); color: var(--text-dark); border-bottom-left-radius: 4px; }
+        .msg-time { font-size: 10px; opacity: 0.75; display: block; margin-top: 4px; text-align: left; }
+        
+        .message img.embedded-media, .message video.embedded-media { max-width: 100%; max-height: 240px; border-radius: 10px; margin-top: 8px; display: block; cursor: pointer; }
+        .message a { color: inherit; text-decoration: underline; font-weight: 600; word-break: break-all; }
 
-.close-chat-modal {
-  position: absolute;
-  top: 14px;
-  left: 14px;
-  background: #f1f5f9;
-  color: #334155;
-  border: 1px solid #cbd5e1;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  font-size: 18px;
-  font-weight: bold;
-  cursor: pointer;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: 0.2s;
-}
+        /* شريط الإدخال */
+        .input-area { padding: 10px 12px; background: #fff; border-top: 1px solid #e5e7eb; display: flex; gap: 8px; align-items: center; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+        .input-area input { flex: 1; min-width: 0; padding: 10px 14px; border: 1px solid #ddd; border-radius: 24px; outline: none; font-size: 14px; background: #f0f2f5; transition: 0.2s; }
+        .input-area input:focus { background: #fff; border-color: var(--primary); }
+        .input-area button { background: var(--primary); color: white; border: none; padding: 10px 18px; border-radius: 24px; cursor: pointer; font-weight: bold; font-size: 14px; flex-shrink: 0; transition: 0.2s; }
+        .input-area button:hover { background: var(--primary-hover); }
 
-.close-chat-modal:hover {
-  background: #fee2e2;
-  color: #dc2626;
-}
+        /* التجاوب للهواتف بما فيها 320px */
+        @media (max-width: 768px) {
+            .sidebar { width: 100%; border-left: none; }
+            .sidebar.hidden-mobile { display: none !important; }
+            .chat-area { width: 100%; }
+            .chat-area.hidden-mobile { display: none !important; }
+            .mobile-back-btn { display: inline-flex; align-items: center; }
+        }
+    </style>
+</head>
+<body>
 
-.chat-iframe {
-  width: 100% !important;
-  height: 100% !important;
-  border: none;
-  display: block;
-}
+<div class="chat-container">
+    <!-- القائمة الجانبية للأصدقاء -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h3>المحادثات</h3>
+            <div class="chat-header-actions">
+                <button type="button" class="chat-dots-btn" onclick="toggleChatHeaderMenu(event)" title="خيارات">⋮</button>
+                <div id="chatHeaderDropdown" class="chat-dropdown-menu">
+                    <button type="button" class="dropdown-item" onclick="showFriendsListMobile(); closeChatHeaderMenu();">
+                        <span>👥</span> الأصدقاء
+                    </button>
+                    <button type="button" class="dropdown-item danger" onclick="clearCurrentChat(); closeChatHeaderMenu();">
+                        <span>🗑️</span> مسح المحادثة
+                    </button>
+                </div>
+            </div>
+        </div>
 
-@media (max-width: 768px) {
-  .chat-modal-overlay {
-    padding: 0 !important;
-  }
-  .chat-modal-box {
-    width: 100% !important;
-    max-width: 100% !important;
-    height: 100dvh !important;
-    max-height: 100dvh !important;
-    border-radius: 0 !important;
-  }
-  .floating-chat-btn {
-    bottom: 16px;
-    left: 16px;
-    padding: 11px 16px;
-    font-size: 14px;
-  }
-}
+        <div class="friends-list" id="friendsList">
+            <p style="text-align:center; color:#65676b; margin-top:20px;">جاري تحميل الأصدقاء...</p>
+        </div>
+    </div>
+
+    <!-- منطقة المحادثة -->
+    <div class="chat-area hidden-mobile" id="chatArea">
+        <div class="chat-header" id="chatHeader">
+            <button type="button" class="mobile-back-btn" onclick="showFriendsListMobile()">➔ الأصدقاء</button>
+            <img id="activeFriendAvatar" src="" class="avatar" style="width:40px; height:40px; display:none;" alt="">
+            <div class="chat-header-info">
+                <h4 id="activeFriendName">مرحباً بك في محادثات LEB-Book</h4>
+                <span id="activeFriendStatus">اختر صديقاً من القائمة لبدء المراسلة</span>
+            </div>
+        </div>
+        <div class="messages-box" id="messagesBox">
+            <div class="empty-state">
+                <h3>💬 ابدأ محادثة جديدة</h3>
+                <p>جميع أصدقائك يظهرون هنا تلقائياً. يمكنك إرسال نصوص أو روابط صور وفيديوهات ومواقع.</p>
+            </div>
+        </div>
+        <form class="input-area" id="messageForm" style="display: none;">
+            <input type="text" id="messageInput" placeholder="اكتب رسالة أو الصق رابط صورة / فيديو / موقع..." autocomplete="off" required>
+            <button type="submit">إرسال</button>
+        </form>
+    </div>
+</div>
+
+<script>
+       const firebaseConfig = {
+        apiKey: "AIzaSyBpYsm2OBNGSP7KfLBVP1AA-2eb4wItpH0",
+        authDomain: "leb-book.firebaseapp.com",
+        databaseURL: "https://leb-book-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "leb-book",
+        storageBucket: "leb-book.appspot.com",
+        messagingSenderId: "401280361228",
+        appId: "1:401280361228:web:f9807d5f063fe9533e9f29",
+        measurementId: "G-HVTK327NFC"
+    };
+
+    if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+    }
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const rtdb = firebase.database();
+
+    let currentUser = null;
+    let currentChatId = null;
+    let activeFriendId = null;
+    let messagesUnsubscribe = null;
+
+    function closeChatWindow() {
+        if (window.parent && typeof window.parent.toggleChatModal === 'function') {
+            window.parent.toggleChatModal();
+        } else {
+            window.location.href = "index.html";
+        }
+    }
+
+    function showFriendsListMobile() {
+        document.getElementById('sidebar').classList.remove('hidden-mobile');
+        document.getElementById('chatArea').classList.add('hidden-mobile');
+    }
+
+    let audioCtx = null;
+    function unlockAudio() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    document.addEventListener('click', unlockAudio, { once: true });
+    document.addEventListener('keydown', unlockAudio, { once: true });
+
+    function playNotificationTone() {
+        try {
+            unlockAudio();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(1100, audioCtx.currentTime + 0.12);
+            gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.25);
+        } catch (e) {}
+    }
+
+    auth.onAuthStateChanged(user => {
+        if (user) {
+            currentUser = user;
+            setupPresence(user.uid);
+            loadFriendsAutomatically(user.uid);
+        } else {
+            setTimeout(() => {
+                if (!auth.currentUser) {
+                    document.body.innerHTML = '<div style="display:flex;height:100vh;align-items:center;justify-content:center;font-family:sans-serif;text-align:center;padding:20px;"><h3>🔒 يرجى تسجيل الدخول في LEB-Book أولاً لاستخدام المحادثات.</h3></div>';
+                }
+            }, 1000);
+        }
+    });
+
+    function setupPresence(uid) {
+        const userStatusRef = rtdb.ref('/status/' + uid);
+        const connectedRef = rtdb.ref('.info/connected');
+        connectedRef.on('value', (snap) => {
+            if (snap.val() === true) {
+                userStatusRef.onDisconnect().set({
+                    state: 'offline',
+                    last_changed: firebase.database.ServerValue.TIMESTAMP
+                }).then(() => {
+                    userStatusRef.set({
+                        state: 'online',
+                        last_changed: firebase.database.ServerValue.TIMESTAMP
+                    });
+                });
+            }
+        });
+    }
+
+    function loadFriendsAutomatically(myUid) {
+        const friendsListEl = document.getElementById('friendsList');
+        db.collection('chats')
+            .where('participants', 'array-contains', myUid)
+            .where('status', '==', 'accepted')
+            .onSnapshot(async (snapshot) => {
+                if (snapshot.empty) {
+                    friendsListEl.innerHTML = '<p style="text-align:center; color:#65676b; margin-top:20px;">لا يوجد أصدقاء حالياً. أضف أصدقاء من صفحة الأصدقاء ليظهروا هنا!</p>';
+                    return;
+                }
+                friendsListEl.innerHTML = '';
+                const urlParams = new URLSearchParams(window.location.search);
+                const targetUserIdFromUrl = urlParams.get('userId');
+
+                for (const doc of snapshot.docs) {
+                    const chatData = doc.data();
+                    const friendId = chatData.participants.find(id => id !== myUid);
+                    if (!friendId) continue;
+
+                    const userDoc = await db.collection('users').doc(friendId).get();
+                    const userData = userDoc.exists ? userDoc.data() : {};
+
+                    const name = userData.name || "مستخدم LEB-Book";
+                    const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=1877f2&color=fff&bold=true`;
+                    const photo = (userData.profilePicture && userData.profilePicture.trim() !== "") ? userData.profilePicture : fallbackAvatar;
+
+                    const item = document.createElement('div');
+                    item.className = `friend-item ${activeFriendId === friendId ? 'active' : ''}`;
+                    item.id = `friend-item-${friendId}`;
+                    item.innerHTML = `
+                        <div class="avatar-wrapper">
+                            <img src="${photo}" onerror="this.onerror=null; this.src='${fallbackAvatar}'" class="avatar" alt="${name}">
+                            <span class="status-dot" id="dot-${friendId}"></span>
+                        </div>
+                        <div class="friend-info">
+                            <div class="friend-name">${name}</div>
+                            <div class="friend-status-text" id="status-text-${friendId}">غير متصل</div>
+                        </div>
+                        <span class="unread-badge" id="badge-${friendId}" style="display:none;">0</span>
+                    `;
+
+                    item.onclick = () => openChat(friendId, name, photo, fallbackAvatar);
+                    friendsListEl.appendChild(item);
+
+                    listenToFriendStatus(friendId);
+                    listenToUnreadMessages(myUid, friendId);
+
+                    if (targetUserIdFromUrl === friendId && !activeFriendId) {
+                        openChat(friendId, name, photo, fallbackAvatar);
+                    }
+                }
+            }, (error) => {
+                console.error('❌ خطأ في تحميل الأصدقاء في الشات:', error);
+            });
+    }
+
+    function listenToFriendStatus(friendId) {
+        rtdb.ref('/status/' + friendId).on('value', (snap) => {
+            const data = snap.val();
+            const dot = document.getElementById(`dot-${friendId}`);
+            const text = document.getElementById(`status-text-${friendId}`);
+            const isOnline = data && data.state === 'online';
+
+            if (dot && text) {
+                dot.className = isOnline ? 'status-dot online' : 'status-dot';
+                text.textContent = isOnline ? 'متصل الآن' : 'غير متصل';
+                text.style.color = isOnline ? '#31a24c' : '#65676b';
+            }
+            if (activeFriendId === friendId) {
+                document.getElementById('activeFriendStatus').textContent = isOnline ? '🟢 متصل الآن' : '⚪ غير متصل';
+            }
+        });
+    }
+
+    function listenToUnreadMessages(myUid, friendId) {
+        const chatId = [myUid, friendId].sort().join('_');
+        db.collection('chats').doc(chatId).collection('messages')
+            .where('senderId', '==', friendId)
+            .where('read', '==', false)
+            .onSnapshot((snap) => {
+                const badge = document.getElementById(`badge-${friendId}`);
+                if (!badge) return;
+
+                if (snap.size > 0 && activeFriendId !== friendId) {
+                    badge.style.display = 'flex';
+                    badge.textContent = snap.size;
+                    snap.docChanges().forEach(change => {
+                        if (change.type === 'added') playNotificationTone();
+                    });
+                } else {
+                    badge.style.display = 'none';
+                }
+            });
+    }
+
+    function openChat(friendId, name, photo, fallbackAvatar) {
+        activeFriendId = friendId;
+        currentChatId = [currentUser.uid, friendId].sort().join('_');
+
+        document.getElementById('sidebar').classList.add('hidden-mobile');
+        document.getElementById('chatArea').classList.remove('hidden-mobile');
+
+        document.querySelectorAll('.friend-item').forEach(el => el.classList.remove('active'));
+        const activeItem = document.getElementById(`friend-item-${friendId}`);
+        if (activeItem) activeItem.classList.add('active');
+
+        const headerAvatar = document.getElementById('activeFriendAvatar');
+        headerAvatar.src = photo;
+        headerAvatar.onerror = () => { headerAvatar.onerror = null; headerAvatar.src = fallbackAvatar; };
+        headerAvatar.style.display = 'block';
+
+        document.getElementById('activeFriendName').textContent = name;
+        document.getElementById('messageForm').style.display = 'flex';
+        const messagesBox = document.getElementById('messagesBox');
+        messagesBox.innerHTML = '';
+
+        if (messagesUnsubscribe) messagesUnsubscribe();
+
+        messagesUnsubscribe = db.collection('chats').doc(currentChatId).collection('messages')
+            .orderBy('timestamp', 'asc')
+            .onSnapshot((snapshot) => {
+                messagesBox.innerHTML = '';
+                snapshot.forEach((doc) => {
+                    const msg = doc.data();
+                    if (msg.senderId === friendId && msg.read === false) {
+                        doc.ref.update({ read: true });
+                    }
+                    const isMe = msg.senderId === currentUser.uid;
+                    const msgDiv = document.createElement('div');
+                    msgDiv.className = `message ${isMe ? 'sent' : 'received'}`;
+                    const time = msg.timestamp ? new Date(msg.timestamp.toDate()).toLocaleTimeString('ar-LB', { hour: '2-digit', minute: '2-digit' }) : '';
+                    msgDiv.innerHTML = `${formatContent(msg.text)}<span class="msg-time">${time}</span>`;
+                    messagesBox.appendChild(msgDiv);
+                });
+                messagesBox.scrollTop = messagesBox.scrollHeight;
+            });
+    }
+
+    document.getElementById('messageForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const input = document.getElementById('messageInput');
+        const text = input.value.trim();
+        if (!text || !currentChatId) return;
+
+        input.value = '';
+        await db.collection('chats').doc(currentChatId).collection('messages').add({
+            senderId: currentUser.uid,
+            text: text,
+            timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+            read: false
+        });
+    });
+
+    function formatContent(text) {
+        const safeText = text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        const urlRegex = /(https?:\/\/[^\s]+)/g;
+        return safeText.replace(urlRegex, (url) => {
+            if (url.match(/\.(jpeg|jpg|gif|png|webp)(\?.*)?$/i)) {
+                return `<br><img src="${url}" class="embedded-media" onclick="window.open('${url}', '_blank')" alt="صورة">`;
+            } else if (url.match(/\.(mp4|webm|ogg)(\?.*)?$/i)) {
+                return `<br><video src="${url}" controls class="embedded-media"></video>`;
+            } else {
+                return `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`;
+            }
+        });
+    }
+
+    async function clearCurrentChat() {
+        if (!currentChatId) {
+            alert("يرجى فتح محادثة أولاً لمسح رسائلها.");
+            return;
+        }
+        if (!confirm("هل أنت متأكد من مسح جميع الرسائل في هذه المحادثة؟")) return;
+
+        const messagesRef = db.collection('chats').doc(currentChatId).collection('messages');
+        const snapshot = await messagesRef.get();
+        const batch = db.batch();
+        snapshot.forEach(doc => batch.delete(doc.ref));
+        await batch.commit();
+    }
+
+    function toggleChatHeaderMenu(event) {
+        event.stopPropagation();
+        document.getElementById('chatHeaderDropdown').classList.toggle('show');
+    }
+
+    function closeChatHeaderMenu() {
+        const menu = document.getElementById('chatHeaderDropdown');
+        if (menu) menu.classList.remove('show');
+    }
+
+    document.addEventListener('click', function (e) {
+        const menu = document.getElementById('chatHeaderDropdown');
+        if (menu && menu.classList.contains('show') && !e.target.closest('.chat-header-actions')) {
+            menu.classList.remove('show');
+        }
+    });
+</script>
+</body>
+</html>
