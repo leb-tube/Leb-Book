@@ -394,7 +394,7 @@
       /* ============ بناء البطاقة ============ */
       function renderCard(id, data) {
         if (!data.videoData || !data.videoData.url) return false;
-        const viewsCount = data.views || 0;     
+          
         const mediaHTML = buildMediaHTML(data.videoData, isMuted);
         if (!mediaHTML) return false;
 
@@ -413,7 +413,7 @@
         const userName = (data.userName || 'مستخدم').toString();
         const text = (data.text || '').toString();
         const sharesCount = data.shares || 0;
-
+        const viewsCount = data.views || 0;  
         slide.innerHTML = `
           <div class="player-box">
             ${mediaHTML}
