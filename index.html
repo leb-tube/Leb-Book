@@ -1492,20 +1492,16 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                     }
                 }
   // 3. دالة موحدة لتحديث الصورة في قاعدة البيانات والواجهة
-                async applyPhotoUpdate(
-                    rawUrl,
-                    targetType,
-                    isNewUpload = false,
-                ) {
-                    const imageUrl = `${rawUrl}?t=${Date.now()}`;
-                    const userRef = db
-                        .collection('users')
-                        .doc(this.currentUser.uid);
+                async applyPhotoUpdate(rawUrl, targetType, isNewUpload = false) {
+    // ✅ منع تحديث نفس الصورة مرتين خلال 3 ثوانٍ
+    const now = Date.now();
+    if (this._lastUpdatedUrl === rawUrl && (now - (this._lastUpdateTime || 0)) < 3000) {
+        return;
+    }
+    this._lastUpdatedUrl = rawUrl;
+    this._lastUpdateTime = now;
 
-                    const updateData = {
-                        updatedAt:
-                            firebase.firestore.FieldValue.serverTimestamp(),
-                    };
+    const imageUrl = `${rawUrl}?t=${now}`;
 
                     if (isNewUpload) {
                         updateData.photos =
