@@ -1741,11 +1741,11 @@ body.user-logged-out .top-header {
 
 
 /* ضبط إضافي لشاشات الموبايل الصغيرة (مثل 320px) */
-@media (max-width: 480px) {
+@media (max-width: 320px) {
     .main-content {
         max-width: 100%;
         padding: 0 6px;
-       margin-left: 3px; margin-right: auto;;
+       margin-left: 20px; margin-right: auto;
     }
 }
 .search-bar {
