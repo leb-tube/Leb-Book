@@ -120,11 +120,26 @@
         let lastDoc = null;
         let isLoading = false;
 
-       // معرّف مستخدم بسيط لتخزين الإعجابات (يمكن استبداله بـ auth لاحقاً)
-let myUid = localStorage.getItem('leb_uid');
+/* ============ معرّف مستخدم آمن (يعمل حتى داخل sandbox) ============ */
+const safeStorage = {
+  get(key) {
+    try { return window.localStorage.getItem(key); } catch (e) {}
+    try { return window.sessionStorage.getItem(key); } catch (e) {}
+    return safeStorage._mem[key] || null;
+  },
+  set(key, val) {
+    try { window.localStorage.setItem(key, val); return; } catch (e) {}
+    try { window.sessionStorage.setItem(key, val); return; } catch (e) {}
+    safeStorage._mem[key] = val;
+  },
+  _mem: {},
+};
+
+let myUid = safeStorage.get('leb_uid');
 if (!myUid) {
-  myUid = 'u_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-  localStorage.setItem('leb_uid', myUid);
+  myUid =
+    'u_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  safeStorage.set('leb_uid', myUid);
 }
 
         /* ============ زر الصوت ============ */
