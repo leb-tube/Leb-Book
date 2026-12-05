@@ -120,12 +120,12 @@
         let lastDoc = null;
         let isLoading = false;
 
-        // معرّف مستخدم بسيط لتخزين الإعجابات (يمكن استبداله بـ auth لاحقاً)
-        let myUid = localStorage.getItem('leb_uid');
-        if (!myUid) {
-          myUid = 'u_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-          localStorage.setItem('leb_uid', myUid);
-        }
+       // معرّف مستخدم بسيط لتخزين الإعجابات (يمكن استبداله بـ auth لاحقاً)
+let myUid = localStorage.getItem('leb_uid');
+if (!myUid) {
+  myUid = 'u_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  localStorage.setItem('leb_uid', myUid);
+}
 
         /* ============ زر الصوت ============ */
         document.getElementById('soundBtn').onclick = (e) => {
