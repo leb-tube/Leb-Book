@@ -583,57 +583,44 @@
     feed.onscroll = () => {
       if (feed.scrollTop + feed.clientHeight >= feed.scrollHeight - 250) loadFlashes(false);
     };
-function commitRealView(postId, slide) {
-  if (!postId || !slide) return;
-  if (slide.dataset.counted === 'pending' || slide.dataset.counted === 'true') return;
 
-  slide.dataset.counted = 'pending';
-
-  // لا نعتبر الفشل نجاحاً — نعيده لحالة قابلة للمحاولة
-  const fail = (reason) => {
-    console.warn('⚠️ فشل العدّ:', postId, reason);
-    slide.dataset.counted = 'false';
-  };
-
-  const save = (user) => {
-    if (!user) return fail('لا مستخدم');
-    if (typeof db === 'undefined') return fail('db غير معرّف');
-
-    const spans = slide.querySelectorAll('.views-count, .views-count-bottom');
-    try {
-      db.collection('posts').doc(postId)
-        .set({ views: firebase.firestore.FieldValue.increment(1) }, { merge: true })
-        .then(() => {
-          slide.dataset.counted = 'true';
-          sessionStorage.setItem('viewed_' + postId, '1'); // حارس اختياري
-          spans.forEach(s => {
-            const n = (parseInt(s.dataset.raw, 10) || parseInt(s.textContent, 10) || 0) + 1;
-            s.dataset.raw = n;
-            s.textContent = typeof formatViews === 'function' ? formatViews(n) : n;
-          });
-        })
-        .catch(e => fail(e.code + ' — ' + e.message));
-    } catch (e) {
-      fail('استثناء متزامن: ' + e.message);
-    }
-  };
-
-  if (auth.currentUser) { save(auth.currentUser); return; }
-
-  let unsub = null, settled = false;
-  const timer = setTimeout(() => {
-    if (settled) return; settled = true;
-    try { unsub?.(); } catch(e){}
-    fail('انتهت مهلة انتظار auth');
-  }, 5000);
-  unsub = auth.onAuthStateChanged(u => {
-    if (settled) return; settled = true;
-    clearTimeout(timer);
-    try { unsub?.(); } catch(e){}
-    save(u);
-  });
-}
     loadFlashes(true);
+    // دالة العدّ عبر REST — نسخة مستقلة
+window.tryRecordView = async function(postId) {
+  console.log('▶️ محاولة تسجيل مشاهدة:', postId);
+
+  const user = firebase.auth().currentUser;
+  if (!user) { console.warn('⛔ لا مستخدم مسجّل'); return; }
+
+  try {
+    const token = await user.getIdToken();
+    const base = `https://firestore.googleapis.com/v1/projects/leb-book/databases/(default)/documents/posts/${postId}`;
+
+    // 1. قراءة العدد الحالي
+    const getRes = await fetch(base, { headers: { Authorization: 'Bearer ' + token } });
+    if (!getRes.ok) { console.error('❌ قراءة فشلت:', getRes.status); return; }
+    const doc = await getRes.json();
+    const current = parseInt(doc.fields?.views?.integerValue || '0', 10);
+    console.log('📊 العدد الحالي:', current);
+
+    // 2. كتابة العدد + 1
+    const patchRes = await fetch(base + '?updateMask.fieldPaths=views', {
+      method: 'PATCH',
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields: { views: { integerValue: String(current + 1) } } })
+    });
+
+    if (!patchRes.ok) {
+      const err = await patchRes.text();
+      console.error('❌ كتابة فشلت:', patchRes.status, err.slice(0, 300));
+      return;
+    }
+    console.log('✅✅✅ نجحت الكتابة! العدد الجديد:', current + 1);
+  } catch (e) {
+    console.error('❌ استثناء:', e.message);
+  }
+};
+console.log('✅ tryRecordView جاهزة');
   </script>
 </body>
 </html>
