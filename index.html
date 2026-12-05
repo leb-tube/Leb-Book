@@ -1697,7 +1697,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                                 .collection('users')
                                 .doc(this.currentUser.uid)
                                 .get();
-                            savedPhotos = userDoc.data()?.photos || [];
+                            
                         }
 
                         gallery.innerHTML = '';
