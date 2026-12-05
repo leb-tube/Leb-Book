@@ -394,11 +394,12 @@
       /* ============ بناء البطاقة ============ */
       function renderCard(id, data) {
         if (!data.videoData || !data.videoData.url) return false;
-
+        const viewsCount = data.views || 0;     
         const mediaHTML = buildMediaHTML(data.videoData, isMuted);
         if (!mediaHTML) return false;
 
-        const slide = document.createElement('div');
+        const slide 
+          = document.createElement('div');
         slide.className = 'slide';
         slide.dataset.id = id; 
         let likesArr = data.likes;
@@ -467,7 +468,7 @@
         isLoading = true;
         debug.style.display = 'block';
         debug.textContent = '2. جاري جلب الفيديوهات...';
-
+        allow update: if request.auth != null;
         try {
           let queryRef = db.collection('posts').limit(50); 
           if (lastDoc) queryRef = queryRef.startAfter(lastDoc);
