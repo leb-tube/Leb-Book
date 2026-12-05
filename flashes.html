@@ -105,20 +105,21 @@
       object-fit: cover; border: 1px solid #fff;
     }
 
-    .actions {
+        .actions {
       display: flex; flex-direction: column; gap: 18px;
       position: absolute; bottom: 15vh; right: 15px; z-index: 10;
       
-      /* إخفاء افتراضي للهاتف */
-      opacity: 0;
+      /* إظهار الأزرار دائماً على كل الشاشات */
+      opacity: 1;
+      pointer-events: auto;
       transition: opacity 0.3s ease;
-      pointer-events: none;
     }
 
-    /* إظهار الأزرار دائماً في الشاشات الكبيرة (الكمبيوتر) */
-    @media (min-width: 768px) {
-      .actions { opacity: 1; pointer-events: auto; }
-    }
+    /* (اختياري) إذا كنت تريدها أن تختفي عند اللمس وتظهر مجدداً */
+    /* .slide.show-actions .actions {
+      opacity: 1;
+      pointer-events: auto;
+    } */
 
     /* إظهار الأزرار عند اللمس (للهواتف) */
     .slide.show-actions .actions {
