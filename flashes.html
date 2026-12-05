@@ -62,8 +62,15 @@
       object-fit: cover; border: 1px solid #fff;
     }
     .actions {
-      display: flex; flex-direction: column; gap: 18px;
-      align-self: flex-end; margin-bottom: 6vh;
+      .actions {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  position: absolute; /* يطفو فوق الشاشة */
+  bottom: 15vh; /* المسافة من الأسفل */
+  left: 20px; /* يضع الأزرار على الجانب الأيسر (لأن الاتجاه RTL) */
+  z-index: 10;
+}
     }
     .btn {
       display: flex; flex-direction: column; align-items: center; gap: 5px;
