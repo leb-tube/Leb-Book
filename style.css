@@ -1771,4 +1771,100 @@ body.user-logged-out .top-header {
   flex: 1 !important;
   max-width: 130px !important;
 }
+//===============3 نقاط =====
+ /* 1. جعل الحاوية مرجعاً لتموضع الزر */
+.cover-photo-container {
+    position: relative;
+}
 
+/* 2. إجبار الزر على الظهور في المقدمة وبوضوح */
+.cover-menu-btn {
+    position: absolute;
+    top: 15px;
+    left: 15px; /* أو right: 15px حسب اتجاه صفحتك */
+    z-index: 999; /* لضمان ظهوره فوق صورة الغلاف */
+    background-color: rgba(0, 0, 0, 0.6); /* خلفية داكنة لتوضيحه */
+    color: #ffffff; /* لون أبيض للنقاط */
+    border: none;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.cover-dropdown {
+    display: none; /* مخفية افتراضياً */
+    position: absolute;
+    top: 55px; /* أسفل الزر مباشرة */
+    left: 15px; /* طابقها مع اتجاه الزر لديك (left أو right) */
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+    min-width: 160px;
+    overflow: hidden;
+}
+
+.cover-dropdown.show {
+    display: block; /* تظهر عند إضافة هذا الكلاس */
+}
+
+.cover-dropdown-item {
+    width: 100%;
+    padding: 10px 15px;
+    border: none;
+    background: none;
+    text-align: right;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+}
+
+.cover-dropdown-item:hover {
+    background-color: #f0f2f5;
+}
+
+.cover-dropdown-item.danger {
+    color: #e41e3f;
+}
+.cover-dropdown {
+    display: none; /* مخفية افتراضياً */
+    position: absolute;
+    top: 55px; /* أسفل الزر مباشرة */
+    left: 15px; /* طابقها مع اتجاه الزر لديك (left أو right) */
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+    min-width: 160px;
+    overflow: hidden;
+}
+
+.cover-dropdown.show {
+    display: block; /* تظهر عند إضافة هذا الكلاس */
+}
+
+.cover-dropdown-item {
+    width: 100%;
+    padding: 10px 15px;
+    border: none;
+    background: none;
+    text-align: right;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+}
+
+.cover-dropdown-item:hover {
+    background-color: #f0f2f5;
+}
+
+.cover-dropdown-item.danger {
+    color: #e41e3f;
+}
