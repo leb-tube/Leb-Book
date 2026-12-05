@@ -364,60 +364,70 @@
       }
 
       /* ============ تشغيل وإيقاف الفيديو يدوياً ============ */
-      function togglePlayPause(playerBox) {
-        const media = playerBox.querySelector('.media');
-        const isPaused = playerBox.classList.contains('paused');
+     
+/* ============ 1. دالة تسجيل المشاهدة النهائية (تعمل مرة واحدة فقط لكل فيديو) ============ */
+function commitRealView(postId, slide) {
+  if (!postId || slide.dataset.counted === 'true' || sessionStorage.getItem('viewed_' + postId)) return;
+  
+  // قفل فوري لمنع التكرار أثناء الطلب
+  slide.dataset.counted = 'true';
 
-        if (isPaused) {
-          playerBox.classList.remove('paused');
-          if (media.tagName === 'VIDEO') {
-            media.play().catch(() => {});
-          } else if (media.contentWindow) {
-            media.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*');
-          }
-        } else {
-          playerBox.classList.add('paused');
-          if (media.tagName === 'VIDEO') {
-            media.pause();
-          } else if (media.contentWindow) {
-            media.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*');
-          }
-        }
-      }
-
-      /* ============ مراقبة التمرير والمشاهدات ============ */
-      /* ============ دالة احتساب المشاهدة المضمونة ============ */
-function registerView(postId, slide) {
-  if (!postId || sessionStorage.getItem('viewed_' + postId)) return;
-
-  // ننتظر حتى يتأكد فايربيز من حالة المستخدم (مسجل أم زائر)
-  const unsubscribe = auth.onAuthStateChanged((user) => {
-    unsubscribe(); // نوقف المستمع بعد أول استجابة
+  const saveToDb = (user) => {
     if (!user) {
-      console.warn("⚠️ المشاهدة لم تُحتسب: المستخدم غير مسجل دخول (قواعد الأمان تمنع الزوار).");
+      slide.dataset.counted = 'false';
       return;
     }
-
     sessionStorage.setItem('viewed_' + postId, '1');
     const viewsSpans = slide.querySelectorAll('.views-count, .views-count-bottom');
 
     db.collection('posts').doc(postId).set({
       views: firebase.firestore.FieldValue.increment(1)
-    }, { merge: true })
-    .then(() => {
+    }, { merge: true }).then(() => {
       viewsSpans.forEach(span => {
         span.textContent = (parseInt(span.textContent) || 0) + 1;
       });
-      console.log("✅ تم احتساب مشاهدة بنجاح للمنشور:", postId);
-    })
-    .catch((err) => {
+      console.log("✅ تم احتساب مشاهدة حقيقية للمنشور:", postId);
+    }).catch(() => {
+      slide.dataset.counted = 'false';
       sessionStorage.removeItem('viewed_' + postId);
-      console.error("❌ فشل تحديث المشاهدات في فايربيز:", err.message);
     });
-  });
+  };
+
+  if (auth.currentUser) {
+    saveToDb(auth.currentUser);
+  } else {
+    const unsub = auth.onAuthStateChanged((user) => {
+      unsub();
+      saveToDb(user);
+    });
+  }
 }
 
-/* ============ مراقبة التمرير والمشاهدات ============ */
+/* ============ 2. تشغيل وإيقاف الفيديو يدوياً دون إرباك العداد ============ */
+function togglePlayPause(playerBox) {
+  const media = playerBox.querySelector('.media');
+  const slide = playerBox.closest('.slide');
+  const isPaused = playerBox.classList.contains('paused');
+
+  if (isPaused) {
+    playerBox.classList.remove('paused');
+    if (media.tagName === 'VIDEO') {
+      media.play().catch(() => {});
+    } else if (media.contentWindow) {
+      media.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*');
+    }
+  } else {
+    playerBox.classList.add('paused');
+    clearInterval(slide._ytTimer); // إيقاف عداد يوتيوب فوراً عند الإيقاف المؤقت
+    if (media.tagName === 'VIDEO') {
+      media.pause();
+    } else if (media.contentWindow) {
+      media.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*');
+    }
+  }
+}
+
+/* ============ 3. مراقبة التمرير (تُفعّل المشغل فقط ولا تحسب المشاهدة عشوائياً) ============ */
 const observer = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
     const m = entry.target;
@@ -435,16 +445,8 @@ const observer = new IntersectionObserver((entries) => {
         m.contentWindow.postMessage(JSON.stringify({ event: 'command', func: isMuted ? 'mute' : 'unMute', args: [] }), '*');
         m.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: slide.dataset.id }), '*');
       }
-
-      // تشغيل مؤقت المشاهدة لمدة ثانيتين
-      const postId = slide.dataset.id;
-      clearTimeout(slide._viewTimer);
-      slide._viewTimer = setTimeout(() => {
-        registerView(postId, slide);
-      }, 2000);
-
     } else {
-      clearTimeout(slide._viewTimer);
+      clearInterval(slide._ytTimer);
       playerBox.classList.remove('paused');
       if (m.tagName === 'VIDEO') {
         m.pause();
@@ -454,8 +456,51 @@ const observer = new IntersectionObserver((entries) => {
       }
     }
   });
-}, { threshold: 0.6 }); // خفضنا النسبة إلى 60% لضمان عملها على جميع أحجام الشاشات
+}, { threshold: 0.65 });
 
+/* ============ 4. مستمع يوتيوب الدقيق (يحسب الثواني الفعلية أثناء حالة PLAYING فقط) ============ */
+window.addEventListener('message', (event) => {
+  if (!event.origin.includes('youtube.com')) return;
+  try {
+    const data = JSON.parse(event.data);
+    const slide = document.querySelector(`.slide[data-id="${data.id}"]`);
+    if (!slide) return;
+
+    // تحديث شريط التقدم
+    if (data.event === 'infoDelivery' && data.info) {
+      if (data.info.duration) ytDurations[data.id] = data.info.duration;
+      if (data.info.currentTime && ytDurations[data.id]) {
+        const percent = (data.info.currentTime / ytDurations[data.id]) * 100;
+        const bar = slide.querySelector('.progress-bar');
+        if (bar) bar.style.width = Math.min(100, percent) + '%';
+      }
+
+      // التحقق من حالة التشغيل الحقيقية في يوتيوب (1 = PLAYING)
+      if (typeof data.info.playerState !== 'undefined') {
+        if (data.info.playerState === 1) {
+          // الفيديو يعمل الآن فعلياً -> نبدأ عداد الثواني الحقيقية
+          if (!slide._ytTimer && slide.dataset.counted !== 'true') {
+            slide._watchSeconds = slide._watchSeconds || 0;
+            slide._ytTimer = setInterval(() => {
+              slide._watchSeconds += 1;
+              if (slide._watchSeconds >= 3) { // بعد 3 ثوانٍ من التشغيل الفعلي
+                clearInterval(slide._ytTimer);
+                commitRealView(data.id, slide);
+              }
+            }, 1000);
+          }
+        } else {
+          // الفيديو متوقف أو في وضع التحميل (Buffering/Paused) -> نوقف العداد
+          clearInterval(slide._ytTimer);
+          slide._ytTimer = null;
+        }
+      }
+    }
+  } catch (e) {}
+});
+
+ 
+ 
       /* ============ بناء البطاقة ============ */
       function renderCard(id, data) {
         if (!data.videoData || !data.videoData.url) return false;
@@ -580,6 +625,16 @@ const observer = new IntersectionObserver((entries) => {
             if (media.duration) {
               bar.style.width = ((media.currentTime / media.duration) * 100) + '%';
             }
+            media.addEventListener('timeupdate', () => {
+  if (media.duration) {
+    bar.style.width = ((media.currentTime / media.duration) * 100) + '%';
+  }
+  // احتساب المشاهدة الحقيقية عند تجاوز 3 ثوانٍ من التشغيل الفعلي
+  if (media.currentTime >= 3) {
+    commitRealView(postId, slide);
+  }
+});
+
           });
           container.addEventListener('click', (e) => {
             e.stopPropagation();
