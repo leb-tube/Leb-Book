@@ -2489,6 +2489,7 @@ if (typeof window.removePostVideoPreview === 'function') {
                     loadNextBatch();
                 }
 
+               
                 createPostElement(post, postId) {
                     const div = document.createElement('div');
                     div.className = 'post';
@@ -2570,7 +2571,7 @@ if (typeof window.removePostVideoPreview === 'function') {
             </button>
             <button class="action-btn" onclick="window.focusUnifiedComment('${postId}')">
                 <i class="far fa-comment"></i>
-                <span>. (<span data-comment-count="${postId}">${post.comments?.length || 0}</span>)</span>
+                <span>تعليق (<span data-comment-count="${postId}">${post.comments?.length || 0}</span>)</span>
             </button>
             <button class="action-btn" onclick="window.shareUnifiedPost('${postId}')">
                 <i class="fas fa-share"></i>
@@ -2726,7 +2727,6 @@ if (typeof window.removePostVideoPreview === 'function') {
                         }
                     }
                 }
-
  resetPostForm() {
     this.postContent.value = '';
     this.removePostImage();
@@ -6678,7 +6678,7 @@ async createPublicPost() {
                        onkeypress="if(event.key==='Enter') window.submitUnifiedComment('${postId}')"
                        style="flex:1; padding:9px 15px; border:1px solid #ccd0d5; border-radius:20px; font-size:14px; background:#f0f2f5; outline:none;">
                 <button type="button" class="submit-comment-btn" onclick="window.submitUnifiedComment('9Apt9T8SoV3mgpX3Xm1i')">
-  <span>.</span>
+  <span>تعليق</span>
   <i class="fas fa-paper-plane"></i>
 </button>
 
