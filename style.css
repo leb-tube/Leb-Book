@@ -1742,66 +1742,6 @@ body.user-logged-out .top-header {
 }
 /* ==========================================================================
 @media (max-width: 480px) {
-    /* 1. إجبار الصفحة والهيدر على الالتزام بعرض الشاشة 100% ومنع التمدد */
-    html, body {
-        width: 100% !important;
-        max-width: 100% !important;
-        overflow-x: hidden !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-
-    /* 2. ضبط الهيدر العلوي ليكون بنفس عرض البطاقات تماماً */
-    header, .navbar, .top-header, .header-container {
-        width: 100% !important;
-        max-width: 100% !important;
-        min-width: 0 !important;
-        padding: 8px 10px !important;
-        box-sizing: border-box !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: space-between !important;
-        gap: 8px !important;
-    }
-
-    /* تصغير حقل البحث ومنعه من كسر عرض الهيدر */
-    header input, .navbar input, .search-box, .search-container {
-        min-width: 0 !important;
-        width: auto !important;
-        flex: 1 !important; /* يأخذ المساحة المتبقية فقط دون تجاوز الحدود */
-        max-width: 150px !important;
-        font-size: 12px !important;
-        padding: 6px 10px !important;
-    }
-
-    /* 3. إصلاح أزرار الغلاف (تغيير الغلاف / إزالة الغلاف) */
-    .cover-controls, #coverControls {
-        top: 10px !important;       /* نقل الأزرار لأعلى الغلاف بعيداً عن صورة البروفايل */
-        bottom: auto !important;    /* إلغاء التموضع السفلي */
-        left: 10px !important;      /* وضعها في الزاوية العلوية اليسرى */
-        right: auto !important;
-        z-index: 20 !important;     /* رفع طبقتها لتكون فوق الغلاف بوضوح */
-        display: flex !important;
-        flex-direction: column !important; /* ترتيب الأزرار فوق بعضها إن وجد أكثر من زر */
-        gap: 5px !important;
-    }
-
-    .cover-btn {
-        padding: 5px 10px !important;
-        font-size: 11px !important;
-        border-radius: 6px !important;
-    }
-
-    /* 4. توحيد عرض البطاقات وقسم الغلاف ليكون متطابقاً 100% */
-    .profile-header, .cover-container, .post-card, .card, .profile-card {
-        width: 100% !important;
-        max-width: 100% !important;
-        margin-left: 0 !important;
-        margin-right: 0 !important;
-        box-sizing: border-box !important;
-    }
-}
-@media (max-width: 480px) {
     /* 1. إعطاء مساحة آمنة أعلى الصفحة لكي لا يغطي الهيدر الثابت محتوى البروفايل */
     body {
         padding-top: 60px !important; /* عدّل الرقم إذا كان ارتفاع الهيدر لديك أكبر أو أصغر */
@@ -1846,5 +1786,4 @@ body.user-logged-out .top-header {
         box-sizing: border-box !important;
     }
 }
-
 
