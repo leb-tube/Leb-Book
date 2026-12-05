@@ -1645,7 +1645,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         if (!rawUrl) throw new Error('EMPTY_URL');
 
         this.showMessage('جاري حفظ التغييرات...', 'info');
-        await this.applyPhotoUpdate(rawUrl, targetType, true);
+        await this.applyPhotoUpdate(rawUrl, targetType, false);
 
         const modal =
             document.getElementById('coverOptionsModal');
