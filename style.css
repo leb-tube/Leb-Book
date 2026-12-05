@@ -1741,74 +1741,47 @@ body.user-logged-out .top-header {
   }
 }
 /* ==========================================================================
- /* ==========================================================================
-   الحل السحري: منع أي تمرير أفقي مهما كان السبب
-   ========================================================================== */
-/* ==========================================================================
-   إصلاح الانزياح بمقدار 11px (السبب: margin سالب أو padding غير متوازن)
-   ========================================================================== */
-@media (max-width: 768px) {
-  /* إجبار الحاوية الرئيسية على البقاء داخل حدود الشاشة */
-  .main-container {
-    padding-left: 10px !important;
-    padding-right: 10px !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-    width: 100% !important;
-    max-width: 100vw !important;
-    box-sizing: border-box !important;
-  }
+@media (max-width: 480px) {
+    /* 1. ضبط حاوية الغلاف والرأس بالكامل */
+    .profile-header, .cover-container, #coverPhoto {
+        width: 100% !important;
+        max-width: 100vw !important;
+        min-width: 0 !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        overflow: hidden !important;
+        background-size: cover !important;
+        background-position: center center !important;
+    }
 
-  /* إجبار الأشرطة الجانبية والمحتوى على عدم تجاوز الحاوية */
-  .left-sidebar, 
-  .main-content,
-  .right-sidebar {
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-  }
+    /* 2. ضبط أزرار التحكم بالغلاف حتى لا تدفع الشاشة لليسار */
+    .cover-controls, #coverControls {
+        right: 8px !important;
+        left: auto !important;
+        bottom: 8px !important;
+        flex-wrap: wrap !important;
+        gap: 4px !important;
+    }
 
-  /* منع أي عنصر من كسر الصفحة */
-  body, html {
-    overflow-x: hidden !important;
-    width: 100% !important;
-    max-width: 100vw !important;
-  }
+    .cover-btn {
+        padding: 5px 8px !important;
+        font-size: 11px !important;
+    }
+
+    /* 3. ضبط الصورة الشخصية والاسم أسفل الغلاف */
+    .profile-pic-container {
+        width: 90px !important;
+        height: 90px !important;
+        margin-right: auto !important;
+        margin-left: auto !important;
+    }
+
+    .profile-info {
+        width: 100% !important;
+        text-align: center !important;
+        padding: 0 10px !important;
+    }
 }
-/* ==========================================================================
-   الحل الجذري للانزياح (منع أي margin أو width من كسر الشاشة)
-   ========================================================================== */
-@media (max-width: 768px) {
-  html, body {
-    overflow-x: hidden !important;
-    width: 100vw !important;
-    max-width: 100vw !important;
-  }
 
-  .main-container {
-    padding-left: 10px !important;
-    padding-right: 10px !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-    width: 100% !important;
-    max-width: 100vw !important;
-    box-sizing: border-box !important;
-    gap: 10px !important; /* تصغير المسافة بين العناصر */
-  }
-
-  .left-sidebar, 
-  .right-sidebar,
-  .main-content,
-  .post,
-  .create-post {
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-  }
-}
