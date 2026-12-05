@@ -267,27 +267,29 @@
         const text = (data.text || '').toString();
         const sharesCount = data.shares || 0;
 
-        slide.innerHTML = `
-          <div class="player-box">
-            ${mediaHTML}
-            <div class="info">
-              <div class="user">
-                <img src="${userPhoto}" alt="">
-                <h4>@${userName}</h4>
-              </div>
-              <p style="font-size:13px;color:#ddd">${text}</p>
-            </div>
-          </div>
-          <div class="actions">
-            <button class="btn like-btn">
-              <div class="icon ${likedByMe ? 'liked' : ''}">❤️</div>
-              <span>${likesCount}</span>
-            </button>
-            <button class="btn share-btn">
-              <div class="icon">↗️</div>
-              <span>${sharesCount}</span>
-            </button>
-          </div>
+       slide.innerHTML = `
+  <div class="player-box">
+    ${mediaHTML}
+    
+    <div class="actions">
+      <button class="btn like-btn">
+        <div class="icon ${likedByMe ? 'liked' : ''}">❤️</div>
+        <span>${likesCount}</span>
+      </button>
+      <button class="btn share-btn">
+        <div class="icon">↗️</div>
+        <span>${sharesCount}</span>
+      </button>
+    </div>
+
+    <div class="info">
+      <div class="user">
+        <img src="${userPhoto}" alt="">
+        <h4>@${userName}</h4>
+      </div>
+      <p style="font-size:13px;color:#ddd">${text}</p>
+    </div>
+  </div>
         `;
 
         slide.querySelector('.like-btn').addEventListener('click', (e) => window.toggleLike(id, e.currentTarget));
