@@ -167,7 +167,42 @@
           }
         });
       };
+firebase.auth().onAuthStateChanged(function(user) {
+    const headerUserName = document.getElementById('headerUserName');
+    const headerProfilePic = document.getElementById('headerProfilePic');
 
+    if (user) {
+        // 1. تحديث الاسم
+        headerUserName.textContent = user.displayName || 'مستخدم';
+
+        // 2. تحديث الصورة: أولاً نجرب صورة Firebase Auth
+        if (user.photoURL) {
+            headerProfilePic.src = user.photoURL;
+        } 
+        
+        // 3. إذا لم توجد في Auth، نبحث عنها في Firestore (لأنك تستخدم Cloudinary)
+        db.collection('users').doc(user.uid).get().then((doc) => {
+            if (doc.exists) {
+                const userData = doc.data();
+                // افترض أن حقل الصورة اسمه photo أو profilePic أو image
+                const imageUrl = userData.photo || userData.profilePic || userData.image;
+                if (imageUrl) {
+                    headerProfilePic.src = imageUrl;
+                }
+                // تحديث الاسم أيضاً إذا كان في Firestore
+                if (userData.name || userData.userName) {
+                    headerUserName.textContent = userData.name || userData.userName;
+                }
+            }
+        }).catch((err) => {
+            console.log("لم يتم العثور على بيانات إضافية في Firestore");
+        });
+
+    } else {
+        headerUserName.textContent = 'زائر';
+        headerProfilePic.src = 'https://via.placeholder.com/40'; // صورة افتراضية
+    }
+});
       /* ============ دوال مساعدة ============ */
       const showToast = (msg) => {
         const t = document.getElementById('toast');
