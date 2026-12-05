@@ -4,10 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>leb-book | Flashes</title>
+  <!-- استدعاء مكتبات فايربيز بالطريقة القياسية المضمونة -->
+  <script src="https://gstatic.com"></script>
+  <script src="https://gstatic.com"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: #000; color: #fff; font-family: system-ui, sans-serif; display: flex; justify-content: center; height: 100vh; overflow: hidden; }
-    #debug-box { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #1a1a1a; border: 1px solid #444; padding: 20px; border-radius: 12px; z-index: 999; text-align: center; max-width: 90%; }
+    #debug-box { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #1a1a1a; border: 1px solid #444; padding: 20px; border-radius: 12px; z-index: 999; text-align: center; max-width: 90%; direction: ltr; }
     .sound-btn { position: fixed; top: 18px; left: 18px; z-index: 100; background: rgba(30,30,30,0.85); border: 1px solid #333; color: #fff; padding: 8px 16px; border-radius: 25px; cursor: pointer; font-size: 13px; }
     .feed { width: 100%; height: 100vh; overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none; }
     .feed::-webkit-scrollbar { display: none; }
@@ -25,23 +28,25 @@
 </head>
 <body>
 
-  <div id="debug-box">جاري تهيئة الصفحة...</div>
+  <div id="debug-box">جاري بدء التشغيل...</div>
   <button class="sound-btn" id="soundBtn">🔇 تشغيل الصوت</button>
   <div class="feed" id="feed"></div>
   <div class="toast" id="toast">تم نسخ رابط الفلاش!</div>
 
-  <script type="module">
+  <script>
     const debug = document.getElementById('debug-box');
-    debug.textContent = "1. جاري تحميل مكتبات Firebase...";
 
-    import { initializeApp } from "https://gstatic.com";
-    import { getFirestore, collection, query, orderBy, limit, startAfter, getDocs, doc, getDoc, updateDoc, increment } from "https://gstatic.com";
-
-    const firebaseConfig = {
-      // ⚠️ تأكد من لصق إعدادات مشروع leb-book كاملة هنا
+    // التقط أي خطأ برمجي واعرضه على الشاشة فوراً
+    window.onerror = function(msg, url, line) {
+      debug.innerHTML = "❌ <b>Error:</b> " + msg + "<br>Line: " + line;
     };
 
-        const firebaseConfig = {
+    if (typeof firebase === 'undefined') {
+      debug.innerHTML = "❌ تعذر تحميل مكتبة Firebase من الإنترنت (تحقق من الاتصال).";
+    } else {
+      debug.textContent = "1. تم تحميل المكتبة بنجاح...";
+
+            const firebaseConfig = {
                 apiKey: 'AIzaSyBpYsm2OBNGSP7KfLBVP1AA-2eb4wItpH0',
                 authDomain: 'leb-book.firebaseapp.com',
                 databaseURL:'https://leb-book-default-rtdb.europe-west1.firebasedatabase.app',
@@ -51,132 +56,132 @@
                 appId: '1:401280361228:web:f9807d5f063fe9533e9f29',
                 measurementId: 'G-HVTK327NFC',
             };
-
-   
-
-    debug.textContent = "2. جاري الاتصال بقاعدة البيانات...";
-    const db = getFirestore(initializeApp(firebaseConfig));
-    const feed = document.getElementById('feed');
-    let isMuted = true, lastDoc = null, isLoading = false;
-
-    document.getElementById('soundBtn').onclick = (e) => {
-      isMuted = !isMuted;
-      e.target.textContent = isMuted ? '🔇 تشغيل الصوت' : '🔊 كتم الصوت';
-      document.querySelectorAll('.media').forEach(m => {
-        if (m.tagName === 'VIDEO') m.muted = isMuted;
-        else m.contentWindow.postMessage(JSON.stringify({ event: 'command', func: isMuted ? 'mute' : 'unMute', args: [] }), '*');
-      });
-    };
-
-    window.sharePost = async (id, title) => {
-      const url = `${location.origin}${location.pathname}?v=${id}`;
-      updateDoc(doc(db, "posts", id), { shares: increment(1) }).catch(() => {});
-      if (navigator.share) navigator.share({ title: 'leb-book Flashes', text: title, url }).catch(() => {});
-      else {
-        await navigator.clipboard.writeText(url);
-        const t = document.getElementById('toast');
-        t.style.display = 'block';
-        setTimeout(() => t.style.display = 'none', 2000);
-      }
-    };
-
-    const getYtId = (url) => {
-      const m = url.match(/^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/);
-      return (m && m[2].length === 11) ? m[2] : null;
-    };
-    const optCloud = (url) => url.includes("https://cloudinary.com") ? url.replace("/upload/", "/upload/q_auto,f_auto/") : url;
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        const m = entry.target;
-        if (entry.isIntersecting) {
-          if (m.tagName === 'VIDEO') { m.muted = isMuted; m.play().catch(() => {}); }
-          else {
-            m.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*');
-            m.contentWindow.postMessage(JSON.stringify({ event: 'command', func: isMuted ? 'mute' : 'unMute', args: [] }), '*');
-          }
-        } else {
-          if (m.tagName === 'VIDEO') { m.pause(); m.currentTime = 0; }
-          else m.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*');
-        }
-      });
-    }, { threshold: 0.75 });
-
-    function renderCard(id, data) {
-      if (!data.videoData || !data.videoData.url) return false;
-      const slide = document.createElement('div');
-      slide.className = 'slide';
-      const url = data.videoData.url;
-      const ytId = (data.videoData.type === 'youtube' || url.includes('youtu')) ? getYtId(url) : null;
-
-      let mediaHTML = '';
-      if (ytId) {
-        mediaHTML = `<iframe class="media" src="https://youtube.com{ytId}?enablejsapi=1&mute=${isMuted?1:0}&loop=1&playlist=${ytId}&rel=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+      if (!firebaseConfig.apiKey) {
+        debug.innerHTML = "❌ يرجى لصق إعدادات <b>firebaseConfig</b> داخل الكود!";
       } else {
-        const cleanUrl = optCloud(url);
-        const poster = cleanUrl.replace(/\.(mp4|mov|webm)$/i, ".jpg");
-        mediaHTML = `<video class="media" src="${cleanUrl}" poster="${poster}" loop ${isMuted?'muted':''} playsinline onerror="this.closest('.slide').remove()"></video>`;
-      }
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const feed = document.getElementById('feed');
+        let isMuted = true, lastDoc = null, isLoading = false;
 
-      const likes = Array.isArray(data.likes) ? data.likes.length : (data.likes ? Object.keys(data.likes).length : 0);
+        document.getElementById('soundBtn').onclick = (e) => {
+          isMuted = !isMuted;
+          e.target.textContent = isMuted ? '🔇 تشغيل الصوت' : '🔊 كتم الصوت';
+          document.querySelectorAll('.media').forEach(m => {
+            if (m.tagName === 'VIDEO') m.muted = isMuted;
+            else m.contentWindow.postMessage(JSON.stringify({ event: 'command', func: isMuted ? 'mute' : 'unMute', args: [] }), '*');
+          });
+        };
 
-      slide.innerHTML = `
-        <div class="player-box">
-          ${mediaHTML}
-          <div class="info">
-            <div class="user">
-              <img src="${data.userPhoto || 'https://placeholder.com'}">
-              <h4>@${data.userName || 'مستخدم'}</h4>
-            </div>
-            <p style="font-size:13px;color:#ddd">${data.text || ''}</p>
-          </div>
-        </div>
-        <div class="actions">
-          <button class="btn"><div class="icon">❤️</div><span>${likes}</span></button>
-          <button class="btn" onclick="sharePost('${id}', '${data.userName || ''}')"><div class="icon">↗️</div><span>${data.shares || 0}</span></button>
-        </div>
-      `;
-      feed.appendChild(slide);
-      observer.observe(slide.querySelector('.media'));
-      return true;
-    }
+        window.sharePost = async (id, title) => {
+          const url = `${location.origin}${location.pathname}?v=${id}`;
+          db.collection("posts").doc(id).update({ shares: firebase.firestore.FieldValue.increment(1) }).catch(() => {});
+          if (navigator.share) navigator.share({ title: 'leb-book Flashes', text: title, url }).catch(() => {});
+          else {
+            await navigator.clipboard.writeText(url);
+            const t = document.getElementById('toast');
+            t.style.display = 'block';
+            setTimeout(() => t.style.display = 'none', 2000);
+          }
+        };
 
-    async function loadFlashes(first = false) {
-      if (isLoading) return;
-      isLoading = true;
-      debug.textContent = "3. جاري جلب المنشورات من posts...";
+        const getYtId = (url) => {
+          const m = url.match(/^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/);
+          return (m && m[2].length === 11) ? m[2] : null;
+        };
+        const optCloud = (url) => url.includes("https://cloudinary.com") ? url.replace("/upload/", "/upload/q_auto,f_auto/") : url;
 
-      try {
-        let q = query(collection(db, "posts"), orderBy("timestamp", "desc"), limit(20));
-        if (lastDoc) q = query(collection(db, "posts"), orderBy("timestamp", "desc"), startAfter(lastDoc), limit(20));
-
-        const snap = await getDocs(q);
-        let videosCount = 0;
-
-        if (!snap.empty) {
-          lastDoc = snap.docs[snap.docs.length - 1];
-          snap.forEach(d => {
-            const data = d.data();
-            const isPublic = data.privacy === "public" || (data.links && data.links.privacy === "public");
-            if (isPublic && renderCard(d.id, data)) {
-              videosCount++;
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            const m = entry.target;
+            if (entry.isIntersecting) {
+              if (m.tagName === 'VIDEO') { m.muted = isMuted; m.play().catch(() => {}); }
+              else {
+                m.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*');
+                m.contentWindow.postMessage(JSON.stringify({ event: 'command', func: isMuted ? 'mute' : 'unMute', args: [] }), '*');
+              }
+            } else {
+              if (m.tagName === 'VIDEO') { m.pause(); m.currentTime = 0; }
+              else m.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*');
             }
           });
+        }, { threshold: 0.75 });
+
+        function renderCard(id, data) {
+          if (!data.videoData || !data.videoData.url) return false;
+          const slide = document.createElement('div');
+          slide.className = 'slide';
+          const url = data.videoData.url;
+          const ytId = (data.videoData.type === 'youtube' || url.includes('youtu')) ? getYtId(url) : null;
+
+          let mediaHTML = '';
+          if (ytId) {
+            mediaHTML = `<iframe class="media" src="https://youtube.com{ytId}?enablejsapi=1&mute=${isMuted?1:0}&loop=1&playlist=${ytId}&rel=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+          } else {
+            const cleanUrl = optCloud(url);
+            const poster = cleanUrl.replace(/\.(mp4|mov|webm)$/i, ".jpg");
+            mediaHTML = `<video class="media" src="${cleanUrl}" poster="${poster}" loop ${isMuted?'muted':''} playsinline onerror="this.closest('.slide').remove()"></video>`;
+          }
+
+          const likes = Array.isArray(data.likes) ? data.likes.length : (data.likes ? Object.keys(data.likes).length : 0);
+
+          slide.innerHTML = `
+            <div class="player-box">
+              ${mediaHTML}
+              <div class="info">
+                <div class="user">
+                  <img src="${data.userPhoto || 'https://placeholder.com'}">
+                  <h4>@${data.userName || 'مستخدم'}</h4>
+                </div>
+                <p style="font-size:13px;color:#ddd">${data.text || ''}</p>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn"><div class="icon">❤️</div><span>${likes}</span></button>
+              <button class="btn" onclick="sharePost('${id}', '${data.userName || ''}')"><div class="icon">↗️</div><span>${data.shares || 0}</span></button>
+            </div>
+          `;
+          feed.appendChild(slide);
+          observer.observe(slide.querySelector('.media'));
+          return true;
         }
 
-        if (videosCount > 0) {
-          debug.style.display = 'none'; // إخفاء رسالة الحالة عند نجاح العرض
-        } else {
-          debug.innerHTML = `تم فحص ${snap.size} منشور، ولم يتم العثور على فيديوهات عامة.<br><small>تأكد من وجود حقل videoData.url و privacy: "public"</small>`;
+        async function loadFlashes() {
+          if (isLoading) return;
+          isLoading = true;
+          debug.textContent = "2. جاري جلب الفيديوهات من posts...";
+
+          try {
+            let queryRef = db.collection("posts").orderBy("timestamp", "desc").limit(20);
+            if (lastDoc) queryRef = queryRef.startAfter(lastDoc);
+
+            const snap = await queryRef.get();
+            let videosCount = 0;
+
+            if (!snap.empty) {
+              lastDoc = snap.docs[snap.docs.length - 1];
+              snap.forEach(d => {
+                const data = d.data();
+                const isPublic = data.privacy === "public" || (data.links && data.links.privacy === "public");
+                if (isPublic && renderCard(d.id, data)) videosCount++;
+              });
+            }
+
+            if (videosCount > 0) {
+              debug.style.display = 'none';
+            } else {
+              debug.innerHTML = `تم فحص ${snap.size} منشور، ولم يُعثر على فيديوهات عامة.`;
+            }
+          } catch (err) {
+            debug.innerHTML = `❌ <b>Firebase Error:</b><br>${err.message}`;
+          }
+          isLoading = false;
         }
-      } catch (err) {
-        debug.innerHTML = `❌ <b>خطأ من فايربيز:</b><br>${err.message}`;
+
+        feed.onscroll = () => { if (feed.scrollTop + feed.clientHeight >= feed.scrollHeight - 200) loadFlashes(); };
+        loadFlashes();
       }
-      isLoading = false;
     }
-
-    feed.onscroll = () => { if (feed.scrollTop + feed.clientHeight >= feed.scrollHeight - 200) loadFlashes(false); };
-    loadFlashes(true);
   </script>
 </body>
 </html>
