@@ -490,6 +490,24 @@ body.user-logged-out .top-header {
   background: var(--bg-card);
   box-shadow: var(--shadow-sm);
 }
+.main-content {
+    width: 100%;
+    max-width: 680px; /* العرض المثالي لمنشورات السوشيال ميديا */
+    min-width: 0;     /* ضروري جداً لمنع تجاوز العرض داخل Grid أو Flex */
+    box-sizing: border-box;
+    padding: 0 10px;  /* مسافة أمان جانبية للشاشات الصغيرة */
+
+    /* --- اختر طريقة المحاذاة بتفعيل سطر واحد من الثلاثة التالية --- */
+
+    /* 1. للتوسيط في منتصف الصفحة (الأكثر تناسقاً): */
+    margin: 0 auto;
+
+    /* 2. لدفعه نحو اليمين: */
+    /* margin-left: auto; margin-right: 0; */
+
+    /* 3. لدفعه نحو اليسار: */
+    /* margin-right: auto; margin-left: 0; */
+}
 
 .cover-photo-container {
   position: relative;
