@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>leb-book | Flashes</title>
 
-  <!-- Firebase v8 (متوافق مع الكود) -->
+  <!-- Firebase v8 -->
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 
@@ -87,16 +87,15 @@
   <script>
     const debug = document.getElementById('debug-box');
 
-    // التقاط أي خطأ برمجي وعرضه على الشاشة
     window.onerror = function (msg, url, line) {
       debug.style.display = 'block';
       debug.innerHTML = "❌ <b>Error:</b> " + msg + "<br>Line: " + line;
     };
 
     if (typeof firebase === 'undefined') {
-      debug.innerHTML = "❌ تعذر تحميل مكتبة Firebase من الإنترنت (تحقق من الاتصال).";
+      debug.innerHTML = "❌ تعذر تحميل مكتبة Firebase (تحقق من الاتصال).";
     } else {
-      debug.textContent = "1. تم تحميل المكتبة بنجاح...";
+      debug.textContent = "1. تم تحميل المكتبة...";
 
       const firebaseConfig = {
         apiKey: 'AIzaSyBpYsm2OBNGSP7KfLBVP1AA-2eb4wItpH0',
@@ -109,320 +108,219 @@
         measurementId: 'G-HVTK327NFC',
       };
 
-      if (!firebaseConfig.apiKey) {
-        debug.innerHTML = "❌ يرجى لصق إعدادات <b>firebaseConfig</b> داخل الكود!";
-      } else {
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.firestore();
-        const feed = document.getElementById('feed');
+      firebase.initializeApp(firebaseConfig);
+      const db = firebase.firestore();
+      const feed = document.getElementById('feed');
 
-        let isMuted = true;
-        let lastDoc = null;
-        let isLoading = false;
+      let isMuted = true;
+      let lastDoc = null;
+      let isLoading = false;
 
-/* ============ معرّف مستخدم آمن (يعمل حتى داخل sandbox) ============ */
-const safeStorage = {
-  get(key) {
-    try { return window.localStorage.getItem(key); } catch (e) {}
-    try { return window.sessionStorage.getItem(key); } catch (e) {}
-    return safeStorage._mem[key] || null;
-  },
-  set(key, val) {
-    try { window.localStorage.setItem(key, val); return; } catch (e) {}
-    try { window.sessionStorage.setItem(key, val); return; } catch (e) {}
-    safeStorage._mem[key] = val;
-  },
-  _mem: {},
-};
+      // التخزين الآمن (لتفادي خطأ الـ Sandbox)
+      const safeStorage = {
+        get(k) { try { return window.localStorage.getItem(k); } catch(e) {} try { return window.sessionStorage.getItem(k); } catch(e) {} return this._m[k] || null; },
+        set(k, v) { try { window.localStorage.setItem(k, v); return; } catch(e) {} try { window.sessionStorage.setItem(k, v); return; } catch(e) {} this._m[k] = v; },
+        _m: {}
+      };
 
-let myUid = safeStorage.get('leb_uid');
-if (!myUid) {
-  myUid =
-    'u_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-  safeStorage.set('leb_uid', myUid);
-}
-
-        /* ============ زر الصوت ============ */
-        document.getElementById('soundBtn').onclick = (e) => {
-          isMuted = !isMuted;
-          e.target.textContent = isMuted ? '🔇 تشغيل الصوت' : '🔊 كتم الصوت';
-          document.querySelectorAll('.media').forEach((m) => {
-            if (m.tagName === 'VIDEO') {
-              m.muted = isMuted;
-            } else if (m.contentWindow) {
-              m.contentWindow.postMessage(
-                JSON.stringify({
-                  event: 'command',
-                  func: isMuted ? 'mute' : 'unMute',
-                  args: [],
-                }),
-                '*'
-              );
-            }
-          });
-        };
-
-        /* ============ دوال مساعدة ============ */
-        const showToast = (msg) => {
-          const t = document.getElementById('toast');
-          t.textContent = msg;
-          t.style.display = 'block';
-          clearTimeout(showToast._timer);
-          showToast._timer = setTimeout(() => (t.style.display = 'none'), 2000);
-        };
-
-        const getYtId = (url) => {
-          const m = url.match(
-            /^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/
-          );
-          return m && m[2].length === 11 ? m[2] : null;
-        };
-
-        const optCloud = (url) =>
-          url.includes('res.cloudinary.com')
-            ? url.replace('/upload/', '/upload/q_auto,f_auto/')
-            : url;
-
-        const fallbackAvatar =
-          'data:image/svg+xml;utf8,' +
-          encodeURIComponent(
-            '<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36"><rect width="36" height="36" fill="%23333"/><circle cx="18" cy="14" r="6" fill="%23888"/><rect x="8" y="24" width="20" height="10" rx="5" fill="%23888"/></svg>'
-          );
-
-        /* ============ مشاركة ============ */
-        window.sharePost = async (id, title) => {
-          const url = `${location.origin}${location.pathname}?v=${id}`;
-          db.collection('posts')
-            .doc(id)
-            .update({ shares: firebase.firestore.FieldValue.increment(1) })
-            .catch(() => {});
-          if (navigator.share) {
-            navigator
-              .share({ title: 'leb-book Flashes', text: title, url })
-              .catch(() => {});
-          } else if (navigator.clipboard) {
-            await navigator.clipboard.writeText(url);
-            showToast('تم نسخ رابط الفلاش!');
-          } else {
-            showToast(url);
-          }
-        };
-
-        /* ============ إعجاب ============ */
-        window.toggleLike = async (id, btnEl) => {
-          const ref = db.collection('posts').doc(id);
-          try {
-            const snap = await ref.get();
-            if (!snap.exists) return;
-            const data = snap.data() || {};
-            let likes = data.likes;
-
-            // توحيد الشكل: مصفوفة
-            if (!Array.isArray(likes)) {
-              likes = likes && typeof likes === 'object' ? Object.keys(likes) : [];
-            }
-
-            const has = likes.includes(myUid);
-            const newLikes = has
-              ? likes.filter((u) => u !== myUid)
-              : [...likes, myUid];
-
-            await ref.update({ likes: newLikes });
-
-            // تحديث الواجهة
-            if (btnEl) {
-              const icon = btnEl.querySelector('.icon');
-              const span = btnEl.querySelector('span');
-              span.textContent = newLikes.length;
-              icon.classList.toggle('liked', !has);
-            }
-          } catch (err) {
-            console.warn('like error', err);
-            showToast('تعذر تحديث الإعجاب');
-          }
-        };
-
-        /* ============ IntersectionObserver ============ */
-        const observer = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              const m = entry.target;
-              if (entry.isIntersecting) {
-                if (m.tagName === 'VIDEO') {
-                  m.muted = isMuted;
-                  m.play().catch(() => {});
-                } else if (m.contentWindow) {
-                  m.contentWindow.postMessage(
-                    JSON.stringify({
-                      event: 'command',
-                      func: 'playVideo',
-                      args: [],
-                    }),
-                    '*'
-                  );
-                  m.contentWindow.postMessage(
-                    JSON.stringify({
-                      event: 'command',
-                      func: isMuted ? 'mute' : 'unMute',
-                      args: [],
-                    }),
-                    '*'
-                  );
-                }
-              } else {
-                if (m.tagName === 'VIDEO') {
-                  m.pause();
-                  m.currentTime = 0;
-                } else if (m.contentWindow) {
-                  m.contentWindow.postMessage(
-                    JSON.stringify({
-                      event: 'command',
-                      func: 'pauseVideo',
-                      args: [],
-                    }),
-                    '*'
-                  );
-                }
-              }
-            });
-          },
-          { threshold: 0.75 }
-        );
-
-        /* ============ بناء البطاقة ============ */
-        function renderCard(id, data) {
-          if (!data.videoData || !data.videoData.url) return false;
-
-          const slide = document.createElement('div');
-          slide.className = 'slide';
-
-          const url = data.videoData.url;
-          const ytId =
-            data.videoData.type === 'youtube' || url.includes('youtu')
-              ? getYtId(url)
-              : null;
-
-          let mediaHTML = '';
-          if (ytId) {
-            mediaHTML = `<iframe class="media" src="https://www.youtube.com/embed/${ytId}?enablejsapi=1&mute=${
-              isMuted ? 1 : 0
-            }&loop=1&playlist=${ytId}&rel=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
-          } else {
-            const cleanUrl = optCloud(url);
-            const poster = cleanUrl.replace(/\.(mp4|mov|webm)$/i, '.jpg');
-            mediaHTML = `<video class="media" src="${cleanUrl}" poster="${poster}" loop ${
-              isMuted ? 'muted' : ''
-            } playsinline preload="metadata" onerror="this.closest('.slide').remove()"></video>`;
-          }
-
-          let likesArr = data.likes;
-          if (!Array.isArray(likesArr)) {
-            likesArr =
-              likesArr && typeof likesArr === 'object'
-                ? Object.keys(likesArr)
-                : [];
-          }
-          const likesCount = likesArr.length;
-          const likedByMe = likesArr.includes(myUid);
-
-          const userPhoto = data.userPhoto || fallbackAvatar;
-          const userName = (data.userName || 'مستخدم').toString();
-          const text = (data.text || '').toString();
-          const sharesCount = data.shares || 0;
-
-          slide.innerHTML = `
-            <div class="player-box">
-              ${mediaHTML}
-              <div class="info">
-                <div class="user">
-                  <img src="${userPhoto}" alt="">
-                  <h4>@${userName}</h4>
-                </div>
-                <p style="font-size:13px;color:#ddd">${text}</p>
-              </div>
-            </div>
-            <div class="actions">
-              <button class="btn like-btn" data-id="${id}">
-                <div class="icon ${likedByMe ? 'liked' : ''}">❤️</div>
-                <span>${likesCount}</span>
-              </button>
-              <button class="btn share-btn" data-id="${id}" data-title="${userName}">
-                <div class="icon">↗️</div>
-                <span>${sharesCount}</span>
-              </button>
-            </div>
-          `;
-
-          // ربط الأحداث بعد الإدراج (بدل inline)
-          const likeBtn = slide.querySelector('.like-btn');
-          likeBtn.addEventListener('click', () =>
-            window.toggleLike(id, likeBtn)
-          );
-
-          const shareBtn = slide.querySelector('.share-btn');
-          shareBtn.addEventListener('click', () =>
-            window.sharePost(id, userName)
-          );
-
-          feed.appendChild(slide);
-          observer.observe(slide.querySelector('.media'));
-          return true;
-        }
-
-        /* ============ تحميل الفلاشات ============ */
-        async function loadFlashes() {
-          if (isLoading) return;
-          isLoading = true;
-          debug.style.display = 'block';
-          debug.textContent = '2. جاري جلب الفيديوهات من posts...';
-
-          try {
-            // فلترة أولية على الخادم لتقليل البيانات غير العامة (إن كانت البيانات موحّدة)
-            let queryRef = db
-              .collection('posts')
-              .orderBy('timestamp', 'desc')
-              .limit(20);
-
-            if (lastDoc) queryRef = queryRef.startAfter(lastDoc);
-
-            const snap = await queryRef.get();
-            let videosCount = 0;
-
-            if (!snap.empty) {
-              lastDoc = snap.docs[snap.docs.length - 1];
-              snap.forEach((d) => {
-                const data = d.data() || {};
-                const isPublic =
-                  data.privacy === 'public' ||
-                  (data.links && data.links.privacy === 'public');
-                if (isPublic && renderCard(d.id, data)) videosCount++;
-              });
-            }
-
-            if (videosCount > 0) {
-              debug.style.display = 'none';
-            } else if (snap.empty && !lastDoc) {
-              debug.innerHTML = 'لا توجد منشورات بعد.';
-            } else {
-              debug.innerHTML = `تم فحص ${snap.size} منشور، ولم يُعثر على فيديوهات عامة جديدة.`;
-            }
-          } catch (err) {
-            console.error(err);
-            debug.innerHTML = `❌ <b>Firebase Error:</b><br>${err.message}`;
-          }
-
-          isLoading = false;
-        }
-
-        /* ============ Infinite scroll ============ */
-        feed.onscroll = () => {
-          if (feed.scrollTop + feed.clientHeight >= feed.scrollHeight - 200) {
-            loadFlashes();
-          }
-        };
-
-        loadFlashes();
+      let myUid = safeStorage.get('leb_uid');
+      if (!myUid) {
+        myUid = 'u_' + Math.random().toString(36).slice(2, 10);
+        safeStorage.set('leb_uid', myUid);
       }
+
+      /* ============ زر الصوت ============ */
+      document.getElementById('soundBtn').onclick = (e) => {
+        isMuted = !isMuted;
+        e.target.textContent = isMuted ? '🔇 تشغيل الصوت' : '🔊 كتم الصوت';
+        document.querySelectorAll('.media').forEach((m) => {
+          if (m.tagName === 'VIDEO') { m.muted = isMuted; }
+          else if (m.contentWindow) {
+            m.contentWindow.postMessage(JSON.stringify({ event: 'command', func: isMuted ? 'mute' : 'unMute', args: [] }), '*');
+          }
+        });
+      };
+
+      /* ============ دوال مساعدة ============ */
+      const showToast = (msg) => {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.style.display = 'block';
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => (t.style.display = 'none'), 2000);
+      };
+
+      window.sharePost = async (id, title) => {
+        const url = `${location.origin}${location.pathname}?v=${id}`;
+        db.collection('posts').doc(id).update({ shares: firebase.firestore.FieldValue.increment(1) }).catch(() => {});
+        if (navigator.share) { navigator.share({ title: 'leb-book Flashes', text: title, url }).catch(() => {}); }
+        else if (navigator.clipboard) { await navigator.clipboard.writeText(url); showToast('تم نسخ رابط الفلاش!'); }
+        else { showToast(url); }
+      };
+
+      window.toggleLike = async (id, btnEl) => {
+        const ref = db.collection('posts').doc(id);
+        try {
+          const snap = await ref.get();
+          if (!snap.exists) return;
+          const data = snap.data() || {};
+          let likes = data.likes;
+          if (!Array.isArray(likes)) likes = likes && typeof likes === 'object' ? Object.keys(likes) : [];
+          
+          const has = likes.includes(myUid);
+          const newLikes = has ? likes.filter((u) => u !== myUid) : [...likes, myUid];
+          
+          await ref.update({ likes: newLikes });
+          
+          if (btnEl) {
+            btnEl.querySelector('span').textContent = newLikes.length;
+            btnEl.querySelector('.icon').classList.toggle('liked', !has);
+          }
+        } catch (err) { showToast('تعذر تحديث الإعجاب'); }
+      };
+
+      /* ============ بناء الفيديو (الاعتماد على videoData.id) ============ */
+      function buildMediaHTML(videoData, isMuted) {
+        if (!videoData) return '';
+        const type = (videoData.type || '').toLowerCase();
+        const url = (videoData.url || '').trim();
+        const vid = (videoData.id || '').trim();
+
+        // إذا كان يوتيوب (سواء من النوع أو من الرابط)
+        if (type === 'youtube' || url.includes('youtu')) {
+          let ytId = vid;
+          if (!ytId && url) {
+            const m = url.match(/^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/);
+            ytId = m && m[2].length === 11 ? m[2] : null;
+          }
+          if (ytId) {
+            return `<iframe class="media" src="https://www.youtube.com/embed/${ytId}?enablejsapi=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=${ytId}&rel=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+          }
+        }
+
+        // فيديو مباشر (MP4 / Cloudinary)
+        if (!url) return '';
+        const cleanUrl = url.includes('res.cloudinary.com') ? url.replace('/upload/', '/upload/q_auto,f_auto/') : url;
+        return `<video class="media" src="${cleanUrl}" loop ${isMuted ? 'muted' : ''} playsinline preload="metadata" onerror="this.closest('.slide').remove()"></video>`;
+      }
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          const m = entry.target;
+          if (entry.isIntersecting) {
+            if (m.tagName === 'VIDEO') { m.muted = isMuted; m.play().catch(() => {}); }
+            else if (m.contentWindow) {
+              m.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*');
+              m.contentWindow.postMessage(JSON.stringify({ event: 'command', func: isMuted ? 'mute' : 'unMute', args: [] }), '*');
+            }
+          } else {
+            if (m.tagName === 'VIDEO') { m.pause(); m.currentTime = 0; }
+            else if (m.contentWindow) {
+              m.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*');
+            }
+          }
+        });
+      }, { threshold: 0.75 });
+
+      /* ============ بناء البطاقة ============ */
+      function renderCard(id, data) {
+        if (!data.videoData || !data.videoData.url) return false;
+
+        const mediaHTML = buildMediaHTML(data.videoData, isMuted);
+        if (!mediaHTML) return false;
+
+        const slide = document.createElement('div');
+        slide.className = 'slide';
+
+        let likesArr = data.likes;
+        if (!Array.isArray(likesArr)) likesArr = likesArr && typeof likesArr === 'object' ? Object.keys(likesArr) : [];
+        
+        const likesCount = likesArr.length;
+        const likedByMe = likesArr.includes(myUid);
+        const userPhoto = data.userPhoto || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36"><rect width="36" height="36" fill="%23333"/><circle cx="18" cy="14" r="6" fill="%23888"/><rect x="8" y="24" width="20" height="10" rx="5" fill="%23888"/></svg>';
+        const userName = (data.userName || 'مستخدم').toString();
+        const text = (data.text || '').toString();
+        const sharesCount = data.shares || 0;
+
+        slide.innerHTML = `
+          <div class="player-box">
+            ${mediaHTML}
+            <div class="info">
+              <div class="user">
+                <img src="${userPhoto}" alt="">
+                <h4>@${userName}</h4>
+              </div>
+              <p style="font-size:13px;color:#ddd">${text}</p>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn like-btn">
+              <div class="icon ${likedByMe ? 'liked' : ''}">❤️</div>
+              <span>${likesCount}</span>
+            </button>
+            <button class="btn share-btn">
+              <div class="icon">↗️</div>
+              <span>${sharesCount}</span>
+            </button>
+          </div>
+        `;
+
+        slide.querySelector('.like-btn').addEventListener('click', (e) => window.toggleLike(id, e.currentTarget));
+        slide.querySelector('.share-btn').addEventListener('click', () => window.sharePost(id, userName));
+
+        feed.appendChild(slide);
+        observer.observe(slide.querySelector('.media'));
+        return true;
+      }
+
+      /* ============ تحميل الفلاشات (بدون orderBy لضمان جلب البيانات) ============ */
+      async function loadFlashes() {
+        if (isLoading) return;
+        isLoading = true;
+        debug.style.display = 'block';
+        debug.textContent = '2. جاري جلب الفيديوهات...';
+
+        try {
+          // تم إزالة orderBy("timestamp") لتجنب فشل الاستعلام بسبب نوع البيانات
+          // الترتيب سيتم في المتصفح لاحقاً إذا لزم الأمر
+          let queryRef = db.collection('posts').limit(50); 
+          if (lastDoc) queryRef = queryRef.startAfter(lastDoc);
+
+          const snap = await queryRef.get();
+          let videosCount = 0;
+
+          if (!snap.empty) {
+            lastDoc = snap.docs[snap.docs.length - 1];
+            // ترتيب النتائج برمجياً في المتصفح (اختياري)
+            const docs = snap.docs.sort((a, b) => {
+              const tA = a.data().timestamp || 0;
+              const tB = b.data().timestamp || 0;
+              return String(tB).localeCompare(String(tA));
+            });
+
+            docs.forEach((d) => {
+              const data = d.data() || {};
+              const isPublic = data.privacy === 'public' || (data.links && data.links.privacy === 'public');
+              if (isPublic && renderCard(d.id, data)) videosCount++;
+            });
+          }
+
+          if (videosCount > 0) {
+            debug.style.display = 'none';
+          } else {
+            debug.innerHTML = `تم فحص ${snap.size} منشور، ولم يُعثر على فيديوهات عامة.`;
+          }
+        } catch (err) {
+          debug.innerHTML = `❌ <b>خطأ:</b><br>${err.message}`;
+        }
+        isLoading = false;
+      }
+
+      feed.onscroll = () => {
+        if (feed.scrollTop + feed.clientHeight >= feed.scrollHeight - 200) loadFlashes();
+      };
+
+      loadFlashes();
     }
   </script>
 </body>
