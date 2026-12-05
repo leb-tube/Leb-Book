@@ -52,10 +52,7 @@
                 measurementId: 'G-HVTK327NFC',
             };
 
-    if (!firebaseConfig.apiKey) {
-      debug.innerHTML = "❌ <b>خطأ:</b> لم تقم بوضع بيانات firebaseConfig في الكود!";
-      throw new Error("Missing firebaseConfig");
-    }
+   
 
     debug.textContent = "2. جاري الاتصال بقاعدة البيانات...";
     const db = getFirestore(initializeApp(firebaseConfig));
