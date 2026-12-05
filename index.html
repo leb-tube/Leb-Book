@@ -569,8 +569,8 @@
         </aside>
     </div>
 
-    <div id="coverOptionsModal" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 9999; align-items: center; justify-content: center;">
-        <div style="background: #fff; padding: 20px; border-radius: 10px; width: 90%; max-width: 500px; max-height: 80vh; overflow-y: auto; direction: rtl;">
+    <div id="coverOptionsModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:9999; align-items:center; justify-content:center;">
+  <div style="background:#fff; padding:20px; border-radius:10px; width:90%; max-width:500px; max-height:80vh; overflow-y:auto; direction:rtl;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
                 <h3 style="margin: 0">تغيير صورة الغلاف</h3>
                 <button id="closeCoverModal" style="border: none; background: none; font-size: 20px; cursor: pointer;">&times;</button>
@@ -888,34 +888,22 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                         });
 
                     // 2. صورة الملف الشخصي
-                    document
-                        .getElementById('profileUploadBtn')
-                        .addEventListener('click', (e) => {
-                            e.stopPropagation();
-                            window.activePhotoTarget = 'profile';
-                            document.getElementById(
-                                'coverOptionsModal',
-                            ).style.display = 'flex';
-                            this.loadUserSavedPhotos();
-                        });
+                   document.getElementById('profileUploadBtn').addEventListener('click', (e) => {
+                      e.stopPropagation();
+                      window.activePhotoTarget = 'profile';
+                      document.getElementById('coverOptionsModal').style.display = 'flex';
+                     this.loadUserSavedPhotos();
+                     });
 
                     // 3. زر الرفع من الجهاز داخل النافذة
-                    document
-                        .getElementById('uploadNewCoverBtn')
-                        .addEventListener('click', () => {
-                            document.getElementById(
-                                'coverOptionsModal',
-                            ).style.display = 'none';
-                            if (window.activePhotoTarget === 'profile') {
-                                document
-                                    .getElementById('profileUploadInput')
-                                    .click();
-                            } else {
-                                document
-                                    .getElementById('coverUploadInput')
-                                    .click();
-                            }
-                        });
+   document.getElementById('uploadNewCoverBtn').addEventListener('click', () => {
+          document.getElementById('coverOptionsModal').style.display = 'none';
+          if (window.activePhotoTarget === 'profile') {
+         document.getElementById('profileUploadInput').click();
+          } else {
+        document.getElementById('coverUploadInput').click();
+         }
+       });
                     document
                         .getElementById('removeCoverBtn')
                         .addEventListener('click', async () => {
@@ -1654,19 +1642,17 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         this.showMessage('جاري حفظ التغييرات...', 'info');
         await this.applyPhotoUpdate(rawUrl, targetType, true);
 
-        const modal =
-            document.getElementById('coverOptionsModal');
-        if (modal) modal.style.display = 'active';
-
-        if (window.photoManager) {
-            window.photoManager.loadUserPhotos();
-            window.photoManager.loadRecentPhotos();
-        }
+         document.getElementById('coverOptionsModal').style.display = 'none';
+                } catch (error) {
+                    console.error('Error updating photo:', error);
+                    this.showMessage('حدث خطأ أثناء تحديث الصورة', 'error');
+                }
+            };
+            gallery.appendChild(img);
+        });
     } catch (error) {
-        this.handlePhotoError(error);
-    } finally {
-        this.isUploadingPhoto = false;
-        event.target.value = '';
+        console.error('Error loading saved photos:', error);
+        gallery.innerHTML = '<p style="grid-column:1/-1; color:red; text-align:center;">تعذر تحميل الصور.</p>';
     }
 }
 
