@@ -20,9 +20,8 @@
     }
     
     /* ===== الشريط العلوي (الملف الشخصي) ===== */
-        /* ===== الشريط العلوي (الملف الشخصي) ===== */
     .top-bar {
-      position: fixed; top: 0; right: 0; /* تم التعديل: اليمين بدلاً من اليسار */
+      position: fixed; top: 0; right: 0;
       display: flex; justify-content: flex-end; padding: 15px;
       z-index: 1000; pointer-events: none;
     }
@@ -30,7 +29,9 @@
       position: relative; display: flex; align-items: center; gap: 10px;
       background: rgba(20,20,20,0.7); padding: 5px 15px 5px 5px;
       border-radius: 30px; cursor: pointer; pointer-events: auto;
+      transition: background 0.3s;
     }
+    .user-menu:hover { background: rgba(40,40,40,0.9); }
     .profile-pic-small {
       width: 35px; height: 35px; border-radius: 50%; object-fit: cover;
       border: 1px solid #555;
@@ -38,14 +39,13 @@
     #headerUserName { font-size: 14px; font-weight: bold; }
     
     /* القائمة المنسدلة */
-        .dropdown-menu {
+    .dropdown-menu {
       display: none; position: absolute; top: 55px; 
-      left: auto; right: 0; /* تم التعديل: تفتح باتجاه اليسار */
+      left: auto; right: 0;
       background: #222; border: 1px solid #444; border-radius: 10px;
-      min-width: 200px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+      min-width: 150px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
     }
-    .user-menu:hover .dropdown-menu { display: block; } /* تظهر عند التمرير */
-    /* للهاتف: تظهر عند النقر */
+    .user-menu:hover .dropdown-menu { display: block; }
     @media (max-width: 768px) {
        .user-menu:hover .dropdown-menu { display: none; }
        .user-menu.active .dropdown-menu { display: block; }
@@ -94,6 +94,17 @@
       object-fit: cover; background: #000;
     }
 
+    /* ===== شريط التقدم ===== */
+    .progress-container {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 4px; background: rgba(255,255,255,0.2);
+      cursor: pointer; z-index: 20;
+    }
+    .progress-bar {
+      height: 100%; background: #ff2b56; width: 0%;
+      transition: width 0.1s linear;
+    }
+
     /* ===== الأزرار والتفاعل ===== */
     .info {
       position: absolute; bottom: 14px; right: 14px; left: 14px; z-index: 2;
@@ -107,37 +118,23 @@
       object-fit: cover; border: 1px solid #fff;
     }
 
-        .actions {
+    .actions {
       display: flex; flex-direction: column; gap: 18px;
       position: absolute; bottom: 15vh; right: 15px; z-index: 10;
-      
-      /* إظهار الأزرار دائماً على كل الشاشات */
-      opacity: 1;
-      pointer-events: auto;
-      transition: opacity 0.3s ease;
+      opacity: 1; pointer-events: auto; transition: opacity 0.3s ease;
     }
-
-    /* (اختياري) إذا كنت تريدها أن تختفي عند اللمس وتظهر مجدداً */
-    /* .slide.show-actions .actions {
-      opacity: 1;
-      pointer-events: auto;
-    } */
-
-    /* إظهار الأزرار عند اللمس (للهواتف) */
-    .slide.show-actions .actions {
-      opacity: 1;
-      pointer-events: auto;
-    }
+    .slide.show-actions .actions { opacity: 1; pointer-events: auto; }
 
     .btn {
       display: flex; flex-direction: column; align-items: center; gap: 5px;
       background: none; border: none; color: #fff; cursor: pointer; font-size: 12px;
+      outline: none;
     }
     .icon {
       width: 48px; height: 48px; border-radius: 50%; background: rgba(28,28,28,0.6);
       display: flex; align-items: center; justify-content: center; font-size: 19px;
       transition: transform 0.15s ease, background 0.15s ease;
-      backdrop-filter: blur(5px); /* تأثير الشفافية */
+      backdrop-filter: blur(5px);
     }
     .btn:active .icon { transform: scale(0.9); background: rgba(51,51,51,0.8); }
     .icon.liked { background: #ff2b56; color: #fff; }
@@ -147,7 +144,6 @@
       background: #fff; color: #000; padding: 8px 22px; border-radius: 20px;
       font-weight: bold; display: none; z-index: 200;
     }
- 
   </style>
 </head>
 <body>
@@ -159,14 +155,7 @@
       <span id="headerUserName">جاري التحميل...</span>
 
       <div class="dropdown-menu" id="dropdownMenu">
-        <a href="profile.html" class="dropdown-item" id="profileBtn">
-          <i class="fas fa-user"></i>
-          <span>الملف الشخصي</span>
-        </a>
-        <a href="#" class="dropdown-item" id="changeProfileBtn">
-          <i class="fas fa-camera"></i>
-          <span>تغيير الصورة</span>
-        </a>
+        <!-- تم إزالة الملف الشخصي وتغيير الصورة -->
         <a href="#" class="dropdown-item" id="logoutBtn">
           <i class="fas fa-sign-out-alt"></i>
           <span>تسجيل الخروج</span>
@@ -218,17 +207,15 @@
       let lastDoc = null;
       let isLoading = false;
 
-      /* ============ إدارة المستخدم (تسجيل الدخول / الخروج) ============ */
+      /* ============ إدارة المستخدم ============ */
       auth.onAuthStateChanged(function(user) {
         const headerUserName = document.getElementById('headerUserName');
         const headerProfilePic = document.getElementById('headerProfilePic');
 
         if (user) {
-          // 1. تحديث الاسم والصورة الافتراضية
           headerUserName.textContent = user.displayName || 'مستخدم';
           if (user.photoURL) headerProfilePic.src = user.photoURL;
           
-          // 2. تحديث من Firestore (بما أنك تستخدم Cloudinary)
           db.collection('users').doc(user.uid).get().then((doc) => {
             if (doc.exists) {
               const userData = doc.data();
@@ -238,35 +225,23 @@
                 headerUserName.textContent = userData.name || userData.userName;
               }
             }
-          }).catch((err) => console.log("لا توجد بيانات إضافية"));
+          }).catch(() => {});
           
         } else {
-          // مستخدم غير مسجل
           headerUserName.textContent = 'زائر';
           headerProfilePic.src = 'https://via.placeholder.com/40';
-          // يمكنك إعادة توجيهه لصفحة تسجيل الدخول هنا إذا أردت:
-          // window.location.href = 'index.html'; 
         }
       });
 
-      // زر تسجيل الخروج
       document.getElementById('logoutBtn').addEventListener('click', (e) => {
         e.preventDefault();
-        auth.signOut().then(() => {
-          window.location.href = 'index.html'; // العودة للرئيسية
-        }).catch((error) => {
-          console.error('خطأ في الخروج:', error);
-        });
+        auth.signOut().then(() => { window.location.href = 'index.html'; }).catch(() => {});
       });
 
-      // فتح القائمة المنسدلة على الهاتف
       document.getElementById('userMenu').addEventListener('click', function(e) {
-        if (window.innerWidth <= 768) {
-          this.classList.toggle('active');
-        }
+        if (window.innerWidth <= 768) this.classList.toggle('active');
       });
 
- 
       /* ============ زر الصوت ============ */
       document.getElementById('soundBtn').onclick = (e) => {
         isMuted = !isMuted;
@@ -296,6 +271,7 @@
         else { showToast(url); }
       };
 
+      /* ============ الإعجابات (مع تخزين محلي) ============ */
       window.toggleLike = async (id, btnEl) => {
         const ref = db.collection('posts').doc(id);
         try {
@@ -305,7 +281,6 @@
           let likes = data.likes;
           if (!Array.isArray(likes)) likes = likes && typeof likes === 'object' ? Object.keys(likes) : [];
           
-          // استخدام myUid (الذي عرفناه سابقاً)
           let myUid = localStorage.getItem('leb_uid');
           if (!myUid) {
              myUid = 'u_' + Math.random().toString(36).slice(2, 10);
@@ -338,7 +313,7 @@
             ytId = m && m[2].length === 11 ? m[2] : null;
           }
           if (ytId) {
-            return `<iframe class="media" src="https://www.youtube.com/embed/${ytId}?enablejsapi=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=${ytId}&rel=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+            return `<iframe class="media" src="https://www.youtube.com/embed/${ytId}?enablejsapi=1&mute=${isMuted ? 1 : 0}&loop=1&playlist=${ytId}&rel=0&controls=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
           }
         }
 
@@ -347,6 +322,7 @@
         return `<video class="media" src="${cleanUrl}" loop ${isMuted ? 'muted' : ''} playsinline preload="metadata" onerror="this.closest('.slide').remove()"></video>`;
       }
 
+      /* ============ مراقبة الفيديو والمشاهدات ============ */
       const observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
           const m = entry.target;
@@ -354,51 +330,35 @@
           if (!slide) return;
 
           if (entry.isIntersecting) {
-            // 1. تشغيل الفيديو
-            if (m.tagName === 'VIDEO') {
-              m.muted = isMuted;
-              m.play().catch(() => {});
-            } else if (m.contentWindow) {
+            if (m.tagName === 'VIDEO') { m.muted = isMuted; m.play().catch(() => {}); }
+            else if (m.contentWindow) {
               m.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*');
               m.contentWindow.postMessage(JSON.stringify({ event: 'command', func: isMuted ? 'mute' : 'unMute', args: [] }), '*');
             }
 
-            // 2. زيادة المشاهدات
             const postId = slide.dataset.id;
-            // إذا كان العنصر لا يحمل علامة "تمت المشاهدة"، نقوم بزيادتها
             if (postId && slide.dataset.viewed !== "true") {
-              slide.dataset.viewed = "true"; // ضع العلامة فوراً لمنع التكرار
-
-              const viewsSpan = slide.querySelector('.views-count');
+              slide.dataset.viewed = "true";
+              const viewsSpans = slide.querySelectorAll('.views-count, .views-count-bottom');
               
-              // تحديث في Firebase
               db.collection('posts').doc(postId).update({
                 views: firebase.firestore.FieldValue.increment(1)
               }).then(() => {
-                // تحديث الواجهة فور نجاح العملية
-                if (viewsSpan) {
-                  let currentViews = parseInt(viewsSpan.textContent) || 0;
-                  viewsSpan.textContent = currentViews + 1;
-                  console.log("✅ تم تحديث المشاهدة للمنشور:", postId, "العدد الجديد:", currentViews + 1);
-                }
-              }).catch((err) => {
-                console.error("❌ فشل تحديث المشاهدة:", err);
-                // إذا فشل التحديث، نزيل العلامة لكي نحاول مرة أخرى
-                slide.dataset.viewed = "false";
-              });
+                viewsSpans.forEach(span => {
+                  let currentViews = parseInt(span.textContent) || 0;
+                  span.textContent = currentViews + 1;
+                });
+              }).catch(() => { slide.dataset.viewed = "false"; });
             }
-
           } else {
-            // إيقاف الفيديو
-            if (m.tagName === 'VIDEO') {
-              m.pause();
-              m.currentTime = 0;
-            } else if (m.contentWindow) {
+            if (m.tagName === 'VIDEO') { m.pause(); m.currentTime = 0; }
+            else if (m.contentWindow) {
               m.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*');
             }
           }
         });
       }, { threshold: 0.75 });
+
       /* ============ بناء البطاقة ============ */
       function renderCard(id, data) {
         if (!data.videoData || !data.videoData.url) return false;
@@ -406,10 +366,10 @@
         const mediaHTML = buildMediaHTML(data.videoData, isMuted);
         if (!mediaHTML) return false;
 
-        const slide 
-          = document.createElement('div');
+        const slide = document.createElement('div');
         slide.className = 'slide';
         slide.dataset.id = id; 
+        
         let likesArr = data.likes;
         if (!Array.isArray(likesArr)) likesArr = likesArr && typeof likesArr === 'object' ? Object.keys(likesArr) : [];
         
@@ -422,10 +382,17 @@
         const text = (data.text || '').toString();
         const sharesCount = data.shares || 0;
         const viewsCount = data.views || 0;  
+
         slide.innerHTML = `
           <div class="player-box">
             ${mediaHTML}
             
+            <!-- شريط التقدم -->
+            <div class="progress-container" data-id="${id}">
+              <div class="progress-bar"></div>
+            </div>
+
+            <!-- أزرار التفاعل -->
             <div class="actions">
               <button class="btn like-btn">
                 <div class="icon ${likedByMe ? 'liked' : ''}">❤️</div>
@@ -441,33 +408,102 @@
               </button>
             </div>
 
-            <div class="user-info">
+            <!-- شريط المعلومات أسفل الفيديو -->
+            <div class="info">
+              <div class="user-info">
                 <img src="${userPhoto}" alt="">
                 <h4>@${userName}</h4>
               </div>
               <p style="font-size:13px;color:#ddd">${text}</p>
               <div style="font-size:12px; color:#aaa; margin-top: 5px;">
-                👁️ <span class="views-count">${viewsCount}</span> مشاهدة
+                👁️ <span class="views-count-bottom">${viewsCount}</span> مشاهدة
               </div>
             </div>
+          </div>
         `;
 
+        // ربط الأزرار
         slide.querySelector('.like-btn').addEventListener('click', (e) => window.toggleLike(id, e.currentTarget));
         slide.querySelector('.share-btn').addEventListener('click', () => window.sharePost(id, userName));
 
-        // إظهار الأزرار عند اللمس على الهاتف
+        // إظهار الأزرار عند اللمس
         let touchTimeout;
         slide.addEventListener('click', () => {
           slide.classList.add('show-actions');
           clearTimeout(touchTimeout);
-          touchTimeout = setTimeout(() => {
-            slide.classList.remove('show-actions');
-          }, 3000);
+          touchTimeout = setTimeout(() => slide.classList.remove('show-actions'), 3000);
         });
 
         feed.appendChild(slide);
         observer.observe(slide.querySelector('.media'));
+        
+        // ربط شريط التقدم
+        setupProgressBar(slide, data.videoData);
+        
         return true;
+      }
+
+      /* ============ إعداد شريط التقدم ============ */
+      function setupProgressBar(slide, videoData) {
+        const container = slide.querySelector('.progress-container');
+        const bar = slide.querySelector('.progress-bar');
+        const media = slide.querySelector('.media');
+        
+        if (videoData.type === 'youtube' || videoData.url.includes('youtu')) {
+          // لليوتيوب نستخدم postMessage
+          let ytId = videoData.id || '';
+          if (!ytId && videoData.url) {
+            const m = videoData.url.match(/^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/);
+            ytId = m && m[2].length === 11 ? m[2] : null;
+          }
+          
+          // نطلب التحديث كل ثانية
+          setInterval(() => {
+            if (media.contentWindow) {
+              media.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'getCurrentTime', args: [] }), '*');
+            }
+          }, 1000);
+          
+          // نستقبل التحديث (يوتيوب يرسل الحالة عبر postMessage)
+          window.addEventListener('message', (event) => {
+            try {
+              const data = JSON.parse(event.data);
+              if (data.event === 'infoDelivery' && data.info && data.info.currentTime && data.info.duration) {
+                const percent = (data.info.currentTime / data.info.duration) * 100;
+                bar.style.width = percent + '%';
+              }
+            } catch (e) {}
+          });
+          
+          // النقر على الشريط للانتقال
+          container.addEventListener('click', (e) => {
+            const rect = container.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const percent = (x / rect.width) * 100;
+            const duration = media.contentWindow.document.querySelector('.ytp-time-duration'); // نحاول
+            if (media.contentWindow) {
+              media.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'seekTo', args: [(percent / 100) * 100] }), '*');
+            }
+          });
+          
+        } else {
+          // فيديو MP4
+          media.addEventListener('timeupdate', () => {
+            if (media.duration) {
+              const percent = (media.currentTime / media.duration) * 100;
+              bar.style.width = percent + '%';
+            }
+          });
+          
+          container.addEventListener('click', (e) => {
+            const rect = container.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const percent = (x / rect.width);
+            if (media.duration) {
+              media.currentTime = percent * media.duration;
+            }
+          });
+        }
       }
 
       /* ============ تحميل الفلاشات ============ */
