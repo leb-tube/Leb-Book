@@ -347,16 +347,43 @@
         return `<video class="media" src="${cleanUrl}" loop ${isMuted ? 'muted' : ''} playsinline preload="metadata" onerror="this.closest('.slide').remove()"></video>`;
       }
 
-      const observer = new IntersectionObserver((entries) => {
+            const observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
           const m = entry.target;
+          const slide = m.closest('.slide');
+          
           if (entry.isIntersecting) {
+            // 1. تشغيل الفيديو (الكود القديم)
             if (m.tagName === 'VIDEO') { m.muted = isMuted; m.play().catch(() => {}); }
             else if (m.contentWindow) {
               m.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*');
               m.contentWindow.postMessage(JSON.stringify({ event: 'command', func: isMuted ? 'mute' : 'unMute', args: [] }), '*');
             }
+
+            // 2. إضافة المشاهدة (جديد)
+            // نتأكد أننا لم نحسب المشاهدة لنفس الفيديو مرتين في نفس الجلسة
+            if (!slide.dataset.viewed) {
+              slide.dataset.viewed = "true"; // وضع علامة
+              
+              const postId = slide.dataset.id;
+              const viewsSpan = slide.querySelector('.views-count');
+              
+              if (postId) {
+                // زيادة العداد في قاعدة البيانات
+                db.collection('posts').doc(postId).update({
+                  views: firebase.firestore.FieldValue.increment(1)
+                }).then(() => {
+                  // تحديث العداد في الواجهة
+                  if (viewsSpan) {
+                    let currentViews = parseInt(viewsSpan.textContent) || 0;
+                    viewsSpan.textContent = currentViews + 1;
+                  }
+                }).catch(err => console.log("خطأ في تحديث المشاهدات", err));
+              }
+            }
+
           } else {
+            // إيقاف الفيديو (الكود القديم)
             if (m.tagName === 'VIDEO') { m.pause(); m.currentTime = 0; }
             else if (m.contentWindow) {
               m.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*');
@@ -364,7 +391,6 @@
           }
         });
       }, { threshold: 0.75 });
-
       /* ============ بناء البطاقة ============ */
       function renderCard(id, data) {
         if (!data.videoData || !data.videoData.url) return false;
@@ -374,7 +400,7 @@
 
         const slide = document.createElement('div');
         slide.className = 'slide';
-
+        slide.dataset.id = id; 
         let likesArr = data.likes;
         if (!Array.isArray(likesArr)) likesArr = likesArr && typeof likesArr === 'object' ? Object.keys(likesArr) : [];
         
@@ -396,20 +422,25 @@
                 <div class="icon ${likedByMe ? 'liked' : ''}">❤️</div>
                 <span>${likesCount}</span>
               </button>
+              <div class="btn" style="cursor: default;">
+                <div class="icon">👁️</div>
+                <span class="views-count">${viewsCount}</span>
+              </div>
               <button class="btn share-btn">
                 <div class="icon">↗️</div>
                 <span>${sharesCount}</span>
               </button>
             </div>
 
-            <div class="info">
-              <div class="user-info">
+            <div class="user-info">
                 <img src="${userPhoto}" alt="">
                 <h4>@${userName}</h4>
               </div>
               <p style="font-size:13px;color:#ddd">${text}</p>
+              <div style="font-size:12px; color:#aaa; margin-top: 5px;">
+                👁️ <span class="views-count">${viewsCount}</span> مشاهدة
+              </div>
             </div>
-          </div>
         `;
 
         slide.querySelector('.like-btn').addEventListener('click', (e) => window.toggleLike(id, e.currentTarget));
