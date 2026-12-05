@@ -136,7 +136,7 @@
       firebase.initializeApp(firebaseConfig);
       const db = firebase.firestore();
       const feed = document.getElementById('feed');
-
+      firebase.auth().currentUser
       let isMuted = true;
       let lastDoc = null;
       let isLoading = false;
