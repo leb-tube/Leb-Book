@@ -467,7 +467,7 @@
         const video = slide.querySelector('video.media');
         video.ontimeupdate = () => {
           if (video.duration) bar.style.width = ((video.currentTime / video.duration) * 100) + '%';
-          if (video.currentTime >= 3) commitRealView(id, slide);
+          
         };
 
         slide.querySelector('.tap-overlay').onclick = () => {
