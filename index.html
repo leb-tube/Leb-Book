@@ -1491,7 +1491,108 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                         );
                     }
                 }
+  // 3. دالة موحدة لتحديث الصورة في قاعدة البيانات والواجهة
+                async applyPhotoUpdate(
+                    rawUrl,
+                    targetType,
+                    isNewUpload = false,
+                ) {
+                    const imageUrl = `${rawUrl}?t=${Date.now()}`;
+                    const userRef = db
+                        .collection('users')
+                        .doc(this.currentUser.uid);
 
+                    const updateData = {
+                        updatedAt:
+                            firebase.firestore.FieldValue.serverTimestamp(),
+                    };
+
+                    if (isNewUpload) {
+                        updateData.photos =
+                            firebase.firestore.FieldValue.arrayUnion(rawUrl);
+                    }
+
+                    if (targetType === 'profile') {
+                        updateData.profilePicture = imageUrl;
+                        // تنفيذ تحديث Auth و Firestore بالتوازي لتسريع العملية
+                        await Promise.all([
+                            this.currentUser.updateProfile({
+                                photoURL: imageUrl,
+                            }),
+                            userRef.update(updateData),
+                        ]);
+                    } else {
+                        updateData.coverPicture = imageUrl;
+                        await userRef.update(updateData);
+                    }
+
+                    // تحديث البيانات المحلية والكاش
+                    if (!this.userData) this.userData = {};
+                    if (targetType === 'profile') {
+                        this.userData.profilePicture = imageUrl;
+                    } else {
+                        this.userData.coverPicture = imageUrl;
+                    }
+
+                    if (isNewUpload) {
+                        if (!this.userData.photos) this.userData.photos = [];
+                        if (!this.userData.photos.includes(rawUrl)) {
+                            this.userData.photos.unshift(rawUrl);
+                            if (this.userData.photos.length > 12) {
+                                this.userData.photos =
+                                    this.userData.photos.slice(0, 12);
+                            }
+                        }
+                    }
+
+                    if (typeof this.saveUserData === 'function') {
+                        this.saveUserData(this.userData);
+                    }
+
+                    // تحديث الواجهة فوراً
+                    if (targetType === 'profile') {
+                        if (typeof this.updateProfileImages === 'function') {
+                            this.updateProfileImages(imageUrl);
+                        }
+                        const profileImg =
+                            document.getElementById('mainProfilePic');
+                        if (profileImg) profileImg.src = imageUrl;
+                        document
+                            .querySelectorAll(
+                                '.user-avatar-small, #headerProfilePic',
+                            )
+                            .forEach((img) => {
+                                img.src = imageUrl;
+                            });
+
+                        // تشغيل تحديث المنشورات في الخلفية بدون await لكي لا نؤخر المستخدم
+                        if (typeof this.updateAllPostsProfile === 'function') {
+                            this.updateAllPostsProfile(imageUrl).catch((err) =>
+                                console.warn(
+                                    'Background posts update failed:',
+                                    err,
+                                ),
+                            );
+                        }
+                        this.showMessage(
+                            'تم تحديث الصورة الشخصية بنجاح!',
+                            'success',
+                        );
+                    } else {
+                        const coverEl = document.getElementById('coverPhoto');
+                        if (coverEl)
+                            coverEl.style.backgroundImage = `url('${imageUrl}')`;
+
+                        const removeBtn =
+                            document.getElementById('removeCoverBtn');
+                        if (removeBtn) removeBtn.style.display = 'block';
+
+                        this.showMessage(
+                            'تم تحديث صورة الغلاف بنجاح!',
+                            'success',
+                        );
+                    }
+                }
               
 
                 // 4. الدالة الموحدة للرفع (تعمل للصورة الشخصية والغلاف)
@@ -1571,14 +1672,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
 }
 
 
-                // 5. دوال التوافق (لتعمل مع أي استدعاءات قديمة في الكود دون الحاجة لتعديل HTML)
-                async uploadProfilePicture(event) {
-                    return this.handleImageUpload(event, 'profile');
-                }
-
-                async uploadCoverPicture(event) {
-                    return this.handleImageUpload(event, 'cover');
-                }
+          
 
                 // 6. دالة تحميل الصور المحفوظة والاختيار منها
                 async loadUserSavedPhotos() {
