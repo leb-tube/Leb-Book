@@ -2143,7 +2143,8 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         if (videoLinkContainer) videoLinkContainer.style.display = 'none';
         this.videoLink = null;
     }
- async createPost() {
+
+      async createPost() {
     const currentUserId = sessionStorage.getItem('currentUserId');
     if (!currentUserId) {
         this.showMessage('يجب تسجيل الدخول أولاً', 'error');
@@ -2195,17 +2196,17 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
 
         // --- 1. رفع الصورة إلى Cloudinary ---
         if (this.currentPostImage) {
-  try {
-    const uploadFn = typeof this.uploadToCloudinary === 'function' 
-      ? this.uploadToCloudinary.bind(this) 
-      : uploadToCloudinaryGlobal;
-      
-    imageUrl = await uploadFn(this.currentPostImage);
-  } catch (imgErr) {
-    console.error('فشل رفع الصورة:', imgErr);
-    throw new Error('فشل رفع صورة المنشور، يرجى المحاولة مرة أخرى');
-  }
-}
+            try {
+                if (typeof this.uploadToCloudinary === 'function') {
+                    imageUrl = await this.uploadToCloudinary(this.currentPostImage);
+                } else {
+                    imageUrl = await uploadToCloudinaryGlobal(this.currentPostImage);
+                }
+            } catch (imgErr) {
+                console.error('فشل رفع الصورة:', imgErr);
+                throw new Error('فشل رفع صورة المنشور، يرجى المحاولة مرة أخرى');
+            }
+        }
 
         // --- 2. رفع الفيديو إلى Cloudinary مع تتبع التقدم ---
         if (selectedVideoFile) {
@@ -2364,7 +2365,6 @@ if (typeof window.removePostVideoPreview === 'function') {
         if (typeof this.showLoading === 'function') this.showLoading(false);
     }
 }
-     
 
                 showUploadProgress(percent) {
                     let el = document.getElementById('videoUploadProgress');
