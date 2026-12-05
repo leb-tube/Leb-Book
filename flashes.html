@@ -311,53 +311,40 @@
       }
     };
 
-    function commitRealView(postId, slide) {
+ function commitRealView(postId, slide) {
   if (!postId) return;
   if (slide.dataset.counted === 'pending' || slide.dataset.counted === 'true') return;
-  if (sessionStorage.getItem('viewed_' + postId)) return;
+  // أُزيل فحص sessionStorage
 
   slide.dataset.counted = 'pending';
-
   const fail = () => { slide.dataset.counted = 'false'; };
 
   const save = (user) => {
     if (!user) return fail();
-    sessionStorage.setItem('viewed_' + postId, '1');
     const spans = slide.querySelectorAll('.views-count, .views-count-bottom');
-    try {
-      db.collection('posts').doc(postId)
-        .set({ views: firebase.firestore.FieldValue.increment(1) }, { merge: true })
-        .then(() => {
-          slide.dataset.counted = 'true';
-          spans.forEach(s => {
-            const n = (parseInt(s.dataset.raw, 10) || parseInt(s.textContent, 10) || 0) + 1;
-            s.dataset.raw = n;
-            s.textContent = typeof formatViews === 'function' ? formatViews(n) : n;
-          });
-        })
-        .catch(() => {
-          fail();
-          sessionStorage.removeItem('viewed_' + postId);
+    db.collection('posts').doc(postId)
+      .set({ views: firebase.firestore.FieldValue.increment(1) }, { merge: true })
+      .then(() => {
+        slide.dataset.counted = 'true';
+        spans.forEach(s => {
+          const n = (parseInt(s.dataset.raw, 10) || parseInt(s.textContent, 10) || 0) + 1;
+          s.dataset.raw = n;
+          s.textContent = typeof formatViews === 'function' ? formatViews(n) : n;
         });
-    } catch (e) {
-      fail();
-      sessionStorage.removeItem('viewed_' + postId);
-    }
+      })
+      .catch(fail);
   };
 
   if (auth.currentUser) { save(auth.currentUser); return; }
 
   let unsub = null, settled = false;
   const timer = setTimeout(() => {
-    if (settled) return;
-    settled = true;
+    if (settled) return; settled = true;
     try { unsub?.(); } catch(e){}
     fail();
   }, 5000);
-
   unsub = auth.onAuthStateChanged(u => {
-    if (settled) return;
-    settled = true;
+    if (settled) return; settled = true;
     clearTimeout(timer);
     try { unsub?.(); } catch(e){}
     save(u);
