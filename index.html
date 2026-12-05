@@ -1492,22 +1492,20 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                     }
                 }
   // 3. دالة موحدة لتحديث الصورة في قاعدة البيانات والواجهة
-                async applyPhotoUpdate(rawUrl, targetType, isNewUpload = false) {
-    // ✅ منع تحديث نفس الصورة مرتين خلال 3 ثوانٍ
-    const now = Date.now();
-    if (this._lastUpdatedUrl === rawUrl && (now - (this._lastUpdateTime || 0)) < 3000) {
-        return;
-    }
-    this._lastUpdatedUrl = rawUrl;
-    this._lastUpdateTime = now;
+                async applyPhotoUpdate(
+                    rawUrl,
+                    targetType,
+                    isNewUpload = false,
+                ) {
+                    const imageUrl = `${rawUrl}?t=${Date.now()}`;
+                    const userRef = db
+                        .collection('users')
+                        .doc(this.currentUser.uid);
 
-    const imageUrl = `${rawUrl}?t=${now}`;
-
-                    if (isNewUpload) {
-                        updateData.photos =
-                            firebase.firestore.FieldValue.arrayUnion(rawUrl);
-                    }
-
+                    const updateData = {
+                        updatedAt:
+                            firebase.firestore.FieldValue.serverTimestamp(),
+                    };
                     if (targetType === 'profile') {
                         updateData.profilePicture = imageUrl;
                         // تنفيذ تحديث Auth و Firestore بالتوازي لتسريع العملية
@@ -1631,10 +1629,8 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
             'info',
         );
 
-        // ✅ التصحيح هنا: تمرير compressedFile مرة واحدة فقط
-      const uploadPromise = uploadToCloudinaryGlobal(compressedFile);
+        const uploadPromise = uploadToCloudinaryGlobal(compressedFile);
 
-        
         const timeoutPromise = new Promise((_, reject) =>
             setTimeout(
                 () => reject(new Error('UPLOAD_TIMEOUT')),
@@ -1655,10 +1651,6 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
             document.getElementById('coverOptionsModal');
         if (modal) modal.style.display = 'none';
 
-        if (window.photoManager) {
-            window.photoManager.loadUserPhotos();
-            window.photoManager.loadRecentPhotos();
-        }
     } catch (error) {
         this.handlePhotoError(error);
     } finally {
@@ -1666,6 +1658,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         event.target.value = '';
     }
 }
+
 
       // 5. دوال التوافق (لتعمل مع أي استدعاءات قديمة في الكود دون الحاجة لتعديل HTML)
                 async uploadProfilePicture(event) {
