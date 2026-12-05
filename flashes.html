@@ -267,7 +267,12 @@ body.authorized { display: flex !important; }
         }
       });
 
-
+if (user) {
+   document.body.classList.add('authorized'); // إظهار الصفحة
+   // ... باقي الكود
+} else {
+   window.location.href = 'index.html';
+}
       /* ============ زر الصوت ============ */
       document.getElementById('soundBtn').onclick = (e) => {
         isMuted = !isMuted;
