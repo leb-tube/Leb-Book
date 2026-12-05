@@ -583,7 +583,56 @@
     feed.onscroll = () => {
       if (feed.scrollTop + feed.clientHeight >= feed.scrollHeight - 250) loadFlashes(false);
     };
+function commitRealView(postId, slide) {
+  if (!postId || !slide) return;
+  if (slide.dataset.counted === 'pending' || slide.dataset.counted === 'true') return;
 
+  slide.dataset.counted = 'pending';
+
+  // لا نعتبر الفشل نجاحاً — نعيده لحالة قابلة للمحاولة
+  const fail = (reason) => {
+    console.warn('⚠️ فشل العدّ:', postId, reason);
+    slide.dataset.counted = 'false';
+  };
+
+  const save = (user) => {
+    if (!user) return fail('لا مستخدم');
+    if (typeof db === 'undefined') return fail('db غير معرّف');
+
+    const spans = slide.querySelectorAll('.views-count, .views-count-bottom');
+    try {
+      db.collection('posts').doc(postId)
+        .set({ views: firebase.firestore.FieldValue.increment(1) }, { merge: true })
+        .then(() => {
+          slide.dataset.counted = 'true';
+          sessionStorage.setItem('viewed_' + postId, '1'); // حارس اختياري
+          spans.forEach(s => {
+            const n = (parseInt(s.dataset.raw, 10) || parseInt(s.textContent, 10) || 0) + 1;
+            s.dataset.raw = n;
+            s.textContent = typeof formatViews === 'function' ? formatViews(n) : n;
+          });
+        })
+        .catch(e => fail(e.code + ' — ' + e.message));
+    } catch (e) {
+      fail('استثناء متزامن: ' + e.message);
+    }
+  };
+
+  if (auth.currentUser) { save(auth.currentUser); return; }
+
+  let unsub = null, settled = false;
+  const timer = setTimeout(() => {
+    if (settled) return; settled = true;
+    try { unsub?.(); } catch(e){}
+    fail('انتهت مهلة انتظار auth');
+  }, 5000);
+  unsub = auth.onAuthStateChanged(u => {
+    if (settled) return; settled = true;
+    clearTimeout(timer);
+    try { unsub?.(); } catch(e){}
+    save(u);
+  });
+}
     loadFlashes(true);
   </script>
 </body>
