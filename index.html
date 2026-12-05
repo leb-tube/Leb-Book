@@ -569,8 +569,8 @@
         </aside>
     </div>
 
-    <div id="coverOptionsModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:9999; align-items:center; justify-content:center;">
-  <div style="background:#fff; padding:20px; border-radius:10px; width:90%; max-width:500px; max-height:80vh; overflow-y:auto; direction:rtl;">
+    <div id="coverOptionsModal" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 9999; align-items: center; justify-content: center;">
+        <div style="background: #fff; padding: 20px; border-radius: 10px; width: 90%; max-width: 500px; max-height: 80vh; overflow-y: auto; direction: rtl;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
                 <h3 style="margin: 0">تغيير صورة الغلاف</h3>
                 <button id="closeCoverModal" style="border: none; background: none; font-size: 20px; cursor: pointer;">&times;</button>
@@ -774,121 +774,201 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                     sessionStorage.setItem('session_id', sessionId);
                     return sessionId;
                 }
-               setupEventListeners() {
-    document.getElementById('showLoginBtn').addEventListener('click', () => this.openAuthModal('login'));
-    document.getElementById('showRegisterBtn').addEventListener('click', () => this.openAuthModal('register'));
-    document.getElementById('closeAuthBtn').addEventListener('click', () => this.closeAuthModal());
+                setupEventListeners() {
+                    document
+                        .getElementById('showLoginBtn')
+                        .addEventListener('click', () =>
+                            this.openAuthModal('login'),
+                        );
+                    document
+                        .getElementById('showRegisterBtn')
+                        .addEventListener('click', () =>
+                            this.openAuthModal('register'),
+                        );
+                    document
+                        .getElementById('closeAuthBtn')
+                        .addEventListener('click', () => this.closeAuthModal());
 
-    document.querySelectorAll('.auth-tab').forEach(tab => {
-        tab.addEventListener('click', (e) => {
-            const tabName = e.target.dataset.tab;
-            this.switchTab(tabName);
-        });
-    });
+                    document.querySelectorAll('.auth-tab').forEach((tab) => {
+                        tab.addEventListener('click', (e) => {
+                            const tabName = e.target.dataset.tab;
+                            this.switchTab(tabName);
+                        });
+                    });
 
-    document.getElementById('loginBtn').addEventListener('click', () => this.login());
-    document.getElementById('registerBtn').addEventListener('click', () => this.register());
+                    document
+                        .getElementById('loginBtn')
+                        .addEventListener('click', () => this.login());
+                    document
+                        .getElementById('registerBtn')
+                        .addEventListener('click', () => this.register());
 
-    document.getElementById('profilePictureInput').addEventListener('change', (e) => 
-        this.previewImage(e, document.getElementById('profilePreview')));
-    document.getElementById('coverPictureInput').addEventListener('change', (e) => 
-        this.previewImage(e, document.getElementById('coverPreview')));
+                    document
+                        .getElementById('profilePictureInput')
+                        .addEventListener('change', (e) =>
+                            this.previewImage(
+                                e,
+                                document.getElementById('profilePreview'),
+                            ),
+                        );
+                    document
+                        .getElementById('coverPictureInput')
+                        .addEventListener('change', (e) =>
+                            this.previewImage(
+                                e,
+                                document.getElementById('coverPreview'),
+                            ),
+                        );
 
-    document.getElementById('userMenu').addEventListener('click', (e) => {
-        e.stopPropagation();
-        document.getElementById('dropdownMenu').classList.toggle('active');
-    });
+                    document
+                        .getElementById('userMenu')
+                        .addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            document
+                                .getElementById('dropdownMenu')
+                                .classList.toggle('active');
+                        });
 
-    document.addEventListener('click', () => {
-        document.getElementById('dropdownMenu').classList.remove('active');
-    });
+                    document.addEventListener('click', () => {
+                        document
+                            .getElementById('dropdownMenu')
+                            .classList.remove('active');
+                    });
 
-    document.getElementById('logoutBtn').addEventListener('click', (e) => {
-        e.preventDefault();
-        this.logout();
-    });
+                    document
+                        .getElementById('logoutBtn')
+                        .addEventListener('click', (e) => {
+                            e.preventDefault();
+                            this.logout();
+                        });
 
-    document.getElementById('changeProfileBtn').addEventListener('click', (e) => {
-        e.preventDefault();
-        document.getElementById('profileUploadInput').click();
-    });
- document.getElementById('closeCoverModal').addEventListener('click', () => {
-        document.getElementById('coverOptionsModal').style.display = 'none';
-    });
-    document.getElementById('changeCoverBtnDropdown').addEventListener('click', (e) => {
-        e.preventDefault();
-        document.getElementById('coverUploadInput').click();
-    });
+                    document
+                        .getElementById('changeProfileBtn')
+                        .addEventListener('click', (e) => {
+                            e.preventDefault();
+                            document
+                                .getElementById('profileUploadInput')
+                                .click();
+                        });
+                    document
+                        .getElementById('closeCoverModal')
+                        .addEventListener('click', () => {
+                            document.getElementById(
+                                'coverOptionsModal',
+                            ).style.display = 'none';
+                        });
+                    document
+                        .getElementById('changeCoverBtnDropdown')
+                        .addEventListener('click', (e) => {
+                            e.preventDefault();
+                            document.getElementById('coverUploadInput').click();
+                        });
 
-    document.getElementById('profileUploadInput').addEventListener('change', (e) => this.uploadProfilePicture(e));
-    document.getElementById('coverUploadInput').addEventListener('change', (e) => this.uploadCoverPicture(e));
+                    document
+                        .getElementById('profileUploadInput')
+                        .addEventListener('change', (e) =>
+                            this.uploadProfilePicture(e),
+                        );
+                    document
+                        .getElementById('coverUploadInput')
+                        .addEventListener('change', (e) =>
+                            this.uploadCoverPicture(e),
+                        );
 
- 
+                    // 1. زر الغلاف
+                    document
+                        .getElementById('changeCoverBtnMain')
+                        .addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            window.activePhotoTarget = 'cover';
+                            document.getElementById(
+                                'coverOptionsModal',
+                            ).style.display = 'flex';
+                            this.loadUserSavedPhotos();
+                        });
 
-// 1. زر الغلاف
-document.getElementById('changeCoverBtnMain').addEventListener('click', (e) => {
-    e.stopPropagation();
-    window.activePhotoTarget = 'cover';
-    document.getElementById('coverOptionsModal').style.display = 'flex';
-    this.loadUserSavedPhotos();
-});
+                    // 2. صورة الملف الشخصي
+                    document
+                        .getElementById('profileUploadBtn')
+                        .addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            window.activePhotoTarget = 'profile';
+                            document.getElementById(
+                                'coverOptionsModal',
+                            ).style.display = 'flex';
+                            this.loadUserSavedPhotos();
+                        });
 
-// 2. صورة الملف الشخصي
-document.getElementById('profileUploadBtn').addEventListener('click', (e) => {
-    e.stopPropagation();
-    window.activePhotoTarget = 'profile';
-    document.getElementById('coverOptionsModal').style.display = 'flex';
-    this.loadUserSavedPhotos();
-});
+                    // 3. زر الرفع من الجهاز داخل النافذة
+                    document
+                        .getElementById('uploadNewCoverBtn')
+                        .addEventListener('click', () => {
+                            document.getElementById(
+                                'coverOptionsModal',
+                            ).style.display = 'none';
+                            if (window.activePhotoTarget === 'profile') {
+                                document
+                                    .getElementById('profileUploadInput')
+                                    .click();
+                            } else {
+                                document
+                                    .getElementById('coverUploadInput')
+                                    .click();
+                            }
+                        });
+                    document
+                        .getElementById('removeCoverBtn')
+                        .addEventListener('click', async () => {
+                            if (confirm('هل أنت متأكد من إزالة صورة الغلاف؟')) {
+                                try {
+                                    await db
+                                        .collection('users')
+                                        .doc(this.currentUser.uid)
+                                        .update({
+                                            coverPicture: '',
+                                            updatedAt:
+                                                firebase.firestore.FieldValue.serverTimestamp(),
+                                        });
 
-// 3. زر الرفع من الجهاز داخل النافذة
-document.getElementById('uploadNewCoverBtn').addEventListener('click', () => {
-    document.getElementById('coverOptionsModal').style.display = 'none';
-    if (window.activePhotoTarget === 'profile') {
-        document.getElementById('profileUploadInput').click();
-    } else {
-        document.getElementById('coverUploadInput').click();
-    }
-});
+                                    if (this.userData) {
+                                        this.userData.coverPicture = '';
+                                        this.saveUserData(this.userData);
+                                    }
 
-
-
-    document.getElementById('removeCoverBtn').addEventListener('click', async () => {
-        if (confirm('هل أنت متأكد من إزالة صورة الغلاف؟')) {
-            try {
-                await db.collection('users').doc(this.currentUser.uid).update({
-                    coverPicture: '',
-                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                });
-
-                if (this.userData) {
-                    this.userData.coverPicture = '';
-                    this.saveUserData(this.userData);
+                                    document.getElementById(
+                                        'coverPhoto',
+                                    ).style.backgroundImage = '';
+                                    document.getElementById(
+                                        'removeCoverBtn',
+                                    ).style.display = 'none';
+                                    this.showMessage(
+                                        'تم إزالة صورة الغلاف',
+                                        'success',
+                                    );
+                                } catch (error) {
+                                    console.error(
+                                        'Error removing cover:',
+                                        error,
+                                    );
+                                    this.showMessage(
+                                        'حدث خطأ أثناء إزالة الغلاف',
+                                        'error',
+                                    );
+                                }
+                            }
+                        });
                 }
 
-                document.getElementById('coverPhoto').style.backgroundImage = '';
-                document.getElementById('removeCoverBtn').style.display = 'none';
-                this.showMessage('تم إزالة صورة الغلاف', 'success');
-            } catch (error) {
-                console.error('Error removing cover:', error);
-                this.showMessage('حدث خطأ أثناء إزالة الغلاف', 'error');
-            }
-        }
-    });
-}
+                setupSessionTimeout() {
+                    if (this.sessionTimeout) {
+                        clearTimeout(this.sessionTimeout);
+                    }
 
-
-        setupSessionTimeout() {
-
-            if (this.sessionTimeout) {
-                clearTimeout(this.sessionTimeout);
-            }
-
-            const sessionTimeout = 24 * 60 * 60 * 1000;
-            this.sessionTimeout = setTimeout(() => {
-                this.logout();
-            }, sessionTimeout);
-        }
+                    const sessionTimeout = 24 * 60 * 60 * 1000;
+                    this.sessionTimeout = setTimeout(() => {
+                        this.logout();
+                    }, sessionTimeout);
+                }
 
                 saveUserData(userData) {
                     const sessionId = this.getSessionId();
@@ -1574,17 +1654,19 @@ document.getElementById('uploadNewCoverBtn').addEventListener('click', () => {
         this.showMessage('جاري حفظ التغييرات...', 'info');
         await this.applyPhotoUpdate(rawUrl, targetType, true);
 
-         document.getElementById('coverOptionsModal').style.display = 'none';
-                } catch (error) {
-                    console.error('Error updating photo:', error);
-                    this.showMessage('حدث خطأ أثناء تحديث الصورة', 'error');
-                }
-            };
-            gallery.appendChild(img);
-        });
+        const modal =
+            document.getElementById('coverOptionsModal');
+        if (modal) modal.style.display = 'none';
+
+        if (window.photoManager) {
+            window.photoManager.loadUserPhotos();
+            window.photoManager.loadRecentPhotos();
+        }
     } catch (error) {
-        console.error('Error loading saved photos:', error);
-        gallery.innerHTML = '<p style="grid-column:1/-1; color:red; text-align:center;">تعذر تحميل الصور.</p>';
+        this.handlePhotoError(error);
+    } finally {
+        this.isUploadingPhoto = false;
+        event.target.value = '';
     }
 }
 
@@ -2187,6 +2269,7 @@ document.getElementById('uploadNewCoverBtn').addEventListener('click', () => {
             this.postContent.value = '';
             this.postContent.style.height = 'auto';
         }
+       // 1. تنظيف نص المنشور
 const postContentEl = document.getElementById('postContent');
 if (postContentEl) {
     postContentEl.value = '';
@@ -2204,8 +2287,8 @@ if (typeof window.removePublicVideoPreview === 'function') {
 // 4. تنظيف ملف الفيديو المرفوع من الجهاز
 if (typeof window.removePostVideoPreview === 'function') {
     window.removePostVideoPreview();
+}
 
-            
         } else {
             this.currentPostImage = null;
             if (this.postImagePreview) this.postImagePreview.src = '';
@@ -2219,9 +2302,9 @@ if (typeof window.removePostVideoPreview === 'function') {
         }
 
         // تنظيف ملف الفيديو المرفوع من الجهاز
-        if (typeof window.removePublicVideoPreview === 'function') {
-    window.removePublicVideoPreview();
-}
+        if (videoFileInput) {
+            videoFileInput.value = '';
+        }
         if (typeof this.removeVideoFile === 'function') {
             this.removeVideoFile();
         } else {
@@ -8243,28 +8326,29 @@ async createPublicPost() {
 let autoSlideInterval;
 
     // دالة التنقل المحسّنة (تقلب كتاباً كاملاً في كل مرة وتعود للبداية عند النهاية)
-  function scrollBooksList(amount) {
-    const list = document.getElementById('miniBooksContainer');
-    if (!list) return;
+    function scrollBooksList(amount) {
+        const list = document.getElementById('miniBooksContainer');
+        if (!list) return;
 
-    // إجبار الحاوية على التمرير الداخلي فقط
-    list.style.overflowX = 'auto';
-    
-    const slideWidth = list.clientWidth;
-    const maxScroll = list.scrollWidth - slideWidth;
-    
-    // في RTL: scrollLeft يبدأ من 0 وينتهي بقيمة سالبة
-    let currentScroll = Math.abs(list.scrollLeft);
+        const slideWidth = list.clientWidth;
+        const maxScroll = list.scrollWidth - slideWidth;
+        const isRTL = getComputedStyle(list).direction === 'rtl';
 
-    if (currentScroll >= maxScroll - 5) {
-        // العودة للبداية
-        list.scrollTo({ left: 0, behavior: 'smooth' });
-    } else {
-        // التمرير خطوة واحدة فقط
-        let newScroll = currentScroll + slideWidth;
-        list.scrollTo({ left: -newScroll, behavior: 'smooth' });
+        if (isRTL) {
+            if (amount < 0 && Math.abs(list.scrollLeft) >= maxScroll - 5) {
+                list.scrollTo({ left: 0, behavior: 'smooth' });
+            } else {
+                list.scrollBy({ left: amount > 0 ? slideWidth : -slideWidth, behavior: 'smooth' });
+            }
+        } else {
+            if (amount > 0 && list.scrollLeft >= maxScroll - 5) {
+                list.scrollTo({ left: 0, behavior: 'smooth' });
+            } else {
+                list.scrollBy({ left: amount > 0 ? slideWidth : -slideWidth, behavior: 'smooth' });
+            }
+        }
     }
-}
+
     // دالة تشغيل التقليب التلقائي
     function startAutoBookFlip() {
         const list = document.getElementById('miniBooksContainer');
