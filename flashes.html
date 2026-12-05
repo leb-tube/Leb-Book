@@ -413,9 +413,9 @@
       slide.querySelector('.share-btn').onclick = (e) => { e.stopPropagation(); window.sharePost(id, userName, e.currentTarget); };
 
       if (ytId) {
-        const initPlayer = () => {
+       const initPlayer = (id, ytId, slide, playerBox, bar, isMuted = true) => {
   ytPlayers[id] = new YT.Player(`yt-${id}`, {
-    host: 'https://youtube.com',
+    host: 'https://www.youtube-nocookie.com',
     videoId: ytId,
     playerVars: {
       autoplay: 0,
@@ -426,25 +426,27 @@
       modestbranding: 1,
       playsinline: 1,
       rel: 0,
-      origin: window.location.origin // يمنع خطأ عدم تطابق النطاق (origin mismatch) نهائياً
+      origin: window.location.origin
     },
     events: {
       onReady: (event) => {
         if (isMuted) event.target.mute();
-        else event.target.unMute();
         if (slide.dataset.active === 'true') event.target.playVideo();
       },
       onStateChange: (event) => {
-        if (event.data === 1) {
+        if (event.data === YT.PlayerState.PLAYING) {
           playerBox.classList.remove('paused');
           if (!slide._ytInterval) {
             slide._ytInterval = setInterval(() => {
               const p = ytPlayers[id];
-              if (p && typeof p.getCurrentTime === 'function') {
+              if (p?.getCurrentTime) {
                 const cur = p.getCurrentTime();
                 const dur = p.getDuration();
-                if (dur > 0) bar.style.width = ((cur / dur) * 100) + '%';
-                if (cur >= 3) commitRealView(id, slide);
+                if (dur > 0) bar.style.width = (cur / dur * 100) + '%';
+                if (cur >= 3 && !slide._viewCommitted) {
+                  slide._viewCommitted = true;
+                  commitRealView(id, slide);
+                }
               }
             }, 300);
           }
@@ -452,12 +454,11 @@
           clearInterval(slide._ytInterval);
           slide._ytInterval = null;
         }
-      }
+      },
+      onError: (e) => console.warn('YT error:', e.data)
     }
   });
 };
-
-
         if (ytApiReady) initPlayer();
         else pendingYtInits.push(initPlayer);
 
