@@ -1636,7 +1636,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         );
 
         // ✅ التصحيح هنا: تمرير compressedFile مرة واحدة فقط
-        const uploadPromise = this.uploadToCloudinary(compressedFile);
+      const uploadPromise = this.uploadToCloudinary(compressedFile);
         
         const timeoutPromise = new Promise((_, reject) =>
             setTimeout(
