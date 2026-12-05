@@ -196,17 +196,22 @@
         <div class="cover-photo-container">
             <div class="cover-photo" id="coverPhoto"></div>
 
-            <div class="cover-controls" id="coverControls">
-                <button class="cover-btn change" id="changeCoverBtnMain">
-                    <i class="fas fa-camera"></i>
-                    تغيير الغلاف
-                </button>
-                <button class="cover-btn remove" id="removeCoverBtn" style="display: none">
-                    <i class="fas fa-trash"></i>
-                    إزالة الغلاف
-                </button>
-            </div>
-        </div>
+      <button class="cover-menu-btn" id="coverMenuBtn" aria-haspopup="true" aria-expanded="false" aria-label="خيارات الغلاف">
+        <i class="fas fa-ellipsis-v"></i>
+    </button>
+
+    <!-- القائمة المنسدلة -->
+    <div class="cover-dropdown" id="coverDropdown" role="menu">
+        <button class="cover-dropdown-item" id="changeCoverBtnMain" role="menuitem">
+            <i class="fas fa-camera"></i>
+            <span>تغيير الغلاف</span>
+        </button>
+        <button class="cover-dropdown-item danger" id="removeCoverBtn" role="menuitem" style="display: none">
+            <i class="fas fa-trash"></i>
+            <span>إزالة الغلاف</span>
+        </button>
+    </div>
+</div>
 
         <div class="profile-section">
             <div class="profile-pic-container" id="profileUploadBtn">
@@ -8587,6 +8592,66 @@ let autoSlideInterval;
 if (typeof AuthManager !== 'undefined') {
     AuthManager.prototype.uploadToCloudinary = uploadToCloudinaryGlobal;
 }
+
+ document.addEventListener('DOMContentLoaded', () => {
+    const coverMenuBtn = document.getElementById('coverMenuBtn');
+    const coverDropdown = document.getElementById('coverDropdown');
+    const changeCoverBtn = document.getElementById('changeCoverBtnMain');
+    const removeCoverBtn = document.getElementById('removeCoverBtn');
+    const coverPhoto = document.getElementById('coverPhoto');
+
+    // إنشاء عنصر إدخال مخفي لاختيار الصور من الجهاز
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = 'image/*';
+    fileInput.style.display = 'none';
+    document.body.appendChild(fileInput);
+
+    // 1. فتح وإغلاق القائمة عند الضغط على زر الثلاث نقاط
+    coverMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = coverDropdown.classList.toggle('show');
+        coverMenuBtn.setAttribute('aria-expanded', isOpen);
+    });
+
+    // 2. إغلاق القائمة تلقائياً عند الضغط في أي مكان خارجها
+    document.addEventListener('click', (e) => {
+        if (!coverDropdown.contains(e.target) && e.target !== coverMenuBtn) {
+            coverDropdown.classList.remove('show');
+            coverMenuBtn.setAttribute('aria-expanded', 'false');
+        }
+    });
+
+    // 3. فتح نافذة اختيار الصورة عند الضغط على "تغيير الغلاف"
+    changeCoverBtn.addEventListener('click', () => {
+        coverDropdown.classList.remove('show');
+        fileInput.click();
+    });
+
+    // 4. عرض الصورة المختارة كخلفية للغلاف وإظهار زر الإزالة
+    fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                coverPhoto.style.backgroundImage = `url('${event.target.result}')`;
+                coverPhoto.style.backgroundSize = 'cover';
+                coverPhoto.style.backgroundPosition = 'center';
+                removeCoverBtn.style.display = 'flex'; // إظهار زر الحذف
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // 5. إزالة صورة الغلاف وإخفاء زر الحذف
+    removeCoverBtn.addEventListener('click', () => {
+        coverPhoto.style.backgroundImage = '';
+        removeCoverBtn.style.display = 'none';
+        coverDropdown.classList.remove('show');
+        fileInput.value = ''; // تفريغ المدخل للسماح باختيار نفس الصورة مجدداً
+    });
+});
+
          
         </script>
 
