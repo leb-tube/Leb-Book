@@ -386,61 +386,75 @@
       }
 
       /* ============ مراقبة التمرير والمشاهدات ============ */
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          const m = entry.target;
-          const slide = m.closest('.slide');
-          const playerBox = m.closest('.player-box');
-          if (!slide || !playerBox) return;
+      /* ============ دالة احتساب المشاهدة المضمونة ============ */
+function registerView(postId, slide) {
+  if (!postId || sessionStorage.getItem('viewed_' + postId)) return;
 
-          if (entry.isIntersecting) {
-            playerBox.classList.remove('paused');
-            if (m.tagName === 'VIDEO') {
-              m.muted = isMuted;
-              m.play().catch(() => {});
-            } else if (m.contentWindow) {
-              m.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*');
-              m.contentWindow.postMessage(JSON.stringify({ event: 'command', func: isMuted ? 'mute' : 'unMute', args: [] }), '*');
-              m.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: slide.dataset.id }), '*');
-            }
-
-           const postId = slide.dataset.id;
-if (postId && !sessionStorage.getItem('viewed_' + postId)) {
-  slide._viewTimer = setTimeout(() => {
-    // نتحقق أولاً أن المستخدم مسجل دخول لأن قواعد الأمان تشترط ذلك
-    if (!auth.currentUser) {
-      console.log("لم تُحتسب المشاهدة لأن المستخدم زائر غير مسجل");
+  // ننتظر حتى يتأكد فايربيز من حالة المستخدم (مسجل أم زائر)
+  const unsubscribe = auth.onAuthStateChanged((user) => {
+    unsubscribe(); // نوقف المستمع بعد أول استجابة
+    if (!user) {
+      console.warn("⚠️ المشاهدة لم تُحتسب: المستخدم غير مسجل دخول (قواعد الأمان تمنع الزوار).");
       return;
     }
 
+    sessionStorage.setItem('viewed_' + postId, '1');
     const viewsSpans = slide.querySelectorAll('.views-count, .views-count-bottom');
-    
+
     db.collection('posts').doc(postId).set({
       views: firebase.firestore.FieldValue.increment(1)
-    }, { merge: true }).then(() => {
-      // لا نحفظ في sessionStorage إلا بعد نجاح الزيادة فعلياً
-      sessionStorage.setItem('viewed_' + postId, '1');
+    }, { merge: true })
+    .then(() => {
       viewsSpans.forEach(span => {
         span.textContent = (parseInt(span.textContent) || 0) + 1;
       });
-      console.log("تم احتساب مشاهدة بنجاح للمنشور:", postId);
-    }).catch((err) => {
-      console.error("خطأ في تحديث المشاهدات:", err.message);
+      console.log("✅ تم احتساب مشاهدة بنجاح للمنشور:", postId);
+    })
+    .catch((err) => {
+      sessionStorage.removeItem('viewed_' + postId);
+      console.error("❌ فشل تحديث المشاهدات في فايربيز:", err.message);
     });
-  }, 2500); // 2.5 ثانية لضمان اكتمال تحميل الجلسة
+  });
 }
-          } else {
-            clearTimeout(slide._viewTimer);
-            playerBox.classList.remove('paused');
-            if (m.tagName === 'VIDEO') {
-              m.pause();
-              m.currentTime = 0;
-            } else if (m.contentWindow) {
-              m.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*');
-            }
-          }
-        });
-      }, { threshold: 0.75 });
+
+/* ============ مراقبة التمرير والمشاهدات ============ */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    const m = entry.target;
+    const slide = m.closest('.slide');
+    const playerBox = m.closest('.player-box');
+    if (!slide || !playerBox) return;
+
+    if (entry.isIntersecting) {
+      playerBox.classList.remove('paused');
+      if (m.tagName === 'VIDEO') {
+        m.muted = isMuted;
+        m.play().catch(() => {});
+      } else if (m.contentWindow) {
+        m.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), '*');
+        m.contentWindow.postMessage(JSON.stringify({ event: 'command', func: isMuted ? 'mute' : 'unMute', args: [] }), '*');
+        m.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: slide.dataset.id }), '*');
+      }
+
+      // تشغيل مؤقت المشاهدة لمدة ثانيتين
+      const postId = slide.dataset.id;
+      clearTimeout(slide._viewTimer);
+      slide._viewTimer = setTimeout(() => {
+        registerView(postId, slide);
+      }, 2000);
+
+    } else {
+      clearTimeout(slide._viewTimer);
+      playerBox.classList.remove('paused');
+      if (m.tagName === 'VIDEO') {
+        m.pause();
+        m.currentTime = 0;
+      } else if (m.contentWindow) {
+        m.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*');
+      }
+    }
+  });
+}, { threshold: 0.6 }); // خفضنا النسبة إلى 60% لضمان عملها على جميع أحجام الشاشات
 
       /* ============ بناء البطاقة ============ */
       function renderCard(id, data) {
