@@ -585,42 +585,7 @@
     };
 
     loadFlashes(true);
-    // دالة العدّ عبر REST — نسخة مستقلة
-window.tryRecordView = async function(postId) {
-  console.log('▶️ محاولة تسجيل مشاهدة:', postId);
 
-  const user = firebase.auth().currentUser;
-  if (!user) { console.warn('⛔ لا مستخدم مسجّل'); return; }
-
-  try {
-    const token = await user.getIdToken();
-    const base = `https://firestore.googleapis.com/v1/projects/leb-book/databases/(default)/documents/posts/${postId}`;
-
-    // 1. قراءة العدد الحالي
-    const getRes = await fetch(base, { headers: { Authorization: 'Bearer ' + token } });
-    if (!getRes.ok) { console.error('❌ قراءة فشلت:', getRes.status); return; }
-    const doc = await getRes.json();
-    const current = parseInt(doc.fields?.views?.integerValue || '0', 10);
-    console.log('📊 العدد الحالي:', current);
-
-    // 2. كتابة العدد + 1
-    const patchRes = await fetch(base + '?updateMask.fieldPaths=views', {
-      method: 'PATCH',
-      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ fields: { views: { integerValue: String(current + 1) } } })
-    });
-
-    if (!patchRes.ok) {
-      const err = await patchRes.text();
-      console.error('❌ كتابة فشلت:', patchRes.status, err.slice(0, 300));
-      return;
-    }
-    console.log('✅✅✅ نجحت الكتابة! العدد الجديد:', current + 1);
-  } catch (e) {
-    console.error('❌ استثناء:', e.message);
-  }
-};
-console.log('✅ tryRecordView جاهزة');
   </script>
 </body>
 </html>
