@@ -154,11 +154,17 @@
 
     <script>
         // ضع إعدادات FirebaseConfig الخاصة بمشروعك هنا
-        const firebaseConfig = {
-            // apiKey: "...",
-            // authDomain: "...",
-            // projectId: "...",
-        };
+    const firebaseConfig = {
+        apiKey: "AIzaSyBpYsm2OBNGSP7KfLBVP1AA-2eb4wItpH0",
+        authDomain: "leb-book.firebaseapp.com",
+        databaseURL: "https://leb-book-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "leb-book",
+        storageBucket: "leb-book.appspot.com",
+        messagingSenderId: "401280361228",
+        appId: "1:401280361228:web:f9807d5f063fe9533e9f29",
+        measurementId: "G-HVTK327NFC"
+    };
+
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         const auth = firebase.auth();
         const db = firebase.firestore();
