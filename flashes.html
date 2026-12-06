@@ -315,7 +315,6 @@
       }
     };
 
-    /* ============ نظام المشاهدات اللحظي (Realtime Database) ============ */
    /* ============ 1. زيادة المشاهدات في Realtime Database ============ */
 function addViewCount(postId) {
   if (!postId) return;
@@ -433,22 +432,20 @@ function listenToViews(postId, slide, initialFirestoreViews = 0) {
       slide.querySelector('.like-btn').onclick = (e) => { e.stopPropagation(); window.toggleLike(id, e.currentTarget); };
       slide.querySelector('.share-btn').onclick = (e) => { e.stopPropagation(); window.sharePost(id, userName, e.currentTarget); };
 /*==================================================================================== */
-   if (ytId) {
-        const initPlayer = () => {
-player = new YT.Player('muteYouTubeVideoPlayer', {
-  videoId: 'ZHiVC_51KkI',
-  width: 560,
-  height: 316,
-  playerVars: {
-    autoplay: 1,
-    controls: 1,
-    showinfo: 0,
-    modestbranding: 1,
-    loop: 1,
-    fs: 0,
-    cc_load_policty: 0,
-    iv_load_policy: 3,
-    autohide: 0
+  
+  var player;
+ if (ytId) {
+    player = new YT.Player('player', {
+        videoId: 'myr2UOVEJQA',
+        playerVars: {
+            controls: 0,
+            autoplay: 1,
+            disablekb: 1,
+            enablejsapi: 1,
+            iv_load_policy: 3,
+            modestbranding: 1,
+            showinfo: 0,
+          	rel: 0
   },
   events: {
     onReady: (event) => {
