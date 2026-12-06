@@ -229,21 +229,7 @@
             document.getElementById(tabId).classList.add('active');
             btn.classList.add('active');
         }
-function goHome(e) {
-    e.preventDefault();
-    
-    // التحقق من حالة الدخول عبر Firebase
-    const user = firebase.auth().currentUser;
-    const targetPage = user ? 'index.html' : 'index.html'; // غير login.html لاسم صفحة التسجيل لديك
 
-    if (window.top !== window.self) {
-       login page display = none 
- window.top.location.href = targetPage;
-    } else {
-        window.location.href = targetPage;
-    }
-    return false;
-}
 
        function getAvatar(name) {
     const letter = (name || 'م').charAt(0).toUpperCase();
@@ -468,6 +454,20 @@ function goHome(e) {
         function openChat(chatId) {
             window.location.href = `chat.html?chatId=${chatId}`;
         }
+        function goHome(e) {
+    e.preventDefault();
+    
+    // التحقق من حالة الدخول عبر Firebase
+    const user = firebase.auth().currentUser;
+    const targetPage = user ? 'index.html' : 'index.html'; // غير login.html لاسم صفحة التسجيل لديك
+
+    if (window.top !== window.self) {
+        window.top.location.href = targetPage;
+    } else {
+        window.location.href = targetPage;
+    }
+    return false;
+}
     </script>
 </body>
 </html>
