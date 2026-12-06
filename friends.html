@@ -165,15 +165,19 @@
 <script>
 function goHome(e) {
     e.preventDefault();
+    
+    // التحقق من حالة الدخول عبر Firebase
+    const user = firebase.auth().currentUser;
+    const targetPage = user ? 'index.html' : 'index.html'; // غير login.html لاسم صفحة التسجيل لديك
+
     if (window.top !== window.self) {
-        // نحن داخل إطار → نغيّر الصفحة العليا
-        window.top.location.href = 'index.html';
+        window.top.location.href = targetPage;
     } else {
-        // لسنا داخل إطار → ننتقل عادياً
-        window.location.href = 'index.html';
+        window.location.href = targetPage;
     }
     return false;
 }
+
 </script>
  <div class="top-bar">
         
