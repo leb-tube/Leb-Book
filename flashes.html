@@ -316,18 +316,26 @@
     };
 
     /* ============ نظام المشاهدات اللحظي (Realtime Database) ============ */
-    function addViewCount(postId) {
-      if (!postId) return;
-      rtdb.ref('views/' + postId).set(firebase.database.ServerValue.increment(1)).catch(() => {});
-    }
+   /* ============ 1. زيادة المشاهدات في Realtime Database ============ */
+function addViewCount(postId) {
+  if (!postId) return;
+  rtdb.ref('views/' + postId).transaction((current) => {
+    return (current || 0) + 1;
+  }, (err, committed, snap) => {
+    if (err) console.error("خطأ RTDB:", err.message);
+    else if (committed) console.log("✅ تم تسجيل مشاهدة في RTDB:", snap.val());
+  });
+}
 
-    function listenToViews(postId, slide) {
-      const spans = slide.querySelectorAll('.views-count, .views-count-bottom');
-      rtdb.ref('views/' + postId).on('value', (snapshot) => {
-        const count = snapshot.val() || 0;
-        spans.forEach(s => s.textContent = count);
-      });
-    }
+/* ============ 2. عرض المشاهدات اللحظية (مع الحفاظ على الرقم القديم في Firestore) ============ */
+function listenToViews(postId, slide, initialFirestoreViews = 0) {
+  const spans = slide.querySelectorAll('.views-count, .views-count-bottom');
+  rtdb.ref('views/' + postId).on('value', (snapshot) => {
+    const rtdbViews = snapshot.val() || 0;
+    const totalViews = initialFirestoreViews + rtdbViews;
+    spans.forEach(s => s.textContent = totalViews);
+  });
+}
 
     /* ============ استخراج معرف يوتيوب ============ */
     function extractYtId(videoData) {
