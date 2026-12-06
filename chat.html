@@ -384,9 +384,7 @@ let pressTimer;
 
 const startPress = () => {
     if (!isMe) return;
-    pressTimer = setTimeout(() => {
-        deleteMessage(msg.id, isMe);
-    }, 500);
+  , 500);
 };
 
 const cancelPress = () => {
