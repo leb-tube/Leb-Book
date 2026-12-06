@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>المحادثات المباشرة</title>
-    <link rel="stylesheet" href="https://cloudflare.com">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
             --primary: #2563eb;
@@ -60,7 +60,7 @@
             font-size: 13px;
             font-weight: 600;
             cursor: pointer;
-            display: none; /* يظهر تلقائياً عند فتح أي محادثة */
+            display: none;
             align-items: center;
             gap: 6px;
             transition: 0.2s;
@@ -126,7 +126,7 @@
                 <img id="activeFriendAvatar" src="" alt="Avatar">
                 <h4 id="activeFriendName">اختر صديقاً لبدء المحادثة</h4>
             </div>
-            <!-- ⭐ زر حذف الكل في رأس المحادثة -->
+            <!-- زر حذف الكل في رأس المحادثة -->
             <button id="clearChatBtn" class="clear-chat-btn" onclick="clearCurrentChat()" title="حذف جميع الرسائل في هذه المحادثة">
                 <i class="fas fa-trash-alt"></i> حذف الكل
             </button>
@@ -147,13 +147,13 @@
 
     <div id="toast"></div>
 
-    <!-- استدعاء مكتبات Firebase الخاصة بك هنا -->
-    <script src="https://gstatic.com"></script>
-    <script src="https://gstatic.com"></script>
-    <script src="https://gstatic.com"></script>
+    <!-- استدعاء مكتبات Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 
     <script>
-        // ⚠️ ضع إعدادات FirebaseConfig الخاصة بمشروعك هنا
+        // ضع إعدادات FirebaseConfig الخاصة بمشروعك هنا
         const firebaseConfig = {
             // apiKey: "...",
             // authDomain: "...",
@@ -187,7 +187,7 @@
             document.getElementById('chatArea').classList.add('hidden-mobile');
         }
 
-        // ⭐ فتح المحادثة
+        // فتح المحادثة
         function openChat(friendId, name, photo, fallbackAvatar) {
             activeFriendId = friendId;
             currentChatId = [currentUser.uid, friendId].sort().join('_');
@@ -205,119 +205,148 @@
             headerAvatar.style.display = 'block';
 
             document.getElementById('activeFriendName').textContent = name;
-document.getElementById('messageForm').style.display = 'flex';
-// ✅ إظهار زر حذف الكل بمجرد فتح المحادثة
-document.getElementById('clearChatBtn').style.display = 'inline-flex';
-const messagesBox = document.getElementById('messagesBox');
-messagesBox.innerHTML = '';
-if (messagesUnsubscribe) messagesUnsubscribe();
-messagesUnsubscribe = db.collection('chats').doc(currentChatId).collection('messages')
-.orderBy('timestamp', 'asc')
-.onSnapshot((snapshot) => {
-try {
-messagesBox.innerHTML = '';
-const batch = db.batch();
-let hasUnread = false;
-if (snapshot.empty) {
-messagesBox.innerHTML = <div class="empty-state"><i class="fas fa-comment-dots"></i><p>لا توجد رسائل بعد. ابدأ المحادثة!</p></div>;
-return;
-}
-snapshot.forEach((doc) => {
-const msg = doc.data();
-const messageId = doc.id; // نستخدم معرف الوثيقة الفعلي دائماً لضمان نجاح الحذف
-if (msg.senderId === friendId && msg.read === false) {
-batch.update(doc.ref, { read: true });
-hasUnread = true;
-}
-const isMe = msg.senderId === currentUser.uid;
-const msgDiv = document.createElement('div');
-msgDiv.className = message ${isMe ? 'sent' : 'received'};
-msgDiv.dataset.msgId = messageId;
-const time = msg.timestamp
-? new Date(msg.timestamp.toDate()).toLocaleTimeString('ar-LB', { hour: '2-digit', minute: '2-digit' })
-: '';
-// ✅ زر الحذف متاح الآن لجميع الرسائل (لك وللصديق)
-msgDiv.innerHTML = <div class="msg-header"> <div class="msg-text">${formatContent(msg.text)}</div> <button class="del-msg-btn" title="حذف الرسالة"><i class="fas fa-trash"></i></button> </div> <span class="msg-time">${time}</span>;
-const delBtn = msgDiv.querySelector('.del-msg-btn');
-delBtn.addEventListener('click', (e) => {
-e.stopPropagation();
-deleteMessage(messageId);
-});
-messagesBox.appendChild(msgDiv);
-});
-if (hasUnread) {
-batch.commit().catch(err => console.error('خطأ في تحديث القراءة:', err));
-}
-messagesBox.scrollTop = messagesBox.scrollHeight;
-} catch (err) {
-console.error('خطأ في رسم الرسائل:', err);
-}
-}, (error) => {
-console.error('❌ خطأ في الاستماع للرسائل:', error);
-messagesBox.innerHTML = <div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>تعذر تحميل الرسائل</p><small>${error.message}</small></div>;
-});
-}
-// ⭐ حذف رسالة واحدة (تعمل لرسائلك ورسائل صديقك)
-async function deleteMessage(messageId) {
-if (!currentChatId || !messageId) return;
-if (!confirm('هل تريد حذف هذه الرسالة نهائياً؟')) return;
-try {
-await db.collection('chats').doc(currentChatId).collection('messages').doc(messageId).delete();
-showToast('تم حذف الرسالة');
-} catch (error) {
-console.error('❌ خطأ في حذف الرسالة:', error);
-showToast('فشل حذف الرسالة: ' + error.message);
-}
-}
-// ⭐ حذف المحادثة بالكامل (حذف الكل)
-async function clearCurrentChat() {
-if (!currentChatId) return;
-if (!confirm('تحذير: سيتم حذف جميع الرسائل بينك وبين هذا الصديق نهائياً. هل أنت متأكد؟')) return;
-try {
-const messagesRef = db.collection('chats').doc(currentChatId).collection('messages');
-const snapshot = await messagesRef.get();
-if (snapshot.empty) {
-showToast('المحادثة فارغة بالفعل');
-return;
-}
-// حذف جميع الرسائل دفعة واحدة
-const batch = db.batch();
-snapshot.docs.forEach((doc) => {
-batch.delete(doc.ref);
-});
-await batch.commit();
-// تحديث وثيقة المحادثة الرئيسية لإزالة آخر رسالة
-await db.collection('chats').doc(currentChatId).set({
-lastMessage: '',
-updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-}, { merge: true });
-showToast('تم مسح المحادثة بالكامل بنجاح');
-} catch (error) {
-console.error('❌ خطأ في مسح المحادثة:', error);
-showToast('فشل مسح المحادثة: ' + error.message);
-}
-}
-// ⭐ إرسال رسالة نصية
-document.getElementById('messageForm').addEventListener('submit', async (e) => {
-e.preventDefault();
-const input = document.getElementById('messageInput');
-const text = input.value.trim();
-if (!text || !currentChatId || !currentUser) return;
-input.value = '';
-try {
-await db.collection('chats').doc(currentChatId).collection('messages').add({
-text: text,
-senderId: currentUser.uid,
-receiverId: activeFriendId,
-read: false,
-timestamp: firebase.firestore.FieldValue.serverTimestamp()
-});
-} catch (error) {
-console.error('❌ خطأ في إرسال الرسالة:', error);
-showToast('تعذر إرسال الرسالة');
-}
-});
-</script>
+            document.getElementById('messageForm').style.display = 'flex';
+            
+            // إظهار زر حذف الكل بمجرد فتح المحادثة
+            document.getElementById('clearChatBtn').style.display = 'inline-flex';
+
+            const messagesBox = document.getElementById('messagesBox');
+            messagesBox.innerHTML = '';
+
+            if (messagesUnsubscribe) messagesUnsubscribe();
+
+            messagesUnsubscribe = db.collection('chats').doc(currentChatId).collection('messages')
+                .orderBy('timestamp', 'asc')
+                .onSnapshot((snapshot) => {
+                    try {
+                        messagesBox.innerHTML = '';
+                        const batch = db.batch();
+                        let hasUnread = false;
+
+                        if (snapshot.empty) {
+                            messagesBox.innerHTML = `<div class="empty-state"><i class="fas fa-comment-dots"></i><p>لا توجد رسائل بعد. ابدأ المحادثة!</p></div>`;
+                            return;
+                        }
+
+                        snapshot.forEach((doc) => {
+                            const msg = doc.data();
+                            const messageId = doc.id;
+
+                            if (msg.senderId === friendId && msg.read === false) {
+                                batch.update(doc.ref, { read: true });
+                                hasUnread = true;
+                            }
+
+                            const isMe = msg.senderId === currentUser.uid;
+                            const msgDiv = document.createElement('div');
+                            msgDiv.className = `message ${isMe ? 'sent' : 'received'}`;
+                            msgDiv.dataset.msgId = messageId;
+
+                            const time = msg.timestamp 
+                                ? new Date(msg.timestamp.toDate()).toLocaleTimeString('ar-LB', { hour: '2-digit', minute: '2-digit' }) 
+                                : '';
+
+                            // زر الحذف متاح لجميع الرسائل (لك وللصديق)
+                            msgDiv.innerHTML = `
+                                <div class="msg-header">
+                                    <div class="msg-text">${formatContent(msg.text)}</div>
+                                    <button class="del-msg-btn" title="حذف الرسالة"><i class="fas fa-trash"></i></button>
+                                </div>
+                                <span class="msg-time">${time}</span>
+                            `;
+
+                            const delBtn = msgDiv.querySelector('.del-msg-btn');
+                            delBtn.addEventListener('click', (e) => {
+                                e.stopPropagation();
+                                deleteMessage(messageId);
+                            });
+
+                            messagesBox.appendChild(msgDiv);
+                        });
+
+                        if (hasUnread) {
+                            batch.commit().catch(err => console.error('خطأ في تحديث القراءة:', err));
+                        }
+
+                        messagesBox.scrollTop = messagesBox.scrollHeight;
+                    } catch (err) {
+                        console.error('خطأ في رسم الرسائل:', err);
+                    }
+                }, (error) => {
+                    console.error('❌ خطأ في الاستماع للرسائل:', error);
+                    messagesBox.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>تعذر تحميل الرسائل</p><small>${error.message}</small></div>`;
+                });
+        }
+
+        // حذف رسالة واحدة (تعمل لرسائلك ورسائل صديقك)
+        async function deleteMessage(messageId) {
+            if (!currentChatId || !messageId) return;
+            if (!confirm('هل تريد حذف هذه الرسالة نهائياً؟')) return;
+
+            try {
+                await db.collection('chats').doc(currentChatId).collection('messages').doc(messageId).delete();
+                showToast('تم حذف الرسالة');
+            } catch (error) {
+                console.error('❌ خطأ في حذف الرسالة:', error);
+                showToast('فشل حذف الرسالة: ' + error.message);
+            }
+        }
+
+        // حذف المحادثة بالكامل (حذف الكل)
+        async function clearCurrentChat() {
+            if (!currentChatId) return;
+            if (!confirm('تحذير: سيتم حذف جميع الرسائل بينك وبين هذا الصديق نهائياً. هل أنت متأكد؟')) return;
+
+            try {
+                const messagesRef = db.collection('chats').doc(currentChatId).collection('messages');
+                const snapshot = await messagesRef.get();
+
+                if (snapshot.empty) {
+                    showToast('المحادثة فارغة بالفعل');
+                    return;
+                }
+
+                // حذف جميع الرسائل دفعة واحدة
+                const batch = db.batch();
+                snapshot.docs.forEach((doc) => {
+                    batch.delete(doc.ref);
+                });
+                await batch.commit();
+
+                // تحديث وثيقة المحادثة الرئيسية لإزالة آخر رسالة
+                await db.collection('chats').doc(currentChatId).set({
+                    lastMessage: '',
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+
+                showToast('تم مسح المحادثة بالكامل بنجاح');
+            } catch (error) {
+                console.error('❌ خطأ في مسح المحادثة:', error);
+                showToast('فشل مسح المحادثة: ' + error.message);
+            }
+        }
+
+        // إرسال رسالة نصية
+        document.getElementById('messageForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            if (!text || !currentChatId || !currentUser) return;
+
+            input.value = '';
+            try {
+                await db.collection('chats').doc(currentChatId).collection('messages').add({
+                    text: text,
+                    senderId: currentUser.uid,
+                    receiverId: activeFriendId,
+                    read: false,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                });
+            } catch (error) {
+                console.error('❌ خطأ في إرسال الرسالة:', error);
+                showToast('تعذر إرسال الرسالة');
+            }
+        });
+    </script>
 </body>
 </html>
-
