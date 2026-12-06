@@ -394,6 +394,10 @@ function listenToViews(postId, slide, initialFirestoreViews = 0) {
             <div class="progress-bar"></div>
           </div>
           <div class="actions">
+           <button class="go-home-btn" onclick="goHome(event)" title="العودة للرئيسية">
+        <i class="fas fa-home"></i>
+        <span>الرئيسية</span>
+    </button>
             <button class="btn like-btn">
               <div class="icon ${likedByMe ? 'liked' : ''}">❤️</div>
               <span>${likesArr.length}</span>
