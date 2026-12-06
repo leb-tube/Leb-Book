@@ -336,76 +336,96 @@
             });
     }
 
-    function openChat(friendId, name, photo, fallbackAvatar) {
-        activeFriendId = friendId;
-        currentChatId = [currentUser.uid, friendId].sort().join('_');
+     function openChat(friendId, name, photo, fallbackAvatar) {
+    activeFriendId = friendId;
+    currentChatId = [currentUser.uid, friendId].sort().join('_');
 
-        document.getElementById('sidebar').classList.add('hidden-mobile');
-        document.getElementById('chatArea').classList.remove('hidden-mobile');
+    document.getElementById('sidebar').classList.add('hidden-mobile');
+    document.getElementById('chatArea').classList.remove('hidden-mobile');
 
-        document.querySelectorAll('.friend-item').forEach(el => el.classList.remove('active'));
-        const activeItem = document.getElementById(`friend-item-${friendId}`);
-        if (activeItem) activeItem.classList.add('active');
+    document.querySelectorAll('.friend-item').forEach(el => el.classList.remove('active'));
+    const activeItem = document.getElementById(`friend-item-${friendId}`);
+    if (activeItem) activeItem.classList.add('active');
 
-        const headerAvatar = document.getElementById('activeFriendAvatar');
-        headerAvatar.src = photo;
-        headerAvatar.onerror = () => { headerAvatar.onerror = null; headerAvatar.src = fallbackAvatar; };
-        headerAvatar.style.display = 'block';
+    const headerAvatar = document.getElementById('activeFriendAvatar');
+    headerAvatar.src = photo;
+    headerAvatar.onerror = () => { headerAvatar.onerror = null; headerAvatar.src = fallbackAvatar; };
+    headerAvatar.style.display = 'block';
 
-        document.getElementById('activeFriendName').textContent = name;
-        document.getElementById('messageForm').style.display = 'flex';
-        const messagesBox = document.getElementById('messagesBox');
-        messagesBox.innerHTML = '';
+    document.getElementById('activeFriendName').textContent = name;
+    document.getElementById('messageForm').style.display = 'flex';
+    const messagesBox = document.getElementById('messagesBox');
+    messagesBox.innerHTML = '';
 
-        if (messagesUnsubscribe) messagesUnsubscribe();
+    if (messagesUnsubscribe) messagesUnsubscribe();
 
-        messagesUnsubscribe = db.collection('chats').doc(currentChatId).collection('messages')
-            .orderBy('timestamp', 'asc')
-            .onSnapshot((snapshot) => {
-                messagesBox.innerHTML = '';
-                snapshot.forEach((doc) => {
-                    const msg = doc.data();
-                    if (msg.senderId === friendId && msg.read === false) {
-                        doc.ref.update({ read: true });
-                    }
-                   const isMe = msg.senderId === currentUser.uid;
-const msgDiv = document.createElement('div');
-msgDiv.className = `message ${isMe ? 'sent' : 'received'}`;
-msgDiv.dataset.msgId = msg.id;
+    messagesUnsubscribe = db.collection('chats').doc(currentChatId).collection('messages')
+        .orderBy('timestamp', 'asc')
+        .onSnapshot((snapshot) => {
+            messagesBox.innerHTML = '';
+            snapshot.forEach((doc) => {
+                const msg = doc.data();
+                const messageId = doc.id; // ✅ المعرّف الصحيح للوثيقة في Firestore
 
-const time = msg.timestamp 
-    ? new Date(msg.timestamp.toDate()).toLocaleTimeString('ar-LB', { hour: '2-digit', minute: '2-digit' }) 
-    : '';
+                if (msg.senderId === friendId && msg.read === false) {
+                    doc.ref.update({ read: true });
+                }
 
-msgDiv.innerHTML = `${formatContent(msg.text)}<span class="msg-time">${time}</span>`;
+                const isMe = msg.senderId === currentUser.uid;
+                const msgDiv = document.createElement('div');
+                msgDiv.className = `message ${isMe ? 'sent' : 'received'}`;
+                msgDiv.dataset.msgId = messageId;
 
-msgDiv.addEventListener('touchstart', startPress, { passive: true });
-msgDiv.addEventListener('touchend', cancelPress);
-msgDiv.addEventListener('touchmove', cancelPress);
+                const time = msg.timestamp 
+                    ? new Date(msg.timestamp.toDate()).toLocaleTimeString('ar-LB', { hour: '2-digit', minute: '2-digit' }) 
+                    : '';
 
-msgDiv.addEventListener('mousedown', startPress);
-msgDiv.addEventListener('mouseup', cancelPress);
-msgDiv.addEventListener('mouseleave', cancelPress);
+                msgDiv.innerHTML = `${formatContent(msg.text)}<span class="msg-time">${time}</span>`;
 
-// إضافة الرسالة إلى صندوق المحادثة
-messagesBox.appendChild(msgDiv);
+                // ✅ تعريف دوال الضغطة المطولة هنا
+                let pressTimer;
+                const startPress = () => {
+                    if (!isMe) return;
+                    pressTimer = setTimeout(() => {
+                        deleteMessage(messageId, isMe);
+                    }, 500);
+                };
+                const cancelPress = () => clearTimeout(pressTimer);
 
+                msgDiv.addEventListener('touchstart', startPress, { passive: true });
+                msgDiv.addEventListener('touchend', cancelPress);
+                msgDiv.addEventListener('touchmove', cancelPress);
 
-    document.getElementById('messageForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const input = document.getElementById('messageInput');
-        const text = input.value.trim();
-        if (!text || !currentChatId) return;
+                msgDiv.addEventListener('mousedown', startPress);
+                msgDiv.addEventListener('mouseup', cancelPress);
+                msgDiv.addEventListener('mouseleave', cancelPress);
 
-        input.value = '';
-        await db.collection('chats').doc(currentChatId).collection('messages').add({
-            senderId: currentUser.uid,
-            text: text,
-            timestamp: firebase.firestore.FieldValue.serverTimestamp(),
-            read: false
+                messagesBox.appendChild(msgDiv);
+            });
+            // تمرير المحادثة للأسفل تلقائياً عند وصول رسائل جديدة
+            messagesBox.scrollTop = messagesBox.scrollHeight;
         });
-    });
+} // ✅ إغلاق دالة openChat
 
+// ✅ مستمع إرسال الرسالة يجب أن يكون خارج openChat لكي لا يتكرر
+document.getElementById('messageForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const input = document.getElementById('messageInput');
+    const text = input.value.trim();
+    if (!text || !currentChatId) return;
+
+    input.value = '';
+    await db.collection('chats').doc(currentChatId).collection('messages').add({
+        senderId: currentUser.uid,
+        text: text,
+        timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+        read: false
+    });
+});
+
+
+
+    
     function formatContent(text) {
         const safeText = text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
         const urlRegex = /(https?:\/\/[^\s]+)/g;
