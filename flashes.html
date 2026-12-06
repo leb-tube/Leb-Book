@@ -9,6 +9,7 @@
   <script src="https://cdn.jsdelivr.net/npm/firebase@8.10.1/firebase-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@8.10.1/firebase-firestore.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@8.10.1/firebase-auth.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/firebase@8.10.1/firebase-database.js"></script>
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
@@ -152,17 +153,16 @@
 
   <div class="top-bar">
     <div class="user-menu" id="userMenu">
-  <img src="user.svg" alt="صورة" class="profile-pic-small" id="headerProfilePic">
-  <span id="headerUserName">زائر</span>
-  <div class="dropdown-menu">
-   
-    <a href="#" class="dropdown-item" id="logoutBtn">
-      <i class="fas fa-sign-out-alt"></i>
-      <span>تسجيل الخروج</span>
-    </a>
+      <img src="user.svg" alt="صورة" class="profile-pic-small" id="headerProfilePic">
+      <span id="headerUserName">زائر</span>
+      <div class="dropdown-menu">
+        <a href="#" class="dropdown-item" id="logoutBtn">
+          <i class="fas fa-sign-out-alt"></i>
+          <span>تسجيل الخروج</span>
+        </a>
+      </div>
+    </div>
   </div>
-</div>
- </div>
 
   <button class="sound-btn" id="soundBtn">🔇 تشغيل الصوت</button>
   <div class="feed" id="feed"></div>
@@ -188,6 +188,7 @@
 
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
+    const rtdb = firebase.database();
     const auth = firebase.auth();
     const feed = document.getElementById('feed');
 
@@ -217,6 +218,7 @@
       return guestId;
     }
 
+    /* ============ إدارة المستخدم ============ */
     auth.onAuthStateChanged(function (user) {
       const headerUserName = document.getElementById('headerUserName');
       const headerProfilePic = document.getElementById('headerProfilePic');
@@ -244,6 +246,7 @@
     };
     document.getElementById('userMenu').onclick = function () { this.classList.toggle('active'); };
 
+    /* ============ زر الصوت العام ============ */
     document.getElementById('soundBtn').onclick = (e) => {
       isMuted = !isMuted;
       e.target.textContent = isMuted ? '🔇 تشغيل الصوت' : '🔊 كتم الصوت';
@@ -255,6 +258,7 @@
       });
     };
 
+    /* ============ الإشعار والمشاركة واللايك ============ */
     const showToast = (msg) => {
       const t = document.getElementById('toast');
       t.textContent = msg;
@@ -311,8 +315,21 @@
       }
     };
 
+    /* ============ نظام المشاهدات اللحظي (Realtime Database) ============ */
+    function addViewCount(postId) {
+      if (!postId) return;
+      rtdb.ref('views/' + postId).set(firebase.database.ServerValue.increment(1)).catch(() => {});
+    }
 
+    function listenToViews(postId, slide) {
+      const spans = slide.querySelectorAll('.views-count, .views-count-bottom');
+      rtdb.ref('views/' + postId).on('value', (snapshot) => {
+        const count = snapshot.val() || 0;
+        spans.forEach(s => s.textContent = count);
+      });
+    }
 
+    /* ============ استخراج معرف يوتيوب ============ */
     function extractYtId(videoData) {
       const type = (videoData.type || '').toLowerCase();
       const url = (videoData.url || '').trim();
@@ -325,6 +342,15 @@
       return null;
     }
 
+    /* ============ تحسين روابط Cloudinary لتسريع التحميل ومنع التقطيع ============ */
+    function optimizeVideoUrl(url) {
+      if (url.includes('res.cloudinary.com') && url.includes('/upload/')) {
+        return url.replace('/upload/', '/upload/q_auto:good,f_auto,vc_auto/');
+      }
+      return url;
+    }
+
+    /* ============ بناء البطاقة وتهيئة المشغل ============ */
     function renderCard(id, data) {
       if (!data.videoData || !data.videoData.url) return false;
 
@@ -340,11 +366,16 @@
       const userName = (data.userName || 'مستخدم').toString();
       const text = (data.text || '').toString();
       const sharesCount = data.shares || 0;
-      const viewsCount = data.views || 0;
+      const initialViews = data.views || 0;
+
+      const cleanCloudUrl = optimizeVideoUrl(data.videoData.url);
+      const posterUrl = cleanCloudUrl.includes('res.cloudinary.com')
+        ? cleanCloudUrl.replace(/\.(mp4|mov|webm)$/i, '.jpg')
+        : '';
 
       const mediaContainerHTML = ytId
         ? `<div class="yt-holder" id="yt-${id}"></div>`
-        : `<video class="media" src="${data.videoData.url.includes('res.cloudinary.com') ? data.videoData.url.replace('/upload/', '/upload/q_auto,f_auto/') : data.videoData.url}" loop ${isMuted ? 'muted' : ''} playsinline preload="metadata" onerror="this.closest('.slide').remove()"></video>`;
+        : `<video class="media" src="${cleanCloudUrl}" ${posterUrl ? `poster="${posterUrl}"` : ''} loop ${isMuted ? 'muted' : ''} playsinline preload="metadata" onerror="this.closest('.slide').remove()"></video>`;
 
       slide.innerHTML = `
         <div class="player-box">
@@ -362,7 +393,7 @@
             </button>
             <div class="btn" style="cursor:default;">
               <div class="icon">👁️</div>
-              <span class="views-count">${viewsCount}</span>
+              <span class="views-count">${initialViews}</span>
             </div>
             <button class="btn share-btn">
               <div class="icon">↗️</div>
@@ -376,13 +407,16 @@
             </div>
             <p style="font-size:13px;color:#ddd">${text}</p>
             <div style="font-size:12px; color:#aaa; margin-top: 5px;">
-              👁️ <span class="views-count-bottom">${viewsCount}</span> مشاهدة
+              👁️ <span class="views-count-bottom">${initialViews}</span> مشاهدة
             </div>
           </div>
         </div>
       `;
 
       feed.appendChild(slide);
+
+      // ربط الاستماع اللحظي لعداد المشاهدات من Realtime Database
+      listenToViews(id, slide);
 
       const playerBox = slide.querySelector('.player-box');
       const bar = slide.querySelector('.progress-bar');
@@ -392,59 +426,61 @@
       slide.querySelector('.share-btn').onclick = (e) => { e.stopPropagation(); window.sharePost(id, userName, e.currentTarget); };
 
       if (ytId) {
-       const initPlayer = (id, ytId, slide, playerBox, bar, isMuted = true) => {
-  ytPlayers[id] = new YT.Player(`yt-${id}`, {
-    host: 'https://www.youtube-nocookie.com',
-    videoId: ytId,
-    playerVars: {
-      autoplay: 0,
-      mute: isMuted ? 1 : 0,
-      loop: 1,
-      playlist: ytId,
-      controls: 0,
-      modestbranding: 1,
-      playsinline: 1,
-      rel: 0,
-      origin: window.location.origin
-    },
-    events: {
-      onReady: (event) => {
-        if (isMuted) event.target.mute();
-        if (slide.dataset.active === 'true') event.target.playVideo();
-      },
-      onStateChange: (event) => {
-        if (event.data === YT.PlayerState.PLAYING) {
-          playerBox.classList.remove('paused');
-          if (!slide._ytInterval) {
-            slide._ytInterval = setInterval(() => {
-              const p = ytPlayers[id];
-              if (p?.getCurrentTime) {
-                const cur = p.getCurrentTime();
-                const dur = p.getDuration();
-                if (dur > 0) bar.style.width = (cur / dur * 100) + '%';
-                if (cur >= 3 && !slide._viewCommitted) {
-                  slide._viewCommitted = true;
-                  commitRealView(id, slide);
+        const initPlayer = () => {
+          ytPlayers[id] = new YT.Player(`yt-${id}`, {
+            host: 'https://www.youtube.com',
+            videoId: ytId,
+            playerVars: {
+              autoplay: 0,
+              mute: isMuted ? 1 : 0,
+              loop: 1,
+              playlist: ytId,
+              controls: 0,
+              modestbranding: 1,
+              playsinline: 1,
+              rel: 0,
+              origin: window.location.origin
+            },
+            events: {
+              onReady: (event) => {
+                if (isMuted) event.target.mute();
+                else event.target.unMute();
+                if (slide.dataset.active === 'true') event.target.playVideo();
+              },
+              onStateChange: (event) => {
+                if (event.data === YT.PlayerState.PLAYING) {
+                  playerBox.classList.remove('paused');
+                  if (!slide._ytInterval) {
+                    slide._ytInterval = setInterval(() => {
+                      const p = ytPlayers[id];
+                      if (p && typeof p.getCurrentTime === 'function') {
+                        const cur = p.getCurrentTime();
+                        const dur = p.getDuration();
+                        if (dur > 0) bar.style.width = ((cur / dur) * 100) + '%';
+                        // احتساب المشاهدة بعد 3 ثوانٍ من التشغيل الفعلي لكل زيارة للفيديو
+                        if (cur >= 3 && !slide._viewCommitted) {
+                          slide._viewCommitted = true;
+                          addViewCount(id);
+                        }
+                      }
+                    }, 300);
+                  }
+                } else {
+                  clearInterval(slide._ytInterval);
+                  slide._ytInterval = null;
                 }
               }
-            }, 300);
-          }
-        } else {
-          clearInterval(slide._ytInterval);
-          slide._ytInterval = null;
-        }
-      },
-      onError: (e) => console.warn('YT error:', e.data)
-    }
-  });
-};
+            }
+          });
+        };
+
         if (ytApiReady) initPlayer();
         else pendingYtInits.push(initPlayer);
 
         slide.querySelector('.tap-overlay').onclick = () => {
           const p = ytPlayers[id];
           if (!p || typeof p.getPlayerState !== 'function') return;
-          if (p.getPlayerState() === 1) {
+          if (p.getPlayerState() === YT.PlayerState.PLAYING) {
             p.pauseVideo();
             playerBox.classList.add('paused');
           } else {
@@ -467,7 +503,11 @@
         const video = slide.querySelector('video.media');
         video.ontimeupdate = () => {
           if (video.duration) bar.style.width = ((video.currentTime / video.duration) * 100) + '%';
-          
+          // احتساب المشاهدة بعد 3 ثوانٍ من التشغيل الفعلي لكل زيارة للفيديو
+          if (video.currentTime >= 3 && !slide._viewCommitted) {
+            slide._viewCommitted = true;
+            addViewCount(id);
+          }
         };
 
         slide.querySelector('.tap-overlay').onclick = () => {
@@ -495,6 +535,22 @@
       return true;
     }
 
+    /* ============ إدارة التشغيل والتحميل الذكي لمنع التقطيع ============ */
+    function managePreloading(activeSlide) {
+      const allSlides = Array.from(document.querySelectorAll('.slide'));
+      const activeIdx = allSlides.indexOf(activeSlide);
+      allSlides.forEach((s, idx) => {
+        const v = s.querySelector('video.media');
+        if (!v) return;
+        // تحميل مسبق للفيديو الحالي والتي تليه فقط، وتخفيف الباقي لمنع استهلاك الذاكرة والتقطيع
+        if (idx === activeIdx || idx === activeIdx + 1) {
+          v.preload = 'auto';
+        } else {
+          v.preload = 'none';
+        }
+      });
+    }
+
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         const slide = entry.target;
@@ -505,7 +561,10 @@
 
         if (entry.isIntersecting) {
           slide.dataset.active = 'true';
+          slide._viewCommitted = false; // السماح باحتساب مشاهدة جديدة عند كل زيارة للفيديو لمدة 3 ثوانٍ
           playerBox.classList.remove('paused');
+          managePreloading(slide);
+
           if (video) {
             video.muted = isMuted;
             video.play().catch(() => {});
@@ -527,6 +586,7 @@
       });
     }, { threshold: 0.7 });
 
+    /* ============ جلب الفلاشات من Firebase ============ */
     async function loadFlashes(isFirst = false) {
       if (isLoading) return;
       isLoading = true;
@@ -546,7 +606,7 @@
           }
         }
 
-        let queryRef = db.collection('posts').limit(40);
+        let queryRef = db.collection('posts').limit(30);
         if (lastDoc) queryRef = queryRef.startAfter(lastDoc);
 
         const snap = await queryRef.get();
@@ -585,7 +645,6 @@
     };
 
     loadFlashes(true);
-
   </script>
 </body>
 </html>
