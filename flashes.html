@@ -436,7 +436,7 @@ function listenToViews(postId, slide, initialFirestoreViews = 0) {
    if (ytId) {
         const initPlayer = () => {
           ytPlayers[id] = new YT.Player(`yt-${id}`, {
-            host: 'https://www.youtube-nocookie.com',
+            host: 'https://www.youtube.com',
             videoId: yt-Id,
             playerVars: {
               autoplay: 0,
