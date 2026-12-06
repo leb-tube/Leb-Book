@@ -433,20 +433,20 @@ function listenToViews(postId, slide, initialFirestoreViews = 0) {
       slide.querySelector('.share-btn').onclick = (e) => { e.stopPropagation(); window.sharePost(id, userName, e.currentTarget); };
 /*==================================================================================== */
   
-  if (ytId) {
-  const initPlayer = () => {
-    ytPlayers[id] = new YT.Player(`yt-${id}`, {
-      videoId: ytId,
-      playerVars: {
-        autoplay: 0,
-        mute: isMuted ? 1 : 0,
-        loop: 1,
-        playlist: ytId,
-        controls: 0,
-        modestbranding: 1,
-        playsinline: 1,
-        rel: 0,
-        enablejsapi: 1
+   if (ytId) {
+        const initPlayer = () => {
+          ytPlayers[id] = new YT.Player(`yt-${id}`, {
+            host: 'https://www.youtube.com/hashtag/host',
+            videoId: ytId,
+            playerVars: {
+              autoplay: 0,
+              mute: isMuted ? 1 : 0,
+              loop: 1,
+              playlist: ytId,
+              controls: 0,
+              modestbranding: 1,
+              playsinline: 1,
+              rel: 0,
       },
             events: {
               onReady: (event) => {
