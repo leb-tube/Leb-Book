@@ -435,27 +435,33 @@ function listenToViews(postId, slide, initialFirestoreViews = 0) {
 
       if (ytId) {
         const initPlayer = () => {
-          ytPlayers[id] = new YT.Player(`yt-${id}`, {
-            host: 'https://www.youtube.com',
-            videoId: ytId,
-            playerVars: {
-              autoplay: 0,
-              mute: isMuted ? 1 : 0,
-              loop: 1,
-              playlist: ytId,
-              controls: 0,
-              modestbranding: 1,
-              playsinline: 1,
-              rel: 0,
-              origin: window.location.origin
+ytPlayers[id] = new YT.Player(`yt-${id}`, {
+  host: 'https://youtube.com',
+  videoId: ytId,
+  playerVars: {
+    autoplay: 0,
+    mute: isMuted ? 1 : 0,
+    loop: 1,
+    playlist: ytId,
+    controls: 0,
+    modestbranding: 1,
+    playsinline: 1,
+    rel: 0,
+    enablejsapi: 1,
+    origin: window.location.origin 
             },
-            events: {
-              onReady: (event) => {
-                if (isMuted) event.target.mute();
-                else event.target.unMute();
-                if (slide.dataset.active === 'true') event.target.playVideo();
-              },
-              onStateChange: (event) => {
+  events: {
+    onReady: (event) => {
+      // تأخير بسيط (200ms) يضمن استقرار الإطار قبل إرسال أي أمر
+      setTimeout(() => {
+        if (isMuted) event.target.mute();
+        else event.target.unMute();
+        if (slide.dataset.active === 'true') {
+          event.target.playVideo();
+        }
+      }, 200);
+    },
+    onStateChange: (event) =>  {
                 if (event.data === YT.PlayerState.PLAYING) {
                   playerBox.classList.remove('paused');
                   if (!slide._ytInterval) {
