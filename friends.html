@@ -230,11 +230,11 @@
             btn.classList.add('active');
         }
 function goHome(e) {
-  function goHomeAndScroll(e) {
+   
     if (e) e.preventDefault();
     sessionStorage.setItem('scrollTo', 'main-header');
-    window.location.href = 'index.html';
-}
+    window.location.href = 'index.html#main-header';
+ 
 }
        function getAvatar(name) {
     const letter = (name || 'م').charAt(0).toUpperCase();
