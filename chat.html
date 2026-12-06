@@ -18,13 +18,13 @@
             --received: #e4e6eb;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
-        body { background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; }
+        body { background: var(--bg); color: var(--text); height: 100%;overflow: hidden; display: flex; flex-direction: column; }
 
         /* ===== Top Bar ===== */
         .chat-header {
             background: var(--card);
             padding: 10px 15px;
-            display: flex;
+            display: flex-shrink;
             align-items: center;
             gap: 12px;
             box-shadow: 0 2px 4px rgba(0,0,0,0.08);
@@ -59,13 +59,16 @@
 
         /* ===== Messages ===== */
         .messages-box {
-            flex: 1;
-            overflow-y: auto;
-            padding: 15px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            background: var(--bg);
+   flex: 1 1 0;               /* ⭐ أساسي: 1 1 0 بدل 1 فقط */
+    min-height: 0;             /* ⭐ الأهم: يسمح بالتقلص */
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: var(--bg);
+    -webkit-overflow-scrolling: touch;
         }
         .message {
             max-width: 75%;
