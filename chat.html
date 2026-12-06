@@ -442,6 +442,56 @@ messagesBox.appendChild(msgDiv);
             menu.classList.remove('show');
         }
     });
+    async function deleteMessage(messageId, isMine) {
+    // 1. تحقق من صحة المعاملات
+    if (!messageId) {
+        console.error('❌ messageId غير موجود');
+        alert('معرف الرسالة غير موجود.');
+        return;
+    }
+    if (!currentChatId) {
+        console.error('❌ currentChatId غير موجود');
+        alert('لا توجد محادثة مفتوحة.');
+        return;
+    }
+
+    // 2. اسمح بحذف رسائلك فقط
+    if (!isMine) {
+        alert('لا يمكنك حذف رسائل الآخرين.');
+        return;
+    }
+
+    // 3. تأكيد المستخدم
+    if (!confirm('هل تريد حذف هذه الرسالة؟')) return;
+
+    // 4. الحذف من Firestore
+    try {
+        const path = `chats/${currentChatId}/messages/${messageId}`;
+        console.log('🗑️ محاولة حذف:', path);
+
+        await db.collection('chats')
+                .doc(currentChatId)
+                .collection('messages')
+                .doc(messageId)
+                .delete();
+
+        // 5. إزالة العنصر من الواجهة (احتياطي)
+        const el = document.querySelector(`[data-msg-id="${messageId}"]`);
+        if (el) el.remove();
+
+        console.log('✅ تم حذف الرسالة بنجاح');
+    } catch (err) {
+        console.error('❌ فشل الحذف:', err.code, err.message);
+
+        if (err.code === 'permission-denied') {
+            alert('ليس لديك صلاحية حذف هذه الرسالة.');
+        } else if (err.code === 'not-found') {
+            alert('الرسالة لم تعد موجودة.');
+        } else {
+            alert('تعذر حذف الرسالة: ' + err.message);
+        }
+    }
+}
 </script>
 </body>
 </html>
