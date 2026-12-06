@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LEB-Book Chat - المحادثات</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
@@ -17,6 +18,7 @@
             --msg-sent: #1877f2;
             --msg-received: #e4e6eb;
             --online: #31a24c;
+            --danger: #dc2626;
             --text-dark: #050505;
             --text-muted: #65676b;
         }
@@ -92,7 +94,8 @@
             .chat-area.hidden-mobile { display: none !important; }
             .mobile-back-btn { display: inline-flex; align-items: center; }
         }
-   /* ===== Delete Button ===== */
+
+        /* ===== Delete Button ===== */
         .del-msg-btn {
             position: absolute;
             top: -8px;
@@ -118,6 +121,30 @@
         .del-msg-btn:hover { transform: scale(1.15); }
         .del-msg-btn:active { transform: scale(0.95); }
 
+        /* إشعارات Toast */
+        .toast-msg {
+            position: fixed;
+            bottom: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e293b;
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            z-index: 9999;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            animation: fadeInOut 2.5s forwards;
+        }
+        .toast-msg.error { background: #dc2626; }
+        .toast-msg.success { background: #16a34a; }
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translate(-50%, 10px); }
+            15% { opacity: 1; transform: translate(-50%, 0); }
+            85% { opacity: 1; transform: translate(-50%, 0); }
+            100% { opacity: 0; transform: translate(-50%, -10px); }
+        }
     </style>
 </head>
 <body>
@@ -169,7 +196,7 @@
 </div>
 
 <script>
-       const firebaseConfig = {
+    const firebaseConfig = {
         apiKey: "AIzaSyBpYsm2OBNGSP7KfLBVP1AA-2eb4wItpH0",
         authDomain: "leb-book.firebaseapp.com",
         databaseURL: "https://leb-book-default-rtdb.europe-west1.firebasedatabase.app",
@@ -191,6 +218,15 @@
     let currentChatId = null;
     let activeFriendId = null;
     let messagesUnsubscribe = null;
+    let isRendering = false;
+
+    function showToast(msg, type = 'info') {
+        const toast = document.createElement('div');
+        toast.className = `toast-msg ${type}`;
+        toast.textContent = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2500);
+    }
 
     function closeChatWindow() {
         if (window.parent && typeof window.parent.toggleChatModal === 'function') {
@@ -357,17 +393,36 @@
             });
     }
 
-function listenToMessages() {
-        if (messagesUnsub) messagesUnsub();
+    function openChat(friendId, name, photo, fallbackAvatar) {
+        activeFriendId = friendId;
+        currentChatId = [currentUser.uid, friendId].sort().join('_');
+
+        document.getElementById('sidebar').classList.add('hidden-mobile');
+        document.getElementById('chatArea').classList.remove('hidden-mobile');
+
+        document.querySelectorAll('.friend-item').forEach(el => el.classList.remove('active'));
+        const activeItem = document.getElementById(`friend-item-${friendId}`);
+        if (activeItem) activeItem.classList.add('active');
+
+        const headerAvatar = document.getElementById('activeFriendAvatar');
+        headerAvatar.src = photo;
+        headerAvatar.onerror = () => {
+            headerAvatar.onerror = null;
+            headerAvatar.src = fallbackAvatar;
+        };
+        headerAvatar.style.display = 'block';
+
+        document.getElementById('activeFriendName').textContent = name;
+        document.getElementById('messageForm').style.display = 'flex';
 
         const messagesBox = document.getElementById('messagesBox');
         messagesBox.innerHTML = '<div class="empty-state"><i class="fas fa-spinner fa-spin"></i></div>';
 
-        messagesUnsub = db.collection('chats')
-            .doc(currentChatId)
-            .collection('messages')
+        if (messagesUnsubscribe) messagesUnsubscribe();
+
+        messagesUnsubscribe = db.collection('chats').doc(currentChatId).collection('messages')
             .orderBy('timestamp', 'asc')
-            .onSnapshot(snapshot => {
+            .onSnapshot((snapshot) => {
                 if (isRendering) return;
                 isRendering = true;
 
@@ -376,40 +431,50 @@ function listenToMessages() {
 
                     if (snapshot.empty) {
                         messagesBox.innerHTML = '<div class="empty-state"><i class="fas fa-comments"></i><p>لا توجد رسائل بعد. ابدأ المحادثة!</p></div>';
-                        isRendering = false;
                         return;
                     }
 
-                    snapshot.forEach(doc => {
+                    const batch = db.batch();
+                    let hasUnread = false;
+
+                    snapshot.forEach((doc) => {
                         const msg = doc.data();
-                        msg.id = doc.id;   // ⭐ حاسم للحذف
+                        const messageId = doc.id;
+
+                        if (msg.senderId === friendId && msg.read === false) {
+                            batch.update(doc.ref, { read: true });
+                            hasUnread = true;
+                        }
 
                         const isMe = msg.senderId === currentUser.uid;
                         const msgDiv = document.createElement('div');
                         msgDiv.className = `message ${isMe ? 'sent' : 'received'}`;
-                        msgDiv.dataset.msgId = msg.id;
+                        msgDiv.dataset.msgId = messageId;
 
-                        const time = msg.timestamp
-                            ? new Date(msg.timestamp.toDate()).toLocaleTimeString('ar-LB', { hour: '2-digit', minute: '2-digit' })
+                        const time = msg.timestamp 
+                            ? new Date(msg.timestamp.toDate()).toLocaleTimeString('ar-LB', { hour: '2-digit', minute: '2-digit' }) 
                             : '';
 
                         msgDiv.innerHTML = `
-                            ${isMe ? `<button class="del-msg-btn" title="حذف" data-id="${msg.id}"><i class="fas fa-trash"></i></button>` : ''}
-                            <div class="msg-text">${formatContent(msg.text)}</div>
+                            ${isMe ? `<button class="del-msg-btn" title="حذف" data-id="${messageId}"><i class="fas fa-trash"></i></button>` : ''}
+                            <div class="msg-text">${formatContent(msg.text || '')}</div>
                             <span class="msg-time">${time}</span>
                         `;
 
-                        // ⭐ ربط زر الحذف
                         if (isMe) {
                             const delBtn = msgDiv.querySelector('.del-msg-btn');
                             delBtn.addEventListener('click', (e) => {
                                 e.stopPropagation();
-                                deleteMessage(msg.id, true);
+                                deleteMessage(messageId, true);
                             });
                         }
 
                         messagesBox.appendChild(msgDiv);
                     });
+
+                    if (hasUnread) {
+                        batch.commit().catch(err => console.error('خطأ في تحديث حالة القراءة:', err));
+                    }
 
                     messagesBox.scrollTop = messagesBox.scrollHeight;
                 } catch (err) {
@@ -417,99 +482,33 @@ function listenToMessages() {
                 } finally {
                     isRendering = false;
                 }
-            }, error => {
+            }, (error) => {
                 console.error('❌ خطأ في الاستماع للرسائل:', error);
                 messagesBox.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>تعذر تحميل الرسائل</p><small>${error.message}</small></div>`;
                 isRendering = false;
             });
     }
 
-function openChat(friendId, name, photo, fallbackAvatar) {
-    activeFriendId = friendId;
-    currentChatId = [currentUser.uid, friendId].sort().join('_');
+    // إرسال رسالة جديدة
+    document.getElementById('messageForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const input = document.getElementById('messageInput');
+        const text = input.value.trim();
+        if (!text || !currentChatId || !currentUser) return;
 
-    document.getElementById('sidebar').classList.add('hidden-mobile');
-    document.getElementById('chatArea').classList.remove('hidden-mobile');
-
-    document.querySelectorAll('.friend-item').forEach(el => el.classList.remove('active'));
-    const activeItem = document.getElementById(`friend-item-${friendId}`);
-    if (activeItem) activeItem.classList.add('active');
-
-    const headerAvatar = document.getElementById('activeFriendAvatar');
-    headerAvatar.src = photo;
-    headerAvatar.onerror = () => {
-        headerAvatar.onerror = null;
-        headerAvatar.src = fallbackAvatar;
-    };
-    headerAvatar.style.display = 'block';
-
-    document.getElementById('activeFriendName').textContent = name;
-    document.getElementById('messageForm').style.display = 'flex';
-
-    const messagesBox = document.getElementById('messagesBox');
-    messagesBox.innerHTML = '';
-
-    if (messagesUnsubscribe) messagesUnsubscribe();
-
-    messagesUnsubscribe = db.collection('chats').doc(currentChatId).collection('messages')
-        .orderBy('timestamp', 'asc')
-        .onSnapshot((snapshot) => {
-            try { // ✅ تمت إضافة try هنا لحل مشكلة الـ catch
-                messagesBox.innerHTML = '';
-                const batch = db.batch(); // ✅ لتجميع تحديثات القراءة في طلب واحد
-                let hasUnread = false;
-
-                snapshot.forEach((doc) => {
-                    const msg = doc.data();
-                    const messageId = msg.id || doc.id; // ✅ احتياط في حال عدم وجود msg.id
-
-                    if (msg.senderId === friendId && msg.read === false) {
-                        batch.update(doc.ref, { read: true });
-                        hasUnread = true;
-                    }
-
-                    const isMe = msg.senderId === currentUser.uid;
-                    const msgDiv = document.createElement('div');
-                    msgDiv.className = `message ${isMe ? 'sent' : 'received'}`;
-                    msgDiv.dataset.msgId = messageId;
-
-                    const time = msg.timestamp 
-                        ? new Date(msg.timestamp.toDate()).toLocaleTimeString('ar-LB', { hour: '2-digit', minute: '2-digit' }) 
-                        : '';
-
-                    msgDiv.innerHTML = `
-                        ${isMe ? `<button class="del-msg-btn" title="حذف" data-id="${messageId}"><i class="fas fa-trash"></i></button>` : ''}
-                        <div class="msg-text">${formatContent(msg.text)}</div>
-                        <span class="msg-time">${time}</span>
-                    `;
-
-                    if (isMe) {
-                        const delBtn = msgDiv.querySelector('.del-msg-btn');
-                        delBtn.addEventListener('click', (e) => {
-                            e.stopPropagation();
-                            deleteMessage(messageId, true);
-                        });
-                    }
-
-                    messagesBox.appendChild(msgDiv);
-                });
-
-                if (hasUnread) {
-                    batch.commit().catch(err => console.error('خطأ في تحديث حالة القراءة:', err));
-                }
-
-                messagesBox.scrollTop = messagesBox.scrollHeight;
-            } catch (err) {
-                console.error('خطأ في رسم الرسائل:', err);
-            } finally {
-                isRendering = false;
-            }
-        }, (error) => {
-            console.error('❌ خطأ في الاستماع للرسائل:', error);
-            messagesBox.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>تعذر تحميل الرسائل</p><small>${error.message}</small></div>`;
-            isRendering = false;
-        });
-}
+        input.value = '';
+        try {
+            await db.collection('chats').doc(currentChatId).collection('messages').add({
+                senderId: currentUser.uid,
+                text: text,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                read: false
+            });
+        } catch (err) {
+            console.error('❌ خطأ في إرسال الرسالة:', err);
+            showToast('فشل إرسال الرسالة', 'error');
+        }
+    });
 
     function formatContent(text) {
         const safeText = text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -524,7 +523,8 @@ function openChat(friendId, name, photo, fallbackAvatar) {
             }
         });
     }
-  // ==================== ⭐ Delete Single Message ====================
+
+    // ==================== ⭐ Delete Single Message ====================
     async function deleteMessage(messageId, isMine) {
         if (!messageId) {
             showToast('معرف الرسالة غير موجود', 'error');
@@ -547,7 +547,6 @@ function openChat(friendId, name, photo, fallbackAvatar) {
                 .doc(messageId)
                 .delete();
 
-            // إزالة فورية من الواجهة (احتياطي)
             const el = document.querySelector(`[data-msg-id="${messageId}"]`);
             if (el) el.remove();
 
@@ -561,6 +560,7 @@ function openChat(friendId, name, photo, fallbackAvatar) {
             }
         }
     }
+
     async function clearCurrentChat() {
         if (!currentChatId) {
             alert("يرجى فتح محادثة أولاً لمسح رسائلها.");
@@ -568,11 +568,17 @@ function openChat(friendId, name, photo, fallbackAvatar) {
         }
         if (!confirm("هل أنت متأكد من مسح جميع الرسائل في هذه المحادثة؟")) return;
 
-        const messagesRef = db.collection('chats').doc(currentChatId).collection('messages');
-        const snapshot = await messagesRef.get();
-        const batch = db.batch();
-        snapshot.forEach(doc => batch.delete(doc.ref));
-        await batch.commit();
+        try {
+            const messagesRef = db.collection('chats').doc(currentChatId).collection('messages');
+            const snapshot = await messagesRef.get();
+            const batch = db.batch();
+            snapshot.forEach(doc => batch.delete(doc.ref));
+            await batch.commit();
+            showToast('تم مسح المحادثة ✅', 'success');
+        } catch (err) {
+            console.error('❌ خطأ في مسح المحادثة:', err);
+            showToast('فشل مسح المحادثة', 'error');
+        }
     }
 
     function toggleChatHeaderMenu(event) {
