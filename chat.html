@@ -453,8 +453,7 @@
                 return `<iframe class="msg-video" style="height:170px;border:none;" src="https://www.youtube.com/embed/${ytMatch[1]}" allowfullscreen></iframe>`;
             }
             return `<a href="${url}" target="_blank" rel="noopener">${url}</a>`;
-        }).replace(/
-/g, '<br>');
+        }).replace(//g, '<br>');
     }
 
     function showToast(msg, type = '') {
