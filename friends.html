@@ -164,18 +164,25 @@
 </a>
 <script>
 function goHome(e) {
-    e.preventDefault();
+    if (e) e.preventDefault();
     
+    // التحقق من حالة الدخول عبر Firebase
     const user = firebase.auth().currentUser;
+    
+    // استبدل 'login-div-id' بالـ id الفعلي لـ div التسجيل في ملفك
+    const loginDiv = document.getElementById('login-div-id'); 
+    
     if (user) {
-        // استبدل 'login-page' و 'home-page' بالـ ID الفعلي للعناصر لديك
-        document.getElementById('login-page').style.display = 'none';
-        document.getElementById('home-page').style.display = 'block';
+        // المستخدم مسجل دخول -> نخفي شاشة التسجيل فوراً
+        if (loginDiv) loginDiv.style.display = 'none';
     } else {
-        document.getElementById('login-page').style.display = 'block';
-        document.getElementById('home-page').style.display = 'none';
+        // غير مسجل -> نظهر شاشة التسجيل
+        if (loginDiv) loginDiv.style.display = 'flex'; // أو 'block' حسب تصميمك
     }
+    
     return false;
+}
+
 }
 
 
