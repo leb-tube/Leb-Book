@@ -424,63 +424,92 @@ function listenToMessages() {
             });
     }
 
- function openChat(friendId, name, photo, fallbackAvatar) {
-        activeFriendId = friendId;
-        currentChatId = [currentUser.uid, friendId].sort().join('_');
+function openChat(friendId, name, photo, fallbackAvatar) {
+    activeFriendId = friendId;
+    currentChatId = [currentUser.uid, friendId].sort().join('_');
 
-        document.getElementById('sidebar').classList.add('hidden-mobile');
-        document.getElementById('chatArea').classList.remove('hidden-mobile');
+    document.getElementById('sidebar').classList.add('hidden-mobile');
+    document.getElementById('chatArea').classList.remove('hidden-mobile');
 
-        document.querySelectorAll('.friend-item').forEach(el => el.classList.remove('active'));
-        const activeItem = document.getElementById(`friend-item-${friendId}`);
-        if (activeItem) activeItem.classList.add('active');
+    document.querySelectorAll('.friend-item').forEach(el => el.classList.remove('active'));
+    const activeItem = document.getElementById(`friend-item-${friendId}`);
+    if (activeItem) activeItem.classList.add('active');
 
-        const headerAvatar = document.getElementById('activeFriendAvatar');
-        headerAvatar.src = photo;
-        headerAvatar.onerror = () => { headerAvatar.onerror = null; headerAvatar.src = fallbackAvatar; };
-        headerAvatar.style.display = 'block';
+    const headerAvatar = document.getElementById('activeFriendAvatar');
+    headerAvatar.src = photo;
+    headerAvatar.onerror = () => {
+        headerAvatar.onerror = null;
+        headerAvatar.src = fallbackAvatar;
+    };
+    headerAvatar.style.display = 'block';
 
-        document.getElementById('activeFriendName').textContent = name;
-        document.getElementById('messageForm').style.display = 'flex';
-        const messagesBox = document.getElementById('messagesBox');
-        messagesBox.innerHTML = '';
+    document.getElementById('activeFriendName').textContent = name;
+    document.getElementById('messageForm').style.display = 'flex';
 
-        if (messagesUnsubscribe) messagesUnsubscribe();
+    const messagesBox = document.getElementById('messagesBox');
+    messagesBox.innerHTML = '';
 
-        messagesUnsubscribe = db.collection('chats').doc(currentChatId).collection('messages')
-            .orderBy('timestamp', 'asc')
-            .onSnapshot((snapshot) => {
+    if (messagesUnsubscribe) messagesUnsubscribe();
+
+    messagesUnsubscribe = db.collection('chats').doc(currentChatId).collection('messages')
+        .orderBy('timestamp', 'asc')
+        .onSnapshot((snapshot) => {
+            try { // ✅ تمت إضافة try هنا لحل مشكلة الـ catch
                 messagesBox.innerHTML = '';
+                const batch = db.batch(); // ✅ لتجميع تحديثات القراءة في طلب واحد
+                let hasUnread = false;
+
                 snapshot.forEach((doc) => {
                     const msg = doc.data();
+                    const messageId = msg.id || doc.id; // ✅ احتياط في حال عدم وجود msg.id
+
                     if (msg.senderId === friendId && msg.read === false) {
-                        doc.ref.update({ read: true });
+                        batch.update(doc.ref, { read: true });
+                        hasUnread = true;
                     }
+
                     const isMe = msg.senderId === currentUser.uid;
                     const msgDiv = document.createElement('div');
                     msgDiv.className = `message ${isMe ? 'sent' : 'received'}`;
-                    const time = msg.timestamp ? new Date(msg.timestamp.toDate()).toLocaleTimeString('ar-LB', { hour: '2-digit', minute: '2-digit' }) : '';
-                    msgDiv.innerHTML = `${formatContent(msg.text)}<span class="msg-time">${time}</span>`;
+                    msgDiv.dataset.msgId = messageId;
+
+                    const time = msg.timestamp 
+                        ? new Date(msg.timestamp.toDate()).toLocaleTimeString('ar-LB', { hour: '2-digit', minute: '2-digit' }) 
+                        : '';
+
+                    msgDiv.innerHTML = `
+                        ${isMe ? `<button class="del-msg-btn" title="حذف" data-id="${messageId}"><i class="fas fa-trash"></i></button>` : ''}
+                        <div class="msg-text">${formatContent(msg.text)}</div>
+                        <span class="msg-time">${time}</span>
+                    `;
+
+                    if (isMe) {
+                        const delBtn = msgDiv.querySelector('.del-msg-btn');
+                        delBtn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            deleteMessage(messageId, true);
+                        });
+                    }
+
                     messagesBox.appendChild(msgDiv);
                 });
+
+                if (hasUnread) {
+                    batch.commit().catch(err => console.error('خطأ في تحديث حالة القراءة:', err));
+                }
+
                 messagesBox.scrollTop = messagesBox.scrollHeight;
-            });
-    }
-
-    document.getElementById('messageForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const input = document.getElementById('messageInput');
-        const text = input.value.trim();
-        if (!text || !currentChatId) return;
-
-        input.value = '';
-        await db.collection('chats').doc(currentChatId).collection('messages').add({
-            senderId: currentUser.uid,
-            text: text,
-            timestamp: firebase.firestore.FieldValue.serverTimestamp(),
-            read: false
+            } catch (err) {
+                console.error('خطأ في رسم الرسائل:', err);
+            } finally {
+                isRendering = false;
+            }
+        }, (error) => {
+            console.error('❌ خطأ في الاستماع للرسائل:', error);
+            messagesBox.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>تعذر تحميل الرسائل</p><small>${error.message}</small></div>`;
+            isRendering = false;
         });
-    });
+}
 
     function formatContent(text) {
         const safeText = text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
