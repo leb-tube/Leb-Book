@@ -166,17 +166,18 @@
 function goHome(e) {
     e.preventDefault();
     
-    // التحقق من حالة الدخول عبر Firebase
     const user = firebase.auth().currentUser;
-    const targetPage = user ? 'index.html' : 'index.html'; // غير login.html لاسم صفحة التسجيل لديك
-
-    if (window.top !== window.self) {
-        window.top.location.href = targetPage;
+    if (user) {
+        // استبدل 'login-page' و 'home-page' بالـ ID الفعلي للعناصر لديك
+        document.getElementById('login-page').style.display = 'none';
+        document.getElementById('home-page').style.display = 'block';
     } else {
-        window.location.href = targetPage;
+        document.getElementById('login-page').style.display = 'block';
+        document.getElementById('home-page').style.display = 'none';
     }
     return false;
 }
+
 
 </script>
  <div class="top-bar">
