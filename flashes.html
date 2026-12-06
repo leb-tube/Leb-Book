@@ -433,109 +433,67 @@ function listenToViews(postId, slide, initialFirestoreViews = 0) {
       slide.querySelector('.like-btn').onclick = (e) => { e.stopPropagation(); window.toggleLike(id, e.currentTarget); };
       slide.querySelector('.share-btn').onclick = (e) => { e.stopPropagation(); window.sharePost(id, userName, e.currentTarget); };
 
- 
-           if (ytId) {
-        const initPlayer = () => {
-          player = new YT.Player('player', {
-  height: '390',
-  width: '640',
-  videoId: 'M7lc1UVf-VE',
-  playerVars: {
-    'playsinline': 1
-  },
-            events: {
-              onReady: (event) => {
-                if (isMuted) event.target.mute();
-                else event.target.unMute();
-                if (slide.dataset.active === 'true') event.target.playVideo();
-              },
-              onStateChange: (event) => {
-                if (event.data === YT.PlayerState.PLAYING) {
-                  playerBox.classList.remove('paused');
-                  if (!slide._ytInterval) {
-                    slide._ytInterval = setInterval(() => {
-                      const p = ytPlayers[id];
-                      if (p && typeof p.getCurrentTime === 'function') {
-                        const cur = p.getCurrentTime();
-                        const dur = p.getDuration();
-                        if (dur > 0) bar.style.width = ((cur / dur) * 100) + '%';
-                        // احتساب المشاهدة بعد 3 ثوانٍ من التشغيل الفعلي لكل زيارة للفيديو
-                        if (cur >= 3 && !slide._viewCommitted) {
-                          slide._viewCommitted = true;
-                          addViewCount(id);
-                        }
-                      }
-                    }, 300);
-                  }
-                } else {
-                  clearInterval(slide._ytInterval);
-                  slide._ytInterval = null;
-                }
-              }
+ function ytId() {
+                if (boxElement.getAttribute('data-active') === '1') return;
+
+                stopAllActiveVideos(null);
+
+                var videoId = (boxElement.getAttribute('data-id') || '').trim();
+                if (!videoId) return;
+
+                boxElement.setAttribute('data-active', '1');
+                boxElement.innerHTML = '';
+
+                var iframe = document.createElement('iframe');
+
+                iframe.src =
+                    'https://www.youtube.com/embed/' +
+                    videoId +
+                    '?autoplay=1&rel=0';
+                iframe.style.position = 'absolute';
+                iframe.style.top = '0';
+                iframe.style.left = '0';
+                iframe.style.width = '100%';
+                iframe.style.height = '100%';
+                iframe.style.border = '0';
+                iframe.allow =
+                    'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+                iframe.allowFullscreen = true;
+
+                boxElement.appendChild(iframe);
             }
-          });
-        };
 
-        if (ytApiReady) initPlayer();
-        else pendingYtInits.push(initPlayer);
+            window.addEventListener('beforeunload', function () {
+                stopAllActiveVideos(null);
+            });
 
-        slide.querySelector('.tap-overlay').onclick = () => {
-          const p = ytPlayers[id];
-          if (!p || typeof p.getPlayerState !== 'function') return;
-          if (p.getPlayerState() === YT.PlayerState.PLAYING) {
-            p.pauseVideo();
-            playerBox.classList.add('paused');
-          } else {
-            p.playVideo();
-            playerBox.classList.remove('paused');
-          }
-        };
+            document.addEventListener(
+                'play',
+                function (e) {
+                    if (e.target && e.target.tagName === 'VIDEO') {
+                        stopAllActiveVideos(e.target);
+                    }
+                },
+                true,
+            );
 
-        progContainer.onclick = (e) => {
-          e.stopPropagation();
-          const p = ytPlayers[id];
-          if (!p || typeof p.getDuration !== 'function') return;
-          const rect = progContainer.getBoundingClientRect();
-          const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-          p.seekTo(percent * p.getDuration(), true);
-          bar.style.width = (percent * 100) + '%';
-        };
+            document.addEventListener(
+                'click',
+                function (e) {
+                    if (
+                        e.target.closest(
+                            '.nav-item, .tab-btn, .friend-tab, [data-page], [data-tab]',
+                        )
+                    ) {
+                        stopAllActiveVideos(null);
+                    }
+                },
+                true,
+            );
 
-      } else {
-        const video = slide.querySelector('video.media');
-        video.ontimeupdate = () => {
-          if (video.duration) bar.style.width = ((video.currentTime / video.duration) * 100) + '%';
-          // احتساب المشاهدة بعد 3 ثوانٍ من التشغيل الفعلي لكل زيارة للفيديو
-          if (video.currentTime >= 3 && !slide._viewCommitted) {
-            slide._viewCommitted = true;
-            addViewCount(id);
-          }
-        };
-
-        slide.querySelector('.tap-overlay').onclick = () => {
-          if (video.paused) {
-            video.play().catch(() => {});
-            playerBox.classList.remove('paused');
-          } else {
-            video.pause();
-            playerBox.classList.add('paused');
-          }
-        };
-
-        progContainer.onclick = (e) => {
-          e.stopPropagation();
-          const rect = progContainer.getBoundingClientRect();
-          const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-          if (video.duration) {
-            video.currentTime = percent * video.duration;
-            bar.style.width = (percent * 100) + '%';
-          }
-        };
-      }
-
-      observer.observe(slide);
-      return true;
-    }
+            document.addEventListener('visibilitychange', function () {
+                if (document.hidden) stopAllActiveVideos(null);
+            });
     /* ============ إدارة التشغيل والتحميل الذكي لمنع التقطيع ============ */
     function managePreloading(activeSlide) {
       const allSlides = Array.from(document.querySelectorAll('.slide'));
