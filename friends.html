@@ -230,22 +230,20 @@
             btn.classList.add('active');
         }
 function goHome(e) {
-    if (e) e.preventDefault();
+    e.preventDefault();
     
-    const loginPage = document.getElementById('login-page');
-    
-    // أخفِ فوراً لتجنب الوميض
-    if (loginPage) loginPage.style.display = 'none';
-    
-    // أظهره فقط إذا لم يكن هناك مستخدم مسجل
-    firebase.auth().onAuthStateChanged((user) => {
-        if (!user && loginPage) {
-            loginPage.style.display = 'flex';
-        }
-    });
-    
+    // التحقق من حالة الدخول عبر Firebase
+    const user = firebase.auth().currentUser;
+    const targetPage = user ? 'index.html' : 'index.html'; // غير login.html لاسم صفحة التسجيل لديك
+
+    if (window.top !== window.self) {
+        window.top.location.href = targetPage;
+    } else {
+        window.location.href = targetPage;
+    }
     return false;
 }
+
        function getAvatar(name) {
     const letter = (name || 'م').charAt(0).toUpperCase();
     const svg = `<svg xmlns="http://w3.org" width="80" height="80"><rect width="80" height="80" fill="#1877f2"/><text x="50%" y="54%" font-size="34" fill="white" text-anchor="middle" dominant-baseline="middle" font-family="Arial">${letter}</text></svg>`;
