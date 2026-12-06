@@ -471,36 +471,7 @@ document.getElementById('messageForm').addEventListener('submit', async (e) => {
         }
     });
     //***************delete-1-1*********//
-    async function deleteMessage(messageId, isMine) {
-    // 1. التحقق من أن المستخدم هو صاحب الرسالة
-    if (!isMine) {
-        alert("لا يمكنك حذف رسائل الطرف الآخر.");
-        return;
-    }
-
-    // 2. التحقق من وجود معرف المحادثة والرسالة
-    if (!currentChatId || !messageId) return;
-
-    // 3. رسالة تأكيد قبل الحذف
-    if (!confirm("هل تريد حذف هذه الرسالة؟")) return;
-
-    try {
-        // حذف وثيقة الرسالة الواحدة فقط باستخدام messageId
-        await db.collection('chats')
-            .doc(currentChatId)
-            .collection('messages')
-            .doc(messageId)
-            .delete();
-
-        // إزالة الرسالة من الشاشة فوراً (في حال لم تكن تستخدم onSnapshot)
-        const msgElement = document.querySelector(`[data-msg-id="${messageId}"]`);
-        if (msgElement) msgElement.remove();
-
-    } catch (error) {
-        console.error("خطأ أثناء حذف الرسالة:", error);
-        alert("فشل حذف الرسالة. تأكد من صلاحياتك.");
-    }
-}
+ 
  
  
 </script>
