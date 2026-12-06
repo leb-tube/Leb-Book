@@ -437,6 +437,7 @@ function listenToViews(postId, slide, initialFirestoreViews = 0) {
         var initPlayer = () => {
 ytPlayers[id] = new YT.Player(`yt-${id}`, {
   videoId: ytId,
+   origin: window.location.origin,
   playerVars: {
     autoplay: 0,
     mute: isMuted ? 1 : 0,
