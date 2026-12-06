@@ -453,7 +453,36 @@ document.getElementById('messageForm').addEventListener('submit', async (e) => {
         snapshot.forEach(doc => batch.delete(doc.ref));
         await batch.commit();
     }
+async function deleteMessage(messageId, isMine) {
+    // تحقق بسيط
+    if (!messageId) {
+        alert("معرف الرسالة غير موجود.");
+        return;
+    }
+    if (!currentChatId) {
+        alert("لا توجد محادثة مفتوحة.");
+        return;
+    }
 
+    if (!confirm("حذف هذه الرسالة؟")) return;
+
+    try {
+        await db.collection('chats')
+                .doc(currentChatId)
+                .collection('messages')
+                .doc(messageId)
+                .delete();
+
+        // احذف العنصر من الواجهة
+        const el = document.querySelector(`[data-msg-id="${messageId}"]`);
+        if (el) el.remove();
+
+        console.log('✅ تم الحذف');
+    } catch (err) {
+        console.error('❌ فشل:', err.code, err.message);
+        alert('تعذر الحذف: ' + err.message);
+    }
+}
     function toggleChatHeaderMenu(event) {
         event.stopPropagation();
         document.getElementById('chatHeaderDropdown').classList.toggle('show');
