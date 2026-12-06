@@ -230,22 +230,11 @@
             btn.classList.add('active');
         }
 function goHome(e) {
+  function goHomeAndScroll(e) {
     if (e) e.preventDefault();
-
-    const loginDiv = document.getElementById('login-div-id');
-
-    // 2) استخدم onAuthStateChanged بدلاً من القراءة المباشرة
-    firebase.auth().onAuthStateChanged((user) => {
-        if (user) {
-            // مسجل دخول -> أخفِ قسم التسجيل
-            if (loginDiv) loginDiv.style.display = 'none';
-        } else {
-            // غير مسجل -> أظهر قسم التسجيل
-            if (loginDiv) loginDiv.style.display = 'flex';
-        }
-    });
-
-    return false;
+    sessionStorage.setItem('scrollTo', 'main-header');
+    window.location.href = 'index.html';
+}
 }
        function getAvatar(name) {
     const letter = (name || 'م').charAt(0).toUpperCase();
