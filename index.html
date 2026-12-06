@@ -8657,7 +8657,20 @@ if (typeof AuthManager !== 'undefined') {
         fileInput.value = ''; // تفريغ المدخل للسماح باختيار نفس الصورة مجدداً
     });
 });
-
+document.addEventListener('DOMContentLoaded', () => {
+    const targetId = sessionStorage.getItem('scrollTo');
+    if (targetId) {
+        sessionStorage.removeItem('scrollTo');
+        const target = document.getElementById(targetId) 
+                    || document.querySelector('.main.header');
+        if (target) {
+            // انتظر قليلاً حتى تُبنى الصفحة (خصوصاً مع Firebase)
+            setTimeout(() => {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 300);
+        }
+    }
+});
          
         </script>
 
