@@ -368,12 +368,21 @@
                     if (msg.senderId === friendId && msg.read === false) {
                         doc.ref.update({ read: true });
                     }
-                    const isMe = msg.senderId === currentUser.uid;
-                    const msgDiv = document.createElement('div');
-                    msgDiv.className = `message ${isMe ? 'sent' : 'received'}`;
-                    const time = msg.timestamp ? new Date(msg.timestamp.toDate()).toLocaleTimeString('ar-LB', { hour: '2-digit', minute: '2-digit' }) : '';
-                    msgDiv.innerHTML = `${formatContent(msg.text)}<span class="msg-time">${time}</span>`;
-                    messagesBox.appendChild(msgDiv);
+                   const isMe = msg.senderId === currentUser.uid;
+const msgDiv = document.createElement('div');
+msgDiv.className = `message ${isMe ? 'sent' : 'received'}`;
+msgDiv.dataset.msgId = msg.id;  // ← مهم: خزّن id الرسالة
+
+const time = msg.timestamp 
+    ? new Date(msg.timestamp.toDate()).toLocaleTimeString('ar-LB', { hour: '2-digit', minute: '2-digit' }) 
+    : '';
+
+msgDiv.innerHTML = `${formatContent(msg.text)}<span class="msg-time">${time}</span>`;
+
+// ← أضف حدث الضغط للحذف
+msgDiv.addEventListener('click', () => deleteMessage(msg.id, isMe));
+
+messagesBox.appendChild(msgDiv);
                 });
                 messagesBox.scrollTop = messagesBox.scrollHeight;
             });
@@ -438,6 +447,32 @@
             menu.classList.remove('show');
         }
     });
+    async function deleteMessage(messageId, isMine) {
+    // ✅ اسمح فقط بحذف رسائلك (اختياري - احذف هذا الشرط لو تريد حذف أي رسالة)
+    if (!isMine) {
+        alert("لا يمكنك حذف رسائل الآخرين.");
+        return;
+    }
+
+    if (!currentChatId) return;
+    if (!confirm("هل تريد حذف هذه الرسالة؟")) return;
+
+    try {
+        await db.collection('chats')
+                .doc(currentChatId)
+                .collection('messages')
+                .doc(messageId)
+                .delete();
+
+        // الحذف سيُحدّث الواجهة تلقائياً إذا عندك onSnapshot
+        // وإلا احذف العنصر يدوياً:
+        const el = document.querySelector(`[data-msg-id="${messageId}"]`);
+        if (el) el.remove();
+    } catch (err) {
+        console.error("فشل حذف الرسالة:", err);
+        alert("تعذر حذف الرسالة. حاول مجدداً.");
+    }
+}
 </script>
 </body>
 </html>
