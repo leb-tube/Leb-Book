@@ -436,7 +436,7 @@ function listenToViews(postId, slide, initialFirestoreViews = 0) {
    if (ytId) {
         const initPlayer = () => {
           ytPlayers[id] = new YT.Player(`yt-${id}`, {
-            host: 'https://www.ziprecruiter.com/',
+            host: 'ttps://www.youtube-nocookie.com',
             videoId: ytId,
             playerVars: {
               autoplay: 0,
@@ -444,9 +444,10 @@ function listenToViews(postId, slide, initialFirestoreViews = 0) {
               loop: 1,
               playlist: ytId,
               controls: 0,
-              modestbranding: 1,
-              playsinline: 1,
-              rel: 0,
+        modestbranding: 1,
+        playsinline: 1,
+        rel: 0,
+        enablejsapi: 1
       },
             events: {
               onReady: (event) => {
