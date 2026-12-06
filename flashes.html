@@ -147,6 +147,30 @@
       background: #fff; color: #000; padding: 8px 22px; border-radius: 20px;
       font-weight: bold; display: none; z-index: 200;
     }
+    .go-home-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    background: #24292f;
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background 0.2s, transform 0.1s;
+    margin-bottom: 10px;   /* مسافة فوق زر الإعجاب */
+}
+
+.go-home-btn:hover {
+    background: #0969da;
+}
+
+.go-home-btn:active {
+    transform: scale(0.95);
+}
   </style>
 </head>
 <body>
@@ -394,10 +418,9 @@ function listenToViews(postId, slide, initialFirestoreViews = 0) {
             <div class="progress-bar"></div>
           </div>
           <div class="actions">
-           <button class="go-home-btn" onclick="goHome(event)" title="العودة للرئيسية">
-        <i class="fas fa-home"></i>
-        <span>الرئيسية</span>
-    </button>
+  <button class="go-home-btn" onclick="goHome(event)" title="Home" aria-label="Home">
+    <i class="fas fa-home"></i>
+</button>
             <button class="btn like-btn">
               <div class="icon ${likedByMe ? 'liked' : ''}">❤️</div>
               <span>${likesArr.length}</span>
@@ -657,6 +680,21 @@ ytPlayers[id] = new YT.Player(`yt-${id}`, {
     };
 
     loadFlashes(true);
+
+            function goHome(e) {
+    e.preventDefault();
+    
+    // التحقق من حالة الدخول عبر Firebase
+    const user = firebase.auth().currentUser;
+    const targetPage = user ? 'index.html' : 'index.html'; // غير login.html لاسم صفحة التسجيل لديك
+
+    if (window.top !== window.self) {
+        window.top.location.href = targetPage;
+    } else {
+        window.location.href = targetPage;
+    }
+    return false;
+}
   </script>
 </body>
 </html>
