@@ -163,23 +163,25 @@
     <i class="fas fa-arrow-right"></i> الرئيسية
 </a>
 <script>
+// 1) أخفِ قسم التسجيل افتراضياً في CSS أو HTML
+// <div id="login-div-id" style="display: none;"> ... </div>
+
 function goHome(e) {
     if (e) e.preventDefault();
-    
-    // التحقق من حالة الدخول عبر Firebase
-    const user = firebase.auth().currentUser;
-    
-    // استبدل 'login-div-id' بالـ id الفعلي لـ div التسجيل في ملفك
-    const loginDiv = document.getElementById('login-div-id'); 
-    
-    if (user) {
-        // المستخدم مسجل دخول -> نخفي شاشة التسجيل فوراً
-        if (loginDiv) loginDiv.style.display = 'none';
-    } else {
-        // غير مسجل -> نظهر شاشة التسجيل
-        if (loginDiv) loginDiv.style.display = 'flex'; // أو 'block' حسب تصميمك
-    }
-    
+
+    const loginDiv = document.getElementById('login-div-id');
+
+    // 2) استخدم onAuthStateChanged بدلاً من القراءة المباشرة
+    firebase.auth().onAuthStateChanged((user) => {
+        if (user) {
+            // مسجل دخول -> أخفِ قسم التسجيل
+            if (loginDiv) loginDiv.style.display = 'none';
+        } else {
+            // غير مسجل -> أظهر قسم التسجيل
+            if (loginDiv) loginDiv.style.display = 'flex';
+        }
+    });
+
     return false;
 }
 
