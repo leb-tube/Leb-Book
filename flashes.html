@@ -435,19 +435,20 @@ function listenToViews(postId, slide, initialFirestoreViews = 0) {
 /*==================================================================================== */
    if (ytId) {
         const initPlayer = () => {
-ytPlayers[id] = new YT.Player(`yt-${id}`, {
-  videoId: ytId,
+player = new YT.Player('muteYouTubeVideoPlayer', {
+  videoId: 'ZHiVC_51KkI',
+  width: 560,
+  height: 316,
   playerVars: {
-    autoplay: 0,
-    mute: isMuted ? 1 : 0,
+    autoplay: 1,
+    controls: 1,
+    showinfo: 0,
+    modestbranding: 1,
     loop: 1,
-    playlist: ytId, // Required for single-video looping to work
-    controls: 0,
-    modestbranding: 1, // Note: Deprecated by YouTube
-    playsinline: 1,
-    rel: 0,
-    enablejsapi: 1,
-    origin: window.location.origin // Recommended security parameter when enablejsapi is 1
+    fs: 0,
+    cc_load_policty: 0,
+    iv_load_policy: 3,
+    autohide: 0
   },
   events: {
     onReady: (event) => {
