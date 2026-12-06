@@ -478,6 +478,33 @@ messagesBox.appendChild(msgDiv);
         alert("فشل حذف الرسالة. تأكد من صلاحياتك.");
     }
 }
+// استبدل حدث click القديم بهذا الكود:
+let pressTimer;
+
+// عند بدء الضغط (باللمس أو الماوس)
+const startPress = () => {
+    // لا نفعّل المؤقت إلا إذا كانت الرسالة للمستخدم نفسه
+    if (!isMe) return; 
+    
+    pressTimer = setTimeout(() => {
+        deleteMessage(msg.id, isMe);
+    }, 500); // 500 مللي ثانية = نصف ثانية (يمكنك زيادتها إلى 700 إذا أردت)
+};
+
+// عند رفع الإصبع أو تحريكه أو إلغاء الضغط
+const cancelPress = () => {
+    clearTimeout(pressTimer);
+};
+
+// أحداث الهاتف (اللمس)
+msgDiv.addEventListener('touchstart', startPress, { passive: true });
+msgDiv.addEventListener('touchend', cancelPress);
+msgDiv.addEventListener('touchmove', cancelPress); // يلغي الحذف إذا كان المستخدم يمرر الشاشة للأعلى/الأسفل
+
+// أحداث الكمبيوتر (الماوس)
+msgDiv.addEventListener('mousedown', startPress);
+msgDiv.addEventListener('mouseup', cancelPress);
+msgDiv.addEventListener('mouseleave', cancelPress);
 
 </script>
 </body>
