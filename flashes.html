@@ -424,7 +424,7 @@ function listenToViews(postId, slide, initialFirestoreViews = 0) {
       feed.appendChild(slide);
       listenToViews(id, slide, data.views || 0);
       // ربط الاستماع اللحظي لعداد المشاهدات من Realtime Database
-      listenToViews(id, slide);
+      
 
       const playerBox = slide.querySelector('.player-box');
       const bar = slide.querySelector('.progress-bar');
