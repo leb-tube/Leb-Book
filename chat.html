@@ -58,17 +58,14 @@
         .chat-header small { color: var(--muted); font-size: 12px; }
 
         /* ===== Messages ===== */
-        .messages-box {
-   flex: 1 1 0;               /* ⭐ أساسي: 1 1 0 بدل 1 فقط */
-    min-height: 0;             /* ⭐ الأهم: يسمح بالتقلص */
-    overflow-y: auto;
-    overflow-x: hidden;
-    padding: 15px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    background: var(--bg);
-    -webkit-overflow-scrolling: touch;
+   .messages-box {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            display: flex;
+            position: sticky ;
+            gap: 6px;
+            background: var(--bg);
         }
         .message {
             max-width: 75%;
