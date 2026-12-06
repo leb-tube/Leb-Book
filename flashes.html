@@ -433,12 +433,10 @@ function listenToViews(postId, slide, initialFirestoreViews = 0) {
       slide.querySelector('.like-btn').onclick = (e) => { e.stopPropagation(); window.toggleLike(id, e.currentTarget); };
       slide.querySelector('.share-btn').onclick = (e) => { e.stopPropagation(); window.sharePost(id, userName, e.currentTarget); };
 
-     if (ytId) {
+ if (ytId) {
   const initPlayer = () => {
     ytPlayers[id] = new YT.Player(`yt-${id}`, {
-      // ✅ حذف host — API يستخدم العنوان الصحيح افتراضياً
       videoId: ytId,
-      // ✅ origin في المستوى الأعلى (وليس داخل playerVars)
       origin: window.location.origin,
       playerVars: {
         autoplay: 0,
@@ -450,18 +448,12 @@ function listenToViews(postId, slide, initialFirestoreViews = 0) {
         playsinline: 1,
         rel: 0,
         enablejsapi: 1
-        // ❌ تم حذف origin من هنا
       },
       events: {
         onReady: (event) => {
-          // تأخير بسيط (200ms) يضمن استقرار الإطار قبل إرسال أي أمر
-          setTimeout(() => {
-            if (isMuted) event.target.mute();
-            else event.target.unMute();
-            if (slide.dataset.active === 'true') {
-              event.target.playVideo();
-            }
-          }, 200);
+          if (isMuted) event.target.mute();
+          else event.target.unMute();
+          if (slide.dataset.active === 'true') event.target.playVideo();
         },
         onStateChange: (event) => {
           if (event.data === YT.PlayerState.PLAYING) {
@@ -473,7 +465,6 @@ function listenToViews(postId, slide, initialFirestoreViews = 0) {
                   const cur = p.getCurrentTime();
                   const dur = p.getDuration();
                   if (dur > 0) bar.style.width = ((cur / dur) * 100) + '%';
-                  // احتساب المشاهدة بعد 3 ثوانٍ من التشغيل الفعلي لكل زيارة للفيديو
                   if (cur >= 3 && !slide._viewCommitted) {
                     slide._viewCommitted = true;
                     addViewCount(id);
@@ -519,7 +510,6 @@ function listenToViews(postId, slide, initialFirestoreViews = 0) {
   const video = slide.querySelector('video.media');
   video.ontimeupdate = () => {
     if (video.duration) bar.style.width = ((video.currentTime / video.duration) * 100) + '%';
-    // احتساب المشاهدة بعد 3 ثوانٍ من التشغيل الفعلي لكل زيارة للفيديو
     if (video.currentTime >= 3 && !slide._viewCommitted) {
       slide._viewCommitted = true;
       addViewCount(id);
@@ -546,6 +536,10 @@ function listenToViews(postId, slide, initialFirestoreViews = 0) {
     }
   };
 }
+
+observer.observe(slide);
+return true;
+   
 
     /* ============ إدارة التشغيل والتحميل الذكي لمنع التقطيع ============ */
     function managePreloading(activeSlide) {
