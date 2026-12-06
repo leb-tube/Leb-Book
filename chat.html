@@ -509,11 +509,7 @@ const startPress = () => {
     // لا نفعّل المؤقت إلا إذا كانت الرسالة للمستخدم نفسه
     if (!isMe) return; 
     
-    pressTimer = setTimeout(() => {
-        deleteMessage(msg.id, isMe);
-    }, 500); // 500 مللي ثانية = نصف ثانية (يمكنك زيادتها إلى 700 إذا أردت)
-};
-
+    
 // عند رفع الإصبع أو تحريكه أو إلغاء الضغط
 const cancelPress = () => {
     clearTimeout(pressTimer);
