@@ -380,11 +380,13 @@ const time = msg.timestamp
 msgDiv.innerHTML = `${formatContent(msg.text)}<span class="msg-time">${time}</span>`;
 
 // ✅ كود الضغطة المطولة هنا (داخل نفس النطاق الذي عُرّف فيه msgDiv)
-let pressTimer;
+
 
 const startPress = () => {
     if (!isMe) return;
-  , 500);
+    pressTimer = setTimeout(() => {
+        deleteMessage(msg.id, isMe);
+    }, 500);
 };
 
 const cancelPress = () => {
