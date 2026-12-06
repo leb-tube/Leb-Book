@@ -448,29 +448,46 @@ messagesBox.appendChild(msgDiv);
         }
     });
     async function deleteMessage(messageId, isMine) {
-    // ✅ اسمح فقط بحذف رسائلك (اختياري - احذف هذا الشرط لو تريد حذف أي رسالة)
+    // ✅ تحقق من صحة المعاملات أولاً
+    if (!messageId || typeof messageId !== 'string') {
+        console.error('messageId غير صالح:', messageId);
+        alert('خطأ: معرف الرسالة غير موجود.');
+        return;
+    }
+
     if (!isMine) {
         alert("لا يمكنك حذف رسائل الآخرين.");
         return;
     }
 
-    if (!currentChatId) return;
+    if (!currentChatId) {
+        alert("لا توجد محادثة مفتوحة.");
+        return;
+    }
+
     if (!confirm("هل تريد حذف هذه الرسالة؟")) return;
 
     try {
+        console.log('محاولة حذف:', `chats/${currentChatId}/messages/${messageId}`);
+
         await db.collection('chats')
                 .doc(currentChatId)
                 .collection('messages')
                 .doc(messageId)
                 .delete();
 
-        // الحذف سيُحدّث الواجهة تلقائياً إذا عندك onSnapshot
-        // وإلا احذف العنصر يدوياً:
         const el = document.querySelector(`[data-msg-id="${messageId}"]`);
         if (el) el.remove();
+
+        console.log('✅ تم الحذف بنجاح');
     } catch (err) {
-        console.error("فشل حذف الرسالة:", err);
-        alert("تعذر حذف الرسالة. حاول مجدداً.");
+        console.error("فشل حذف الرسالة:", err.code, err.message);
+        
+        if (err.code === 'permission-denied') {
+            alert("ليس لديك صلاحية حذف هذه الرسالة. تأكد من قواعد Firestore.");
+        } else {
+            alert("تعذر حذف الرسالة: " + err.message);
+        }
     }
 }
 </script>
