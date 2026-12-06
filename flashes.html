@@ -435,21 +435,22 @@ function listenToViews(postId, slide, initialFirestoreViews = 0) {
 /*==================================================================================== */
    if (ytId) {
         const initPlayer = () => {
-         ytPlayers[id] = new YT.Player(`yt-${id}`, {
+ytPlayers[id] = new YT.Player(`yt-${id}`, {
   videoId: ytId,
   playerVars: {
     autoplay: 0,
     mute: isMuted ? 1 : 0,
     loop: 1,
-    playlist: ytId,
+    playlist: ytId, // Required for single-video looping to work
     controls: 0,
-    modestbranding: 1,
+    modestbranding: 1, // Note: Deprecated by YouTube
     playsinline: 1,
     rel: 0,
-    enablejsapi: 1
-            },
-            events: {
-              onReady: (event) => {
+    enablejsapi: 1,
+    origin: window.location.origin // Recommended security parameter when enablejsapi is 1
+  },
+  events: {
+    onReady: (event) => {
                 if (isMuted) event.target.mute();
                 else event.target.unMute();
                 if (slide.dataset.active === 'true') event.target.playVideo();
