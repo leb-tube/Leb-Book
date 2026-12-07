@@ -4936,7 +4936,7 @@ if (vType === 'youtube' || video.youtubeId) {
 
                     setTimeout(() => {
                         this.updateScrollButtons();
-                    }, 1000);
+                    }, 10);
                 },
             };
 
@@ -4954,7 +4954,7 @@ if (vType === 'youtube' || video.youtubeId) {
                         ) {
                             window.postManager.updateScrollButtons();
                         }
-                    }, 2000);
+                    }, 10);
                 }
             });
             function reinitializeApp() {
@@ -4984,7 +4984,7 @@ if (vType === 'youtube' || video.youtubeId) {
                     ) {
                         window.postManager.updateScrollButtons();
                     }
-                }, 100);
+                }, 10);
 
                 console.log('تمت إعادة التهيئة');
             }
