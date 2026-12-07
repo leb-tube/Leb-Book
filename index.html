@@ -746,14 +746,28 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
 
             class AuthSystem {
                 constructor() {
-                     const savedUser = localStorage.getItem('currentUser'); 
-    const savedData = localStorage.getItem('userData');
-
-    this.currentUser = savedUser ? JSON.parse(savedUser) : null;
-    this.userData = savedData ? JSON.parse(savedData) : null;
-    
-    this.sessionTimeout = null;
-    this.init();
+                    this.currentUser = null;
+                    this.userData = null;
+                    this.sessionTimeout = null;
+                     try {
+        const sessionInfo = JSON.parse(sessionStorage.getItem('currentSession') || '{}');
+        if (sessionInfo.userId && sessionInfo.sessionId) {
+            const dataKey = `lebBook_data_${sessionInfo.userId}_${sessionInfo.sessionId}`;
+            const savedData = localStorage.getItem(dataKey);
+            
+            if (savedData) {
+                const parsedData = JSON.parse(savedData);
+                if (parsedData._sessionId === sessionInfo.sessionId) {
+                    this.userData = parsedData;
+                    // إنشاء كائن مستخدم مؤقت فوراً حتى يرد السيرفر/Firebase
+                    this.currentUser = { uid: sessionInfo.userId }; 
+                }
+            }
+        }
+    } catch (e) {
+        console.error('Error restoring session:', e);
+    }
+                    this.init();
                 }
 
                 async init() {
