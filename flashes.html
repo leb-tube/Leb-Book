@@ -459,105 +459,128 @@ function listenToViews(postId, slide, initialFirestoreViews = 0) {
       slide.querySelector('.share-btn').onclick = (e) => { e.stopPropagation(); window.sharePost(id, userName, e.currentTarget); };
 /*==================================================================================== */
  if (ytId) {
-  const container = slide.querySelector(`#yt-${id}`) || document.getElementById(`yt-${id}`);
-  const iframe = document.createElement('iframe');
+        const container = slide.querySelector(`#yt-${id}`) || document.getElementById(`yt-${id}`);
+        const iframe = document.createElement('iframe');
 
-  // إعداد الرابط بكافة المعاملات التي كانت في playerVars
-  const params = new URLSearchParams({
-    enablejsapi: 1,
-    origin: window.location.origin,
-    autoplay: 0,
-    mute: isMuted ? 1 : 0,
-    loop: 1,
-    playlist: ytId,
-    controls: 0,
-    modestbranding: 1,
-    playsinline: 1,
-    rel: 0
-  });
+        const params = new URLSearchParams({
+          enablejsapi: 1,
+          origin: window.location.origin,
+          autoplay: 0,
+          mute: isMuted ? 1 : 0,
+          loop: 1,
+          playlist: ytId,
+          controls: 0,
+          modestbranding: 1,
+          playsinline: 1,
+          rel: 0
+        });
 
-  iframe.src = `https://youtube.com{ytId}?${params.toString()}`;
-  iframe.allow = "autoplay; encrypted-media";
-  iframe.style.width = "100%";
-  iframe.style.height = "100%";
-  iframe.style.border = "0";
-  container.replaceWith(iframe);
+        iframe.src = `https://youtube.com{ytId}?${params.toString()}`;
+        iframe.allow = "autoplay; encrypted-media";
+        iframe.style.width = "100%";
+        iframe.style.height = "100%";
+        iframe.style.border = "0";
+        container.replaceWith(iframe);
 
-  // دالة مساعدة لإرسال الأوامر للإطار
-  const sendCmd = (func, args = []) => {
-    if (iframe.contentWindow) {
-      iframe.contentWindow.postMessage(JSON.stringify({
-        event: 'command',
-        func: func,
-        args: args
-      }), '*');
-    }
-  };
+        const sendCmd = (func, args = []) => {
+          if (iframe.contentWindow) {
+            iframe.contentWindow.postMessage(JSON.stringify({
+              event: 'command',
+              func: func,
+              args: args
+            }), '*');
+          }
+        };
 
-  // حفظ كائن محاكي بنفس الدوال التي قد تستخدمها خارج هذه الدالة
-  ytPlayers[id] = {
-    playVideo: () => sendCmd('playVideo'),
-    pauseVideo: () => sendCmd('pauseVideo'),
-    mute: () => sendCmd('mute'),
-    unMute: () => sendCmd('unMute'),
-    seekTo: (sec) => sendCmd('seekTo', [sec, true]),
-    state: -1,
-    currentTime: 0,
-    duration: 0
-  };
+        ytPlayers[id] = {
+          playVideo: () => sendCmd('playVideo'),
+          pauseVideo: () => sendCmd('pauseVideo'),
+          mute: () => sendCmd('mute'),
+          unMute: () => sendCmd('unMute'),
+          seekTo: (sec) => sendCmd('seekTo', [sec, true]),
+          state: -1,
+          currentTime: 0,
+          duration: 0
+        };
 
-  // تفعيل استقبال البيانات من يوتيوب فور تحميل الإطار
-  iframe.onload = () => {
-    iframe.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), '*');
-    if (isMuted) sendCmd('mute');
-    else sendCmd('unMute');
-    if (slide.dataset.active === 'true') sendCmd('playVideo');
-  };
+        iframe.onload = () => {
+          iframe.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), '*');
+          if (isMuted) sendCmd('mute');
+          else sendCmd('unMute');
+          if (slide.dataset.active === 'true') sendCmd('playVideo');
+        };
 
-  // الاستماع للتحديثات القادمة من هذا الإطار تحديداً
-  const onMessage = (e) => {
-    if (e.source !== iframe.contentWindow) return;
-    let data;
-    try { data = JSON.parse(e.data); } catch { return; }
+        const onMessage = (e) => {
+          if (e.source !== iframe.contentWindow) return;
+          let data;
+          try { data = JSON.parse(e.data); } catch { return; }
 
-    if (data.event === 'infoDelivery' && data.info) {
-      const p = ytPlayers[id];
+          if (data.event === 'infoDelivery' && data.info) {
+            const p = ytPlayers[id];
 
-      if (data.info.playerState !== undefined) {
-        p.state = data.info.playerState;
-        if (p.state === 1) playerBox.classList.remove('paused');
-        else playerBox.classList.add('paused');
-      }
+            if (data.info.playerState !== undefined) {
+              p.state = data.info.playerState;
+              if (p.state === 1) playerBox.classList.remove('paused');
+              else playerBox.classList.add('paused');
+            }
 
-      if (data.info.currentTime !== undefined) p.currentTime = data.info.currentTime;
-      if (data.info.duration !== undefined) p.duration = data.info.duration;
+            if (data.info.currentTime !== undefined) p.currentTime = data.info.currentTime;
+            if (data.info.duration !== undefined) p.duration = data.info.duration;
 
-      if (p.duration > 0) {
-        bar.style.width = ((p.currentTime / p.duration) * 100) + '%';
-      }
+            if (p.duration > 0) {
+              bar.style.width = ((p.currentTime / p.duration) * 100) + '%';
+            }
 
-      if (p.currentTime >= 3 && !slide._viewCommitted) {
-        slide._viewCommitted = true;
-        addViewCount(id);
-      }
-    }
-  };
-  window.addEventListener('message', onMessage);
+            if (p.currentTime >= 3 && !slide._viewCommitted) {
+              slide._viewCommitted = true;
+              addViewCount(id);
+            }
+          }
+        };
+        window.addEventListener('message', onMessage);
 
-  // النقر للتشغيل أو الإيقاف المؤقت
-  slide.querySelector('.tap-overlay').onclick = () => {
-    const p = ytPlayers[id];
-    if (p.state === 1) {
-      p.pauseVideo();
-      playerBox.classList.add('paused');
-    } else {
-      p.playVideo();
-      playerBox.classList.remove('paused');
-    }
-  };
+        slide.querySelector('.tap-overlay').onclick = () => {
+          const p = ytPlayers[id];
+          if (p.state === 1) {
+            p.pauseVideo();
+            playerBox.classList.add('paused');
+          } else {
+            p.playVideo();
+            playerBox.classList.remove('paused');
+          }
+        };
 
-  // النقر على شريط التقدم (Seek)
-       progContainer.onclick = (e) => {
+        progContainer.onclick = (e) => {
+          e.stopPropagation();
+          const p = ytPlayers[id];
+          if (!p.duration) return;
+          const rect = progContainer.getBoundingClientRect();
+          const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+          p.seekTo(percent * p.duration);
+          bar.style.width = (percent * 100) + '%';
+        };
+
+      } else {
+        const video = slide.querySelector('video.media');
+        video.ontimeupdate = () => {
+          if (video.duration) bar.style.width = ((video.currentTime / video.duration) * 100) + '%';
+          if (video.currentTime >= 3 && !slide._viewCommitted) {
+            slide._viewCommitted = true;
+            addViewCount(id);
+          }
+        };
+
+        slide.querySelector('.tap-overlay').onclick = () => {
+          if (video.paused) {
+            video.play().catch(() => {});
+            playerBox.classList.remove('paused');
+          } else {
+            video.pause();
+            playerBox.classList.add('paused');
+          }
+        };
+
+        progContainer.onclick = (e) => {
           e.stopPropagation();
           const rect = progContainer.getBoundingClientRect();
           const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
