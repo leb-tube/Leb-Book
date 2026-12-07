@@ -337,86 +337,40 @@
 </head>
 <body>
 
-    <!-- Fixed Header -->
-    <div class="chat-header">
-        <a href="friends.html" class="back-btn" title="رجوع">
-            <i class="fas fa-arrow-right"></i>
-        </a>
-        <div class="friend-info">
-            <div class="avatar-wrap">
-                <img id="friendAvatar" src="" alt="">
-                <span class="status-dot" id="statusDot"></span>
-            </div>
-            <div class="friend-meta">
-                <h4 id="friendName">...</h4>
-                <small id="friendStatus">جاري التحقق...</small>
-            </div>
-        </div>
-        <button class="clear-btn" onclick="clearCurrentChat()" title="حذف الكل">
-            <i class="fas fa-trash-alt"></i> <span>حذف الكل</span>
-        </button>
-    </div>
-
-    <!-- Scrollable Messages -->
-    <div class="messages-box" id="messagesBox">
-        <div class="empty-state">
-            <i class="fas fa-comments"></i>
-            <p>جاري تحميل المحادثة...</p>
-        </div>
-    </div>
-
-    <!-- Image Preview --><div id="toast"></div>
-
-<div class="chat-container">
-    <!-- القائمة الجانبية للأصدقاء -->
     <div class="sidebar" id="sidebar">
         <div class="sidebar-header">
             <h3>المحادثات</h3>
-            <div class="chat-header-actions">
-                <button type="button" class="chat-dots-btn" onclick="toggleChatHeaderMenu(event)" title="خيارات">⋮</button>
-                <div id="chatHeaderDropdown" class="chat-dropdown-menu">
-                    <button type="button" class="dropdown-item" onclick="showFriendsListMobile(); closeChatHeaderMenu();">
-                        <span>👥</span> الأصدقاء
-                    </button>
-                    <button type="button" class="dropdown-item danger" onclick="clearCurrentChat(); closeChatHeaderMenu();">
-                        <span>🗑️</span> حذف الكل
-                    </button>
-                </div>
-            </div>
         </div>
-
-        <div class="friends-list" id="friendsList">
-            <p style="text-align:center; color:#65676b; margin-top:20px;">جاري تحميل الأصدقاء...</p>
-        </div>
+        <div class="friends-list" id="friendsList"></div>
     </div>
 
-    <!-- منطقة المحادثة -->
     <div class="chat-area hidden-mobile" id="chatArea">
-        <div class="chat-header" id="chatHeader">
-            <button type="button" class="mobile-back-btn" onclick="showFriendsListMobile()">➔ الأصدقاء</button>
-            <img id="activeFriendAvatar" src="" class="avatar" style="width:40px; height:40px; display:none;" alt="">
-            <div class="chat-header-info">
-                <h4 id="activeFriendName">مرحباً بك في محادثات LEB-Book</h4>
-                <span id="activeFriendStatus">اختر صديقاً من القائمة لبدء المراسلة</span>
+        <div class="chat-header">
+            <div class="chat-header-user">
+                <button class="back-btn" onclick="closeChatMobile()"><i class="fas fa-arrow-right"></i></button>
+                <img id="activeFriendAvatar" src="" alt="Avatar">
+                <h4 id="activeFriendName">اختر صديقاً لبدء المحادثة</h4>
             </div>
-            <!-- ⭐ زر حذف الكل في شريط المحادثة العلوي -->
-            <button type="button" id="clearChatBtn" class="clear-chat-header-btn" onclick="clearCurrentChat()" title="حذف جميع رسائل هذه المحادثة">
+            <!-- زر حذف الكل في رأس المحادثة -->
+            <button id="clearChatBtn" class="clear-chat-btn" onclick="clearCurrentChat()" title="حذف جميع الرسائل في هذه المحادثة">
                 <i class="fas fa-trash-alt"></i> حذف الكل
             </button>
         </div>
+
         <div class="messages-box" id="messagesBox">
             <div class="empty-state">
-                <h3>💬 ابدأ محادثة جديدة</h3>
-                <p>جميع أصدقائك يظهرون هنا تلقائياً. يمكنك إرسال نصوص أو روابط صور وفيديوهات ومواقع.</p>
+                <i class="fas fa-comments"></i>
+                <p>اختر صديقاً من القائمة لعرض الرسائل</p>
             </div>
         </div>
-        <form class="input-area" id="messageForm" style="display: none;">
-            <input type="text" id="messageInput" placeholder="اكتب رسالة أو الصق رابط صورة / فيديو / موقع..." autocomplete="off" required>
-            <button type="submit">إرسال</button>
+
+        <form class="message-form" id="messageForm">
+            <input type="text" id="messageInput" placeholder="اكتب رسالتك هنا..." autocomplete="off" required>
+            <button type="submit"><i class="fas fa-paper-plane"></i></button>
         </form>
     </div>
-</div>
 
+    <div id="toast"></div>
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
