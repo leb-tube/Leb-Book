@@ -981,32 +981,32 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                         this.logout();
                     }, sessionTimeout);
                 }
-saveUserData(userData) {
-const sessionId = this.getSessionId();
-    const dataKey = `lebBook_data_${userData.uid}_${sessionId}`;
+               saveUserData(userData) {
+                    const sessionId = this.getSessionId();
+                    const dataKey = `lebBook_data_${userData.uid}_${sessionId}`;
 
-    const dataWithTimestamp = {
-        ...userData,
-        _sessionId: sessionId,
-        _timestamp: Date.now(),
-    };
+                    const dataWithTimestamp = {
+                        ...userData,
+                        _sessionId: sessionId,
+                        _timestamp: Date.now(),
+                    };
 
-    localStorage.setItem(dataKey, JSON.stringify(dataWithTimestamp));
-    
-    // حفظ نسخة ثابتة للوصول الفوري عند تحديث الصفحة
-    localStorage.setItem('lebBook_quick_user', JSON.stringify(dataWithTimestamp));
+                    localStorage.setItem(
+                        dataKey,
+                        JSON.stringify(dataWithTimestamp),
+                    );
 
-    sessionStorage.setItem(
-        'currentSession',
-        JSON.stringify({
-            userId: userData.uid,
-            sessionId: sessionId,
-            loggedInAt: Date.now(),
-        }),
-    );
+                    sessionStorage.setItem(
+                        'currentSession',
+                        JSON.stringify({
+                            userId: userData.uid,
+                            sessionId: sessionId,
+                            loggedInAt: Date.now(),
+                        }),
+                    );
 
-    this.userData = userData;
-}
+                    this.userData = userData;
+                }
 
                 getUserData() {
                     if (this.userData) return this.userData;
