@@ -416,7 +416,7 @@ body.user-logged-out .top-header {
 }
 
 .auth-form.active {
-  display: none;
+  display: block;
 }
 
 .auth-form h2 {
