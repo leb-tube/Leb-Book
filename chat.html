@@ -378,7 +378,7 @@
         watchFriendStatus(currentFriendId);
 
         try {
-            const userDoc = await db.collection('users').doc(currentFriendId).get();
+            const userDoc = await db.collection('users').doc(friendsList).get();
             if (userDoc.exists) {
                 const u = userDoc.data();
                 const name = u.name || 'مستخدم';
