@@ -4958,7 +4958,7 @@ if (vType === 'youtube' || video.youtubeId) {
                 }
             });
             function reinitializeApp() {
-                
+                console.log('إعادة تهيئة التطبيق...');
 
                 document
                     .querySelectorAll('.horizontal-scroll')
@@ -4984,7 +4984,7 @@ if (vType === 'youtube' || video.youtubeId) {
                     ) {
                         window.postManager.updateScrollButtons();
                     }
-                }, 500);
+                }, 100);
 
                 console.log('تمت إعادة التهيئة');
             }
