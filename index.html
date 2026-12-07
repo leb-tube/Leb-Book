@@ -746,10 +746,14 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
 
             class AuthSystem {
                 constructor() {
-                    this.currentUser = null;
-                    this.userData = null;
-                    this.sessionTimeout = null;
-                    this.init();
+                     const savedUser = localStorage.getItem('currentUser'); 
+    const savedData = localStorage.getItem('userData');
+
+    this.currentUser = savedUser ? JSON.parse(savedUser) : null;
+    this.userData = savedData ? JSON.parse(savedData) : null;
+    
+    this.sessionTimeout = null;
+    this.init();
                 }
 
                 async init() {
