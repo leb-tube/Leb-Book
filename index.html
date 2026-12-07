@@ -1032,17 +1032,17 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                     this.userData = userData;
                     return userData;
                 }
-
-               async checkAuthState() {
-    // 1. الحل الفوري: قراءة البيانات المحلية وعرض واجهة الدخول فوراً دون انتظار Firebase
+async checkAuthState() {
+    // 1. إظهار الواجهة الرئيسية فوراً إذا كانت البيانات محفوظة محلياً (يمنع الخروج المؤقت)
     const cachedData = this.getUserData();
     if (cachedData) {
         this.userData = cachedData;
         this.currentUser = { uid: cachedData.uid, email: cachedData.email };
-        this.updateUIAfterLogin(); // عرض واجهة المسجل في 0 ثانية!
+        this.showMainUI();
+        document.body.classList.add('user-logged-in');
     }
 
-    // 2. التحقق في الخلفية مع Firebase بهدوء
+    // 2. التحقق من Firebase وتحميل المنشورات والبيانات المحدثة
     auth.onAuthStateChanged(async (user) => {
         if (user) {
             this.currentUser = user;
@@ -1060,7 +1060,24 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
     });
 }
 
+updateUIAfterLogin() {
+    this.showMainUI();
+    document.body.classList.add('user-logged-in');
 
+    // تم حذف التكرار هنا ليتم تحميل المنشورات مرة واحدة فقط
+    if (window.postManager) {
+        window.postManager.loadPosts();
+    }
+
+    setTimeout(() => {
+        if (window.photoManager) {
+            window.photoManager.loadUserPhotos();
+            window.photoManager.loadRecentPhotos();
+        }
+    }, 1000);
+}
+
+               
                 async loadUserData() {
                     if (!this.currentUser) return;
 
