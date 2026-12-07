@@ -730,8 +730,8 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
 
             class AppManager {
                 constructor() {
-                    this.lazyLoader = new LazyLoader();
                     this.authSystem = new AuthSystem();
+                    this.lazyLoader = new LazyLoader();
                     this.postManager = new PostManager();
                     this.pageManager = new PageManager();
                     this.photoManager = new PhotoManager();
@@ -740,7 +740,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
 
                 async init() {
                     console.log('تهيئة التطبيق...');
-                    
+                    await this.authSystem.init();
                 }
             }
 
