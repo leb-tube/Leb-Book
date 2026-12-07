@@ -364,31 +364,55 @@
     });
 
     // ==================== Friend Info ====================
-    async function loadFriendInfo() {
-        if (!currentFriendId) {
-            try {
-                const chatDoc = await db.collection('chats').doc(currentChatId).get();
-                if (chatDoc.exists && chatDoc.data().participants) {
-                    currentFriendId = chatDoc.data().participants.find(id => id !== currentUser.uid);
-                }
-            } catch (e) { console.warn(e); }
+   function loadFriends() {
+    const friendsListEl = document.getElementById("friendsList");
+
+    db.collection("users").doc(currentUser.uid).collection("friends")
+      .onSnapshot(async (snapshot) => {
+        if (snapshot.empty) {
+          friendsListEl.innerHTML = `<p style="text-align:center; color:#65676b; margin-top:20px;">لا يوجد أصدقاء حالياً.</p>`;
+          return;
         }
-        if (!currentFriendId) return;
 
-        watchFriendStatus(currentFriendId);
+        friendsListEl.innerHTML = "";
+        for (const doc of snapshot.docs) {
+          const friendId = doc.id;
+          const userDoc = await db.collection("users").doc(friendId).get();
+          if (!userDoc.exists) continue;
 
-        try {
-            const userDoc = await db.collection('users').doc(friendsList).get();
-            if (userDoc.exists) {
-                const u = userDoc.data();
-                const name = u.name || 'مستخدم';
-                document.getElementById('friendName').textContent = name;
-                const avatar = document.getElementById('friendAvatar');
-                avatar.src = u.profilePicture || getAvatar(name);
-                avatar.onerror = function() { this.onerror = null; this.src = getAvatar(name); };
+          const friendData = userDoc.data();
+          const item = document.createElement("div");
+          item.className = `friend-item ${activeFriendId === friendId ? "active" : ""}`;
+          item.dataset.uid = friendId;
+          item.onclick = () => selectFriend(friendId, friendData);
+
+          item.innerHTML = `
+            <div class="avatar-wrapper">
+              <img src="${friendData.photoURL || 'https://placeholder.com'}" class="avatar" alt="">
+              <span class="status-dot" id="dot-${friendId}"></span>
+            </div>
+            <div class="friend-info">
+              <div class="friend-name">${friendData.displayName || "مستخدم"}</div>
+              <div class="friend-status-text" id="status-text-${friendId}">غير متصل</div>
+            </div>
+          `;
+          friendsListEl.appendChild(item);
+
+          // الاستماع لحالة الاتصال المباشرة للصديق
+          rtdb.ref(`/status/${friendId}`).on("value", (statusSnap) => {
+            const isOnline = statusSnap.val()?.state === "online";
+            const dot = document.getElementById(`dot-${friendId}`);
+            const text = document.getElementById(`status-text-${friendId}`);
+            if (dot) dot.classList.toggle("online", isOnline);
+            if (text) text.textContent = isOnline ? "نشط الآن" : "غير متصل";
+            if (activeFriendId === friendId) {
+              document.getElementById("activeFriendStatus").textContent = isOnline ? "نشط الآن" : "غير متصل";
             }
-        } catch (e) { console.warn('فشل تحميل بيانات الصديق:', e); }
-    }
+          });
+        }
+      });
+  }
+
 
     // ==================== Listen to Messages ====================
     function listenToMessages() {
