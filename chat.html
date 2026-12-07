@@ -575,31 +575,31 @@
         document.getElementById('lightboxImg').src = src;
         document.getElementById('lightbox').style.display = 'flex';
     }
+function formatContent(text) {
+    if (!text) return '';
+    const escaped = String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
 
-    function formatContent(text) {
-        if (!text) return '';
-        const escaped = String(text)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;');
+    const urlRegex = /(https?:\/\/[^\s]+)/g;
+    const withMedia = escaped.replace(urlRegex, (url) => {
+        if (/\.(jpeg|jpg|gif|png|webp)(\?.*)?$/i.test(url)) {
+            return `<img src="${url}" class="msg-media" onclick="event.stopPropagation(); openLightbox('${url}')" alt="صورة">`;
+        }
+        if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
+            return `<video src="${url}" class="msg-media" controls onclick="event.stopPropagation()"></video>`;
+        }
+        const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        if (ytMatch && ytMatch[1]) {
+            return `<iframe class="msg-video-frame" src="https://www.youtube.com/embed/${ytMatch[1]}" allowfullscreen onclick="event.stopPropagation()"></iframe>`;
+        }
+        return `<a href="${url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${url}</a>`;
+    });
 
-        const urlRegex = /(https?:\/\/[^\s]+)/g;
-        const withMedia = escaped.replace(urlRegex, (url) => {
-            if (/\.(jpeg|jpg|gif|png|webp)(\?.*)?$/i.test(url)) {
-                return `<img src="${url}" class="msg-media" onclick="event.stopPropagation(); openLightbox('${url}')" alt="صورة">`;
-            }
-            if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
-                return `<video src="${url}" class="msg-media" controls onclick="event.stopPropagation()"></video>`;
-            }
-            const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-            if (ytMatch && ytMatch[1]) {
-                return `<iframe class="msg-video-frame" src="https://www.youtube.com/embed/${ytMatch[1]}" allowfullscreen onclick="event.stopPropagation()"></iframe>`;
-            }
-            return `<a href="${url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${url}</a>`;
-        });
-
-     return withMedia.split(/\r?\n/).join('<br>');
-
+    return withMedia.split(/\r?\n/).join('<br>');
+}
+  
     function showToast(msg, type = '') {
         const t = document.getElementById('toast');
         t.textContent = msg;
