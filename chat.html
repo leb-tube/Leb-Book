@@ -365,33 +365,57 @@
         </div>
     </div>
 
-    <!-- Image Preview -->
-    <div class="preview-bar" id="previewBar">
-        <img id="previewImg" src="" alt="">
-        <span id="previewInfo">صورة جاهزة للإرسال</span>
-        <button class="cancel-img-btn" onclick="cancelImage()"><i class="fas fa-times"></i></button>
+    <!-- Image Preview --><div id="toast"></div>
+
+<div class="chat-container">
+    <!-- القائمة الجانبية للأصدقاء -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h3>المحادثات</h3>
+            <div class="chat-header-actions">
+                <button type="button" class="chat-dots-btn" onclick="toggleChatHeaderMenu(event)" title="خيارات">⋮</button>
+                <div id="chatHeaderDropdown" class="chat-dropdown-menu">
+                    <button type="button" class="dropdown-item" onclick="showFriendsListMobile(); closeChatHeaderMenu();">
+                        <span>👥</span> الأصدقاء
+                    </button>
+                    <button type="button" class="dropdown-item danger" onclick="clearCurrentChat(); closeChatHeaderMenu();">
+                        <span>🗑️</span> حذف الكل
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="friends-list" id="friendsList">
+            <p style="text-align:center; color:#65676b; margin-top:20px;">جاري تحميل الأصدقاء...</p>
+        </div>
     </div>
 
-    <!-- Fixed Footer (Send button on Right) -->
-    <div class="input-area">
-        <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="إرسال">
-            <i class="fas fa-arrow-right"></i>
-        </button>
-        <input type="text" id="messageInput" placeholder="اكتب رسالة أو رابط..." onkeypress="if(event.key==='Enter') sendMessage()">
-        <input type="file" id="imageInput" accept="image/*" style="display:none" onchange="handleImageSelect(event)">
-        <button class="img-btn" onclick="document.getElementById('imageInput').click()" title="إرسال صورة">
-            <i class="fas fa-image"></i>
-        </button>
+    <!-- منطقة المحادثة -->
+    <div class="chat-area hidden-mobile" id="chatArea">
+        <div class="chat-header" id="chatHeader">
+            <button type="button" class="mobile-back-btn" onclick="showFriendsListMobile()">➔ الأصدقاء</button>
+            <img id="activeFriendAvatar" src="" class="avatar" style="width:40px; height:40px; display:none;" alt="">
+            <div class="chat-header-info">
+                <h4 id="activeFriendName">مرحباً بك في محادثات LEB-Book</h4>
+                <span id="activeFriendStatus">اختر صديقاً من القائمة لبدء المراسلة</span>
+            </div>
+            <!-- ⭐ زر حذف الكل في شريط المحادثة العلوي -->
+            <button type="button" id="clearChatBtn" class="clear-chat-header-btn" onclick="clearCurrentChat()" title="حذف جميع رسائل هذه المحادثة">
+                <i class="fas fa-trash-alt"></i> حذف الكل
+            </button>
+        </div>
+        <div class="messages-box" id="messagesBox">
+            <div class="empty-state">
+                <h3>💬 ابدأ محادثة جديدة</h3>
+                <p>جميع أصدقائك يظهرون هنا تلقائياً. يمكنك إرسال نصوص أو روابط صور وفيديوهات ومواقع.</p>
+            </div>
+        </div>
+        <form class="input-area" id="messageForm" style="display: none;">
+            <input type="text" id="messageInput" placeholder="اكتب رسالة أو الصق رابط صورة / فيديو / موقع..." autocomplete="off" required>
+            <button type="submit">إرسال</button>
+        </form>
     </div>
-
-    <!-- Image Lightbox -->
-    <div class="lightbox" id="lightbox" onclick="this.style.display='none'">
-        <img id="lightboxImg" src="" alt="">
-    </div>
-
-
-    <!-- Toast -->
-    <div class="toast" id="toast"></div>
+</div>
 
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
