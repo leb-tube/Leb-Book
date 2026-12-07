@@ -981,7 +981,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                         this.logout();
                     }, sessionTimeout);
                 }
-
+saveUserData(userData) {
 const sessionId = this.getSessionId();
     const dataKey = `lebBook_data_${userData.uid}_${sessionId}`;
 
