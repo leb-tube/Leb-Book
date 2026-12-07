@@ -2,10 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>leb-book | Flashes</title>
 
-  <!-- مكتبات Firebase عبر خادم jsDelivr -->
   <script src="https://cdn.jsdelivr.net/npm/firebase@8.10.1/firebase-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@8.10.1/firebase-firestore.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@8.10.1/firebase-auth.js"></script>
@@ -15,32 +14,32 @@
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
+    html, body {
       background: #000; color: #fff; font-family: system-ui, sans-serif;
-      display: flex; justify-content: center; height: 100vh; overflow: hidden;
-      user-select: none;
+      height: 100%; overflow: hidden; user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    /* الشريط العلوي */
+    /* ===== الشريط العلوي ===== */
     .top-bar {
       position: fixed; top: 0; right: 0;
-      display: flex; justify-content: flex-end; padding: 15px;
+      display: flex; justify-content: flex-end; padding: 12px;
       z-index: 1000; pointer-events: none;
     }
     .user-menu {
-      position: relative; display: flex; align-items: center; gap: 10px;
-      background: rgba(20,20,20,0.75); padding: 5px 15px 5px 5px;
+      position: relative; display: flex; align-items: center; gap: 8px;
+      background: rgba(20,20,20,0.6); padding: 4px 12px 4px 4px;
       border-radius: 30px; cursor: pointer; pointer-events: auto;
-      border: 1px solid #333; backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(8px);
     }
     .profile-pic-small {
-      width: 35px; height: 35px; border-radius: 50%; object-fit: cover;
+      width: 32px; height: 32px; border-radius: 50%; object-fit: cover;
       border: 1px solid #555;
     }
-    #headerUserName { font-size: 14px; font-weight: bold; }
+    #headerUserName { font-size: 13px; font-weight: bold; }
     .dropdown-menu {
-      display: none; position: absolute; top: 52px; right: 0;
-      background: #222; border: 1px solid #444; border-radius: 10px;
+      display: none; position: absolute; top: 48px; right: 0;
+      background: #1c1c1e; border: 1px solid #333; border-radius: 10px;
       min-width: 150px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.6);
     }
     .user-menu.active .dropdown-menu { display: block; }
@@ -50,134 +49,141 @@
     }
     .dropdown-item:hover { background: #333; }
 
-    /* التنبيهات وزر الصوت */
-    #debug-box {
-      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      background: #1a1a1a; border: 1px solid #444; padding: 20px;
-      border-radius: 12px; z-index: 999; text-align: center;
-      max-width: 90%; direction: ltr;
-    }
+    /* ===== زر الصوت ===== */
     .sound-btn {
-      position: fixed; top: 18px; left: 18px; z-index: 100;
-      background: rgba(30,30,30,0.85); border: 1px solid #333; color: #fff;
-      padding: 8px 16px; border-radius: 25px; cursor: pointer; font-size: 13px;
-      backdrop-filter: blur(6px);
+      position: fixed; top: 12px; left: 12px; z-index: 100;
+      background: rgba(30,30,30,0.6); border: 1px solid rgba(255,255,255,0.1);
+      color: #fff; padding: 8px 14px; border-radius: 25px; cursor: pointer;
+      font-size: 12px; backdrop-filter: blur(8px);
     }
 
-    /* حاوية الفيديوهات */
+    /* ===== حاوية الفيديوهات ===== */
     .feed {
       width: 100%; height: 100vh; overflow-y: scroll;
       scroll-snap-type: y mandatory; scrollbar-width: none;
     }
     .feed::-webkit-scrollbar { display: none; }
+
     .slide {
       width: 100%; height: 100vh; scroll-snap-align: start;
-      display: flex; justify-content: center; align-items: center;
-      position: relative;
-    }
-    .player-box {
-      position: relative; width: 405px; max-width: 100vw;
-      height: 90vh; max-height: 760px; background: #0d0d0d;
-      border-radius: 16px; overflow: hidden;
-      box-shadow: 0 10px 35px rgba(0,0,0,0.9);
-    }
-    video, .yt-holder, .yt-holder iframe {
-      width: 100%; height: 100%; border: none;
-      object-fit: cover; background: #000;
+      position: relative; display: flex; justify-content: center;
+      align-items: center; background: #000;
     }
 
-    /* طبقة النقر للإيقاف والتشغيل */
+    /* ===== حاوية المشغل: ملء الشاشة ===== */
+    .player-box {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background: #000;
+      overflow: hidden;
+    }
+
+    /* إزالة الأشرطة السوداء لـ YouTube عبر تكبير iframe */
+    .player-box iframe {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 100vw;
+      height: 56.25vw;        /* نسبة 16:9 */
+      min-height: 100vh;
+      min-width: 177.77vh;    /* نسبة 9:16 العكسية */
+      border: none;
+      pointer-events: none;   /* نعتمد على tap-overlay */
+    }
+
+    .player-box video {
+      width: 100%; height: 100%; object-fit: cover; background: #000;
+    }
+
+    /* ===== طبقة النقر ===== */
     .tap-overlay {
-      position: absolute; inset: 0; bottom: 85px; z-index: 5;
+      position: absolute; inset: 0; bottom: 80px; z-index: 5;
       cursor: pointer; display: flex; align-items: center; justify-content: center;
     }
     .pause-indicator {
       width: 65px; height: 65px; border-radius: 50%;
-      background: rgba(0, 0, 0, 0.65); color: #fff;
+      background: rgba(0, 0, 0, 0.55); color: #fff;
       display: flex; align-items: center; justify-content: center;
       font-size: 26px; opacity: 0; transform: scale(0.8);
       transition: opacity 0.2s, transform 0.2s; pointer-events: none;
     }
     .player-box.paused .pause-indicator { opacity: 1; transform: scale(1); }
 
-    /* شريط التقدم */
+    /* ===== شريط التقدم ===== */
     .progress-container {
       position: absolute; bottom: 0; left: 0; right: 0;
-      height: 6px; background: rgba(255,255,255,0.25);
+      height: 4px; background: rgba(255,255,255,0.2);
       cursor: pointer; z-index: 20; direction: ltr;
     }
-    .progress-container:hover { height: 9px; }
+    .progress-container:hover { height: 6px; }
     .progress-bar {
       height: 100%; background: #ff2b56; width: 0%;
       transition: width 0.1s linear; pointer-events: none;
     }
 
-    /* المعلومات والأزرار */
+    /* ===== المعلومات ===== */
     .info {
-      position: absolute; bottom: 14px; right: 14px; left: 75px; z-index: 6;
+      position: absolute; bottom: 20px; right: 12px; left: 80px; z-index: 6;
       pointer-events: none;
-      background: linear-gradient(transparent, rgba(0,0,0,0.85));
-      padding: 18px 8px 6px; border-radius: 12px;
+      background: linear-gradient(transparent, rgba(0,0,0,0.8));
+      padding: 30px 10px 10px; border-radius: 12px;
     }
-    .user-info { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .user-info { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
     .user-info img {
-      width: 36px; height: 36px; border-radius: 50%;
+      width: 34px; height: 34px; border-radius: 50%;
       object-fit: cover; border: 1px solid #fff;
     }
+    .user-info span { font-size: 14px; font-weight: bold; }
+
+    /* ===== أزرار جانبية بنمط TikTok ===== */
     .actions {
-      display: flex; flex-direction: column; gap: 18px;
-      position: absolute; bottom: 12vh; left: 14px; z-index: 15;
+      display: flex; flex-direction: column; gap: 20px;
+      position: absolute; bottom: 18vh; left: 12px; z-index: 15;
     }
     .btn {
-      display: flex; flex-direction: column; align-items: center; gap: 5px;
-      background: none; border: none; color: #fff; cursor: pointer; font-size: 12px;
-      outline: none; text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      background: none; border: none; color: #fff; cursor: pointer;
+      font-size: 11px; outline: none; text-shadow: 0 1px 3px rgba(0,0,0,0.9);
     }
     .icon {
-      width: 46px; height: 46px; border-radius: 50%; background: rgba(28,28,28,0.7);
-      display: flex; align-items: center; justify-content: center; font-size: 19px;
+      width: 48px; height: 48px; border-radius: 50%;
+      background: rgba(0,0,0,0.35);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
       transition: transform 0.15s ease, background 0.15s ease;
-      backdrop-filter: blur(5px); border: 1px solid rgba(255,255,255,0.1);
+      backdrop-filter: blur(4px);
     }
-    .btn:active .icon { transform: scale(0.88); }
-    .icon.liked { background: #ff2b56; color: #fff; border-color: #ff2b56; }
+    .btn:active .icon { transform: scale(0.85); }
+    .icon.liked { background: #ff2b56; color: #fff; }
+    .icon.liked i { animation: pop 0.3s ease; }
 
+    @keyframes pop {
+      0% { transform: scale(0.7); }
+      50% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+
+    /* ===== التنبيهات ===== */
+    #debug-box {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      background: #1a1a1a; border: 1px solid #444; padding: 20px;
+      border-radius: 12px; z-index: 999; text-align: center;
+      max-width: 90%; direction: ltr;
+    }
     .toast {
-      position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%);
+      position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
       background: #fff; color: #000; padding: 8px 22px; border-radius: 20px;
-      font-weight: bold; display: none; z-index: 200;
+      font-weight: bold; display: none; z-index: 200; font-size: 13px;
     }
-    .go-home-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    background: #24292f;
-    color: #fff;
-    border: none;
-    border-radius: 50%;
-    cursor: pointer;
-    font-size: 16px;
-    transition: background 0.2s, transform 0.1s;
-    margin-bottom: 10px;   /* مسافة فوق زر الإعجاب */
-}
-
-.go-home-btn:hover {
-    background: #0969da;
-}
-
-.go-home-btn:active {
-    transform: scale(0.95);
-}
   </style>
 </head>
 <body>
 
   <div class="top-bar">
     <div class="user-menu" id="userMenu">
-      <img src="user.svg" alt="صورة" class="profile-pic-small" id="headerProfilePic">
+      <img src="user.svg" alt="صورة" class="profile-pic-small" id="headerProfilePic" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23888%22><circle cx=%2212%22 cy=%228%22 r=%224%22/><path d=%22M4 22c0-4.4 3.6-8 8-8s8 3.6 8 8%22/></svg>'">
       <span id="headerUserName">زائر</span>
       <div class="dropdown-menu">
         <a href="#" class="dropdown-item" id="logoutBtn">
@@ -190,11 +196,7 @@
 
   <button class="sound-btn" id="soundBtn">🔇 تشغيل الصوت</button>
   <div class="feed" id="feed"></div>
-  <div id="debug-box">جاري بدء التشغيل...</div>
   <div class="toast" id="toast">تم نسخ رابط الفلاش!</div>
-
-
-
   <script>
     const debug = document.getElementById('debug-box');
 
