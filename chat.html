@@ -598,9 +598,7 @@
             return `<a href="${url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${url}</a>`;
         });
 
-        return withMedia.split('
-').join('<br>');
-    }
+     return withMedia.split(/\r?\n/).join('<br>');
 
     function showToast(msg, type = '') {
         const t = document.getElementById('toast');
