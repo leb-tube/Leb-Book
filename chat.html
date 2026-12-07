@@ -2,184 +2,100 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>المحادثة - LEB-Book</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LEB-Book Chat - المحادثات</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
     <style>
         :root {
             --primary: #1877f2;
-            --primary-dark: #166fe5;
-            --bg: #efeae2;
-            --card: #ffffff;
-            --text: #1c1e21;
-            --muted: #65676b;
-            --danger: #e41e3f;
-            --border: #e5e7eb;
-            --sent: #dcf8c6;
-            --received: #ffffff;
-            --online: #22c55e;
+            --primary-hover: #166fe5;
+            --bg-main: #f0f2f5;
+            --bg-chat: #ffffff;
+            --msg-sent: #1877f2;
+            --msg-received: #e4e6eb;
+            --online: #31a24c;
+            --danger: #dc2626;
+            --text-dark: #050505;
+            --text-muted: #65676b;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
-        body {
-            background: var(--bg);
-            color: var(--text);
-            height: 100dvh;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
+        html, body { width: 100%; height: 100dvh; background-color: var(--bg-main); overflow: hidden; }
+        
+        .chat-container { width: 100%; height: 100dvh; background: var(--bg-chat); display: flex; overflow: hidden; }
+        
+        /* القائمة الجانبية */
+        .sidebar { width: 320px; height: 100%; border-left: 1px solid #e5e7eb; display: flex; flex-direction: column; background: #fff; flex-shrink: 0; }
+        .sidebar-header { padding: 14px 16px; border-bottom: 1px solid #f0f2f5; display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 64px; }
+        .sidebar-header h3 { font-size: 20px; color: var(--text-dark); }
 
-        /* ===== Top Bar ===== */
-        .chat-header {
-            background: var(--card);
-            padding: 8px 12px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
-            flex-shrink: 0;
-            z-index: 100;
-        }
-        .header-right {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            min-width: 0;
-            flex: 1;
-        }
-        .back-btn {
-            text-decoration: none;
-            color: var(--text);
-            background: #f0f2f5;
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            font-size: 15px;
-        }
-        .avatar-wrap {
-            position: relative;
-            flex-shrink: 0;
-            width: 40px;
-            height: 40px;
-        }
-        .avatar-wrap img {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            object-fit: cover;
-        }
-        .status-dot {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 11px;
-            height: 11px;
-            border-radius: 50%;
-            background: #9ca3af;
-            border: 2px solid #fff;
-        }
+        /* القائمة المنسدلة في الرأس */
+        .chat-header-actions { position: relative; display: inline-flex; align-items: center; margin-left: 42px; }
+        .chat-dots-btn { width: 34px; height: 34px; border-radius: 50%; border: none; background: #f1f5f9; color: #334155; font-size: 20px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+        .chat-dots-btn:hover { background: #e2e8f0; }
+        
+        .chat-dropdown-menu { display: none; position: absolute; top: 40px; left: 0; min-width: 165px; background: #ffffff; border-radius: 12px; padding: 6px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.05); z-index: 1000; flex-direction: column; gap: 4px; }
+        .chat-dropdown-menu.show { display: flex; }
+        .chat-dropdown-menu .dropdown-item { width: 100%; border: none; background: transparent; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 600; color: #1e293b; cursor: pointer; display: flex; align-items: center; gap: 8px; text-align: right; transition: 0.15s; }
+        .chat-dropdown-menu .dropdown-item:hover { background: #f1f5f9; }
+        .chat-dropdown-menu .dropdown-item.danger { color: #dc2626; }
+        .chat-dropdown-menu .dropdown-item.danger:hover { background: #fef2f2; }
+
+        /* قائمة الأصدقاء */
+        .friends-list { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; }
+        .friend-item { display: flex; align-items: center; padding: 10px 12px; border-radius: 12px; cursor: pointer; transition: 0.2s; margin-bottom: 4px; width: 100%; }
+        .friend-item:hover { background: #f2f3f5; }
+        .friend-item.active { background: #e7f3ff; }
+        
+        .avatar-wrapper { position: relative; margin-left: 12px; flex-shrink: 0; }
+        .avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 1px solid #eee; }
+        .status-dot { width: 13px; height: 13px; border-radius: 50%; background: #bcc0c4; position: absolute; bottom: 2px; right: 2px; border: 2px solid #fff; transition: 0.3s; }
         .status-dot.online { background: var(--online); }
+        
+        .friend-info { flex: 1; min-width: 0; }
+        .friend-name { font-weight: 600; color: var(--text-dark); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .friend-status-text { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+        .unread-badge { background: #e41e3f; color: white; font-size: 11px; min-width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-weight: bold; padding: 0 6px; margin-right: 6px; }
 
-        .friend-info {
-            min-width: 0;
-            flex: 1;
-        }
-        .friend-info h4 {
-            font-size: 15px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .friend-info small {
-            display: block;
-            color: var(--muted);
-            font-size: 11.5px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        .friend-info small.online-text { color: #16a34a; font-weight: 600; }
+        /* منطقة المحادثة */
+        .chat-area { flex: 1; height: 100%; display: flex; flex-direction: column; background: #f8f9fa; min-width: 0; }
+        .chat-header { padding: 12px 16px; background: #fff; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; gap: 10px; min-height: 64px; padding-left: 52px; }
+        .mobile-back-btn { display: none; background: #f0f2f5; border: none; padding: 7px 10px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px; flex-shrink: 0; }
+        .chat-header-info { flex: 1; min-width: 0; }
+        .chat-header-info h4 { font-size: 15px; color: var(--text-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .chat-header-info span { font-size: 12px; color: var(--text-muted); display: block; }
 
-        .clear-btn {
-            background: #fee2e2;
-            color: var(--danger);
-            border: 1px solid #fecaca;
-            padding: 7px 12px;
-            border-radius: 20px;
-            font-size: 12.5px;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            flex-shrink: 0;
-            transition: 0.2s;
-        }
-        .clear-btn:hover { background: var(--danger); color: #fff; }
+        .messages-box { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .empty-state { margin: auto; text-align: center; color: var(--text-muted); padding: 20px; }
+        
+        .message { max-width: 78%; padding: 10px 14px; border-radius: 18px; font-size: 14px; line-height: 1.45; word-wrap: break-word; position: relative; }
+        .message.sent { align-self: flex-start; background: var(--msg-sent); color: white; border-bottom-right-radius: 4px; }
+        .message.received { align-self: flex-end; background: var(--msg-received); color: var(--text-dark); border-bottom-left-radius: 4px; }
+        .msg-time { font-size: 10px; opacity: 0.75; display: block; margin-top: 4px; text-align: left; }
+        
+        .message img.embedded-media, .message video.embedded-media { max-width: 100%; max-height: 240px; border-radius: 10px; margin-top: 8px; display: block; cursor: pointer; }
+        .message a { color: inherit; text-decoration: underline; font-weight: 600; word-break: break-all; }
 
-        /* ===== Messages ===== */
-        .messages-box {
-            flex: 1;
-            overflow-y: auto;
-            padding: 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-        .message {
-            max-width: 78%;
-            padding: 8px 12px;
-            border-radius: 14px;
-            font-size: 14.5px;
-            line-height: 1.45;
-            position: relative;
-            word-wrap: break-word;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.08);
-            user-select: none;
-        }
-        .message.sent {
-            align-self: flex-start;
-            background: var(--sent);
-            color: var(--text);
-            border-bottom-right-radius: 3px;
-        }
-        .message.received {
-            align-self: flex-end;
-            background: var(--received);
-            color: var(--text);
-            border-bottom-left-radius: 3px;
-        }
-        .msg-text a { color: var(--primary); text-decoration: underline; word-break: break-all; }
-        .msg-media {
-            max-width: 100%;
-            max-height: 240px;
-            border-radius: 10px;
-            margin-top: 5px;
-            display: block;
-            cursor: pointer;
-        }
-        .msg-video-frame {
-            width: 100%;
-            min-width: 220px;
-            height: 170px;
-            border: none;
-            border-radius: 10px;
-            margin-top: 5px;
-        }
-        .msg-time {
-            display: block;
-            font-size: 10.5px;
-            color: var(--muted);
-            margin-top: 4px;
-            text-align: left;
+        /* شريط الإدخال */
+        .input-area { padding: 10px 12px; background: #fff; border-top: 1px solid #e5e7eb; display: flex; gap: 8px; align-items: center; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+        .input-area input { flex: 1; min-width: 0; padding: 10px 14px; border: 1px solid #ddd; border-radius: 24px; outline: none; font-size: 14px; background: #f0f2f5; transition: 0.2s; }
+        .input-area input:focus { background: #fff; border-color: var(--primary); }
+        .input-area button { background: var(--primary); color: white; border: none; padding: 10px 18px; border-radius: 24px; cursor: pointer; font-weight: bold; font-size: 14px; flex-shrink: 0; transition: 0.2s; }
+        .input-area button:hover { background: var(--primary-hover); }
+
+        /* التجاوب للهواتف بما فيها 320px */
+        @media (max-width: 768px) {
+            .sidebar { width: 100%; border-left: none; }
+            .sidebar.hidden-mobile { display: none !important; }
+            .chat-area { width: 100%; }
+            .chat-area.hidden-mobile { display: none !important; }
+            .mobile-back-btn { display: inline-flex; align-items: center; }
         }
 
-        /* ===== Delete Button (Hidden until hover/tap) ===== */
+        /* ===== Delete Button ===== */
         .del-msg-btn {
             position: absolute;
             top: -8px;
@@ -193,148 +109,46 @@
             font-size: 11px;
             cursor: pointer;
             opacity: 0;
-            visibility: hidden;
-            transform: scale(0.8);
-            transition: all 0.18s ease;
+            transition: opacity 0.2s, transform 0.15s;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
             z-index: 5;
         }
-        .message.received .del-msg-btn { left: auto; right: -8px; }
-        .message:hover .del-msg-btn,
-        .message.selected .del-msg-btn {
-            opacity: 1;
-            visibility: visible;
-            transform: scale(1);
-        }
+        .message.sent .del-msg-btn { left: auto; right: -8px; }
+        .message:hover .del-msg-btn { opacity: 1; }
+        .del-msg-btn:hover { transform: scale(1.15); }
+        .del-msg-btn:active { transform: scale(0.95); }
 
-        /* ===== Image Preview Bar ===== */
-        .preview-bar {
-            display: none;
-            background: #f8fafc;
-            padding: 8px 12px;
-            border-top: 1px solid var(--border);
-            align-items: center;
-            justify-content: space-between;
-            flex-shrink: 0;
-        }
-        .preview-bar img { height: 50px; border-radius: 8px; object-fit: cover; }
-        .preview-bar button {
-            background: var(--danger);
-            color: #fff;
-            border: none;
-            width: 26px;
-            height: 26px;
-            border-radius: 50%;
-            cursor: pointer;
-        }
-
-        /* ===== Input Area (Fixed Footer) ===== */
-        .input-area {
-            background: var(--card);
-            padding: 8px 10px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            border-top: 1px solid var(--border);
-            flex-shrink: 0;
-        }
-        .send-btn {
-            width: 42px;
-            height: 42px;
-            border-radius: 50%;
-            border: none;
-            background: var(--primary);
-            color: #fff;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 16px;
-            flex-shrink: 0;
-            transition: 0.2s;
-        }
-        .send-btn:hover { background: var(--primary-dark); }
-        .attach-btn {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            border: none;
-            background: #f0f2f5;
-            color: var(--muted);
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 16px;
-            flex-shrink: 0;
-        }
-        .input-area input[type="text"] {
-            flex: 1;
-            min-width: 0;
-            padding: 10px 15px;
-            border: 1px solid var(--border);
-            border-radius: 22px;
-            outline: none;
-            font-size: 14.5px;
-        }
-
-        /* ===== Lightbox ===== */
-        .lightbox {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.88);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-            padding: 15px;
-        }
-        .lightbox img { max-width: 100%; max-height: 90vh; border-radius: 8px; }
-
-        /* ===== Toast ===== */
-        .toast {
+        /* إشعارات Toast */
+        .toast-msg {
             position: fixed;
             bottom: 70px;
             left: 50%;
             transform: translateX(-50%);
-            background: #222;
+            background: #1e293b;
             color: #fff;
-            padding: 9px 18px;
+            padding: 10px 18px;
             border-radius: 20px;
             font-size: 13px;
-            opacity: 0;
-            pointer-events: none;
-            transition: 0.25s;
-            z-index: 999;
+            font-weight: 600;
+            z-index: 9999;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            animation: fadeInOut 2.5s forwards;
         }
-        .toast.show { opacity: 1; }
-        .toast.success { background: #16a34a; }
-        .toast.error { background: var(--danger); }
-
-        .empty-state {
-            text-align: center;
-            padding: 40px 15px;
-            color: var(--muted);
-            margin: auto;
-        }
-        .empty-state i { font-size: 42px; margin-bottom: 10px; opacity: 0.5; }
-
-        /* ===== 320px Small Mobile Fix ===== */
-        @media (max-width: 360px) {
-            .chat-header { padding: 6px 8px; gap: 5px; }
-            .back-btn { width: 32px; height: 32px; font-size: 13px; }
-            .avatar-wrap, .avatar-wrap img { width: 34px; height: 34px; }
-            .friend-info h4 { font-size: 13.5px; }
-            .friend-info small { font-size: 10.5px; }
-            .clear-btn { padding: 5px 9px; font-size: 11px; }
-            .message { max-width: 86%; font-size: 13.5px; }
-            .msg-video-frame { min-width: 180px; height: 140px; }
+        .toast-msg.error { background: #dc2626; }
+        .toast-msg.success { background: #16a34a; }
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translate(-50%, 10px); }
+            15% { opacity: 1; transform: translate(-50%, 0); }
+            85% { opacity: 1; transform: translate(-50%, 0); }
+            100% { opacity: 0; transform: translate(-50%, -10px); }
         }
     </style>
 </head>
+<body>
+
 <div class="chat-container">
     <!-- القائمة الجانبية للأصدقاء -->
     <div class="sidebar" id="sidebar">
@@ -380,7 +194,6 @@
         </form>
     </div>
 </div>
-    <div id="toast"></div>
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
