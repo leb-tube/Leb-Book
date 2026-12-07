@@ -458,10 +458,10 @@ function listenToViews(postId, slide, initialFirestoreViews = 0) {
       slide.querySelector('.like-btn').onclick = (e) => { e.stopPropagation(); window.toggleLike(id, e.currentTarget); };
       slide.querySelector('.share-btn').onclick = (e) => { e.stopPropagation(); window.sharePost(id, userName, e.currentTarget); };
 /*==================================================================================== */
-  if (ytId) {
-  const container = document.getElementById(`yt-${id}`);
+ if (ytId) {
+  const container = slide.querySelector(`#yt-${id}`) || document.getElementById(`yt-${id}`);
   const iframe = document.createElement('iframe');
-  
+
   // إعداد الرابط بكافة المعاملات التي كانت في playerVars
   const params = new URLSearchParams({
     enablejsapi: 1,
@@ -481,7 +481,7 @@ function listenToViews(postId, slide, initialFirestoreViews = 0) {
   iframe.style.width = "100%";
   iframe.style.height = "100%";
   iframe.style.border = "0";
-  container.replaceWith(iframe); // استبدال العنصر المؤقت بالإطار مباشرة
+  container.replaceWith(iframe);
 
   // دالة مساعدة لإرسال الأوامر للإطار
   const sendCmd = (func, args = []) => {
@@ -494,7 +494,7 @@ function listenToViews(postId, slide, initialFirestoreViews = 0) {
     }
   };
 
-  // حفظ كائن محاكي بنفس الدوال التي قد تستخدمها خارج هذه الدالة (مثل في IntersectionObserver)
+  // حفظ كائن محاكي بنفس الدوال التي قد تستخدمها خارج هذه الدالة
   ytPlayers[id] = {
     playVideo: () => sendCmd('playVideo'),
     pauseVideo: () => sendCmd('pauseVideo'),
@@ -506,7 +506,7 @@ function listenToViews(postId, slide, initialFirestoreViews = 0) {
     duration: 0
   };
 
-  // تفعيل استقبال البيانات من يوتيوب فور تحميل الإطار (بديل onReady)
+  // تفعيل استقبال البيانات من يوتيوب فور تحميل الإطار
   iframe.onload = () => {
     iframe.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), '*');
     if (isMuted) sendCmd('mute');
@@ -514,7 +514,7 @@ function listenToViews(postId, slide, initialFirestoreViews = 0) {
     if (slide.dataset.active === 'true') sendCmd('playVideo');
   };
 
-  // الاستماع للتحديثات القادمة من هذا الإطار تحديداً (بديل onStateChange و setInterval)
+  // الاستماع للتحديثات القادمة من هذا الإطار تحديداً
   const onMessage = (e) => {
     if (e.source !== iframe.contentWindow) return;
     let data;
@@ -523,14 +523,12 @@ function listenToViews(postId, slide, initialFirestoreViews = 0) {
     if (data.event === 'infoDelivery' && data.info) {
       const p = ytPlayers[id];
 
-      // تحديث حالة التشغيل (1 = PLAYING)
       if (data.info.playerState !== undefined) {
         p.state = data.info.playerState;
         if (p.state === 1) playerBox.classList.remove('paused');
         else playerBox.classList.add('paused');
       }
 
-      // تحديث الوقت والمدة وشريط التقدم تلقائياً (يوتيوب يرسلها كل 250ms تقريباً)
       if (data.info.currentTime !== undefined) p.currentTime = data.info.currentTime;
       if (data.info.duration !== undefined) p.duration = data.info.duration;
 
@@ -538,7 +536,6 @@ function listenToViews(postId, slide, initialFirestoreViews = 0) {
         bar.style.width = ((p.currentTime / p.duration) * 100) + '%';
       }
 
-      // احتساب المشاهدة بعد 3 ثوانٍ
       if (p.currentTime >= 3 && !slide._viewCommitted) {
         slide._viewCommitted = true;
         addViewCount(id);
@@ -570,7 +567,6 @@ function listenToViews(postId, slide, initialFirestoreViews = 0) {
     bar.style.width = (percent * 100) + '%';
   };
 }
-    }
     /* ============ إدارة التشغيل والتحميل الذكي لمنع التقطيع ============ */
     function managePreloading(activeSlide) {
       const allSlides = Array.from(document.querySelectorAll('.slide'));
