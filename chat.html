@@ -904,32 +904,40 @@ function formatContent(text) {
         }
     }
 
-    async function clearCurrentChat() {
-        if (!currentChatId) return;
-        if (!confirm('هل أنت متأكد من مسح جميع الرسائل في هذه المحادثة؟')) return;
+   async function clearCurrentChat() {
+    if (!currentChatId) return showToast('اختر محادثة أولاً', 'error');
+    if (!confirm('هل أنت متأكد من مسح جميع الرسائل في هذه المحادثة؟')) return;
 
-        try {
-            const messagesRef = db.collection('chats').doc(currentChatId).collection('messages');
-            const snapshot = await messagesRef.get();
+    try {
+        const messagesRef = db.collection('chats').doc(currentChatId).collection('messages');
+        const snapshot = await messagesRef.get();
 
-            if (snapshot.empty) {
-                showToast('لا توجد رسائل لمسحها');
-                return;
-            }
-
-            const docs = snapshot.docs;
-            for (let i = 0; i < docs.length; i += 500) {
-                const batch = db.batch();
-                docs.slice(i, i + 500).forEach(doc => batch.delete(doc.ref));
-                await batch.commit();
-            }
-
-            showToast(`تم مسح ${docs.length} رسالة`, 'success');
-        } catch (err) {
-            console.error('فشل مسح المحادثة:', err);
-            showToast('تعذر المسح: ' + err.message, 'error');
+        if (snapshot.empty) {
+            showToast('لا توجد رسائل لمسحها');
+            return;
         }
+
+        const docs = snapshot.docs;
+        for (let i = 0; i < docs.length; i += 500) {
+            const batch = db.batch();
+            docs.slice(i, i + 500).forEach(doc => batch.delete(doc.ref));
+            await batch.commit();
+        }
+
+        showToast(`تم مسح ${docs.length} رسالة`, 'success');
+    } catch (err) {
+        console.error('فشل مسح المحادثة:', err);
+        showToast('تعذر المسح: ' + err.message, 'error');
     }
+}
+
+window.deleteMessage = deleteMessage;
+window.clearCurrentChat = clearCurrentChat;
+window.sendMessage = sendMessage;
+window.handleImageSelect = handleImageSelect;
+window.clearImageSelection = clearImageSelection;
+window.openLightbox = openLightbox;
+window.showFriendsMobile = showFriendsMobile;
 </script>
 </body>
 </html>
