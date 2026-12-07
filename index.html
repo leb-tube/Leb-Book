@@ -1913,16 +1913,10 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
 
             class PostManager {
                 constructor() {
-        this.postsFeed = document.getElementById('postsFeed');
-        this.postContent = document.getElementById('postContent');
-        this.postImageUpload = document.getElementById('postImageUpload');
-        this.postImagePreview = document.getElementById('postImagePreview');
-        this.imagePreviewContainer = document.getElementById('imagePreviewContainer');
-        this.currentPostImage = null;
-        this.editingPostId = null;
-        this.videoLink = null;
-        this.postToDelete = null;
-        this.init();
+                    this.currentUser = null;
+                    this.userData = null;
+                    this.sessionTimeout = null;
+                    this.init();
                 }
 
                 init() {
