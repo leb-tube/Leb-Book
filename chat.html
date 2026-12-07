@@ -2,351 +2,727 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>المحادثات المباشرة</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>المحادثة - LEB-Book</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
-            --primary: #2563eb;
-            --primary-dark: #1d4ed8;
-            --danger: #ef4444;
-            --danger-dark: #dc2626;
-            --bg-light: #f3f4f6;
-            --white: #ffffff;
-            --text-dark: #1f2937;
-            --text-muted: #6b7280;
+            --primary: #1877f2;
+            --primary-dark: #166fe5;
+            --bg: #efeae2;
+            --card: #ffffff;
+            --text: #1c1e21;
+            --muted: #65676b;
+            --danger: #e41e3f;
             --border: #e5e7eb;
-            --sent-bg: #dcf8c6;
-            --received-bg: #ffffff;
+            --sent: #dcf8c6;
+            --received: #ffffff;
+            --online: #22c55e;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: var(--bg-light); color: var(--text-dark); height: 100vh; display: flex; overflow: hidden; }
-
-        /* القائمة الجانبية */
-        .sidebar { width: 320px; background: var(--white); border-left: 1px solid var(--border); display: flex; flex-direction: column; height: 100%; }
-        .sidebar-header { padding: 15px; background: var(--primary); color: var(--white); display: flex; align-items: center; justify-content: space-between; }
-        .friends-list { flex: 1; overflow-y: auto; }
-        .friend-item { display: flex; align-items: center; padding: 12px 15px; border-bottom: 1px solid var(--border); cursor: pointer; transition: 0.2s; }
-        .friend-item:hover, .friend-item.active { background-color: #eff6ff; }
-        .friend-item img { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; margin-left: 12px; }
-        .friend-info h4 { font-size: 15px; margin-bottom: 3px; }
-        .friend-info p { font-size: 12px; color: var(--text-muted); }
-
-        /* منطقة المحادثة */
-        .chat-area { flex: 1; display: flex; flex-direction: column; height: 100%; background: #efeae2; }
-        
-        /* رأس المحادثة (تمت إضافة زر حذف الكل هنا) */
-        .chat-header { 
-            padding: 12px 20px; 
-            background: var(--white); 
-            border-bottom: 1px solid var(--border); 
-            display: flex; 
-            align-items: center; 
-            justify-content: space-between; 
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        /* ===== Top Bar ===== */
+        .chat-header {
+            background: var(--card);
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+            flex-shrink: 0;
+            z-index: 100;
         }
-        .chat-header-user { display: flex; align-items: center; gap: 12px; }
-        .chat-header-user img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; display: none; }
-        .back-btn { display: none; background: none; border: none; font-size: 18px; cursor: pointer; color: var(--text-dark); }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            flex: 1;
+        }
+        .back-btn {
+            text-decoration: none;
+            color: var(--text);
+            background: #f0f2f5;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 15px;
+        }
+        .avatar-wrap {
+            position: relative;
+            flex-shrink: 0;
+            width: 40px;
+            height: 40px;
+        }
+        .avatar-wrap img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .status-dot {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: #9ca3af;
+            border: 2px solid #fff;
+        }
+        .status-dot.online { background: var(--online); }
 
-        /* زر حذف الكل */
-        .clear-chat-btn {
-            background-color: #fee2e2;
+        .friend-info {
+            min-width: 0;
+            flex: 1;
+        }
+        .friend-info h4 {
+            font-size: 15px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .friend-info small {
+            display: block;
+            color: var(--muted);
+            font-size: 11.5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .friend-info small.online-text { color: #16a34a; font-weight: 600; }
+
+        .clear-btn {
+            background: #fee2e2;
             color: var(--danger);
             border: 1px solid #fecaca;
-            padding: 8px 14px;
-            border-radius: 8px;
-            font-size: 13px;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12.5px;
             font-weight: 600;
             cursor: pointer;
-            display: none;
+            display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
+            flex-shrink: 0;
             transition: 0.2s;
         }
-        .clear-chat-btn:hover { background-color: var(--danger); color: var(--white); }
+        .clear-btn:hover { background: var(--danger); color: #fff; }
 
-        /* صندوق الرسائل */
-        .messages-box { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-        .message { max-width: 70%; padding: 10px 14px; border-radius: 12px; position: relative; word-wrap: break-word; box-shadow: 0 1px 2px rgba(0,0,0,0.1); display: flex; flex-direction: column; }
-        .message.sent { align-self: flex-start; background-color: var(--sent-bg); border-bottom-right-radius: 2px; }
-        .message.received { align-self: flex-end; background-color: var(--received-bg); border-bottom-left-radius: 2px; }
-        
-        .msg-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-        .msg-text { font-size: 14.5px; line-height: 1.5; }
-        .msg-time { font-size: 10.5px; color: var(--text-muted); align-self: flex-end; margin-top: 4px; }
-
-        /* زر حذف الرسالة الواحدة (يظهر لكل الرسائل) */
-        .del-msg-btn {
-            background: none;
-            border: none;
-            color: #9ca3af;
+        /* ===== Messages ===== */
+        .messages-box {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .message {
+            max-width: 78%;
+            padding: 8px 12px;
+            border-radius: 14px;
+            font-size: 14.5px;
+            line-height: 1.45;
+            position: relative;
+            word-wrap: break-word;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+            user-select: none;
+        }
+        .message.sent {
+            align-self: flex-start;
+            background: var(--sent);
+            color: var(--text);
+            border-bottom-right-radius: 3px;
+        }
+        .message.received {
+            align-self: flex-end;
+            background: var(--received);
+            color: var(--text);
+            border-bottom-left-radius: 3px;
+        }
+        .msg-text a { color: var(--primary); text-decoration: underline; word-break: break-all; }
+        .msg-media {
+            max-width: 100%;
+            max-height: 240px;
+            border-radius: 10px;
+            margin-top: 5px;
+            display: block;
             cursor: pointer;
-            font-size: 12px;
-            padding: 2px 5px;
-            border-radius: 4px;
+        }
+        .msg-video-frame {
+            width: 100%;
+            min-width: 220px;
+            height: 170px;
+            border: none;
+            border-radius: 10px;
+            margin-top: 5px;
+        }
+        .msg-time {
+            display: block;
+            font-size: 10.5px;
+            color: var(--muted);
+            margin-top: 4px;
+            text-align: left;
+        }
+
+        /* ===== Delete Button (Hidden until hover/tap) ===== */
+        .del-msg-btn {
+            position: absolute;
+            top: -8px;
+            left: -8px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: none;
+            background: var(--danger);
+            color: #fff;
+            font-size: 11px;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(0.8);
+            transition: all 0.18s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            z-index: 5;
+        }
+        .message.received .del-msg-btn { left: auto; right: -8px; }
+        .message:hover .del-msg-btn,
+        .message.selected .del-msg-btn {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1);
+        }
+
+        /* ===== Image Preview Bar ===== */
+        .preview-bar {
+            display: none;
+            background: #f8fafc;
+            padding: 8px 12px;
+            border-top: 1px solid var(--border);
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+        .preview-bar img { height: 50px; border-radius: 8px; object-fit: cover; }
+        .preview-bar button {
+            background: var(--danger);
+            color: #fff;
+            border: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        /* ===== Input Area (Fixed Footer) ===== */
+        .input-area {
+            background: var(--card);
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+        .send-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: none;
+            background: var(--primary);
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
             transition: 0.2s;
         }
-        .del-msg-btn:hover { color: var(--danger); background-color: rgba(239, 68, 68, 0.1); }
+        .send-btn:hover { background: var(--primary-dark); }
+        .attach-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: none;
+            background: #f0f2f5;
+            color: var(--muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        .input-area input[type="text"] {
+            flex: 1;
+            min-width: 0;
+            padding: 10px 15px;
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            outline: none;
+            font-size: 14.5px;
+        }
 
-        /* نموذج الإرسال */
-        .message-form { padding: 12px 20px; background: var(--white); border-top: 1px solid var(--border); display: none; gap: 10px; align-items: center; }
-        .message-form input { flex: 1; padding: 12px 15px; border: 1px solid var(--border); border-radius: 24px; outline: none; font-size: 14px; }
-        .message-form button { background: var(--primary); color: var(--white); border: none; width: 45px; height: 45px; border-radius: 50%; cursor: pointer; font-size: 16px; transition: 0.2s; }
-        .message-form button:hover { background: var(--primary-dark); }
+        /* ===== Lightbox ===== */
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.88);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+        .lightbox img { max-width: 100%; max-height: 90vh; border-radius: 8px; }
 
-        .empty-state { margin: auto; text-align: center; color: var(--text-muted); }
-        .empty-state i { font-size: 40px; margin-bottom: 10px; opacity: 0.5; }
+        /* ===== Toast ===== */
+        .toast {
+            position: fixed;
+            bottom: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #222;
+            color: #fff;
+            padding: 9px 18px;
+            border-radius: 20px;
+            font-size: 13px;
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.25s;
+            z-index: 999;
+        }
+        .toast.show { opacity: 1; }
+        .toast.success { background: #16a34a; }
+        .toast.error { background: var(--danger); }
 
-        /* إشعارات Toast */
-        #toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #1f2937; color: #fff; padding: 10px 20px; border-radius: 8px; font-size: 13px; display: none; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .empty-state {
+            text-align: center;
+            padding: 40px 15px;
+            color: var(--muted);
+            margin: auto;
+        }
+        .empty-state i { font-size: 42px; margin-bottom: 10px; opacity: 0.5; }
 
-        @media (max-width: 768px) {
-            .sidebar { width: 100%; }
-            .sidebar.hidden-mobile, .chat-area.hidden-mobile { display: none; }
-            .back-btn { display: block; }
-            .message { max-width: 85%; }
+        /* ===== 320px Small Mobile Fix ===== */
+        @media (max-width: 360px) {
+            .chat-header { padding: 6px 8px; gap: 5px; }
+            .back-btn { width: 32px; height: 32px; font-size: 13px; }
+            .avatar-wrap, .avatar-wrap img { width: 34px; height: 34px; }
+            .friend-info h4 { font-size: 13.5px; }
+            .friend-info small { font-size: 10.5px; }
+            .clear-btn { padding: 5px 9px; font-size: 11px; }
+            .message { max-width: 86%; font-size: 13.5px; }
+            .msg-video-frame { min-width: 180px; height: 140px; }
         }
     </style>
 </head>
 <body>
 
-    <div class="sidebar" id="sidebar">
-        <div class="sidebar-header">
-            <h3>المحادثات</h3>
-        </div>
-        <div class="friends-list" id="friendsList"></div>
-    </div>
-
-    <div class="chat-area hidden-mobile" id="chatArea">
-        <div class="chat-header">
-            <div class="chat-header-user">
-                <button class="back-btn" onclick="closeChatMobile()"><i class="fas fa-arrow-right"></i></button>
-                <img id="activeFriendAvatar" src="" alt="Avatar">
-                <h4 id="activeFriendName">اختر صديقاً لبدء المحادثة</h4>
+    
+    <div class="chat-header">
+        <div class="header-right">
+            <a href="friends.html" class="back-btn" title="رجوع">
+                <i class="fas fa-arrow-right"></i>
+            </a>
+            <div class="avatar-wrap">
+                <img id="friendAvatar" src="" alt="">
+                <span class="status-dot" id="statusDot"></span>
             </div>
-            <!-- زر حذف الكل في رأس المحادثة -->
-            <button id="clearChatBtn" class="clear-chat-btn" onclick="clearCurrentChat()" title="حذف جميع الرسائل في هذه المحادثة">
-                <i class="fas fa-trash-alt"></i> حذف الكل
-            </button>
-        </div>
-
-        <div class="messages-box" id="messagesBox">
-            <div class="empty-state">
-                <i class="fas fa-comments"></i>
-                <p>اختر صديقاً من القائمة لعرض الرسائل</p>
+            <div class="friend-info">
+                <h4 id="friendName">...</h4>
+                <small id="friendStatus">جاري التحقق...</small>
             </div>
         </div>
-
-        <form class="message-form" id="messageForm">
-            <input type="text" id="messageInput" placeholder="اكتب رسالتك هنا..." autocomplete="off" required>
-            <button type="submit"><i class="fas fa-paper-plane"></i></button>
-        </form>
+        <button class="clear-btn" onclick="clearCurrentChat()" title="حذف جميع الرسائل">
+            <i class="fas fa-trash-alt"></i> حذف الكل
+        </button>
     </div>
 
-    <div id="toast"></div>
+    
+    <div class="messages-box" id="messagesBox">
+        <div class="empty-state">
+            <i class="fas fa-comments"></i>
+            <p>جاري تحميل المحادثة...</p>
+        </div>
+    </div>
 
-    <!-- استدعاء مكتبات Firebase -->
+    
+    <div class="preview-bar" id="previewBar">
+        <img id="previewImg" src="" alt="معاينة">
+        <button type="button" onclick="clearImageSelection()" title="إلغاء"><i class="fas fa-times"></i></button>
+    </div>
+
+    
+    <div class="input-area">
+        <button class="send-btn" onclick="sendMessage()" title="إرسال">
+            <i class="fas fa-paper-plane"></i>
+        </button>
+        <input type="text" id="messageInput" placeholder="اكتب رسالة أو الصق رابطاً..." onkeypress="if(event.key==='Enter') sendMessage()">
+        <button class="attach-btn" onclick="document.getElementById('imagePicker').click()" title="إرسال صورة">
+            <i class="fas fa-image"></i>
+        </button>
+        <input type="file" id="imagePicker" accept="image/*" style="display:none" onchange="handleImageSelect(event)">
+    </div>
+
+    
+    <div class="lightbox" id="lightbox" onclick="this.style.display='none'">
+        <img id="lightboxImg" src="" alt="">
+    </div>
+
+    
+    <div class="toast" id="toast"></div>
+
+    
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 
     <script>
-        // ضع إعدادات FirebaseConfig الخاصة بمشروعك هنا
-        const firebaseConfig = {
-            // apiKey: "...",
-            // authDomain: "...",
-            // projectId: "...",
-        };
-        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-        const auth = firebase.auth();
-        const db = firebase.firestore();
 
-        let currentUser = null;
-        let activeFriendId = null;
-        let currentChatId = null;
-        let messagesUnsubscribe = null;
+    const firebaseConfig = {
+        apiKey: "AIzaSyBpYsm2OBNGSP7KfLBVP1AA-2eb4wItpH0",
+        authDomain: "leb-book.firebaseapp.com",
+        databaseURL: "https://leb-book-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "leb-book",
+        storageBucket: "leb-book.appspot.com",
+        messagingSenderId: "401280361228",
+        appId: "1:401280361228:web:f9807d5f063fe9533e9f29",
+        measurementId: "G-HVTK327NFC"
+    };
 
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            toast.textContent = msg;
-            toast.style.display = 'block';
-            setTimeout(() => { toast.style.display = 'none'; }, 3000);
-        }
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+    const rtdb = firebase.database();
 
-        function formatContent(text) {
-            if (!text) return '';
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" style="color:#2563eb;text-decoration:underline;">$1</a>');
-        }
+    let currentUser = null;
+    let currentChatId = null;
+    let currentFriendId = null;
+    let messagesUnsub = null;
+    let pendingImageBase64 = null;
 
-        function closeChatMobile() {
-            document.getElementById('sidebar').classList.remove('hidden-mobile');
-            document.getElementById('chatArea').classList.add('hidden-mobile');
-        }
+    function getAvatar(name) {
+        const letter = (name || 'م').charAt(0).toUpperCase();
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#1877f2"/><text x="50%" y="54%" font-size="34" fill="white" text-anchor="middle" dominant-baseline="middle" font-family="Arial">${letter}</text></svg>`;
+        return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
 
-        // فتح المحادثة
-        function openChat(friendId, name, photo, fallbackAvatar) {
-            activeFriendId = friendId;
-            currentChatId = [currentUser.uid, friendId].sort().join('_');
+    function openLightbox(src) {
+        document.getElementById('lightboxImg').src = src;
+        document.getElementById('lightbox').style.display = 'flex';
+    }
 
-            document.getElementById('sidebar').classList.add('hidden-mobile');
-            document.getElementById('chatArea').classList.remove('hidden-mobile');
+    function formatContent(text) {
+        if (!text) return '';
+        const escaped = String(text)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
 
-            document.querySelectorAll('.friend-item').forEach(el => el.classList.remove('active'));
-            const activeItem = document.getElementById(`friend-item-${friendId}`);
-            if (activeItem) activeItem.classList.add('active');
+        const urlRegex = /(https?:\/\/[^\s]+)/g;
+        const withMedia = escaped.replace(urlRegex, (url) => {
 
-            const headerAvatar = document.getElementById('activeFriendAvatar');
-            headerAvatar.src = photo || fallbackAvatar;
-            headerAvatar.onerror = () => { headerAvatar.onerror = null; headerAvatar.src = fallbackAvatar; };
-            headerAvatar.style.display = 'block';
-
-            document.getElementById('activeFriendName').textContent = name;
-            document.getElementById('messageForm').style.display = 'flex';
-            
-            // إظهار زر حذف الكل بمجرد فتح المحادثة
-            document.getElementById('clearChatBtn').style.display = 'inline-flex';
-
-            const messagesBox = document.getElementById('messagesBox');
-            messagesBox.innerHTML = '';
-
-            if (messagesUnsubscribe) messagesUnsubscribe();
-
-            messagesUnsubscribe = db.collection('chats').doc(currentChatId).collection('messages')
-                .orderBy('timestamp', 'asc')
-                .onSnapshot((snapshot) => {
-                    try {
-                        messagesBox.innerHTML = '';
-                        const batch = db.batch();
-                        let hasUnread = false;
-
-                        if (snapshot.empty) {
-                            messagesBox.innerHTML = `<div class="empty-state"><i class="fas fa-comment-dots"></i><p>لا توجد رسائل بعد. ابدأ المحادثة!</p></div>`;
-                            return;
-                        }
-
-                        snapshot.forEach((doc) => {
-                            const msg = doc.data();
-                            const messageId = doc.id;
-
-                            if (msg.senderId === friendId && msg.read === false) {
-                                batch.update(doc.ref, { read: true });
-                                hasUnread = true;
-                            }
-
-                            const isMe = msg.senderId === currentUser.uid;
-                            const msgDiv = document.createElement('div');
-                            msgDiv.className = `message ${isMe ? 'sent' : 'received'}`;
-                            msgDiv.dataset.msgId = messageId;
-
-                            const time = msg.timestamp 
-                                ? new Date(msg.timestamp.toDate()).toLocaleTimeString('ar-LB', { hour: '2-digit', minute: '2-digit' }) 
-                                : '';
-
-                            // زر الحذف متاح لجميع الرسائل (لك وللصديق)
-                            msgDiv.innerHTML = `
-                                <div class="msg-header">
-                                    <div class="msg-text">${formatContent(msg.text)}</div>
-                                    <button class="del-msg-btn" title="حذف الرسالة"><i class="fas fa-trash"></i></button>
-                                </div>
-                                <span class="msg-time">${time}</span>
-                            `;
-
-                            const delBtn = msgDiv.querySelector('.del-msg-btn');
-                            delBtn.addEventListener('click', (e) => {
-                                e.stopPropagation();
-                                deleteMessage(messageId);
-                            });
-
-                            messagesBox.appendChild(msgDiv);
-                        });
-
-                        if (hasUnread) {
-                            batch.commit().catch(err => console.error('خطأ في تحديث القراءة:', err));
-                        }
-
-                        messagesBox.scrollTop = messagesBox.scrollHeight;
-                    } catch (err) {
-                        console.error('خطأ في رسم الرسائل:', err);
-                    }
-                }, (error) => {
-                    console.error('❌ خطأ في الاستماع للرسائل:', error);
-                    messagesBox.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>تعذر تحميل الرسائل</p><small>${error.message}</small></div>`;
-                });
-        }
-
-        // حذف رسالة واحدة (تعمل لرسائلك ورسائل صديقك)
-        async function deleteMessage(messageId) {
-            if (!currentChatId || !messageId) return;
-            if (!confirm('هل تريد حذف هذه الرسالة نهائياً؟')) return;
-
-            try {
-                await db.collection('chats').doc(currentChatId).collection('messages').doc(messageId).delete();
-                showToast('تم حذف الرسالة');
-            } catch (error) {
-                console.error('❌ خطأ في حذف الرسالة:', error);
-                showToast('فشل حذف الرسالة: ' + error.message);
+            if (/\.(jpeg|jpg|gif|png|webp)(\?.*)?$/i.test(url)) {
+                return `<img src="${url}" class="msg-media" onclick="event.stopPropagation(); openLightbox('${url}')" alt="صورة">`;
             }
+
+            if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
+                return `<video src="${url}" class="msg-media" controls onclick="event.stopPropagation()"></video>`;
+            }
+
+            const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+            if (ytMatch && ytMatch[1]) {
+                return `<iframe class="msg-video-frame" src="https://www.youtube.com/embed/${ytMatch[1]}" allowfullscreen onclick="event.stopPropagation()"></iframe>`;
+            }
+
+            return `<a href="${url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${url}</a>`;
+        });
+
+        return withMedia.split('\n').join('<br>');
+    }
+
+    function showToast(msg, type = '') {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.className = 'toast show ' + type;
+        clearTimeout(t._timer);
+        t._timer = setTimeout(() => { t.className = 'toast ' + type; }, 2500);
+    }
+
+    function handleImageSelect(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                const maxDim = 800;
+                let w = img.width, h = img.height;
+                if (w > maxDim || h > maxDim) {
+                    if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+                    else { w = Math.round(w * maxDim / h); h = maxDim; }
+                }
+                canvas.width = w;
+                canvas.height = h;
+                canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                pendingImageBase64 = canvas.toDataURL('image/jpeg', 0.65);
+
+                document.getElementById('previewImg').src = pendingImageBase64;
+                document.getElementById('previewBar').style.display = 'flex';
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function clearImageSelection() {
+        pendingImageBase64 = null;
+        document.getElementById('imagePicker').value = '';
+        document.getElementById('previewBar').style.display = 'none';
+    }
+
+    function setupPresence(uid) {
+        const userStatusRef = rtdb.ref('/status/' + uid);
+        rtdb.ref('.info/connected').on('value', (snap) => {
+            if (snap.val() === false) return;
+            userStatusRef.onDisconnect().set({ state: 'offline', last_changed: firebase.database.ServerValue.TIMESTAMP }).then(() => {
+                userStatusRef.set({ state: 'online', last_changed: firebase.database.ServerValue.TIMESTAMP });
+            });
+        });
+    }
+
+    function watchFriendStatus(friendId) {
+        const dot = document.getElementById('statusDot');
+        const label = document.getElementById('friendStatus');
+        rtdb.ref('/status/' + friendId).on('value', (snap) => {
+            const val = snap.val();
+            if (val && val.state === 'online') {
+                dot.classList.add('online');
+                label.textContent = 'متصل الآن';
+                label.classList.add('online-text');
+            } else {
+                dot.classList.remove('online');
+                label.textContent = 'غير متصل';
+                label.classList.remove('online-text');
+            }
+        }, () => {
+            label.textContent = '';
+        });
+    }
+
+    auth.onAuthStateChanged(user => {
+        if (!user) {
+            window.location.href = 'index.html';
+            return;
+        }
+        currentUser = user;
+        setupPresence(user.uid);
+
+        const params = new URLSearchParams(window.location.search);
+        currentChatId = params.get('chatId');
+        currentFriendId = params.get('userId');
+
+        if (!currentChatId) {
+            document.getElementById('messagesBox').innerHTML =
+                '<div class="empty-state"><i class="fas fa-comments"></i><p>لم يتم تحديد محادثة</p></div>';
+            return;
         }
 
-        // حذف المحادثة بالكامل (حذف الكل)
-        async function clearCurrentChat() {
-            if (!currentChatId) return;
-            if (!confirm('تحذير: سيتم حذف جميع الرسائل بينك وبين هذا الصديق نهائياً. هل أنت متأكد؟')) return;
+        loadFriendInfo();
+        listenToMessages();
+    });
 
+    async function loadFriendInfo() {
+        if (!currentFriendId) {
             try {
-                const messagesRef = db.collection('chats').doc(currentChatId).collection('messages');
-                const snapshot = await messagesRef.get();
+                const chatDoc = await db.collection('chats').doc(currentChatId).get();
+                if (chatDoc.exists && chatDoc.data().participants) {
+                    currentFriendId = chatDoc.data().participants.find(id => id !== currentUser.uid);
+                }
+            } catch (e) { console.warn(e); }
+        }
+        if (!currentFriendId) return;
+
+        watchFriendStatus(currentFriendId);
+
+        try {
+            const userDoc = await db.collection('users').doc(currentFriendId).get();
+            if (userDoc.exists) {
+                const u = userDoc.data();
+                const name = u.name || 'مستخدم';
+                document.getElementById('friendName').textContent = name;
+                const avatar = document.getElementById('friendAvatar');
+                avatar.src = u.profilePicture || getAvatar(name);
+                avatar.onerror = function() { this.onerror = null; this.src = getAvatar(name); };
+            }
+        } catch (e) { console.warn('فشل تحميل بيانات الصديق:', e); }
+    }
+
+    function listenToMessages() {
+        if (messagesUnsub) messagesUnsub();
+
+        const messagesBox = document.getElementById('messagesBox');
+        messagesBox.innerHTML = '<div class="empty-state"><i class="fas fa-spinner fa-spin"></i></div>';
+
+        messagesUnsub = db.collection('chats')
+            .doc(currentChatId)
+            .collection('messages')
+            .orderBy('timestamp', 'asc')
+            .onSnapshot(snapshot => {
+                messagesBox.innerHTML = '';
 
                 if (snapshot.empty) {
-                    showToast('المحادثة فارغة بالفعل');
+                    messagesBox.innerHTML = '<div class="empty-state"><i class="fas fa-comments"></i><p>لا توجد رسائل بعد. ابدأ المحادثة!</p></div>';
                     return;
                 }
 
-                // حذف جميع الرسائل دفعة واحدة
-                const batch = db.batch();
-                snapshot.docs.forEach((doc) => {
-                    batch.delete(doc.ref);
+                snapshot.forEach(doc => {
+                    const msg = doc.data();
+                    const msgId = doc.id;
+                    const isMe = msg.senderId === currentUser.uid;
+
+                    const msgDiv = document.createElement('div');
+                    msgDiv.className = `message ${isMe ? 'sent' : 'received'}`;
+                    msgDiv.dataset.msgId = msgId;
+
+                    const time = msg.timestamp
+                        ? new Date(msg.timestamp.toDate()).toLocaleTimeString('ar-LB', { hour: '2-digit', minute: '2-digit' })
+                        : '';
+
+                    const imgHtml = msg.imageData
+                        ? `<img src="${msg.imageData}" class="msg-media" onclick="event.stopPropagation(); openLightbox('${msg.imageData}')" alt="صورة">`
+                        : '';
+
+                    msgDiv.innerHTML = `
+                        <button class="del-msg-btn" title="حذف الرسالة"><i class="fas fa-trash"></i></button>
+                        ${imgHtml}
+                        ${msg.text ? `<div class="msg-text">${formatContent(msg.text)}</div>` : ''}
+                        <span class="msg-time">${time}</span>
+                    `;
+
+                    msgDiv.addEventListener('click', () => {
+                        document.querySelectorAll('.message.selected').forEach(el => {
+                            if (el !== msgDiv) el.classList.remove('selected');
+                        });
+                        msgDiv.classList.toggle('selected');
+                    });
+
+                    const delBtn = msgDiv.querySelector('.del-msg-btn');
+                    delBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        deleteMessage(msgId);
+                    });
+
+                    messagesBox.appendChild(msgDiv);
                 });
-                await batch.commit();
 
-                // تحديث وثيقة المحادثة الرئيسية لإزالة آخر رسالة
-                await db.collection('chats').doc(currentChatId).set({
-                    lastMessage: '',
-                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                }, { merge: true });
+                messagesBox.scrollTop = messagesBox.scrollHeight;
+            }, error => {
+                console.error('❌ خطأ في الاستماع للرسائل:', error);
+                messagesBox.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>تعذر تحميل الرسائل</p><small>${error.message}</small></div>`;
+            });
+    }
 
-                showToast('تم مسح المحادثة بالكامل بنجاح');
-            } catch (error) {
-                console.error('❌ خطأ في مسح المحادثة:', error);
-                showToast('فشل مسح المحادثة: ' + error.message);
-            }
+    async function sendMessage() {
+        const input = document.getElementById('messageInput');
+        const text = input.value.trim();
+        const imgData = pendingImageBase64;
+
+        if ((!text && !imgData) || !currentUser || !currentChatId) return;
+
+        input.value = '';
+        clearImageSelection();
+        input.focus();
+
+        try {
+            const payload = {
+                text: text,
+                senderId: currentUser.uid,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            if (imgData) payload.imageData = imgData;
+
+            await db.collection('chats').doc(currentChatId).collection('messages').add(payload);
+        } catch (err) {
+            console.error('فشل الإرسال:', err);
+            showToast('فشل الإرسال: ' + err.message, 'error');
+            input.value = text;
         }
+    }
 
-        // إرسال رسالة نصية
-        document.getElementById('messageForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const input = document.getElementById('messageInput');
-            const text = input.value.trim();
-            if (!text || !currentChatId || !currentUser) return;
+    async function deleteMessage(messageId) {
+        if (!messageId || !currentChatId) return;
+        if (!confirm('هل تريد حذف هذه الرسالة؟')) return;
 
-            input.value = '';
-            try {
-                await db.collection('chats').doc(currentChatId).collection('messages').add({
-                    text: text,
-                    senderId: currentUser.uid,
-                    receiverId: activeFriendId,
-                    read: false,
-                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
-                });
-            } catch (error) {
-                console.error('❌ خطأ في إرسال الرسالة:', error);
-                showToast('تعذر إرسال الرسالة');
+        try {
+            await db.collection('chats')
+                .doc(currentChatId)
+                .collection('messages')
+                .doc(messageId)
+                .delete();
+
+            showToast('تم حذف الرسالة', 'success');
+        } catch (err) {
+            console.error('❌ فشل الحذف:', err);
+            showToast('تعذر الحذف: ' + err.message, 'error');
+        }
+    }
+
+    async function clearCurrentChat() {
+        if (!currentChatId) return;
+        if (!confirm('هل أنت متأكد من مسح جميع الرسائل في هذه المحادثة؟')) return;
+
+        try {
+            const messagesRef = db.collection('chats').doc(currentChatId).collection('messages');
+            const snapshot = await messagesRef.get();
+
+            if (snapshot.empty) {
+                showToast('لا توجد رسائل لمسحها');
+                return;
             }
-        });
+
+            const docs = snapshot.docs;
+            for (let i = 0; i < docs.length; i += 500) {
+                const batch = db.batch();
+                docs.slice(i, i + 500).forEach(doc => batch.delete(doc.ref));
+                await batch.commit();
+            }
+
+            showToast(`تم مسح ${docs.length} رسالة`, 'success');
+        } catch (err) {
+            console.error('❌ فشل مسح المحادثة:', err);
+            showToast('تعذر المسح: ' + err.message, 'error');
+        }
+    }
+
+    window.deleteMessage = deleteMessage;
+    window.clearCurrentChat = clearCurrentChat;
+    window.sendMessage = sendMessage;
+    window.handleImageSelect = handleImageSelect;
+    window.clearImageSelection = clearImageSelection;
+    window.openLightbox = openLightbox;
     </script>
 </body>
 </html>
