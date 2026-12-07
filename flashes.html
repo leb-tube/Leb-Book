@@ -292,31 +292,23 @@
 
     window.sharePost = async (id, title, btnEl) => {
       const url = `${location.origin}${location.pathname}?v=${id}`;
-      try {
-        await db.collection('posts').doc(id).update({
-          shares: firebase.firestore.FieldValue.increment(1)
-        });
+      db.collection('posts').doc(id).update({
+        shares: firebase.firestore.FieldValue.increment(1)
+      }).then(() => {
         if (btnEl) {
           const span = btnEl.querySelector('span');
           span.textContent = (parseInt(span.textContent) || 0) + 1;
         }
-      } catch (e) { console.warn('share inc failed', e); }
+      }).catch(() => {});
 
       if (navigator.share) {
-        try {
-          await navigator.share({ title: 'leb-book Flashes', text: title, url });
-        } catch (_) { /* user cancelled */ }
+        navigator.share({ title: 'leb-book Flashes', text: title, url }).catch(() => {});
       } else if (navigator.clipboard) {
-        try {
-          await navigator.clipboard.writeText(url);
-          showToast('تم نسخ رابط الفلاش!');
-        } catch (_) {
-          showToast('تعذر النسخ: ' + url);
-        }
-      } else {
-        showToast('رابط الفلاش: ' + url);
+        await navigator.clipboard.writeText(url);
+        showToast('تم نسخ رابط الفلاش!');
       }
     };
+
 
     window.toggleLike = async (id, btnEl) => {
       const ref = db.collection('posts').doc(id);
@@ -454,10 +446,10 @@
               <div class="icon">👁️</div>
               <span class="views-count">${initialViews}</span>
             </div>
-            <button class="btn share-btn">
-              <div class="icon">↗️</div>
-              <span>${sharesCount}</span>
-            </button>
+          <button class="btn share-btn">
+  <div class="icon"><i class="fas fa-share"></i></div>
+  <span>${sharesCount}</span>
+</button>
           </div>
           <div class="info">
             <div class="user-info">
