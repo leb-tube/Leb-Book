@@ -557,16 +557,20 @@ function listenToViews(postId, slide, initialFirestoreViews = 0) {
   };
 
   // النقر على شريط التقدم (Seek)
-  progContainer.onclick = (e) => {
-    e.stopPropagation();
-    const p = ytPlayers[id];
-    if (!p.duration) return;
-    const rect = progContainer.getBoundingClientRect();
-    const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    p.seekTo(percent * p.duration);
-    bar.style.width = (percent * 100) + '%';
-  };
-}
+       progContainer.onclick = (e) => {
+          e.stopPropagation();
+          const rect = progContainer.getBoundingClientRect();
+          const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+          if (video.duration) {
+            video.currentTime = percent * video.duration;
+            bar.style.width = (percent * 100) + '%';
+          }
+        };
+      }
+
+      observer.observe(slide);
+      return true;
+    }
     /* ============ إدارة التشغيل والتحميل الذكي لمنع التقطيع ============ */
     function managePreloading(activeSlide) {
       const allSlides = Array.from(document.querySelectorAll('.slide'));
