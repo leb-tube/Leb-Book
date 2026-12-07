@@ -458,132 +458,112 @@ function listenToViews(postId, slide, initialFirestoreViews = 0) {
       slide.querySelector('.like-btn').onclick = (e) => { e.stopPropagation(); window.toggleLike(id, e.currentTarget); };
       slide.querySelector('.share-btn').onclick = (e) => { e.stopPropagation(); window.sharePost(id, userName, e.currentTarget); };
 /*==================================================================================== */
-                 if (ytId) {
-        const container = slide.querySelector(`#yt-${id}`) || document.getElementById(`yt-${id}`);
-        const iframe = document.createElement('iframe');
+           if (ytId) {
+    const container = slide.querySelector(`#yt-${id}`) || document.getElementById(`yt-${id}`);
+    if (!container) return;
 
-        const params = new URLSearchParams({
-  videoId: ytId,
-   origin: window.location.origin,
-  playerVars: {
-    autoplay: 0,
-    mute: isMuted ? 1 : 0,
-    loop: 1,
-    playlist: ytId,  
-    controls: 0,
-    modestbranding: 1,
-    playsinline: 1,
-    rel: 0,
-    
-        });
+    // 1. بناء معاملات URL بشكل صحيح (playerVars في المستوى الأعلى)
+    const params = new URLSearchParams({
+        autoplay: 0,
+        mute: isMuted ? 1 : 0,
+        loop: 1,
+        playlist: ytId,
+        controls: 0,
+        modestbranding: 1,
+        playsinline: 1,
+        rel: 0,
+        origin: window.location.origin,
+        enablejsapi: 1
+    });
 
-        iframe.src = `https://youtube.com{ytId}?${params.toString()}`;
-        iframe.referrerPolicy = "strict-origin-when-cross-origin";
-         
-        iframe.style.width = "100%";
-        iframe.style.height = "100%";
-        iframe.style.border = "0";
-        container.replaceWith(iframe);
+    // 2. إنشاء iframe
+    const iframe = document.createElement('iframe');
+    iframe.src = `https://www.youtube.com/embed/${ytId}?${params.toString()}`;
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    iframe.style.width = "100%";
+    iframe.style.height = "100%";
+    iframe.style.border = "0";
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+    iframe.allowFullscreen = true;
 
-        const sendCmd = (func, args = []) => {
-          if (iframe.contentWindow) {
+    // 3. استبدال الحاوية بالـ iframe (اختر واحدًا فقط!)
+    container.replaceWith(iframe);
+    // أو: container.innerHTML = ''; container.appendChild(iframe);
+
+    // 4. دالة إرسال الأوامر
+    const sendCmd = (func, args = []) => {
+        if (iframe.contentWindow) {
             iframe.contentWindow.postMessage(JSON.stringify({
-              event: 'command',
-              func: func,
-              args: args
+                event: 'command',
+                func: func,
+                args: args
             }), '*');
-          }
-        };
+        }
+    };
 
-        ytPlayers[id] = {
-          playVideo: () => sendCmd('playVideo'),
-          pauseVideo: () => sendCmd('pauseVideo'),
-          mute: () => sendCmd('mute'),
-          unMute: () => sendCmd('unMute'),
-          seekTo: (sec) => sendCmd('seekTo', [sec, true]),
-          state: -1,
-          currentTime: 0,
-          duration: 0
-        };
+    // 5. تسجيل المشغل
+    ytPlayers[id] = {
+        playVideo: () => sendCmd('playVideo'),
+        pauseVideo: () => sendCmd('pauseVideo'),
+        mute: () => sendCmd('mute'),
+        unMute: () => sendCmd('unMute'),
+        seekTo: (sec) => sendCmd('seekTo', [sec, true]),
+        state: -1,
+        currentTime: 0,
+        duration: 0
+    };
 
-        iframe.onload = () => {
-          iframe.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), '*');
-          if (isMuted) sendCmd('mute');
-          else sendCmd('unMute');
-          if (slide.dataset.active === 'true') sendCmd('playVideo');
-        };
+    // 6. عند التحميل
+    iframe.onload = () => {
+        iframe.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), '*');
+        if (isMuted) sendCmd('mute');
+        else sendCmd('unMute');
+        if (slide.dataset.active === 'true') sendCmd('playVideo');
+    };
 
-        const onMessage = (e) => {
-          if (e.source !== iframe.contentWindow) return;
-          let data;
-          try { data = JSON.parse(e.data); } catch { return; }
+    // 7. استقبال الرسائل
+    const onMessage = (e) => {
+        if (e.source !== iframe.contentWindow) return;
+        let data;
+        try { data = JSON.parse(e.data); } catch { return; }
 
-          if (data.event === 'infoDelivery' && data.info) {
+        if (data.event === 'infoDelivery' && data.info) {
             const p = ytPlayers[id];
 
             if (data.info.playerState !== undefined) {
-              p.state = data.info.playerState;
-              if (p.state === 1) playerBox.classList.remove('paused');
-              else playerBox.classList.add('paused');
+                p.state = data.info.playerState;
+                if (p.state === 1) playerBox.classList.remove('paused');
+                else playerBox.classList.add('paused');
             }
 
             if (data.info.currentTime !== undefined) p.currentTime = data.info.currentTime;
             if (data.info.duration !== undefined) p.duration = data.info.duration;
 
             if (p.duration > 0) {
-              bar.style.width = ((p.currentTime / p.duration) * 100) + '%';
+                bar.style.width = ((p.currentTime / p.duration) * 100) + '%';
             }
 
             if (p.currentTime >= 3 && !slide._viewCommitted) {
-              slide._viewCommitted = true;
-              addViewCount(id);
+                slide._viewCommitted = true;
+                addViewCount(id);
             }
-          }
-        };
-        window.addEventListener('message', onMessage);
+        }
+    };
+    window.addEventListener('message', onMessage);
 
-        slide.querySelector('.tap-overlay').onclick = () => {
-          const p = ytPlayers[id];
-          if (p.state === 1) {
+    // 8. أزرار التحكم
+    slide.querySelector('.tap-overlay').onclick = () => {
+        const p = ytPlayers[id];
+        if (p.state === 1) {
             p.pauseVideo();
             playerBox.classList.add('paused');
-          } else {
+        } else {
             p.playVideo();
             playerBox.classList.remove('paused');
-          }
-        };
+        }
+    };
 
-        progContainer.onclick = (e) => {
-          e.stopPropagation();
-          const p = ytPlayers[id];
-          if (!p.duration) return;
-          const rect = progContainer.getBoundingClientRect();
-          const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-          p.seekTo(percent * p.duration);
-          bar.style.width = (percent * 100) + '%';
-        };
-
-      } else {
-        const video = slide.querySelector('video.media');
-        video.ontimeupdate = () => {
-          if (video.duration) bar.style.width = ((video.currentTime / video.duration) * 100) + '%';
-          if (video.currentTime >= 3 && !slide._viewCommitted) {
-            slide._viewCommitted = true;
-            addViewCount(id);
-          }
-        };
-
-        slide.querySelector('.tap-overlay').onclick = () => {
-          if (video.paused) {
-            video.play().catch(() => {});
-            playerBox.classList.remove('paused');
-          } else {
-            video.pause();
-            playerBox.classList.add('paused');
-          }
-        };
-
-        progContainer.onclick = (e) => {
+    progContainer.onclick = (e) => {
           e.stopPropagation();
           const rect = progContainer.getBoundingClientRect();
           const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
