@@ -730,9 +730,9 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
 
             class AppManager {
                 constructor() {
-                    this.postManager = new PostManager();
-                    this.authSystem = new AuthSystem();
                     this.lazyLoader = new LazyLoader();
+                    this.authSystem = new AuthSystem();
+                    this.postManager = new PostManager();
                     this.pageManager = new PageManager();
                     this.photoManager = new PhotoManager();
                     this.init();
@@ -4958,7 +4958,7 @@ if (vType === 'youtube' || video.youtubeId) {
                 }
             });
             function reinitializeApp() {
-                console.log('إعادة تهيئة التطبيق...');
+                
 
                 document
                     .querySelectorAll('.horizontal-scroll')
