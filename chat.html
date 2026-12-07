@@ -37,7 +37,6 @@
             overflow: hidden;
         }
 
-        /* الحاوية الرئيسية: قائمة الأصدقاء يمين + المحادثة يسار */
         .app-layout {
             width: 100%;
             height: 100dvh;
@@ -48,18 +47,18 @@
 
         /* القائمة الجانبية للأصدقاء (يمين) */
         .sidebar {
-            width: 320px;
+            width: 310px;
             height: 100%;
             border-left: 1px solid #e5e7eb;
+            background: var(--card);
             display: flex;
             flex-direction: column;
-            background: var(--card);
             flex-shrink: 0;
         }
 
         .sidebar-header {
             padding: 12px 16px;
-            border-bottom: 1px solid #e5e7eb;
+            border-bottom: 1px solid #f0f2f5;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -69,6 +68,9 @@
         .sidebar-header h3 {
             font-size: 18px;
             color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
         .friends-list {
@@ -87,7 +89,7 @@
             padding: 10px 12px;
             border-radius: 12px;
             cursor: pointer;
-            transition: 0.15s;
+            transition: 0.2s;
         }
 
         .friend-item:hover {
@@ -98,7 +100,31 @@
             background: #e7f3ff;
         }
 
-        /* منطقة المحادثة (يسار) */
+        .friend-item .friend-meta {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .friend-item .friend-meta h5 {
+            font-size: 14.5px;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .friend-item .friend-meta span {
+            font-size: 12px;
+            color: var(--muted);
+            display: block;
+        }
+
+        .friend-item .friend-meta span.online-text {
+            color: #16a34a;
+            font-weight: 600;
+        }
+
+        /* منطقة المحادثة الرئيسية */
         .chat-main {
             flex: 1;
             height: 100%;
@@ -117,9 +143,9 @@
             justify-content: space-between;
             gap: 8px;
             box-shadow: 0 1px 4px rgba(0,0,0,0.08);
-            min-height: 58px;
             flex-shrink: 0;
             z-index: 100;
+            min-height: 58px;
         }
 
         .header-right {
@@ -130,20 +156,32 @@
             flex: 1;
         }
 
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
         .back-btn {
             text-decoration: none;
             color: var(--text);
             background: #f0f2f5;
-            border: none;
             width: 36px;
             height: 36px;
             border-radius: 50%;
-            display: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
             font-size: 15px;
-            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #e4e6eb;
         }
 
         .avatar-wrap {
@@ -201,14 +239,6 @@
             font-weight: 600;
         }
 
-        /* أزرار الرأس على اليسار (حذف + إغلاق) */
-        .header-left {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-shrink: 0;
-        }
-
         .clear-btn {
             background: #fee2e2;
             color: var(--danger);
@@ -221,6 +251,7 @@
             display: inline-flex;
             align-items: center;
             gap: 5px;
+            flex-shrink: 0;
             transition: 0.2s;
         }
 
@@ -230,23 +261,24 @@
         }
 
         .close-chat-btn {
+            background: #f0f2f5;
+            color: var(--text);
+            border: none;
             width: 34px;
             height: 34px;
             border-radius: 50%;
-            border: none;
-            background: #f0f2f5;
-            color: var(--text);
             font-size: 14px;
+            font-weight: bold;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            text-decoration: none;
+            flex-shrink: 0;
             transition: 0.2s;
         }
 
         .close-chat-btn:hover {
-            background: #e4e6eb;
+            background: #e2e8f0;
         }
 
         /* منطقة الرسائل */
@@ -257,6 +289,7 @@
             display: flex;
             flex-direction: column;
             gap: 10px;
+            background: #f8f9fa;
         }
 
         .empty-state {
@@ -267,9 +300,10 @@
         }
 
         .empty-state i {
-            font-size: 38px;
+            font-size: 42px;
             margin-bottom: 10px;
             color: #cbd5e1;
+            display: block;
         }
 
         .message {
@@ -330,7 +364,7 @@
             word-break: break-all;
         }
 
-        /* زر حذف الرسالة */
+        /* زر حذف الرسالة (للمرسل والمستلم) */
         .del-msg-btn {
             position: absolute;
             top: -8px;
@@ -353,13 +387,22 @@
         }
 
         .message.sent .del-msg-btn {
-            left: auto;
+            left: -8px;
+            right: auto;
+        }
+
+        .message.received .del-msg-btn {
             right: -8px;
+            left: auto;
         }
 
         .message:hover .del-msg-btn,
         .message.selected .del-msg-btn {
             opacity: 1;
+        }
+
+        .del-msg-btn:hover {
+            transform: scale(1.15);
         }
 
         /* شريط معاينة الصورة قبل الإرسال */
@@ -500,12 +543,14 @@
                 width: 100%;
                 border-left: none;
             }
-            .sidebar.hidden-mobile,
-            .chat-main.hidden-mobile {
+            .sidebar.hidden-mobile {
                 display: none !important;
             }
-            .back-btn {
-                display: inline-flex;
+            .chat-main {
+                width: 100%;
+            }
+            .chat-main.hidden-mobile {
+                display: none !important;
             }
         }
     </style>
@@ -516,9 +561,9 @@
     <!-- القائمة الجانبية للأصدقاء (يمين) -->
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-header">
-            <h3>الأصدقاء</h3>
-            <a href="friends.html" class="close-chat-btn" title="العودة للرئيسية">
-                <i class="fas fa-times"></i>
+            <h3><i class="fas fa-user-friends" style="color: var(--primary);"></i> الأصدقاء</h3>
+            <a href="friends.html" class="back-btn" title="صفحة الأصدقاء">
+                <i class="fas fa-arrow-left"></i>
             </a>
         </div>
         <div class="friends-list" id="friendsList">
@@ -529,29 +574,29 @@
         </div>
     </aside>
 
-    <!-- منطقة المحادثة (يسار) -->
+    <!-- منطقة المحادثة -->
     <main class="chat-main hidden-mobile" id="chatMain">
         <div class="chat-header">
             <div class="header-right">
-                <button type="button" class="back-btn" onclick="showFriendsMobile()" title="الأصدقاء">
+                <button type="button" class="back-btn" onclick="showFriendsMobile()" title="رجوع للأصدقاء">
                     <i class="fas fa-arrow-right"></i>
                 </button>
                 <div class="avatar-wrap">
-                    <img id="friendAvatar" src="" alt="" style="display:none;">
+                    <img id="friendAvatar" src="" alt="">
                     <span class="status-dot" id="statusDot"></span>
                 </div>
                 <div class="friend-info">
-                    <h4 id="friendName">اختر صديقاً للمحادثة</h4>
-                    <small id="friendStatus">اضغط على أي صديق من القائمة اليمنى</small>
+                    <h4 id="friendName">اختر صديقاً</h4>
+                    <small id="friendStatus">اضغط على صديق لبدء المحادثة</small>
                 </div>
             </div>
             <div class="header-left">
                 <button type="button" class="clear-btn" onclick="clearCurrentChat()" title="حذف جميع الرسائل">
                     <i class="fas fa-trash-alt"></i> حذف
                 </button>
-                <a href="friends.html" class="close-chat-btn" title="إغلاق">
+                <button type="button" class="close-chat-btn" onclick="closeChat()" title="إغلاق المحادثة">
                     <i class="fas fa-times"></i>
-                </a>
+                </button>
             </div>
         </div>
 
@@ -567,7 +612,7 @@
             <button type="button" onclick="clearImageSelection()" title="إلغاء"><i class="fas fa-times"></i></button>
         </div>
 
-        <div class="input-area" id="inputArea" style="display:none;">
+        <div class="input-area" id="inputArea" style="display: none;">
             <button type="button" class="send-btn" onclick="sendMessage()" title="إرسال">
                 <i class="fas fa-paper-plane"></i>
             </button>
@@ -616,6 +661,8 @@ function getAvatar(name) {
     return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
+document.getElementById('friendAvatar').src = getAvatar('?');
+
 function openLightbox(src) {
     document.getElementById('lightboxImg').src = src;
     document.getElementById('lightbox').style.display = 'flex';
@@ -643,7 +690,8 @@ function formatContent(text) {
         return `<a href="${url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${url}</a>`;
     });
 
-    return withMedia.split('\n').join('<br>');
+    return withMedia.split('
+').join('<br>');
 }
 
 function showToast(msg, type = '') {
@@ -652,11 +700,6 @@ function showToast(msg, type = '') {
     t.className = 'toast show ' + type;
     clearTimeout(t._timer);
     t._timer = setTimeout(() => { t.className = 'toast ' + type; }, 2500);
-}
-
-function showFriendsMobile() {
-    document.getElementById('sidebar').classList.remove('hidden-mobile');
-    document.getElementById('chatMain').classList.add('hidden-mobile');
 }
 
 function handleImageSelect(event) {
@@ -707,8 +750,8 @@ function watchFriendStatus(friendId) {
     if (friendStatusRef) friendStatusRef.off();
     const dot = document.getElementById('statusDot');
     const label = document.getElementById('friendStatus');
-
     friendStatusRef = rtdb.ref('/status/' + friendId);
+
     friendStatusRef.on('value', (snap) => {
         const val = snap.val();
         if (val && val.state === 'online') {
@@ -735,96 +778,88 @@ auth.onAuthStateChanged(async user => {
     loadFriendsList();
 
     const params = new URLSearchParams(window.location.search);
-    const paramChatId = params.get('chatId');
-    const paramUserId = params.get('userId');
+    const urlChatId = params.get('chatId');
+    const urlUserId = params.get('userId');
 
-    if (paramUserId) {
-        openChatWithUser(paramUserId, paramChatId);
-    } else if (paramChatId) {
-        try {
-            const chatDoc = await db.collection('chats').doc(paramChatId).get();
-            if (chatDoc.exists && chatDoc.data().participants) {
-                const otherId = chatDoc.data().participants.find(id => id !== currentUser.uid);
-                if (otherId) openChatWithUser(otherId, paramChatId);
-            }
-        } catch (e) { console.warn(e); }
+    if (urlUserId) {
+        openChatWithFriend(urlUserId, urlChatId);
+    } else if (urlChatId) {
+        currentChatId = urlChatId;
+        await loadFriendInfoFromChat();
+        listenToMessages();
     }
 });
 
-function loadFriendsList() {
+async function loadFriendsList() {
     const friendsListEl = document.getElementById('friendsList');
 
-    db.collection('users').doc(currentUser.uid).collection('friends')
-        .onSnapshot(async snapshot => {
-            if (snapshot.empty) {
-                // محاولة بديلة: جلب المستخدمين الآخرين إذا لم تكن هناك مجموعة فرعية friends
-                const usersSnap = await db.collection('users').limit(30).get();
-                friendsListEl.innerHTML = '';
-                let count = 0;
-                usersSnap.forEach(doc => {
-                    if (doc.id !== currentUser.uid) {
-                        renderFriendItem(doc.id, doc.data(), friendsListEl);
-                        count++;
-                    }
-                });
-                if (count === 0) {
-                    friendsListEl.innerHTML = '<div class="empty-state"><p>لا يوجد أصدقاء حالياً</p></div>';
-                }
-                return;
-            }
+    try {
+        let friendIds = [];
+        const friendsSnap = await db.collection('users').doc(currentUser.uid).collection('friends').get();
 
-            friendsListEl.innerHTML = '';
-            for (const doc of snapshot.docs) {
-                const fId = doc.id;
-                const userDoc = await db.collection('users').doc(fId).get();
-                if (userDoc.exists) {
-                    renderFriendItem(fId, userDoc.data(), friendsListEl);
-                }
-            }
-        }, err => {
-            console.warn('خطأ في تحميل الأصدقاء:', err);
-        });
-}
-
-function renderFriendItem(friendId, u, container) {
-    const name = u.name || u.displayName || 'مستخدم';
-    const pic = u.profilePicture || u.photoURL || getAvatar(name);
-
-    const div = document.createElement('div');
-    div.className = `friend-item ${currentFriendId === friendId ? 'active' : ''}`;
-    div.id = `friend-item-${friendId}`;
-    div.onclick = () => openChatWithUser(friendId);
-
-    div.innerHTML = `
-        <div class="avatar-wrap">
-            <img src="${pic}" onerror="this.onerror=null; this.src='${getAvatar(name)}'" alt="${name}">
-            <span class="status-dot" id="dot-${friendId}"></span>
-        </div>
-        <div class="friend-info">
-            <h4>${name}</h4>
-            <small id="status-text-${friendId}">غير متصل</small>
-        </div>
-    `;
-    container.appendChild(div);
-
-    rtdb.ref('/status/' + friendId).on('value', snap => {
-        const isOnline = snap.val()?.state === 'online';
-        const dot = document.getElementById(`dot-${friendId}`);
-        const txt = document.getElementById(`status-text-${friendId}`);
-        if (dot) dot.classList.toggle('online', isOnline);
-        if (txt) {
-            txt.textContent = isOnline ? 'متصل الآن' : 'غير متصل';
-            txt.classList.toggle('online-text', isOnline);
+        if (!friendsSnap.empty) {
+            friendIds = friendsSnap.docs.map(d => d.id);
+        } else {
+            const usersSnap = await db.collection('users').limit(30).get();
+            friendIds = usersSnap.docs.map(d => d.id).filter(id => id !== currentUser.uid);
         }
-    });
+
+        if (friendIds.length === 0) {
+            friendsListEl.innerHTML = '<div class="empty-state"><i class="fas fa-user-slash"></i><p>لا يوجد أصدقاء حالياً</p></div>';
+            return;
+        }
+
+        friendsListEl.innerHTML = '';
+
+        for (const fid of friendIds) {
+            const uDoc = await db.collection('users').doc(fid).get();
+            if (!uDoc.exists) continue;
+
+            const u = uDoc.data();
+            const name = u.name || u.displayName || 'مستخدم';
+            const pic = u.profilePicture || u.photoURL || getAvatar(name);
+
+            const item = document.createElement('div');
+            item.className = `friend-item ${currentFriendId === fid ? 'active' : ''}`;
+            item.id = `sidebar-friend-${fid}`;
+            item.onclick = () => openChatWithFriend(fid);
+
+            item.innerHTML = `
+                <div class="avatar-wrap">
+                    <img src="${pic}" alt="${name}" onerror="this.onerror=null; this.src='${getAvatar(name)}'">
+                    <span class="status-dot" id="sidebar-dot-${fid}"></span>
+                </div>
+                <div class="friend-meta">
+                    <h5>${name}</h5>
+                    <span id="sidebar-status-${fid}">غير متصل</span>
+                </div>
+            `;
+
+            friendsListEl.appendChild(item);
+
+            rtdb.ref('/status/' + fid).on('value', snap => {
+                const online = snap.val() && snap.val().state === 'online';
+                const dotEl = document.getElementById(`sidebar-dot-${fid}`);
+                const stEl = document.getElementById(`sidebar-status-${fid}`);
+                if (dotEl) dotEl.classList.toggle('online', online);
+                if (stEl) {
+                    stEl.textContent = online ? 'متصل الآن' : 'غير متصل';
+                    stEl.classList.toggle('online-text', online);
+                }
+            });
+        }
+    } catch (err) {
+        console.error('فشل تحميل الأصدقاء:', err);
+        friendsListEl.innerHTML = '<div class="empty-state"><p>تعذر تحميل الأصدقاء</p></div>';
+    }
 }
 
-async function openChatWithUser(friendId, explicitChatId = null) {
+async function openChatWithFriend(friendId, forcedChatId = null) {
     currentFriendId = friendId;
-    currentChatId = explicitChatId || [currentUser.uid, friendId].sort().join('_');
+    currentChatId = forcedChatId || [currentUser.uid, friendId].sort().join('_');
 
     document.querySelectorAll('.friend-item').forEach(el => el.classList.remove('active'));
-    document.getElementById(`friend-item-${friendId}`)?.classList.add('active');
+    document.getElementById(`sidebar-friend-${friendId}`)?.classList.add('active');
 
     document.getElementById('sidebar').classList.add('hidden-mobile');
     document.getElementById('chatMain').classList.remove('hidden-mobile');
@@ -839,13 +874,48 @@ async function openChatWithUser(friendId, explicitChatId = null) {
             const name = u.name || u.displayName || 'مستخدم';
             document.getElementById('friendName').textContent = name;
             const avatar = document.getElementById('friendAvatar');
-            avatar.style.display = 'block';
             avatar.src = u.profilePicture || u.photoURL || getAvatar(name);
             avatar.onerror = function() { this.onerror = null; this.src = getAvatar(name); };
         }
-    } catch (e) { console.warn(e); }
+    } catch (e) {
+        console.warn('فشل تحميل بيانات الصديق:', e);
+    }
 
     listenToMessages();
+}
+
+async function loadFriendInfoFromChat() {
+    try {
+        const chatDoc = await db.collection('chats').doc(currentChatId).get();
+        if (chatDoc.exists && chatDoc.data().participants) {
+            const fid = chatDoc.data().participants.find(id => id !== currentUser.uid);
+            if (fid) await openChatWithFriend(fid, currentChatId);
+        }
+    } catch (e) { console.warn(e); }
+}
+
+function showFriendsMobile() {
+    document.getElementById('sidebar').classList.remove('hidden-mobile');
+    document.getElementById('chatMain').classList.add('hidden-mobile');
+}
+
+function closeChat() {
+    if (messagesUnsub) messagesUnsub();
+    if (friendStatusRef) friendStatusRef.off();
+    currentChatId = null;
+    currentFriendId = null;
+
+    document.querySelectorAll('.friend-item').forEach(el => el.classList.remove('active'));
+    document.getElementById('friendName').textContent = 'اختر صديقاً';
+    document.getElementById('friendStatus').textContent = 'اضغط على صديق لبدء المحادثة';
+    document.getElementById('friendStatus').classList.remove('online-text');
+    document.getElementById('statusDot').classList.remove('online');
+    document.getElementById('friendAvatar').src = getAvatar('?');
+    document.getElementById('inputArea').style.display = 'none';
+    document.getElementById('messagesBox').innerHTML =
+        '<div class="empty-state"><i class="fas fa-comments"></i><p>اختر صديقاً من القائمة لبدء المحادثة</p></div>';
+
+    showFriendsMobile();
 }
 
 function listenToMessages() {
@@ -883,8 +953,9 @@ function listenToMessages() {
                     ? `<img src="${msg.imageData}" class="msg-media" onclick="event.stopPropagation(); openLightbox('${msg.imageData}')" alt="صورة">`
                     : '';
 
+                // زر الحذف يظهر الآن لرسائلك ورسائل الصديق أيضاً
                 msgDiv.innerHTML = `
-                    ${isMe ? `<button type="button" class="del-msg-btn" title="حذف الرسالة"><i class="fas fa-trash"></i></button>` : ''}
+                    <button class="del-msg-btn" title="حذف الرسالة"><i class="fas fa-trash"></i></button>
                     ${imgHtml}
                     ${msg.text ? `<div class="msg-text">${formatContent(msg.text)}</div>` : ''}
                     <span class="msg-time">${time}</span>
@@ -910,7 +981,7 @@ function listenToMessages() {
 
             messagesBox.scrollTop = messagesBox.scrollHeight;
         }, error => {
-            console.error('خطأ في الاستماع للرسائل:', error);
+            console.error('❌ خطأ في الاستماع للرسائل:', error);
             messagesBox.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>تعذر تحميل الرسائل</p><small>${error.message}</small></div>`;
         });
 }
@@ -934,6 +1005,11 @@ async function sendMessage() {
         };
         if (imgData) payload.imageData = imgData;
 
+        await db.collection('chats').doc(currentChatId).set({
+            participants: [currentUser.uid, currentFriendId],
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+
         await db.collection('chats').doc(currentChatId).collection('messages').add(payload);
     } catch (err) {
         console.error('فشل الإرسال:', err);
@@ -955,7 +1031,7 @@ async function deleteMessage(messageId) {
 
         showToast('تم حذف الرسالة', 'success');
     } catch (err) {
-        console.error('فشل الحذف:', err);
+        console.error('❌ فشل الحذف:', err);
         showToast('تعذر الحذف: ' + err.message, 'error');
     }
 }
@@ -982,7 +1058,7 @@ async function clearCurrentChat() {
 
         showToast(`تم مسح ${docs.length} رسالة`, 'success');
     } catch (err) {
-        console.error('فشل مسح المحادثة:', err);
+        console.error('❌ فشل مسح المحادثة:', err);
         showToast('تعذر المسح: ' + err.message, 'error');
     }
 }
@@ -994,6 +1070,7 @@ window.handleImageSelect = handleImageSelect;
 window.clearImageSelection = clearImageSelection;
 window.openLightbox = openLightbox;
 window.showFriendsMobile = showFriendsMobile;
+window.closeChat = closeChat;
 </script>
 </body>
 </html>
