@@ -458,10 +458,8 @@ function listenToViews(postId, slide, initialFirestoreViews = 0) {
       slide.querySelector('.like-btn').onclick = (e) => { e.stopPropagation(); window.toggleLike(id, e.currentTarget); };
       slide.querySelector('.share-btn').onclick = (e) => { e.stopPropagation(); window.sharePost(id, userName, e.currentTarget); };
 /*==================================================================================== */
- if (ytId) {
-
-
-                var initPlayer = () => {
+if (ytId) {
+        var initPlayer = () => {
 ytPlayers[id] = new YT.Player(`yt-${id}`, {
   videoId: ytId,
    origin: window.location.origin,
@@ -474,7 +472,10 @@ ytPlayers[id] = new YT.Player(`yt-${id}`, {
     modestbranding: 1,
     playsinline: 1,
     rel: 0,
-        });
+    
+    
+      },
+            events: {
 
         iframe.src = `https://youtube.com{ytId}?${params.toString()}`;
         iframe.allow = "autoplay; encrypted-media";
