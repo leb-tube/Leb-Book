@@ -337,27 +337,27 @@
 </head>
 <body>
 
-    <!-- Header -->
+    <!-- Fixed Header -->
     <div class="chat-header">
-        <div class="header-right">
-            <a href="friends.html" class="back-btn" title="رجوع">
-                <i class="fas fa-arrow-right"></i>
-            </a>
+        <a href="friends.html" class="back-btn" title="رجوع">
+            <i class="fas fa-arrow-right"></i>
+        </a>
+        <div class="friend-info">
             <div class="avatar-wrap">
                 <img id="friendAvatar" src="" alt="">
                 <span class="status-dot" id="statusDot"></span>
             </div>
-            <div class="friend-info">
+            <div class="friend-meta">
                 <h4 id="friendName">...</h4>
                 <small id="friendStatus">جاري التحقق...</small>
             </div>
         </div>
-        <button class="clear-btn" onclick="clearCurrentChat()" title="حذف جميع الرسائل">
-            <i class="fas fa-trash-alt"></i> حذف الكل
+        <button class="clear-btn" onclick="clearCurrentChat()" title="حذف الكل">
+            <i class="fas fa-trash-alt"></i> <span>حذف الكل</span>
         </button>
     </div>
 
-    <!-- Messages -->
+    <!-- Scrollable Messages -->
     <div class="messages-box" id="messagesBox">
         <div class="empty-state">
             <i class="fas fa-comments"></i>
@@ -367,8 +367,9 @@
 
     <!-- Image Preview -->
     <div class="preview-bar" id="previewBar">
-        <img id="previewImg" src="" alt="معاينة">
-        <button type="button" onclick="clearImageSelection()" title="إلغاء"><i class="fas fa-times"></i></button>
+        <img id="previewImg" src="" alt="">
+        <span id="previewInfo">صورة جاهزة للإرسال</span>
+        <button class="cancel-img-btn" onclick="cancelImage()"><i class="fas fa-times"></i></button>
     </div>
 
     <!-- Footer Input (Send button on right) -->
