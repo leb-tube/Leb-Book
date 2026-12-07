@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>leb-book | Flashes</title>
 
+  <!-- Firebase v8 (متوافق مع كودك) -->
   <script src="https://cdn.jsdelivr.net/npm/firebase@8.10.1/firebase-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@8.10.1/firebase-firestore.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@8.10.1/firebase-auth.js"></script>
@@ -22,9 +23,9 @@
 
     /* ===== الشريط العلوي ===== */
     .top-bar {
-      position: fixed; top: 0; right: 0;
-      display: flex; justify-content: flex-end; padding: 12px;
-      z-index: 1000; pointer-events: none;
+      position: fixed; top: 0; right: 0; display: flex;
+      justify-content: flex-end; padding: 12px; z-index: 1000;
+      pointer-events: none;
     }
     .user-menu {
       position: relative; display: flex; align-items: center; gap: 8px;
@@ -57,7 +58,7 @@
       font-size: 12px; backdrop-filter: blur(8px);
     }
 
-    /* ===== حاوية الفيديوهات ===== */
+    /* ===== الحاوية ===== */
     .feed {
       width: 100%; height: 100vh; overflow-y: scroll;
       scroll-snap-type: y mandatory; scrollbar-width: none;
@@ -69,46 +70,38 @@
       align-items: center; background: #000;
     }
 
-    /* ===== المشغل: ملء الشاشة ===== */
     .player-box {
-      position: relative;
-      width: 100vw;
-      height: 100vh;
-      background: #000;
-      overflow: hidden;
+      position: relative; width: 100vw; height: 100vh;
+      background: #000; overflow: hidden;
     }
 
+    /* تكبير iframe لإزالة الأشرطة السوداء */
     .player-box iframe {
-      position: absolute;
-      top: 50%; left: 50%;
+      position: absolute; top: 50%; left: 50%;
       transform: translate(-50%, -50%);
-      width: 100vw;
-      height: 56.25vw;
-      min-height: 100vh;
-      min-width: 177.77vh;
-      border: none;
-      pointer-events: none;
+      width: 100vw; height: 56.25vw;
+      min-height: 100vh; min-width: 177.77vh;
+      border: none; pointer-events: none;
     }
-
     .player-box video {
       width: 100%; height: 100%; object-fit: cover; background: #000;
     }
 
-    /* ===== طبقة النقر ===== */
+    /* طبقة النقر */
     .tap-overlay {
       position: absolute; inset: 0; bottom: 80px; z-index: 5;
       cursor: pointer; display: flex; align-items: center; justify-content: center;
     }
     .pause-indicator {
       width: 65px; height: 65px; border-radius: 50%;
-      background: rgba(0, 0, 0, 0.55); color: #fff;
+      background: rgba(0,0,0,0.55); color: #fff;
       display: flex; align-items: center; justify-content: center;
       font-size: 26px; opacity: 0; transform: scale(0.8);
       transition: opacity 0.2s, transform 0.2s; pointer-events: none;
     }
     .player-box.paused .pause-indicator { opacity: 1; transform: scale(1); }
 
-    /* ===== شريط التقدم ===== */
+    /* شريط التقدم */
     .progress-container {
       position: absolute; bottom: 0; left: 0; right: 0;
       height: 4px; background: rgba(255,255,255,0.2);
@@ -120,7 +113,7 @@
       transition: width 0.1s linear; pointer-events: none;
     }
 
-    /* ===== المعلومات ===== */
+    /* المعلومات */
     .info {
       position: absolute; bottom: 20px; right: 12px; left: 80px; z-index: 6;
       pointer-events: none;
@@ -132,11 +125,11 @@
       width: 34px; height: 34px; border-radius: 50%;
       object-fit: cover; border: 1px solid #fff;
     }
-    .user-info span { font-size: 14px; font-weight: bold; }
+    .user-info h4 { font-size: 14px; font-weight: bold; }
 
-    /* ===== أزرار جانبية ===== */
+    /* الأزرار الجانبية */
     .actions {
-      display: flex; flex-direction: column; gap: 20px;
+      display: flex; flex-direction: column; gap: 18px;
       position: absolute; bottom: 18vh; left: 12px; z-index: 15;
     }
     .btn {
@@ -148,13 +141,23 @@
       width: 48px; height: 48px; border-radius: 50%;
       background: rgba(0,0,0,0.35);
       display: flex; align-items: center; justify-content: center;
-      font-size: 22px;
-      transition: transform 0.15s ease, background 0.15s ease;
+      font-size: 22px; transition: transform 0.15s ease, background 0.15s ease;
       backdrop-filter: blur(4px);
     }
     .btn:active .icon { transform: scale(0.85); }
     .icon.liked { background: #ff2b56; color: #fff; }
 
+    .go-home-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 44px; height: 44px; padding: 0;
+      background: #24292f; color: #fff; border: none;
+      border-radius: 50%; cursor: pointer; font-size: 16px;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .go-home-btn:hover { background: #0969da; }
+    .go-home-btn:active { transform: scale(0.95); }
+
+    /* التنبيهات */
     #debug-box {
       position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
       background: #1a1a1a; border: 1px solid #444; padding: 20px;
@@ -191,7 +194,7 @@
 
   <script>
     /* ============================================================
-       1. إعدادات عامة + Firebase (ضع إعداداتك هنا)
+       1) إعدادات Firebase — ضع إعداداتك الحقيقية هنا
        ============================================================ */
     const firebaseConfig = {
       apiKey: 'AIzaSyBpYsm2OBNGSP7KfLBVP1AA-2eb4wItpH0',
@@ -204,127 +207,294 @@
       measurementId: 'G-HVTK327NFC',
     };
 
-    // إذا كانت الإعدادات حقيقية، هيّئ Firebase
-    let db = null, auth = null;
-    try {
-      if (firebaseConfig.apiKey !== "YOUR_API_KEY") {
-        firebase.initializeApp(firebaseConfig);
-        db = firebase.firestore();
-        auth = firebase.auth();
-      }
-    } catch (e) {
-      console.warn('Firebase غير مهيأ، سيتم استخدام بيانات تجريبية.', e);
-    }
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const rtdb = firebase.database();
+    const auth = firebase.auth();
 
-    /* ============================================================
-       2. حالة التطبيق (نفس أسماء متغيراتك)
-       ============================================================ */
     const feed = document.getElementById('feed');
-    const soundBtn = document.getElementById('soundBtn');
+    const debug = document.getElementById('debug-box');
     const toast = document.getElementById('toast');
-    const debugBox = document.getElementById('debug-box');
+    const soundBtn = document.getElementById('soundBtn');
 
     let isMuted = true;
+    let lastDoc = null;
+    let isLoading = false;
+    let currentUserUid = null;
     const ytPlayers = {};
-    const observedSlides = new WeakSet();
-
-    // مراقب التقاطع لتشغيل/إيقاف الشرائح النشطة
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        const slide = entry.target;
-        const id = slide.dataset.id;
-        if (entry.isIntersecting && entry.intersectionRatio > 0.6) {
-          slide.dataset.active = 'true';
-          const p = ytPlayers[id];
-          if (p) {
-            if (isMuted) p.mute(); else p.unMute();
-            p.playVideo();
-          }
-        } else {
-          slide.dataset.active = 'false';
-          const p = ytPlayers[id];
-          if (p) p.pauseVideo();
-        }
-      });
-    }, { threshold: [0, 0.6, 1] });
+    const viewListeners = new Map(); // postId -> unsubscribe
 
     /* ============================================================
-       3. دالة إضافة مشاهدة (كانت مستخدمة في كودك)
+       2) إدارة المستخدم + الـ UID
        ============================================================ */
-    function addViewCount(id) {
-      if (db) {
-        db.collection('flashes').doc(id).update({
-          views: firebase.firestore.FieldValue.increment(1)
+    function getActiveUid() {
+      if (currentUserUid) return currentUserUid;
+      let guestId = localStorage.getItem('leb_uid');
+      if (!guestId) {
+        guestId = 'u_' + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem('leb_uid', guestId);
+      }
+      return guestId;
+    }
+
+    auth.onAuthStateChanged((user) => {
+      const nameEl = document.getElementById('headerUserName');
+      const picEl = document.getElementById('headerProfilePic');
+      if (user) {
+        currentUserUid = user.uid;
+        nameEl.textContent = user.displayName || 'مستخدم';
+        if (user.photoURL) picEl.src = user.photoURL;
+        db.collection('users').doc(user.uid).get().then((doc) => {
+          if (doc.exists) {
+            const u = doc.data();
+            const img = u.photo || u.profilePic || u.image;
+            if (img) picEl.src = img;
+            if (u.name || u.userName) nameEl.textContent = u.name || u.userName;
+          }
         }).catch(() => {});
       } else {
-        console.log('[demo] view counted for', id);
+        currentUserUid = null;
+        nameEl.textContent = 'زائر';
       }
+    });
+
+    document.getElementById('userMenu').onclick = function () {
+      this.classList.toggle('active');
+    };
+    document.getElementById('logoutBtn').onclick = (e) => {
+      e.preventDefault();
+      auth.signOut().then(() => location.href = 'index.html').catch(() => {});
+    };
+
+    /* ============================================================
+       3) زر الصوت العام
+       ============================================================ */
+    soundBtn.onclick = (e) => {
+      isMuted = !isMuted;
+      e.target.textContent = isMuted ? '🔇 تشغيل الصوت' : '🔊 كتم الصوت';
+      document.querySelectorAll('video.media').forEach(v => v.muted = isMuted);
+      Object.values(ytPlayers).forEach(p => {
+        if (p && typeof p.mute === 'function') {
+          isMuted ? p.mute() : p.unMute();
+        }
+      });
+    };
+
+    /* ============================================================
+       4) Toast + المشاركة الحقيقية + اللايك
+       ============================================================ */
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.style.display = 'block';
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toast.style.display = 'none', 2000);
+    }
+
+    window.sharePost = async (id, title, btnEl) => {
+      const url = `${location.origin}${location.pathname}?v=${id}`;
+      try {
+        await db.collection('posts').doc(id).update({
+          shares: firebase.firestore.FieldValue.increment(1)
+        });
+        if (btnEl) {
+          const span = btnEl.querySelector('span');
+          span.textContent = (parseInt(span.textContent) || 0) + 1;
+        }
+      } catch (e) { console.warn('share inc failed', e); }
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'leb-book Flashes', text: title, url });
+        } catch (_) { /* user cancelled */ }
+      } else if (navigator.clipboard) {
+        try {
+          await navigator.clipboard.writeText(url);
+          showToast('تم نسخ رابط الفلاش!');
+        } catch (_) {
+          showToast('تعذر النسخ: ' + url);
+        }
+      } else {
+        showToast('رابط الفلاش: ' + url);
+      }
+    };
+
+    window.toggleLike = async (id, btnEl) => {
+      const ref = db.collection('posts').doc(id);
+      const uid = getActiveUid();
+      const icon = btnEl.querySelector('.icon');
+      const countSpan = btnEl.querySelector('span');
+      const wasLiked = icon.classList.contains('liked');
+      const currentCount = parseInt(countSpan.textContent) || 0;
+
+      icon.classList.toggle('liked', !wasLiked);
+      countSpan.textContent = wasLiked ? Math.max(0, currentCount - 1) : currentCount + 1;
+
+      try {
+        await db.runTransaction(async (t) => {
+          const snap = await t.get(ref);
+          if (!snap.exists) return;
+          const data = snap.data() || {};
+          let likes = Array.isArray(data.likes) ? data.likes : (data.likes ? Object.keys(data.likes) : []);
+          const exists = likes.includes(uid);
+          const updated = exists ? likes.filter(u => u !== uid) : [...likes, uid];
+          t.update(ref, { likes: updated });
+          countSpan.textContent = updated.length;
+          icon.classList.toggle('liked', !exists);
+        });
+      } catch (err) {
+        icon.classList.toggle('liked', wasLiked);
+        countSpan.textContent = currentCount;
+      }
+    };
+
+    /* ============================================================
+       5) عدّاد المشاهدات (RTDB + Firestore)
+       ============================================================ */
+    function addViewCount(postId) {
+      if (!postId) return;
+      rtdb.ref('views/' + postId).transaction((cur) => (cur || 0) + 1)
+        .catch(err => console.error('RTDB view error:', err.message));
+    }
+
+    function listenToViews(postId, slide, initialFirestoreViews = 0) {
+      // منع التكرار
+      if (viewListeners.has(postId)) return;
+      const spans = slide.querySelectorAll('.views-count, .views-count-bottom');
+      const ref = rtdb.ref('views/' + postId);
+      const cb = (snapshot) => {
+        const rtdbViews = snapshot.val() || 0;
+        const total = Number(initialFirestoreViews || 0) + rtdbViews;
+        spans.forEach(s => s.textContent = total);
+      };
+      ref.on('value', cb);
+      viewListeners.set(postId, () => ref.off('value', cb));
+    }
+
+    // تنظيف المستمعين عند مغادرة الصفحة
+    window.addEventListener('beforeunload', () => {
+      viewListeners.forEach(unsub => { try { unsub(); } catch (_) {} });
+      viewListeners.clear();
+    });
+
+    /* ============================================================
+       6) أدوات YouTube + Cloudinary
+       ============================================================ */
+    function extractYtId(videoData) {
+      if (!videoData) return null;
+      const type = (videoData.type || '').toLowerCase();
+      const url = (videoData.url || '').trim();
+      const vid = (videoData.id || '').trim();
+      if (type === 'youtube' || url.includes('youtu')) {
+        if (vid && vid.length === 11) return vid;
+        const m = url.match(/^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/);
+        return m && m[2].length === 11 ? m[2] : null;
+      }
+      return null;
+    }
+
+    function optimizeVideoUrl(url) {
+      if (!url) return url;
+      if (url.includes('res.cloudinary.com') && url.includes('/upload/')) {
+        return url.replace('/upload/', '/upload/q_auto:good,f_auto,vc_auto/');
+      }
+      return url;
     }
 
     /* ============================================================
-       4. بناء شريحة واحدة (buildSlide)
+       7) بناء البطاقة
        ============================================================ */
-    function buildSlide(flash) {
-      const id = flash.id;
-      const ytId = flash.ytId || null;
+    function renderCard(id, data) {
+      if (!data.videoData || !data.videoData.url) return false;
 
+      const ytId = extractYtId(data.videoData);
       const slide = document.createElement('div');
       slide.className = 'slide';
       slide.dataset.id = id;
       slide.dataset.active = 'false';
 
+      const likesArr = Array.isArray(data.likes) ? data.likes : (data.likes ? Object.keys(data.likes) : []);
+      const uid = getActiveUid();
+      const likedByMe = likesArr.includes(uid);
+      const userPhoto = data.userPhoto || 'user.svg';
+      const userName = (data.userName || 'مستخدم').toString();
+      const text = (data.text || '').toString();
+      const sharesCount = data.shares || 0;
+      const initialViews = data.views || 0;
+
+      const cleanCloudUrl = optimizeVideoUrl(data.videoData.url);
+      const posterUrl = cleanCloudUrl.includes('res.cloudinary.com')
+        ? cleanCloudUrl.replace(/\.(mp4|mov|webm)$/i, '.jpg')
+        : '';
+
+      const mediaContainerHTML = ytId
+        ? `<div class="yt-holder" id="yt-${id}"></div>`
+        : `<video class="media" src="${cleanCloudUrl}"
+                  ${posterUrl ? `poster="${posterUrl}"` : ''}
+                  loop ${isMuted ? 'muted' : ''} playsinline preload="metadata"
+                  onerror="this.closest('.slide').remove()"></video>`;
+
       slide.innerHTML = `
-        <div class="player-box paused" id="pb-${id}">
-          ${ytId
-            ? `<div class="yt-holder" id="yt-${id}"></div>`
-            : `<video class="media" src="${flash.videoUrl}" playsinline muted loop></video>`
-          }
+        <div class="player-box paused">
+          ${mediaContainerHTML}
           <div class="tap-overlay">
             <div class="pause-indicator"><i class="fas fa-play"></i></div>
           </div>
+          <div class="progress-container">
+            <div class="progress-bar"></div>
+          </div>
           <div class="actions">
-            <button class="btn like-btn">
-              <div class="icon"><i class="fas fa-heart"></i></div>
-              <span>إعجاب</span>
+            <button class="go-home-btn" onclick="goHome(event)" title="Home" aria-label="Home">
+              <i class="fas fa-home"></i>
             </button>
-            <button class="btn copy-btn">
-              <div class="icon"><i class="fas fa-link"></i></div>
-              <span>نسخ</span>
+            <button class="btn like-btn">
+              <div class="icon ${likedByMe ? 'liked' : ''}">❤️</div>
+              <span>${likesArr.length}</span>
+            </button>
+            <div class="btn" style="cursor:default;">
+              <div class="icon">👁️</div>
+              <span class="views-count">${initialViews}</span>
+            </div>
+            <button class="btn share-btn">
+              <div class="icon">↗️</div>
+              <span>${sharesCount}</span>
             </button>
           </div>
           <div class="info">
             <div class="user-info">
-              <img src="${flash.profilePic || 'user.svg'}" alt=""
-                   onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23888%22><circle cx=%2212%22 cy=%228%22 r=%224%22/><path d=%22M4 22c0-4.4 3.6-8 8-8s8 3.6 8 8%22/></svg>'">
-              <span>${flash.username || 'مستخدم'}</span>
+              <img src="${userPhoto}" alt="">
+              <h4>@${userName}</h4>
             </div>
-            <p style="font-size:13px;opacity:0.9;">${flash.caption || ''}</p>
-          </div>
-          <div class="progress-container">
-            <div class="progress-bar"></div>
+            <p style="font-size:13px;color:#ddd">${text}</p>
+            <div style="font-size:12px;color:#aaa;margin-top:5px;">
+              👁️ <span class="views-count-bottom">${initialViews}</span> مشاهدة
+            </div>
           </div>
         </div>
       `;
 
       feed.appendChild(slide);
-      initPlayer(slide, flash);
-      observer.observe(slide);
-      return slide;
-    }
 
-    /* ============================================================
-       5. تهيئة المشغل (YouTube أو HTML5) — نفس منطقك
-       ============================================================ */
-    function initPlayer(slide, flash) {
-      const id = flash.id;
-      const ytId = flash.ytId;
       const playerBox = slide.querySelector('.player-box');
       const bar = slide.querySelector('.progress-bar');
       const progContainer = slide.querySelector('.progress-container');
 
+      // ربط اللايك والمشاركة
+      slide.querySelector('.like-btn').onclick = (e) => {
+        e.stopPropagation();
+        window.toggleLike(id, e.currentTarget);
+      };
+      slide.querySelector('.share-btn').onclick = (e) => {
+        e.stopPropagation();
+        window.sharePost(id, userName, e.currentTarget);
+      };
+
+      // ربط المستمع اللحظي للمشاهدات
+      listenToViews(id, slide, initialViews);
+
+      /* ============ تهيئة المشغل: YouTube ============ */
       if (ytId) {
-        const container = slide.querySelector(`#yt-${id}`) || document.getElementById(`yt-${id}`);
-        if (!container) return;
+        const container = slide.querySelector(`#yt-${id}`);
+        if (!container) return false;
 
         const params = new URLSearchParams({
           autoplay: 0,
@@ -365,9 +535,7 @@
           mute: () => sendCmd('mute'),
           unMute: () => sendCmd('unMute'),
           seekTo: (sec) => sendCmd('seekTo', [sec, true]),
-          state: -1,
-          currentTime: 0,
-          duration: 0
+          state: -1, currentTime: 0, duration: 0
         };
 
         iframe.onload = () => {
@@ -376,44 +544,34 @@
           if (slide.dataset.active === 'true') sendCmd('playVideo');
         };
 
-        const onMessage = (e) => {
+        window.addEventListener('message', (e) => {
           if (e.source !== iframe.contentWindow) return;
-          let data;
-          try { data = JSON.parse(e.data); } catch { return; }
-
-          if (data.event === 'infoDelivery' && data.info) {
+          let d;
+          try { d = JSON.parse(e.data); } catch { return; }
+          if (d.event === 'infoDelivery' && d.info) {
             const p = ytPlayers[id];
-
-            if (data.info.playerState !== undefined) {
-              p.state = data.info.playerState;
+            if (d.info.playerState !== undefined) {
+              p.state = d.info.playerState;
               if (p.state === 1) playerBox.classList.remove('paused');
               else playerBox.classList.add('paused');
             }
-
-            if (data.info.currentTime !== undefined) p.currentTime = data.info.currentTime;
-            if (data.info.duration !== undefined) p.duration = data.info.duration;
-
+            if (d.info.currentTime !== undefined) p.currentTime = d.info.currentTime;
+            if (d.info.duration !== undefined) p.duration = d.info.duration;
             if (p.duration > 0) {
               bar.style.width = ((p.currentTime / p.duration) * 100) + '%';
             }
-
             if (p.currentTime >= 3 && !slide._viewCommitted) {
               slide._viewCommitted = true;
               addViewCount(id);
             }
           }
-        };
-        window.addEventListener('message', onMessage);
+        });
 
+        // تحكم YouTube
         slide.querySelector('.tap-overlay').onclick = () => {
           const p = ytPlayers[id];
-          if (p.state === 1) {
-            p.pauseVideo();
-            playerBox.classList.add('paused');
-          } else {
-            p.playVideo();
-            playerBox.classList.remove('paused');
-          }
+          if (p.state === 1) { p.pauseVideo(); playerBox.classList.add('paused'); }
+          else { p.playVideo(); playerBox.classList.remove('paused'); }
         };
 
         progContainer.onclick = (e) => {
@@ -426,10 +584,15 @@
           bar.style.width = (percent * 100) + '%';
         };
 
+      /* ============ تهيئة المشغل: HTML5 / Cloudinary ============ */
       } else {
         const video = slide.querySelector('video.media');
+        if (!video) return false;
+
         video.ontimeupdate = () => {
-          if (video.duration) bar.style.width = ((video.currentTime / video.duration) * 100) + '%';
+          if (video.duration) {
+            bar.style.width = ((video.currentTime / video.duration) * 100) + '%';
+          }
           if (video.currentTime >= 3 && !slide._viewCommitted) {
             slide._viewCommitted = true;
             addViewCount(id);
@@ -457,69 +620,135 @@
         };
       }
 
-      // أزرار جانبية
-      slide.querySelector('.like-btn').onclick = (e) => {
-        e.stopPropagation();
-        e.currentTarget.querySelector('.icon').classList.toggle('liked');
-      };
-
-      slide.querySelector('.copy-btn').onclick = (e) => {
-        e.stopPropagation();
-        const url = `${location.origin}${location.pathname}?flash=${id}`;
-        navigator.clipboard?.writeText(url).then(() => {
-          toast.style.display = 'block';
-          setTimeout(() => toast.style.display = 'none', 1500);
-        });
-      };
+      observer.observe(slide);
+      return true;
     }
 
     /* ============================================================
-       6. زر الصوت
+       8) التحميل المسبق + IntersectionObserver
        ============================================================ */
-    soundBtn.onclick = () => {
-      isMuted = !isMuted;
-      soundBtn.textContent = isMuted ? '🔇 تشغيل الصوت' : '🔊 كتم الصوت';
-      Object.values(ytPlayers).forEach((p) => {
-        if (isMuted) p.mute(); else p.unMute();
+    function managePreloading(activeSlide) {
+      const allSlides = Array.from(document.querySelectorAll('.slide'));
+      const activeIdx = allSlides.indexOf(activeSlide);
+      allSlides.forEach((s, idx) => {
+        const v = s.querySelector('video.media');
+        if (!v) return;
+        if (idx === activeIdx || idx === activeIdx + 1) v.preload = 'auto';
+        else v.preload = 'none';
       });
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const slide = entry.target;
+        const id = slide.dataset.id;
+        const playerBox = slide.querySelector('.player-box');
+        const video = slide.querySelector('video.media');
+        const ytPlayer = ytPlayers[id];
+
+        if (entry.isIntersecting) {
+          slide.dataset.active = 'true';
+          slide._viewCommitted = false;
+          if (playerBox) playerBox.classList.remove('paused');
+          managePreloading(slide);
+
+          if (video) {
+            video.muted = isMuted;
+            video.play().catch(() => {});
+          } else if (ytPlayer && typeof ytPlayer.playVideo === 'function') {
+            isMuted ? ytPlayer.mute() : ytPlayer.unMute();
+            ytPlayer.playVideo();
+          }
+        } else {
+          slide.dataset.active = 'false';
+          if (video) {
+            video.pause();
+            video.currentTime = 0;
+          } else if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+            ytPlayer.pauseVideo();
+          }
+        }
+      });
+    }, { threshold: 0.6 });
+
+    /* ============================================================
+       9) جلب الفلاشات من Firestore
+       ============================================================ */
+    async function loadFlashes(isFirst = false) {
+      if (isLoading) return;
+      isLoading = true;
+      if (isFirst) {
+        debug.style.display = 'block';
+        debug.textContent = 'جاري جلب الفيديوهات...';
+      }
+
+      try {
+        const sharedId = new URLSearchParams(location.search).get('v');
+        if (isFirst && sharedId) {
+          const sDoc = await db.collection('posts').doc(sharedId).get();
+          if (sDoc.exists) {
+            const sData = sDoc.data() || {};
+            const isPublic = sData.privacy === 'public' || (sData.links && sData.links.privacy === 'public');
+            if (isPublic) renderCard(sDoc.id, sData);
+          }
+        }
+
+        let queryRef = db.collection('posts').limit(30);
+        if (lastDoc) queryRef = queryRef.startAfter(lastDoc);
+
+        const snap = await queryRef.get();
+        let count = 0;
+
+        if (!snap.empty) {
+          lastDoc = snap.docs[snap.docs.length - 1];
+          const docs = snap.docs.sort((a, b) => {
+            const tA = a.data().timestamp ? (a.data().timestamp.seconds || a.data().timestamp) : 0;
+            const tB = b.data().timestamp ? (b.data().timestamp.seconds || b.data().timestamp) : 0;
+            return Number(tB) - Number(tA);
+          });
+
+          docs.forEach((d) => {
+            if (isFirst && d.id === sharedId) return;
+            const data = d.data() || {};
+            const isPublic = data.privacy === 'public' || (data.links && data.links.privacy === 'public');
+            if (isPublic && renderCard(d.id, data)) count++;
+          });
+        }
+
+        if (count > 0 || document.querySelectorAll('.slide').length > 0) {
+          debug.style.display = 'none';
+        } else if (isFirst) {
+          debug.innerHTML = `تم فحص ${snap.size} منشور، ولم يُعثر على فيديوهات عامة.`;
+        }
+      } catch (err) {
+        debug.style.display = 'block';
+        debug.innerHTML = `❌ <b>خطأ:</b><br>${err.message}`;
+      }
+      isLoading = false;
+    }
+
+    feed.onscroll = () => {
+      if (feed.scrollTop + feed.clientHeight >= feed.scrollHeight - 250) {
+        loadFlashes(false);
+      }
     };
 
     /* ============================================================
-       7. تحميل البيانات (Firestore أو تجريبي)
+       10) زر الرئيسية
        ============================================================ */
-    const DEMO_FLASHES = [
-      { id: 'demo1', ytId: 'dQw4w9WgXcQ', username: 'مستخدم تجريبي', caption: 'تجربة #1' },
-      { id: 'demo2', ytId: '9bZkp7q19f0', username: 'مستخدم تجريبي 2', caption: 'تجربة #2' }
-    ];
-
-    async function loadFlashes() {
-      try {
-        if (db) {
-          const snap = await db.collection('flashes').orderBy('createdAt', 'desc').limit(20).get();
-          const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          if (list.length === 0) throw new Error('لا توجد بيانات');
-          list.forEach(buildSlide);
-        } else {
-          throw new Error('Firebase غير مهيأ');
-        }
-      } catch (e) {
-        console.warn('استخدام بيانات تجريبية:', e.message);
-        DEMO_FLASHES.forEach(buildSlide);
-      } finally {
-        debugBox.style.display = 'none';
-      }
+    function goHome(e) {
+      if (e) e.preventDefault();
+      const target = 'index.html';
+      if (window.top !== window.self) window.top.location.href = target;
+      else window.location.href = target;
+      return false;
     }
+    window.goHome = goHome;
 
-    // تفاعل القائمة المنسدلة
-    document.getElementById('userMenu').onclick = (e) => {
-      e.currentTarget.classList.toggle('active');
-    };
-    document.getElementById('logoutBtn').onclick = (e) => {
-      e.preventDefault();
-      if (auth) auth.signOut().then(() => location.reload());
-    };
-
-    loadFlashes();
+    /* ============================================================
+       11) بدء التحميل
+       ============================================================ */
+    loadFlashes(true);
   </script>
 </body>
 </html>
