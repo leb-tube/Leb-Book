@@ -1,4 +1,4 @@
-<!doctype html>
+ <!doctype html>
 <html lang="ar" dir="rtl">
     <head>
         <meta charset="UTF-8" />
@@ -733,7 +733,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                 }
 
                 async init() {
-                    console.log('تهيئة التطبيق...');
+                    
                     await this.authSystem.init();
                 }
             }
@@ -1032,52 +1032,25 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                     this.userData = userData;
                     return userData;
                 }
-async checkAuthState() {
-    // 1. إظهار الواجهة الرئيسية فوراً إذا كانت البيانات محفوظة محلياً (يمنع الخروج المؤقت)
-    const cachedData = this.getUserData();
-    if (cachedData) {
-        this.userData = cachedData;
-        this.currentUser = { uid: cachedData.uid, email: cachedData.email };
-        this.showMainUI();
-        document.body.classList.add('user-logged-in');
-    }
 
-    // 2. التحقق من Firebase وتحميل المنشورات والبيانات المحدثة
-    auth.onAuthStateChanged(async (user) => {
-        if (user) {
-            this.currentUser = user;
-            sessionStorage.setItem('currentUserId', user.uid);
+                async checkAuthState() {
+                    auth.onAuthStateChanged(async (user) => {
+                        if (user) {
+                            this.currentUser = user;
+                            sessionStorage.setItem('currentUserId', user.uid);
 
-            await this.loadUserData();
-            this.updateUIAfterLogin();
-            this.saveAuthState(true);
-            this.setupSessionTimeout();
-        } else {
-            sessionStorage.removeItem('currentUserId');
-            this.clearUserData();
-            this.updateUIAfterLogout();
-        }
-    });
-}
+                            await this.loadUserData();
+                            this.updateUIAfterLogin();
+                            this.saveAuthState(true);
+                            this.setupSessionTimeout();
+                        } else {
+                            sessionStorage.removeItem('currentUserId');
+                            this.clearUserData();
+                            this.updateUIAfterLogout();
+                        }
+                    });
+                }
 
-updateUIAfterLogin() {
-    this.showMainUI();
-    document.body.classList.add('user-logged-in');
-
-    // تم حذف التكرار هنا ليتم تحميل المنشورات مرة واحدة فقط
-    if (window.postManager) {
-        window.postManager.loadPosts();
-    }
-
-    setTimeout(() => {
-        if (window.photoManager) {
-            window.photoManager.loadUserPhotos();
-            window.photoManager.loadRecentPhotos();
-        }
-    }, 1000);
-}
-
-               
                 async loadUserData() {
                     if (!this.currentUser) return;
 
@@ -1122,9 +1095,7 @@ updateUIAfterLogin() {
                         });
 
                         await batch.commit();
-                        console.log(
-                            'تم تحديث جميع المنشورات بالصورة الشخصية الجديدة',
-                        );
+                        
                     } catch (error) {
                         console.error('Error updating posts profile:', error);
                     }
@@ -4961,7 +4932,7 @@ if (vType === 'youtube' || video.youtubeId) {
 
             window.postManager = window.postManager || {
                 updateScrollButtons: function () {
-                    console.log('تحديث أزرار التمرير...');
+                    
 
                     const containers =
                         document.querySelectorAll('.horizontal-scroll');
@@ -4988,7 +4959,7 @@ if (vType === 'youtube' || video.youtubeId) {
                             scrollLeft >= maxScroll - 10 ? 'none' : 'flex';
                     });
 
-                    console.log('تم تحديث أزرار التمرير');
+                   
                 },
 
                 scrollPosts: function (direction, element) {
@@ -5008,7 +4979,7 @@ if (vType === 'youtube' || video.youtubeId) {
                 },
 
                 initScrollContainers: function () {
-                    console.log('تهيئة حاويات التمرير...');
+                    
 
                     document
                         .querySelectorAll('.horizontal-scroll')
@@ -5030,7 +5001,7 @@ if (vType === 'youtube' || video.youtubeId) {
 
             firebase.auth().onAuthStateChanged(function (user) {
                 if (user) {
-                    console.log('المستخدم مسجل دخول، تهيئة postManager...');
+                   
                     setTimeout(() => {
                         if (
                             window.postManager &&
@@ -5042,7 +5013,7 @@ if (vType === 'youtube' || video.youtubeId) {
                 }
             });
             function reinitializeApp() {
-                console.log('إعادة تهيئة التطبيق...');
+                
 
                 document
                     .querySelectorAll('.horizontal-scroll')
@@ -5070,7 +5041,7 @@ if (vType === 'youtube' || video.youtubeId) {
                     }
                 }, 500);
 
-                console.log('تمت إعادة التهيئة');
+                
             }
 
             reinitializeApp();
@@ -5124,7 +5095,7 @@ if (vType === 'youtube' || video.youtubeId) {
                             scrollCount++;
                         } else {
                             clearInterval(scrollInterval);
-                            console.log('✅ تم سحب الصفحة إلى الأعلى');
+                           
                             resolve();
                         }
                     }, 15);
@@ -5458,7 +5429,7 @@ if (vType === 'youtube' || video.youtubeId) {
             }
 
             document.addEventListener('DOMContentLoaded', async function () {
-                console.log('جاري تحميل التطبيق...');
+                
 
                 try {
                     window.lazyLoader = new LazyLoader();
@@ -5468,7 +5439,7 @@ if (vType === 'youtube' || video.youtubeId) {
                     window.pageManager = new PageManager();
                     window.publicPostsManager =
                         window.pageManager.publicPostsManager;
-                    console.log('تم تحميل التطبيق بنجاح!');
+                    
                 } catch (error) {
                     console.error('خطأ في تحميل التطبيق:', error);
                 }
@@ -6260,7 +6231,7 @@ async createPublicPost() {
             }
 
             function setupForgotPasswordListeners() {
-                console.log('🔧 إعداد مستمعي إعادة تعيين كلمة المرور...');
+               
 
                 const forgotLink =
                     document.getElementById('forgotPasswordLink');
@@ -6318,7 +6289,7 @@ async createPublicPost() {
                     });
                 }
 
-                console.log('✅ تم إعداد نظام إعادة تعيين كلمة المرور');
+               
             }
 
             function initializePasswordResetSystem() {
