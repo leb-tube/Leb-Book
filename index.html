@@ -1033,23 +1033,33 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                     return userData;
                 }
 
-                async checkAuthState() {
-                    auth.onAuthStateChanged(async (user) => {
-                        if (user) {
-                            this.currentUser = user;
-                            sessionStorage.setItem('currentUserId', user.uid);
+               async checkAuthState() {
+    // 1. الحل الفوري: قراءة البيانات المحلية وعرض واجهة الدخول فوراً دون انتظار Firebase
+    const cachedData = this.getUserData();
+    if (cachedData) {
+        this.userData = cachedData;
+        this.currentUser = { uid: cachedData.uid, email: cachedData.email };
+        this.updateUIAfterLogin(); // عرض واجهة المسجل في 0 ثانية!
+    }
 
-                            await this.loadUserData();
-                            this.updateUIAfterLogin();
-                            this.saveAuthState(true);
-                            this.setupSessionTimeout();
-                        } else {
-                            sessionStorage.removeItem('currentUserId');
-                            this.clearUserData();
-                            this.updateUIAfterLogout();
-                        }
-                    });
-                }
+    // 2. التحقق في الخلفية مع Firebase بهدوء
+    auth.onAuthStateChanged(async (user) => {
+        if (user) {
+            this.currentUser = user;
+            sessionStorage.setItem('currentUserId', user.uid);
+
+            await this.loadUserData();
+            this.updateUIAfterLogin();
+            this.saveAuthState(true);
+            this.setupSessionTimeout();
+        } else {
+            sessionStorage.removeItem('currentUserId');
+            this.clearUserData();
+            this.updateUIAfterLogout();
+        }
+    });
+}
+
 
                 async loadUserData() {
                     if (!this.currentUser) return;
