@@ -248,7 +248,7 @@
         console.log('✅ تم التعرف على المستخدم:', user.uid);
         listenToChats();
     } else {
-        // انتظر ثانية واحدة للتأكد من أن Firebase أنهى قراءة الجلسة من المتصفح
+
         setTimeout(() => {
             if (!firebase.auth().currentUser) {
                 alert('انتهت الجلسة أو لم يتم تسجيل الدخول، سيتم تحويلك للرئيسية');
@@ -456,8 +456,7 @@
         }
         function goHome(e) {
     e.preventDefault();
-    
-    // التحقق من حالة الدخول عبر Firebase
+
     const user = firebase.auth().currentUser;
     const targetPage = user ? 'index.html' : 'index.html'; // غير login.html لاسم صفحة التسجيل لديك
 
