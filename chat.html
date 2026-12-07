@@ -372,22 +372,23 @@
         <button class="cancel-img-btn" onclick="cancelImage()"><i class="fas fa-times"></i></button>
     </div>
 
-    <!-- Footer Input (Send button on right) -->
+    <!-- Fixed Footer (Send button on Right) -->
     <div class="input-area">
-        <button class="send-btn" onclick="sendMessage()" title="إرسال">
-            <i class="fas fa-paper-plane"></i>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="إرسال">
+            <i class="fas fa-arrow-right"></i>
         </button>
-        <input type="text" id="messageInput" placeholder="اكتب رسالة أو الصق رابطاً..." onkeypress="if(event.key==='Enter') sendMessage()">
-        <button class="attach-btn" onclick="document.getElementById('imagePicker').click()" title="إرسال صورة">
+        <input type="text" id="messageInput" placeholder="اكتب رسالة أو رابط..." onkeypress="if(event.key==='Enter') sendMessage()">
+        <input type="file" id="imageInput" accept="image/*" style="display:none" onchange="handleImageSelect(event)">
+        <button class="img-btn" onclick="document.getElementById('imageInput').click()" title="إرسال صورة">
             <i class="fas fa-image"></i>
         </button>
-        <input type="file" id="imagePicker" accept="image/*" style="display:none" onchange="handleImageSelect(event)">
     </div>
 
-    <!-- Lightbox -->
+    <!-- Image Lightbox -->
     <div class="lightbox" id="lightbox" onclick="this.style.display='none'">
         <img id="lightboxImg" src="" alt="">
     </div>
+
 
     <!-- Toast -->
     <div class="toast" id="toast"></div>
