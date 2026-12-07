@@ -337,7 +337,7 @@
 </head>
 <body>
 
-    <!-- Header -->
+    
     <div class="chat-header">
         <div class="header-right">
             <a href="friends.html" class="back-btn" title="رجوع">
@@ -357,7 +357,7 @@
         </button>
     </div>
 
-    <!-- Messages -->
+    
     <div class="messages-box" id="messagesBox">
         <div class="empty-state">
             <i class="fas fa-comments"></i>
@@ -365,13 +365,13 @@
         </div>
     </div>
 
-    <!-- Image Preview -->
+    
     <div class="preview-bar" id="previewBar">
         <img id="previewImg" src="" alt="معاينة">
         <button type="button" onclick="clearImageSelection()" title="إلغاء"><i class="fas fa-times"></i></button>
     </div>
 
-    <!-- Footer Input (Send button on right) -->
+    
     <div class="input-area">
         <button class="send-btn" onclick="sendMessage()" title="إرسال">
             <i class="fas fa-paper-plane"></i>
@@ -383,22 +383,22 @@
         <input type="file" id="imagePicker" accept="image/*" style="display:none" onchange="handleImageSelect(event)">
     </div>
 
-    <!-- Lightbox -->
+    
     <div class="lightbox" id="lightbox" onclick="this.style.display='none'">
         <img id="lightboxImg" src="" alt="">
     </div>
 
-    <!-- Toast -->
+    
     <div class="toast" id="toast"></div>
 
-    <!-- Firebase SDK -->
+    
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 
     <script>
-    // ==================== Firebase Init ====================
+
     const firebaseConfig = {
         apiKey: "AIzaSyBpYsm2OBNGSP7KfLBVP1AA-2eb4wItpH0",
         authDomain: "leb-book.firebaseapp.com",
@@ -415,14 +415,12 @@
     const auth = firebase.auth();
     const rtdb = firebase.database();
 
-    // ==================== State ====================
     let currentUser = null;
     let currentChatId = null;
     let currentFriendId = null;
     let messagesUnsub = null;
     let pendingImageBase64 = null;
 
-    // ==================== Utils ====================
     function getAvatar(name) {
         const letter = (name || 'م').charAt(0).toUpperCase();
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#1877f2"/><text x="50%" y="54%" font-size="34" fill="white" text-anchor="middle" dominant-baseline="middle" font-family="Arial">${letter}</text></svg>`;
@@ -443,20 +441,20 @@
 
         const urlRegex = /(https?:\/\/[^\s]+)/g;
         const withMedia = escaped.replace(urlRegex, (url) => {
-            // 1. روابط الصور
+
             if (/\.(jpeg|jpg|gif|png|webp)(\?.*)?$/i.test(url)) {
                 return `<img src="${url}" class="msg-media" onclick="event.stopPropagation(); openLightbox('${url}')" alt="صورة">`;
             }
-            // 2. روابط الفيديو المباشرة
+
             if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
                 return `<video src="${url}" class="msg-media" controls onclick="event.stopPropagation()"></video>`;
             }
-            // 3. روابط يوتيوب
+
             const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
             if (ytMatch && ytMatch[1]) {
                 return `<iframe class="msg-video-frame" src="https://www.youtube.com/embed/${ytMatch[1]}" allowfullscreen onclick="event.stopPropagation()"></iframe>`;
             }
-            // 4. روابط عادية
+
             return `<a href="${url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${url}</a>`;
         });
 
@@ -471,7 +469,6 @@
         t._timer = setTimeout(() => { t.className = 'toast ' + type; }, 2500);
     }
 
-    // ==================== Image Compression ====================
     function handleImageSelect(event) {
         const file = event.target.files[0];
         if (!file) return;
@@ -506,7 +503,6 @@
         document.getElementById('previewBar').style.display = 'none';
     }
 
-    // ==================== Presence (Online/Offline) ====================
     function setupPresence(uid) {
         const userStatusRef = rtdb.ref('/status/' + uid);
         rtdb.ref('.info/connected').on('value', (snap) => {
@@ -536,7 +532,6 @@
         });
     }
 
-    // ==================== Auth Guard ====================
     auth.onAuthStateChanged(user => {
         if (!user) {
             window.location.href = 'index.html';
@@ -559,7 +554,6 @@
         listenToMessages();
     });
 
-    // ==================== Friend Info ====================
     async function loadFriendInfo() {
         if (!currentFriendId) {
             try {
@@ -586,7 +580,6 @@
         } catch (e) { console.warn('فشل تحميل بيانات الصديق:', e); }
     }
 
-    // ==================== Listen to Messages ====================
     function listenToMessages() {
         if (messagesUnsub) messagesUnsub();
 
@@ -629,7 +622,6 @@
                         <span class="msg-time">${time}</span>
                     `;
 
-                    // لمس الرسالة لإظهار سلة الحذف على الموبايل
                     msgDiv.addEventListener('click', () => {
                         document.querySelectorAll('.message.selected').forEach(el => {
                             if (el !== msgDiv) el.classList.remove('selected');
@@ -637,7 +629,6 @@
                         msgDiv.classList.toggle('selected');
                     });
 
-                    // حذف الرسالة (لك أو للصديق)
                     const delBtn = msgDiv.querySelector('.del-msg-btn');
                     delBtn.addEventListener('click', (e) => {
                         e.stopPropagation();
@@ -654,7 +645,6 @@
             });
     }
 
-    // ==================== Send Message ====================
     async function sendMessage() {
         const input = document.getElementById('messageInput');
         const text = input.value.trim();
@@ -682,7 +672,6 @@
         }
     }
 
-    // ==================== Delete Single Message ====================
     async function deleteMessage(messageId) {
         if (!messageId || !currentChatId) return;
         if (!confirm('هل تريد حذف هذه الرسالة؟')) return;
@@ -701,7 +690,6 @@
         }
     }
 
-    // ==================== Clear All Messages ====================
     async function clearCurrentChat() {
         if (!currentChatId) return;
         if (!confirm('هل أنت متأكد من مسح جميع الرسائل في هذه المحادثة؟')) return;
