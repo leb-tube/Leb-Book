@@ -1036,44 +1036,23 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                     return userData;
                 }
 
-               async checkAuthState() {
-    // 1. فحص فوري: هل هناك علامة محفوظة أن المستخدم مسجل دخول؟
-    const isLocallyLoggedIn = localStorage.getItem('lebBook_isLoggedIn') === 'true';
-    const savedUid = localStorage.getItem('lebBook_uid');
+                 async checkAuthState() {
+                    auth.onAuthStateChanged(async (user) => {
+                        if (user) {
+                            this.currentUser = user;
+                            sessionStorage.setItem('currentUserId', user.uid);
 
-    if (isLocallyLoggedIn && savedUid) {
-        this.currentUser = { uid: savedUid };
-        this.showMainUI(); // إظهار الواجهة فوراً بدون انتظار
-        document.body.classList.add('user-logged-in');
-    }
-
-    // 2. التحقق الحقيقي والآمن من Firebase
-    auth.onAuthStateChanged(async (user) => {
-        if (user) {
-            this.currentUser = user;
-            sessionStorage.setItem('currentUserId', user.uid);
-            
-            // حفظ علامة الدخول السريعة للمرات القادمة
-            localStorage.setItem('lebBook_isLoggedIn', 'true');
-            localStorage.setItem('lebBook_uid', user.uid);
-
-            await this.loadUserData();
-            this.updateUIAfterLogin();
-            this.saveAuthState(true);
-            this.setupSessionTimeout();
-        } else {
-            // إذا كان زائراً غير مسجل فعلاً، أخرجه بأمان وامسح العلامة
-            localStorage.removeItem('lebBook_isLoggedIn');
-            localStorage.removeItem('lebBook_uid');
-            sessionStorage.removeItem('currentUserId');
-            
-            this.clearUserData();
-            this.updateUIAfterLogout();
-        }
-    });
-}
-
-
+                            await this.loadUserData();
+                            this.updateUIAfterLogin();
+                            this.saveAuthState(true);
+                            this.setupSessionTimeout();
+                        } else {
+                            sessionStorage.removeItem('currentUserId');
+                            this.clearUserData();
+                            this.updateUIAfterLogout();
+                        }
+                    });
+                }
                 async loadUserData() {
                     if (!this.currentUser) return;
 
