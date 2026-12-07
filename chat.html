@@ -344,12 +344,12 @@
                 <i class="fas fa-arrow-right"></i>
             </a>
             <div class="avatar-wrap">
-                <img id="friendAvatar" src="" alt="">
+                <img src="${photo}" onerror="this.onerror=null; this.src='${fallbackAvatar}'" class="avatar" alt="${name}">
                 <span class="status-dot" id="statusDot"></span>
             </div>
             <div class="friend-info">
-                <h4 id="friendName">...</h4>
-                <small id="friendStatus">جاري التحقق...</small>
+                 <div class="friend-name">${name}</div>
+                 <div class="friendStatus" id="status-text-${friendId}">غير متصل</div>
             </div>
         </div>
         <button class="clear-btn" onclick="clearCurrentChat()" title="حذف جميع الرسائل">
