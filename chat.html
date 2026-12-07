@@ -1,602 +1,607 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LEB-Book Chat - المحادثات</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-    <style>
-        :root {
-            --primary: #1877f2;
-            --primary-hover: #166fe5;
-            --bg-main: #f0f2f5;
-            --bg-chat: #ffffff;
-            --msg-sent: #1877f2;
-            --msg-received: #e4e6eb;
-            --online: #31a24c;
-            --danger: #dc2626;
-            --text-dark: #050505;
-            --text-muted: #65676b;
-        }
-        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
-        html, body { width: 100%; height: 100dvh; background-color: var(--bg-main); overflow: hidden; }
-        
-        .chat-container { width: 100%; height: 100dvh; background: var(--bg-chat); display: flex; overflow: hidden; }
-        
-        /* القائمة الجانبية */
-        .sidebar { width: 320px; height: 100%; border-left: 1px solid #e5e7eb; display: flex; flex-direction: column; background: #fff; flex-shrink: 0; }
-        .sidebar-header { padding: 14px 16px; border-bottom: 1px solid #f0f2f5; display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 64px; }
-        .sidebar-header h3 { font-size: 20px; color: var(--text-dark); }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>leb-book | Flashes</title>
 
-        /* القائمة المنسدلة في الرأس */
-        .chat-header-actions { position: relative; display: inline-flex; align-items: center; margin-left: 42px; }
-        .chat-dots-btn { width: 34px; height: 34px; border-radius: 50%; border: none; background: #f1f5f9; color: #334155; font-size: 20px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
-        .chat-dots-btn:hover { background: #e2e8f0; }
-        
-        .chat-dropdown-menu { display: none; position: absolute; top: 40px; left: 0; min-width: 165px; background: #ffffff; border-radius: 12px; padding: 6px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.05); z-index: 1000; flex-direction: column; gap: 4px; }
-        .chat-dropdown-menu.show { display: flex; }
-        .chat-dropdown-menu .dropdown-item { width: 100%; border: none; background: transparent; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 600; color: #1e293b; cursor: pointer; display: flex; align-items: center; gap: 8px; text-align: right; transition: 0.15s; }
-        .chat-dropdown-menu .dropdown-item:hover { background: #f1f5f9; }
-        .chat-dropdown-menu .dropdown-item.danger { color: #dc2626; }
-        .chat-dropdown-menu .dropdown-item.danger:hover { background: #fef2f2; }
+  <!-- مكتبات Firebase عبر خادم jsDelivr -->
+  <script src="https://cdn.jsdelivr.net/npm/firebase@8.10.1/firebase-app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/firebase@8.10.1/firebase-firestore.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/firebase@8.10.1/firebase-auth.js"></script>
 
-        /* قائمة الأصدقاء */
-        .friends-list { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; }
-        .friend-item { display: flex; align-items: center; padding: 10px 12px; border-radius: 12px; cursor: pointer; transition: 0.2s; margin-bottom: 4px; width: 100%; }
-        .friend-item:hover { background: #f2f3f5; }
-        .friend-item.active { background: #e7f3ff; }
-        
-        .avatar-wrapper { position: relative; margin-left: 12px; flex-shrink: 0; }
-        .avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 1px solid #eee; }
-        .status-dot { width: 13px; height: 13px; border-radius: 50%; background: #bcc0c4; position: absolute; bottom: 2px; right: 2px; border: 2px solid #fff; transition: 0.3s; }
-        .status-dot.online { background: var(--online); }
-        
-        .friend-info { flex: 1; min-width: 0; }
-        .friend-name { font-weight: 600; color: var(--text-dark); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .friend-status-text { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-        .unread-badge { background: #e41e3f; color: white; font-size: 11px; min-width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-weight: bold; padding: 0 6px; margin-right: 6px; }
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-        /* منطقة المحادثة */
-        .chat-area { flex: 1; height: 100%; display: flex; flex-direction: column; background: #f8f9fa; min-width: 0; }
-        .chat-header { padding: 12px 16px; background: #fff; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; gap: 10px; min-height: 64px; padding-left: 52px; }
-        .mobile-back-btn { display: none; background: #f0f2f5; border: none; padding: 7px 10px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px; flex-shrink: 0; }
-        .chat-header-info { flex: 1; min-width: 0; }
-        .chat-header-info h4 { font-size: 15px; color: var(--text-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .chat-header-info span { font-size: 12px; color: var(--text-muted); display: block; }
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #000; color: #fff; font-family: system-ui, sans-serif;
+      display: flex; justify-content: center; height: 100vh; overflow: hidden;
+      user-select: none;
+    }
 
-        .messages-box { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-        .empty-state { margin: auto; text-align: center; color: var(--text-muted); padding: 20px; }
-        
-        .message { max-width: 78%; padding: 10px 14px; border-radius: 18px; font-size: 14px; line-height: 1.45; word-wrap: break-word; position: relative; }
-        .message.sent { align-self: flex-start; background: var(--msg-sent); color: white; border-bottom-right-radius: 4px; }
-        .message.received { align-self: flex-end; background: var(--msg-received); color: var(--text-dark); border-bottom-left-radius: 4px; }
-        .msg-time { font-size: 10px; opacity: 0.75; display: block; margin-top: 4px; text-align: left; }
-        
-        .message img.embedded-media, .message video.embedded-media { max-width: 100%; max-height: 240px; border-radius: 10px; margin-top: 8px; display: block; cursor: pointer; }
-        .message a { color: inherit; text-decoration: underline; font-weight: 600; word-break: break-all; }
+    /* الشريط العلوي */
+    .top-bar {
+      position: fixed; top: 0; right: 0;
+      display: flex; justify-content: flex-end; padding: 15px;
+      z-index: 1000; pointer-events: none;
+    }
+    .user-menu {
+      position: relative; display: flex; align-items: center; gap: 10px;
+      background: rgba(20,20,20,0.75); padding: 5px 15px 5px 5px;
+      border-radius: 30px; cursor: pointer; pointer-events: auto;
+      border: 1px solid #333; backdrop-filter: blur(6px);
+    }
+    .profile-pic-small {
+      width: 35px; height: 35px; border-radius: 50%; object-fit: cover;
+      border: 1px solid #555;
+    }
+    #headerUserName { font-size: 14px; font-weight: bold; }
+    .dropdown-menu {
+      display: none; position: absolute; top: 52px; right: 0;
+      background: #222; border: 1px solid #444; border-radius: 10px;
+      min-width: 150px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+    }
+    .user-menu.active .dropdown-menu { display: block; }
+    .dropdown-item {
+      display: flex; align-items: center; gap: 10px; padding: 12px 15px;
+      color: #fff; text-decoration: none; font-size: 14px;
+    }
+    .dropdown-item:hover { background: #333; }
 
-        /* شريط الإدخال */
-        .input-area { padding: 10px 12px; background: #fff; border-top: 1px solid #e5e7eb; display: flex; gap: 8px; align-items: center; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
-        .input-area input { flex: 1; min-width: 0; padding: 10px 14px; border: 1px solid #ddd; border-radius: 24px; outline: none; font-size: 14px; background: #f0f2f5; transition: 0.2s; }
-        .input-area input:focus { background: #fff; border-color: var(--primary); }
-        .input-area button { background: var(--primary); color: white; border: none; padding: 10px 18px; border-radius: 24px; cursor: pointer; font-weight: bold; font-size: 14px; flex-shrink: 0; transition: 0.2s; }
-        .input-area button:hover { background: var(--primary-hover); }
+    /* التنبيهات وزر الصوت */
+    #debug-box {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      background: #1a1a1a; border: 1px solid #444; padding: 20px;
+      border-radius: 12px; z-index: 999; text-align: center;
+      max-width: 90%; direction: ltr;
+    }
+    .sound-btn {
+      position: fixed; top: 18px; left: 18px; z-index: 100;
+      background: rgba(30,30,30,0.85); border: 1px solid #333; color: #fff;
+      padding: 8px 16px; border-radius: 25px; cursor: pointer; font-size: 13px;
+      backdrop-filter: blur(6px);
+    }
 
-        /* التجاوب للهواتف بما فيها 320px */
-        @media (max-width: 768px) {
-            .sidebar { width: 100%; border-left: none; }
-            .sidebar.hidden-mobile { display: none !important; }
-            .chat-area { width: 100%; }
-            .chat-area.hidden-mobile { display: none !important; }
-            .mobile-back-btn { display: inline-flex; align-items: center; }
-        }
+    /* حاوية الفيديوهات */
+    .feed {
+      width: 100%; height: 100vh; overflow-y: scroll;
+      scroll-snap-type: y mandatory; scrollbar-width: none;
+    }
+    .feed::-webkit-scrollbar { display: none; }
+    .slide {
+      width: 100%; height: 100vh; scroll-snap-align: start;
+      display: flex; justify-content: center; align-items: center;
+      position: relative;
+    }
+    .player-box {
+      position: relative; width: 405px; max-width: 100vw;
+      height: 90vh; max-height: 760px; background: #0d0d0d;
+      border-radius: 16px; overflow: hidden;
+      box-shadow: 0 10px 35px rgba(0,0,0,0.9);
+    }
+    video, .yt-holder, .yt-holder iframe {
+      width: 100%; height: 100%; border: none;
+      object-fit: cover; background: #000;
+    }
 
-        /* ===== Delete Button ===== */
-        .del-msg-btn {
-            position: absolute;
-            top: -8px;
-            left: -8px;
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            border: none;
-            background: var(--danger);
-            color: #fff;
-            font-size: 11px;
-            cursor: pointer;
-            opacity: 0;
-            transition: opacity 0.2s, transform 0.15s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-            z-index: 5;
-        }
-        .message.sent .del-msg-btn { left: auto; right: -8px; }
-        .message:hover .del-msg-btn { opacity: 1; }
-        .del-msg-btn:hover { transform: scale(1.15); }
-        .del-msg-btn:active { transform: scale(0.95); }
+    /* طبقة النقر للإيقاف والتشغيل */
+    .tap-overlay {
+      position: absolute; inset: 0; bottom: 85px; z-index: 5;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .pause-indicator {
+      width: 65px; height: 65px; border-radius: 50%;
+      background: rgba(0, 0, 0, 0.65); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; opacity: 0; transform: scale(0.8);
+      transition: opacity 0.2s, transform 0.2s; pointer-events: none;
+    }
+    .player-box.paused .pause-indicator { opacity: 1; transform: scale(1); }
 
-        /* إشعارات Toast */
-        .toast-msg {
-            position: fixed;
-            bottom: 70px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #1e293b;
-            color: #fff;
-            padding: 10px 18px;
-            border-radius: 20px;
-            font-size: 13px;
-            font-weight: 600;
-            z-index: 9999;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-            animation: fadeInOut 2.5s forwards;
-        }
-        .toast-msg.error { background: #dc2626; }
-        .toast-msg.success { background: #16a34a; }
-        @keyframes fadeInOut {
-            0% { opacity: 0; transform: translate(-50%, 10px); }
-            15% { opacity: 1; transform: translate(-50%, 0); }
-            85% { opacity: 1; transform: translate(-50%, 0); }
-            100% { opacity: 0; transform: translate(-50%, -10px); }
-        }
-    </style>
+    /* شريط التقدم */
+    .progress-container {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 6px; background: rgba(255,255,255,0.25);
+      cursor: pointer; z-index: 20; direction: ltr;
+    }
+    .progress-container:hover { height: 9px; }
+    .progress-bar {
+      height: 100%; background: #ff2b56; width: 0%;
+      transition: width 0.1s linear; pointer-events: none;
+    }
+
+    /* المعلومات والأزرار */
+    .info {
+      position: absolute; bottom: 14px; right: 14px; left: 75px; z-index: 6;
+      pointer-events: none;
+      background: linear-gradient(transparent, rgba(0,0,0,0.85));
+      padding: 18px 8px 6px; border-radius: 12px;
+    }
+    .user-info { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .user-info img {
+      width: 36px; height: 36px; border-radius: 50%;
+      object-fit: cover; border: 1px solid #fff;
+    }
+    .actions {
+      display: flex; flex-direction: column; gap: 18px;
+      position: absolute; bottom: 12vh; left: 14px; z-index: 15;
+    }
+    .btn {
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      background: none; border: none; color: #fff; cursor: pointer; font-size: 12px;
+      outline: none; text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    }
+    .icon {
+      width: 46px; height: 46px; border-radius: 50%; background: rgba(28,28,28,0.7);
+      display: flex; align-items: center; justify-content: center; font-size: 19px;
+      transition: transform 0.15s ease, background 0.15s ease;
+      backdrop-filter: blur(5px); border: 1px solid rgba(255,255,255,0.1);
+    }
+    .btn:active .icon { transform: scale(0.88); }
+    .icon.liked { background: #ff2b56; color: #fff; border-color: #ff2b56; }
+
+    .toast {
+      position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%);
+      background: #fff; color: #000; padding: 8px 22px; border-radius: 20px;
+      font-weight: bold; display: none; z-index: 200;
+    }
+  </style>
 </head>
 <body>
 
-<div class="chat-container">
-    <!-- القائمة الجانبية للأصدقاء -->
-    <div class="sidebar" id="sidebar">
-        <div class="sidebar-header">
-            <h3>المحادثات</h3>
-            <div class="chat-header-actions">
-                <button type="button" class="chat-dots-btn" onclick="toggleChatHeaderMenu(event)" title="خيارات">⋮</button>
-                <div id="chatHeaderDropdown" class="chat-dropdown-menu">
-                    <button type="button" class="dropdown-item" onclick="showFriendsListMobile(); closeChatHeaderMenu();">
-                        <span>👥</span> الأصدقاء
-                    </button>
-                    <button type="button" class="dropdown-item danger" onclick="clearCurrentChat(); closeChatHeaderMenu();">
-                        <span>🗑️</span> مسح المحادثة
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <div class="friends-list" id="friendsList">
-            <p style="text-align:center; color:#65676b; margin-top:20px;">جاري تحميل الأصدقاء...</p>
-        </div>
+  <div class="top-bar">
+    <div class="user-menu" id="userMenu">
+      <img src="https://via.placeholder.com/40" alt="صورة" class="profile-pic-small" id="headerProfilePic">
+      <span id="headerUserName">جاري التحميل...</span>
+      <div class="dropdown-menu">
+        <a href="#" class="dropdown-item" id="logoutBtn">
+          <i class="fas fa-sign-out-alt"></i>
+          <span>تسجيل الخروج</span>
+        </a>
+      </div>
     </div>
+  </div>
 
-    <!-- منطقة المحادثة -->
-    <div class="chat-area hidden-mobile" id="chatArea">
-        <div class="chat-header" id="chatHeader">
-            <button type="button" class="mobile-back-btn" onclick="showFriendsListMobile()">➔ الأصدقاء</button>
-            <img id="activeFriendAvatar" src="" class="avatar" style="width:40px; height:40px; display:none;" alt="">
-            <div class="chat-header-info">
-                <h4 id="activeFriendName">مرحباً بك في محادثات LEB-Book</h4>
-                <span id="activeFriendStatus">اختر صديقاً من القائمة لبدء المراسلة</span>
-            </div>
-        </div>
-        <div class="messages-box" id="messagesBox">
-            <div class="empty-state">
-                <h3>💬 ابدأ محادثة جديدة</h3>
-                <p>جميع أصدقائك يظهرون هنا تلقائياً. يمكنك إرسال نصوص أو روابط صور وفيديوهات ومواقع.</p>
-            </div>
-        </div>
-        <form class="input-area" id="messageForm" style="display: none;">
-            <input type="text" id="messageInput" placeholder="اكتب رسالة أو الصق رابط صورة / فيديو / موقع..." autocomplete="off" required>
-            <button type="submit">إرسال</button>
-        </form>
-    </div>
-</div>
+  <button class="sound-btn" id="soundBtn">🔇 تشغيل الصوت</button>
+  <div class="feed" id="feed"></div>
+  <div id="debug-box">جاري بدء التشغيل...</div>
+  <div class="toast" id="toast">تم نسخ رابط الفلاش!</div>
 
-<script>
+  <!-- تحميل مكتبة YouTube IFrame API الرسمية -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+
+  <script>
+    const debug = document.getElementById('debug-box');
+
     const firebaseConfig = {
-        apiKey: "AIzaSyBpYsm2OBNGSP7KfLBVP1AA-2eb4wItpH0",
-        authDomain: "leb-book.firebaseapp.com",
-        databaseURL: "https://leb-book-default-rtdb.europe-west1.firebasedatabase.app",
-        projectId: "leb-book",
-        storageBucket: "leb-book.appspot.com",
-        messagingSenderId: "401280361228",
-        appId: "1:401280361228:web:f9807d5f063fe9533e9f29",
-        measurementId: "G-HVTK327NFC"
+      apiKey: 'AIzaSyBpYsm2OBNGSP7KfLBVP1AA-2eb4wItpH0',
+      authDomain: 'leb-book.firebaseapp.com',
+      databaseURL: 'https://leb-book-default-rtdb.europe-west1.firebasedatabase.app',
+      projectId: 'leb-book',
+      storageBucket: 'leb-book.appspot.com',
+      messagingSenderId: '401280361228',
+      appId: '1:401280361228:web:f9807d5f063fe9533e9f29',
+      measurementId: 'G-HVTK327NFC',
     };
 
-    if (!firebase.apps.length) {
-        firebase.initializeApp(firebaseConfig);
-    }
-    const auth = firebase.auth();
+    firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
-    const rtdb = firebase.database();
+    const auth = firebase.auth();
+    const feed = document.getElementById('feed');
 
-    let currentUser = null;
-    let currentChatId = null;
-    let activeFriendId = null;
-    let messagesUnsubscribe = null;
-    let isRendering = false;
+    let isMuted = true;
+    let lastDoc = null;
+    let isLoading = false;
+    let currentUserUid = null;
+    let ytApiReady = false;
+    const ytPlayers = {};
+    const pendingYtInits = [];
 
-    function showToast(msg, type = 'info') {
-        const toast = document.createElement('div');
-        toast.className = `toast-msg ${type}`;
-        toast.textContent = msg;
-        document.body.appendChild(toast);
-        setTimeout(() => toast.remove(), 2500);
+    window.onYouTubeIframeAPIReady = function () {
+      ytApiReady = true;
+      while (pendingYtInits.length > 0) {
+        const fn = pendingYtInits.shift();
+        fn();
+      }
+    };
+
+    function getActiveUid() {
+      if (currentUserUid) return currentUserUid;
+      let guestId = localStorage.getItem('leb_uid');
+      if (!guestId) {
+        guestId = 'u_' + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem('leb_uid', guestId);
+      }
+      return guestId;
     }
 
-    function closeChatWindow() {
-        if (window.parent && typeof window.parent.toggleChatModal === 'function') {
-            window.parent.toggleChatModal();
-        } else {
-            window.location.href = "index.html";
-        }
-    }
-
-    function showFriendsListMobile() {
-        document.getElementById('sidebar').classList.remove('hidden-mobile');
-        document.getElementById('chatArea').classList.add('hidden-mobile');
-    }
-
-    let audioCtx = null;
-    function unlockAudio() {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-    }
-    document.addEventListener('click', unlockAudio, { once: true });
-    document.addEventListener('keydown', unlockAudio, { once: true });
-
-    function playNotificationTone() {
-        try {
-            unlockAudio();
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(880, audioCtx.currentTime);
-            osc.frequency.exponentialRampToValueAtTime(1100, audioCtx.currentTime + 0.12);
-            gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start();
-            osc.stop(audioCtx.currentTime + 0.25);
-        } catch (e) {}
-    }
-
-    auth.onAuthStateChanged(user => {
-        if (user) {
-            currentUser = user;
-            setupPresence(user.uid);
-            loadFriendsAutomatically(user.uid);
-        } else {
-            setTimeout(() => {
-                if (!auth.currentUser) {
-                    document.body.innerHTML = '<div style="display:flex;height:100vh;align-items:center;justify-content:center;font-family:sans-serif;text-align:center;padding:20px;"><h3>🔒 يرجى تسجيل الدخول في LEB-Book أولاً لاستخدام المحادثات.</h3></div>';
-                }
-            }, 1000);
-        }
+    auth.onAuthStateChanged(function (user) {
+      const headerUserName = document.getElementById('headerUserName');
+      const headerProfilePic = document.getElementById('headerProfilePic');
+      if (user) {
+        currentUserUid = user.uid;
+        headerUserName.textContent = user.displayName || 'مستخدم';
+        if (user.photoURL) headerProfilePic.src = user.photoURL;
+        db.collection('users').doc(user.uid).get().then((doc) => {
+          if (doc.exists) {
+            const u = doc.data();
+            const img = u.photo || u.profilePic || u.image;
+            if (img) headerProfilePic.src = img;
+            if (u.name || u.userName) headerUserName.textContent = u.name || u.userName;
+          }
+        }).catch(() => {});
+      } else {
+        currentUserUid = null;
+        headerUserName.textContent = 'زائر';
+      }
     });
 
-    function setupPresence(uid) {
-        const userStatusRef = rtdb.ref('/status/' + uid);
-        const connectedRef = rtdb.ref('.info/connected');
-        connectedRef.on('value', (snap) => {
-            if (snap.val() === true) {
-                userStatusRef.onDisconnect().set({
-                    state: 'offline',
-                    last_changed: firebase.database.ServerValue.TIMESTAMP
-                }).then(() => {
-                    userStatusRef.set({
-                        state: 'online',
-                        last_changed: firebase.database.ServerValue.TIMESTAMP
-                    });
-                });
-            }
+    document.getElementById('logoutBtn').onclick = (e) => {
+      e.preventDefault();
+      auth.signOut().then(() => { location.href = 'index.html'; }).catch(() => {});
+    };
+    document.getElementById('userMenu').onclick = function () { this.classList.toggle('active'); };
+
+    document.getElementById('soundBtn').onclick = (e) => {
+      isMuted = !isMuted;
+      e.target.textContent = isMuted ? '🔇 تشغيل الصوت' : '🔊 كتم الصوت';
+      document.querySelectorAll('video.media').forEach(v => v.muted = isMuted);
+      Object.values(ytPlayers).forEach(player => {
+        if (player && typeof player.mute === 'function') {
+          isMuted ? player.mute() : player.unMute();
+        }
+      });
+    };
+
+    const showToast = (msg) => {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => (t.style.display = 'none'), 2000);
+    };
+
+    window.sharePost = async (id, title, btnEl) => {
+      const url = `${location.origin}${location.pathname}?v=${id}`;
+      db.collection('posts').doc(id).update({
+        shares: firebase.firestore.FieldValue.increment(1)
+      }).then(() => {
+        if (btnEl) {
+          const span = btnEl.querySelector('span');
+          span.textContent = (parseInt(span.textContent) || 0) + 1;
+        }
+      }).catch(() => {});
+
+      if (navigator.share) {
+        navigator.share({ title: 'leb-book Flashes', text: title, url }).catch(() => {});
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(url);
+        showToast('تم نسخ رابط الفلاش!');
+      }
+    };
+
+    window.toggleLike = async (id, btnEl) => {
+      const ref = db.collection('posts').doc(id);
+      const uid = getActiveUid();
+      const icon = btnEl.querySelector('.icon');
+      const countSpan = btnEl.querySelector('span');
+      const wasLiked = icon.classList.contains('liked');
+      let currentCount = parseInt(countSpan.textContent) || 0;
+
+      icon.classList.toggle('liked', !wasLiked);
+      countSpan.textContent = wasLiked ? Math.max(0, currentCount - 1) : currentCount + 1;
+
+      try {
+        await db.runTransaction(async (t) => {
+          const snap = await t.get(ref);
+          if (!snap.exists) return;
+          const data = snap.data() || {};
+          let likes = Array.isArray(data.likes) ? data.likes : (data.likes ? Object.keys(data.likes) : []);
+          const exists = likes.includes(uid);
+          const updated = exists ? likes.filter(u => u !== uid) : [...likes, uid];
+          t.update(ref, { likes: updated });
+          countSpan.textContent = updated.length;
+          icon.classList.toggle('liked', !exists);
         });
-    }
+      } catch (err) {
+        icon.classList.toggle('liked', wasLiked);
+        countSpan.textContent = currentCount;
+      }
+    };
 
-    function loadFriendsAutomatically(myUid) {
-        const friendsListEl = document.getElementById('friendsList');
-        db.collection('chats')
-            .where('participants', 'array-contains', myUid)
-            .where('status', '==', 'accepted')
-            .onSnapshot(async (snapshot) => {
-                if (snapshot.empty) {
-                    friendsListEl.innerHTML = '<p style="text-align:center; color:#65676b; margin-top:20px;">لا يوجد أصدقاء حالياً. أضف أصدقاء من صفحة الأصدقاء ليظهروا هنا!</p>';
-                    return;
-                }
-                friendsListEl.innerHTML = '';
-                const urlParams = new URLSearchParams(window.location.search);
-                const targetUserIdFromUrl = urlParams.get('userId');
+    function commitRealView(postId, slide) {
+      if (!postId || slide.dataset.counted === 'true' || sessionStorage.getItem('viewed_' + postId)) return;
+      slide.dataset.counted = 'true';
 
-                for (const doc of snapshot.docs) {
-                    const chatData = doc.data();
-                    const friendId = chatData.participants.find(id => id !== myUid);
-                    if (!friendId) continue;
-
-                    const userDoc = await db.collection('users').doc(friendId).get();
-                    const userData = userDoc.exists ? userDoc.data() : {};
-
-                    const name = userData.name || "مستخدم LEB-Book";
-                    const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=1877f2&color=fff&bold=true`;
-                    const photo = (userData.profilePicture && userData.profilePicture.trim() !== "") ? userData.profilePicture : fallbackAvatar;
-
-                    const item = document.createElement('div');
-                    item.className = `friend-item ${activeFriendId === friendId ? 'active' : ''}`;
-                    item.id = `friend-item-${friendId}`;
-                    item.innerHTML = `
-                        <div class="avatar-wrapper">
-                            <img src="${photo}" onerror="this.onerror=null; this.src='${fallbackAvatar}'" class="avatar" alt="${name}">
-                            <span class="status-dot" id="dot-${friendId}"></span>
-                        </div>
-                        <div class="friend-info">
-                            <div class="friend-name">${name}</div>
-                            <div class="friend-status-text" id="status-text-${friendId}">غير متصل</div>
-                        </div>
-                        <span class="unread-badge" id="badge-${friendId}" style="display:none;">0</span>
-                    `;
-
-                    item.onclick = () => openChat(friendId, name, photo, fallbackAvatar);
-                    friendsListEl.appendChild(item);
-
-                    listenToFriendStatus(friendId);
-                    listenToUnreadMessages(myUid, friendId);
-
-                    if (targetUserIdFromUrl === friendId && !activeFriendId) {
-                        openChat(friendId, name, photo, fallbackAvatar);
-                    }
-                }
-            }, (error) => {
-                console.error('❌ خطأ في تحميل الأصدقاء في الشات:', error);
-            });
-    }
-
-    function listenToFriendStatus(friendId) {
-        rtdb.ref('/status/' + friendId).on('value', (snap) => {
-            const data = snap.val();
-            const dot = document.getElementById(`dot-${friendId}`);
-            const text = document.getElementById(`status-text-${friendId}`);
-            const isOnline = data && data.state === 'online';
-
-            if (dot && text) {
-                dot.className = isOnline ? 'status-dot online' : 'status-dot';
-                text.textContent = isOnline ? 'متصل الآن' : 'غير متصل';
-                text.style.color = isOnline ? '#31a24c' : '#65676b';
-            }
-            if (activeFriendId === friendId) {
-                document.getElementById('activeFriendStatus').textContent = isOnline ? '🟢 متصل الآن' : '⚪ غير متصل';
-            }
+      const save = (user) => {
+        if (!user) { slide.dataset.counted = 'false'; return; }
+        sessionStorage.setItem('viewed_' + postId, '1');
+        const spans = slide.querySelectorAll('.views-count, .views-count-bottom');
+        db.collection('posts').doc(postId).set({
+          views: firebase.firestore.FieldValue.increment(1)
+        }, { merge: true }).then(() => {
+          spans.forEach(s => s.textContent = (parseInt(s.textContent) || 0) + 1);
+        }).catch(() => {
+          slide.dataset.counted = 'false';
+          sessionStorage.removeItem('viewed_' + postId);
         });
+      };
+
+      if (auth.currentUser) save(auth.currentUser);
+      else {
+        const unsub = auth.onAuthStateChanged(u => { unsub(); save(u); });
+      }
     }
 
-    function listenToUnreadMessages(myUid, friendId) {
-        const chatId = [myUid, friendId].sort().join('_');
-        db.collection('chats').doc(chatId).collection('messages')
-            .where('senderId', '==', friendId)
-            .where('read', '==', false)
-            .onSnapshot((snap) => {
-                const badge = document.getElementById(`badge-${friendId}`);
-                if (!badge) return;
+    function extractYtId(videoData) {
+      const type = (videoData.type || '').toLowerCase();
+      const url = (videoData.url || '').trim();
+      const vid = (videoData.id || '').trim();
+      if (type === 'youtube' || url.includes('youtu')) {
+        if (vid) return vid;
+        const m = url.match(/^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/);
+        return m && m[2].length === 11 ? m[2] : null;
+      }
+      return null;
+    }
 
-                if (snap.size > 0 && activeFriendId !== friendId) {
-                    badge.style.display = 'flex';
-                    badge.textContent = snap.size;
-                    snap.docChanges().forEach(change => {
-                        if (change.type === 'added') playNotificationTone();
-                    });
+    function renderCard(id, data) {
+      if (!data.videoData || !data.videoData.url) return false;
+
+      const ytId = extractYtId(data.videoData);
+      const slide = document.createElement('div');
+      slide.className = 'slide';
+      slide.dataset.id = id;
+
+      let likesArr = Array.isArray(data.likes) ? data.likes : (data.likes ? Object.keys(data.likes) : []);
+      const uid = getActiveUid();
+      const likedByMe = likesArr.includes(uid);
+      const userPhoto = data.userPhoto || 'https://via.placeholder.com/40';
+      const userName = (data.userName || 'مستخدم').toString();
+      const text = (data.text || '').toString();
+      const sharesCount = data.shares || 0;
+      const viewsCount = data.views || 0;
+
+      const mediaContainerHTML = ytId
+        ? `<div class="yt-holder" id="yt-${id}"></div>`
+        : `<video class="media" src="${data.videoData.url.includes('res.cloudinary.com') ? data.videoData.url.replace('/upload/', '/upload/q_auto,f_auto/') : data.videoData.url}" loop ${isMuted ? 'muted' : ''} playsinline preload="metadata" onerror="this.closest('.slide').remove()"></video>`;
+
+      slide.innerHTML = `
+        <div class="player-box">
+          ${mediaContainerHTML}
+          <div class="tap-overlay">
+            <div class="pause-indicator"><i class="fas fa-pause"></i></div>
+          </div>
+          <div class="progress-container">
+            <div class="progress-bar"></div>
+          </div>
+          <div class="actions">
+            <button class="btn like-btn">
+              <div class="icon ${likedByMe ? 'liked' : ''}">❤️</div>
+              <span>${likesArr.length}</span>
+            </button>
+            <div class="btn" style="cursor:default;">
+              <div class="icon">👁️</div>
+              <span class="views-count">${viewsCount}</span>
+            </div>
+            <button class="btn share-btn">
+              <div class="icon">↗️</div>
+              <span>${sharesCount}</span>
+            </button>
+          </div>
+          <div class="info">
+            <div class="user-info">
+              <img src="${userPhoto}" alt="">
+              <h4>@${userName}</h4>
+            </div>
+            <p style="font-size:13px;color:#ddd">${text}</p>
+            <div style="font-size:12px; color:#aaa; margin-top: 5px;">
+              👁️ <span class="views-count-bottom">${viewsCount}</span> مشاهدة
+            </div>
+          </div>
+        </div>
+      `;
+
+      feed.appendChild(slide);
+
+      const playerBox = slide.querySelector('.player-box');
+      const bar = slide.querySelector('.progress-bar');
+      const progContainer = slide.querySelector('.progress-container');
+
+      slide.querySelector('.like-btn').onclick = (e) => { e.stopPropagation(); window.toggleLike(id, e.currentTarget); };
+      slide.querySelector('.share-btn').onclick = (e) => { e.stopPropagation(); window.sharePost(id, userName, e.currentTarget); };
+
+      if (ytId) {
+        const initPlayer = () => {
+          ytPlayers[id] = new YT.Player(`yt-${id}`, {
+            videoId: ytId,
+            playerVars: {
+              autoplay: 0,
+              mute: isMuted ? 1 : 0,
+              loop: 1,
+              playlist: ytId,
+              controls: 0,
+              modestbranding: 1,
+              playsinline: 1,
+              rel: 0
+            },
+            events: {
+              onReady: (event) => {
+                if (isMuted) event.target.mute();
+                else event.target.unMute();
+                if (slide.dataset.active === 'true') event.target.playVideo();
+              },
+              onStateChange: (event) => {
+                if (event.data === 1) {
+                  playerBox.classList.remove('paused');
+                  if (!slide._ytInterval) {
+                    slide._ytInterval = setInterval(() => {
+                      const p = ytPlayers[id];
+                      if (p && typeof p.getCurrentTime === 'function') {
+                        const cur = p.getCurrentTime();
+                        const dur = p.getDuration();
+                        if (dur > 0) bar.style.width = ((cur / dur) * 100) + '%';
+                        if (cur >= 3) commitRealView(id, slide);
+                      }
+                    }, 300);
+                  }
                 } else {
-                    badge.style.display = 'none';
+                  clearInterval(slide._ytInterval);
+                  slide._ytInterval = null;
                 }
-            });
-    }
-
-    function openChat(friendId, name, photo, fallbackAvatar) {
-        activeFriendId = friendId;
-        currentChatId = [currentUser.uid, friendId].sort().join('_');
-
-        document.getElementById('sidebar').classList.add('hidden-mobile');
-        document.getElementById('chatArea').classList.remove('hidden-mobile');
-
-        document.querySelectorAll('.friend-item').forEach(el => el.classList.remove('active'));
-        const activeItem = document.getElementById(`friend-item-${friendId}`);
-        if (activeItem) activeItem.classList.add('active');
-
-        const headerAvatar = document.getElementById('activeFriendAvatar');
-        headerAvatar.src = photo;
-        headerAvatar.onerror = () => {
-            headerAvatar.onerror = null;
-            headerAvatar.src = fallbackAvatar;
+              }
+            }
+          });
         };
-        headerAvatar.style.display = 'block';
 
-        document.getElementById('activeFriendName').textContent = name;
-        document.getElementById('messageForm').style.display = 'flex';
+        if (ytApiReady) initPlayer();
+        else pendingYtInits.push(initPlayer);
 
-        const messagesBox = document.getElementById('messagesBox');
-        messagesBox.innerHTML = '<div class="empty-state"><i class="fas fa-spinner fa-spin"></i></div>';
+        slide.querySelector('.tap-overlay').onclick = () => {
+          const p = ytPlayers[id];
+          if (!p || typeof p.getPlayerState !== 'function') return;
+          if (p.getPlayerState() === 1) {
+            p.pauseVideo();
+            playerBox.classList.add('paused');
+          } else {
+            p.playVideo();
+            playerBox.classList.remove('paused');
+          }
+        };
 
-        if (messagesUnsubscribe) messagesUnsubscribe();
+        progContainer.onclick = (e) => {
+          e.stopPropagation();
+          const p = ytPlayers[id];
+          if (!p || typeof p.getDuration !== 'function') return;
+          const rect = progContainer.getBoundingClientRect();
+          const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+          p.seekTo(percent * p.getDuration(), true);
+          bar.style.width = (percent * 100) + '%';
+        };
 
-        messagesUnsubscribe = db.collection('chats').doc(currentChatId).collection('messages')
-            .orderBy('timestamp', 'asc')
-            .onSnapshot((snapshot) => {
-                if (isRendering) return;
-                isRendering = true;
+      } else {
+        const video = slide.querySelector('video.media');
+        video.ontimeupdate = () => {
+          if (video.duration) bar.style.width = ((video.currentTime / video.duration) * 100) + '%';
+          if (video.currentTime >= 3) commitRealView(id, slide);
+        };
 
-                try {
-                    messagesBox.innerHTML = '';
+        slide.querySelector('.tap-overlay').onclick = () => {
+          if (video.paused) {
+            video.play().catch(() => {});
+            playerBox.classList.remove('paused');
+          } else {
+            video.pause();
+            playerBox.classList.add('paused');
+          }
+        };
 
-                    if (snapshot.empty) {
-                        messagesBox.innerHTML = '<div class="empty-state"><i class="fas fa-comments"></i><p>لا توجد رسائل بعد. ابدأ المحادثة!</p></div>';
-                        return;
-                    }
+        progContainer.onclick = (e) => {
+          e.stopPropagation();
+          const rect = progContainer.getBoundingClientRect();
+          const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+          if (video.duration) {
+            video.currentTime = percent * video.duration;
+            bar.style.width = (percent * 100) + '%';
+          }
+        };
+      }
 
-                    const batch = db.batch();
-                    let hasUnread = false;
-
-                    snapshot.forEach((doc) => {
-                        const msg = doc.data();
-                        const messageId = doc.id;
-
-                        if (msg.senderId === friendId && msg.read === false) {
-                            batch.update(doc.ref, { read: true });
-                            hasUnread = true;
-                        }
-
-                        const isMe = msg.senderId === currentUser.uid;
-                        const msgDiv = document.createElement('div');
-                        msgDiv.className = `message ${isMe ? 'sent' : 'received'}`;
-                        msgDiv.dataset.msgId = messageId;
-
-                        const time = msg.timestamp 
-                            ? new Date(msg.timestamp.toDate()).toLocaleTimeString('ar-LB', { hour: '2-digit', minute: '2-digit' }) 
-                            : '';
-
-                        msgDiv.innerHTML = `
-                            ${isMe ? `<button class="del-msg-btn" title="حذف" data-id="${messageId}"><i class="fas fa-trash"></i></button>` : ''}
-                            <div class="msg-text">${formatContent(msg.text || '')}</div>
-                            <span class="msg-time">${time}</span>
-                        `;
-
-                        if (isMe) {
-                            const delBtn = msgDiv.querySelector('.del-msg-btn');
-                            delBtn.addEventListener('click', (e) => {
-                                e.stopPropagation();
-                                deleteMessage(messageId, true);
-                            });
-                        }
-
-                        messagesBox.appendChild(msgDiv);
-                    });
-
-                    if (hasUnread) {
-                        batch.commit().catch(err => console.error('خطأ في تحديث حالة القراءة:', err));
-                    }
-
-                    messagesBox.scrollTop = messagesBox.scrollHeight;
-                } catch (err) {
-                    console.error('خطأ في رسم الرسائل:', err);
-                } finally {
-                    isRendering = false;
-                }
-            }, (error) => {
-                console.error('❌ خطأ في الاستماع للرسائل:', error);
-                messagesBox.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>تعذر تحميل الرسائل</p><small>${error.message}</small></div>`;
-                isRendering = false;
-            });
+      observer.observe(slide);
+      return true;
     }
 
-    // إرسال رسالة جديدة
-    document.getElementById('messageForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const input = document.getElementById('messageInput');
-        const text = input.value.trim();
-        if (!text || !currentChatId || !currentUser) return;
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const slide = entry.target;
+        const id = slide.dataset.id;
+        const playerBox = slide.querySelector('.player-box');
+        const video = slide.querySelector('video.media');
+        const ytPlayer = ytPlayers[id];
 
-        input.value = '';
-        try {
-            await db.collection('chats').doc(currentChatId).collection('messages').add({
-                senderId: currentUser.uid,
-                text: text,
-                timestamp: firebase.firestore.FieldValue.serverTimestamp(),
-                read: false
-            });
-        } catch (err) {
-            console.error('❌ خطأ في إرسال الرسالة:', err);
-            showToast('فشل إرسال الرسالة', 'error');
+        if (entry.isIntersecting) {
+          slide.dataset.active = 'true';
+          playerBox.classList.remove('paused');
+          if (video) {
+            video.muted = isMuted;
+            video.play().catch(() => {});
+          } else if (ytPlayer && typeof ytPlayer.playVideo === 'function') {
+            isMuted ? ytPlayer.mute() : ytPlayer.unMute();
+            ytPlayer.playVideo();
+          }
+        } else {
+          slide.dataset.active = 'false';
+          clearInterval(slide._ytInterval);
+          slide._ytInterval = null;
+          if (video) {
+            video.pause();
+            video.currentTime = 0;
+          } else if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+            ytPlayer.pauseVideo();
+          }
         }
-    });
+      });
+    }, { threshold: 0.7 });
 
-    function formatContent(text) {
-        const safeText = text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        const urlRegex = /(https?:\/\/[^\s]+)/g;
-        return safeText.replace(urlRegex, (url) => {
-            if (url.match(/\.(jpeg|jpg|gif|png|webp)(\?.*)?$/i)) {
-                return `<br><img src="${url}" class="embedded-media" onclick="window.open('${url}', '_blank')" alt="صورة">`;
-            } else if (url.match(/\.(mp4|webm|ogg)(\?.*)?$/i)) {
-                return `<br><video src="${url}" controls class="embedded-media"></video>`;
-            } else {
-                return `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`;
-            }
-        });
+    async function loadFlashes(isFirst = false) {
+      if (isLoading) return;
+      isLoading = true;
+      if (isFirst) {
+        debug.style.display = 'block';
+        debug.textContent = 'جاري جلب الفيديوهات...';
+      }
+
+      try {
+        const sharedId = new URLSearchParams(location.search).get('v');
+        if (isFirst && sharedId) {
+          const sDoc = await db.collection('posts').doc(sharedId).get();
+          if (sDoc.exists) {
+            const sData = sDoc.data() || {};
+            const isPublic = sData.privacy === 'public' || (sData.links && sData.links.privacy === 'public');
+            if (isPublic) renderCard(sDoc.id, sData);
+          }
+        }
+
+        let queryRef = db.collection('posts').limit(40);
+        if (lastDoc) queryRef = queryRef.startAfter(lastDoc);
+
+        const snap = await queryRef.get();
+        let videosCount = 0;
+
+        if (!snap.empty) {
+          lastDoc = snap.docs[snap.docs.length - 1];
+          const docs = snap.docs.sort((a, b) => {
+            const tA = a.data().timestamp ? (a.data().timestamp.seconds || a.data().timestamp) : 0;
+            const tB = b.data().timestamp ? (b.data().timestamp.seconds || b.data().timestamp) : 0;
+            return Number(tB) - Number(tA);
+          });
+
+          docs.forEach((d) => {
+            if (isFirst && d.id === sharedId) return;
+            const data = d.data() || {};
+            const isPublic = data.privacy === 'public' || (data.links && data.links.privacy === 'public');
+            if (isPublic && renderCard(d.id, data)) videosCount++;
+          });
+        }
+
+        if (videosCount > 0 || document.querySelectorAll('.slide').length > 0) {
+          debug.style.display = 'none';
+        } else if (isFirst) {
+          debug.innerHTML = `تم فحص ${snap.size} منشور، ولم يُعثر على فيديوهات عامة.`;
+        }
+      } catch (err) {
+        debug.style.display = 'block';
+        debug.innerHTML = `❌ <b>خطأ:</b><br>${err.message}`;
+      }
+      isLoading = false;
     }
 
-    // ==================== ⭐ Delete Single Message ====================
-    async function deleteMessage(messageId, isMine) {
-        if (!messageId) {
-            showToast('معرف الرسالة غير موجود', 'error');
-            return;
-        }
-        if (!currentChatId) {
-            showToast('لا توجد محادثة مفتوحة', 'error');
-            return;
-        }
-        if (!isMine) {
-            showToast('لا يمكنك حذف رسائل الآخرين', 'error');
-            return;
-        }
-        if (!confirm('هل تريد حذف هذه الرسالة؟')) return;
+    feed.onscroll = () => {
+      if (feed.scrollTop + feed.clientHeight >= feed.scrollHeight - 250) loadFlashes(false);
+    };
 
-        try {
-            await db.collection('chats')
-                .doc(currentChatId)
-                .collection('messages')
-                .doc(messageId)
-                .delete();
-
-            const el = document.querySelector(`[data-msg-id="${messageId}"]`);
-            if (el) el.remove();
-
-            showToast('تم حذف الرسالة ✅', 'success');
-        } catch (err) {
-            console.error('❌ فشل الحذف:', err.code, err.message);
-            if (err.code === 'permission-denied') {
-                showToast('ليس لديك صلاحية حذف هذه الرسالة', 'error');
-            } else {
-                showToast('تعذر الحذف: ' + err.message, 'error');
-            }
-        }
-    }
-
-    async function clearCurrentChat() {
-        if (!currentChatId) {
-            alert("يرجى فتح محادثة أولاً لمسح رسائلها.");
-            return;
-        }
-        if (!confirm("هل أنت متأكد من مسح جميع الرسائل في هذه المحادثة؟")) return;
-
-        try {
-            const messagesRef = db.collection('chats').doc(currentChatId).collection('messages');
-            const snapshot = await messagesRef.get();
-            const batch = db.batch();
-            snapshot.forEach(doc => batch.delete(doc.ref));
-            await batch.commit();
-            showToast('تم مسح المحادثة ✅', 'success');
-        } catch (err) {
-            console.error('❌ خطأ في مسح المحادثة:', err);
-            showToast('فشل مسح المحادثة', 'error');
-        }
-    }
-
-    function toggleChatHeaderMenu(event) {
-        event.stopPropagation();
-        document.getElementById('chatHeaderDropdown').classList.toggle('show');
-    }
-
-    function closeChatHeaderMenu() {
-        const menu = document.getElementById('chatHeaderDropdown');
-        if (menu) menu.classList.remove('show');
-    }
-
-    document.addEventListener('click', function (e) {
-        const menu = document.getElementById('chatHeaderDropdown');
-        if (menu && menu.classList.contains('show') && !e.target.closest('.chat-header-actions')) {
-            menu.classList.remove('show');
-        }
-    });
-</script>
+    loadFlashes(true);
+  </script>
 </body>
 </html>
