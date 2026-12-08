@@ -1188,34 +1188,35 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                         }
                     }, 1000);
                 }
-               updateUIAfterLogout() {
-  const mainHeader = document.getElementById('mainHeader');
-  const mainContainer = document.getElementById('mainContainer');
+                 updateUIAfterLogout() {
+                    const mainHeader = document.getElementById('mainHeader');
+                    const mainContainer =
+                        document.getElementById('mainContainer');
 
-  // الطريقة الصحيحة لإضافة !important أو الإخفاء المباشر
-  if (mainHeader) mainHeader.style.setProperty('display', 'none', 'important');
-  if (mainContainer) mainContainer.style.setProperty('display', 'none', 'important');
+                    if (mainHeader) mainHeader.style.display = 'none';
+                    if (mainContainer) mainContainer.style.display = 'none';
 
-  const loggedOutContent = document.getElementById('loggedOutContent');
-  if (loggedOutContent) {
-    loggedOutContent.style.opacity = '0';
-    loggedOutContent.style.display = 'flex';
+                    const loggedOutContent =
+                        document.getElementById('loggedOutContent');
+                    if (loggedOutContent) {
+                        loggedOutContent.style.opacity = '0';
+                        loggedOutContent.style.display = 'flex';
 
-    setTimeout(() => {
-      loggedOutContent.style.transition = 'opacity 0.3s ease';
-      loggedOutContent.style.opacity = '1';
-    }, 50); // تقليل التأخير ليكون الانتقال سلساً وسريعاً
-  }
+                        setTimeout(() => {
+                            loggedOutContent.style.display = 'flex';
+                            setTimeout(() => {
+                                loggedOutContent.style.transition =
+                                    'opacity 0.3s ease';
+                                loggedOutContent.style.opacity = '1';
+                            }, 5);
+                        }, 300);
+                    }
 
-  // تحديث الكلاسات على html و body معاً
-  document.documentElement.classList.remove('user-logged-in');
-  document.documentElement.classList.add('user-logged-out');
-  
-  document.body.classList.remove('user-logged-in');
-  document.body.classList.add('user-logged-out');
+                    document.body.classList.remove('user-logged-in');
+                    document.body.classList.add('user-logged-out');
 
-  this.resetAllForms();
-}
+                    this.resetAllForms();
+                }
 
                 resetAllForms() {
                     const forms = ['loginForm', 'registerForm', 'postForm'];
