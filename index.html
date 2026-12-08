@@ -1509,19 +1509,32 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
     };
 
     // 1. تحديث مصفوفة الصور وإضافتها لبيانات Firestore إذا كانت مرفوعة حديثاً
-    if (isNewUpload) {
-        if (!Array.isArray(this.userData.photos)) {
-            this.userData.photos = [];
-        }
-        if (!this.userData.photos.includes(rawUrl)) {
-            this.userData.photos.unshift(rawUrl);
-            if (this.userData.photos.length > 12) {
-                this.userData.photos = this.userData.photos.slice(0, 12);
-            }
-        }
-        // ✅ السطر الناقص: إرسال مصفوفة الصور المحدثة إلى Firestore
-        updateData.photos = this.userData.photos;
+   if (isNewUpload) {
+    if (!Array.isArray(this.userData.photos)) {
+        this.userData.photos = [];
     }
+
+    // استخراج الرابط الأساسي بدون ?t= للمقارنة الدقيقة
+    const cleanNewUrl = rawUrl.split('?')[0];
+
+    // فلترة المصفوفة لحذف أي نسخة قديمة من نفس الصورة (سواء بـ ?t أو بدونها)
+    this.userData.photos = this.userData.photos.filter(
+        (existingUrl) =>
+            typeof existingUrl === 'string' &&
+            existingUrl.split('?')[0] !== cleanNewUrl
+    );
+
+    // إضافة الرابط النظيف في بداية المصفوفة
+    this.userData.photos.unshift(cleanNewUrl);
+
+    // الحفاظ على حد 12 صورة كحد أقصى
+    if (this.userData.photos.length > 12) {
+        this.userData.photos = this.userData.photos.slice(0, 12);
+    }
+
+    // إرسال المصفوفة النظيفة وغير المكررة إلى Firestore
+    updateData.photos = this.userData.photos;
+}
 
     // 2. تحديث الصورة الشخصية أو الغلاف في Firestore
     if (targetType === 'profile') {
