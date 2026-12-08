@@ -374,7 +374,9 @@
                     <button type="button" class="upload-btn" onclick="window.openVideoOptions('post')">
                         <i class="fas fa-video"></i> فيديو
                     </button>
-                    <button type="button" class="post-btn" onclick="createPost()">نشر</button>
+                    
+                <button type="button" id="publishBtn" class="post-btn" onclick="createPost()">نشر</button>
+
                 </div>
 
                 <div id="videoLinkContainer" style="display: none; margin: 10px 0; padding: 12px; background: #f0f2f5; border-radius: 10px; border: 1px solid #ccd0d5;">
@@ -2152,6 +2154,33 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         if (videoLinkContainer) videoLinkContainer.style.display = 'none';
         this.videoLink = null;
     }
+let isPublishing = false; // متغير لمنع التكرار
+
+async function createPost() {
+    // 1. إذا كان النشر جارياً بالفعل، أوقف الدالة فوراً
+    if (isPublishing) return;
+
+    const btn = document.getElementById('publishBtn');
+    
+    // 2. قفل الحالة وتعطيل الزر
+    isPublishing = true;
+    btn.disabled = true;
+    btn.innerText = "جاري النشر...";
+
+    try {
+        // ضع هنا كود إرسال البيانات (سواء نص، رابط، أو فيديو)
+        await sendDataToServer(); 
+        
+        // مسح الحقول بعد النجاح
+    } catch (error) {
+        alert("حدث خطأ أثناء النشر، حاول مرة أخرى");
+    } finally {
+        // 3. إعادة تفعيل الزر بعد انتهاء العملية (سواء نجحت أو فشلت)
+        isPublishing = false;
+        btn.disabled = false;
+        btn.innerText = "نشر";
+    }
+}
 
       async createPost() {
     const currentUserId = sessionStorage.getItem('currentUserId');
