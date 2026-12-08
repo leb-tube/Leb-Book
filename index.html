@@ -2257,6 +2257,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                 if (postBtn) {
                     postBtn.disabled = false;
                     postBtn.textContent = 'نشر';
+                    this.resetPublishButton();
                 }
 
                 if (typeof this.showLoading === 'function') this.showLoading(false);
@@ -2267,6 +2268,15 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         } else if (this.videoLink) {
             videoData = this.videoLink;
         }
+        resetPublishButton() {
+    this.isCreatingPost = false;
+    const postBtn = document.querySelector('.post-btn');
+    if (postBtn) {
+        postBtn.disabled = false;
+        postBtn.textContent = 'نشر';
+    }
+    if (typeof this.showLoading === 'function') this.showLoading(false);
+}
 
         // --- 3. حفظ المنشور في قاعدة البيانات ---
         const user = window.authSystem.currentUser;
