@@ -2263,7 +2263,10 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                 return;
             } finally {
                 if (typeof this.hideUploadProgress === 'function') this.hideUploadProgress();
-            }
+             }
+        } else if (this.videoLink) {
+            videoData = this.videoLink;
+        }
 
         // --- 3. حفظ المنشور في قاعدة البيانات ---
         const user = window.authSystem.currentUser;
