@@ -1203,10 +1203,10 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                         loggedOutContent.style.display = 'none';
 
                         setTimeout(() => {
-                            loggedOutContent.style.display = 'flex';
+                            loggedOutContent.style.display = 'none';
                             setTimeout(() => {
                                 loggedOutContent.style.transition =
-                                    'opacity 0.1s ease';
+                                    'opacity 0s ease';
                                 loggedOutContent.style.opacity = '1';
                             }, 10);
                         }, 300);
