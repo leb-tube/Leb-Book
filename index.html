@@ -36,18 +36,7 @@
                 navigator.serviceWorker.register('sw.js');
             }
         </script>
-            <script>
-    (function() {
-     
-      const isLoggedIn = Boolean(localStorage.getItem('userToken')); 
-      
-      if (isLoggedIn) {
-        document.documentElement.classList.add('is-logged-in');
-      } else {
-        document.documentElement.classList.add('is-logged-out');
-      }
-    })();
-  </script>
+           
     </head>
 <body>
     <div class="auth-modal" id="authModal">
