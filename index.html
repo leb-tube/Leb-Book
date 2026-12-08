@@ -1497,102 +1497,121 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                     }
                 }
   // 3. دالة موحدة لتحديث الصورة في قاعدة البيانات والواجهة
-                async applyPhotoUpdate(
-                    rawUrl,
-                    targetType,
-                    isNewUpload = false,
-                ) {
-                    const imageUrl = `${rawUrl}?t=${Date.now()}`;
-                    const userRef = db
-                        .collection('users')
-                        .doc(this.currentUser.uid);
+              async applyPhotoUpdate(
+    rawUrl,
+    targetType,
+    isNewUpload = false,
+) {
+    // دالة مساعدة تحذف معامل الوقت t= فقط وتبقي على token الخاص بـ Firebase Storage
+    const stripTimestamp = (url) => {
+        if (!url || typeof url !== 'string') return '';
+        return url.replace(/([?&])t=\d+(&|$)/, (match, p1, p2) => (p2 === '&' ? p1 : ''));
+    };
 
-                    const updateData = {
-                        updatedAt:
-                            firebase.firestore.FieldValue.serverTimestamp(),
-                    };
-                    if (targetType === 'profile') {
-                        updateData.profilePicture = imageUrl;
-                        // تنفيذ تحديث Auth و Firestore بالتوازي لتسريع العملية
-                        await Promise.all([
-                            this.currentUser.updateProfile({
-                                photoURL: imageUrl,
-                            }),
-                            userRef.update(updateData),
-                        ]);
-                    } else {
-                        updateData.coverPicture = imageUrl;
-                        await userRef.update(updateData);
-                    }
+    const cleanBaseUrl = stripTimestamp(rawUrl);
+    const separator = cleanBaseUrl.includes('?') ? '&' : '?';
+    const imageUrl = `${cleanBaseUrl}${separator}t=${Date.now()}`;
 
-                    // تحديث البيانات المحلية والكاش
-                    if (!this.userData) this.userData = {};
-                    if (targetType === 'profile') {
-                        this.userData.profilePicture = imageUrl;
-                    } else {
-                        this.userData.coverPicture = imageUrl;
-                    }
+    const userRef = db
+        .collection('users')
+        .doc(this.currentUser.uid);
 
-                    if (isNewUpload) {
-                        if (!this.userData.photos) this.userData.photos = [];
-                        if (!this.userData.photos.includes(rawUrl)) {
-                            this.userData.photos.unshift(rawUrl);
-                            if (this.userData.photos.length > 12) {
-                                this.userData.photos =
-                                    this.userData.photos.slice(0, 12);
-                            }
-                        }
-                    }
+    if (!this.userData) this.userData = {};
+    if (!Array.isArray(this.userData.photos)) {
+        this.userData.photos = [];
+    }
 
-                    if (typeof this.saveUserData === 'function') {
-                        this.saveUserData(this.userData);
-                    }
+    // 1. إضافة الصورة الجديدة في البداية إذا كانت مرفوعة حديثاً
+    if (isNewUpload && cleanBaseUrl) {
+        this.userData.photos.unshift(cleanBaseUrl);
+    }
 
-                    // تحديث الواجهة فوراً
-                    if (targetType === 'profile') {
-                        if (typeof this.updateProfileImages === 'function') {
-                            this.updateProfileImages(imageUrl);
-                        }
-                        const profileImg =
-                            document.getElementById('mainProfilePic');
-                        if (profileImg) profileImg.src = imageUrl;
-                        document
-                            .querySelectorAll(
-                                '.user-avatar-small, #headerProfilePic',
-                            )
-                            .forEach((img) => {
-                                img.src = imageUrl;
-                            });
+    // 2. تنظيف المصفوفة بالكامل من أي تكرار (القديم والجديد) في كل مرة
+    const uniqueCleanPhotos = [];
+    const seenUrls = new Set();
 
-                        // تشغيل تحديث المنشورات في الخلفية بدون await لكي لا نؤخر المستخدم
-                        if (typeof this.updateAllPostsProfile === 'function') {
-                            this.updateAllPostsProfile(imageUrl).catch((err) =>
-                                console.warn(
-                                    'Background posts update failed:',
-                                    err,
-                                ),
-                            );
-                        }
-                        this.showMessage(
-                            'تم تحديث الصورة الشخصية بنجاح!',
-                            'success',
-                        );
-                    } else {
-                        const coverEl = document.getElementById('coverPhoto');
-                        if (coverEl)
-                            coverEl.style.backgroundImage = `url('${imageUrl}')`;
+    for (const item of this.userData.photos) {
+        const cleanItem = stripTimestamp(item);
+        if (cleanItem && !seenUrls.has(cleanItem)) {
+            seenUrls.add(cleanItem);
+            uniqueCleanPhotos.push(cleanItem);
+        }
+    }
 
-                        const removeBtn =
-                            document.getElementById('removeCoverBtn');
-                        if (removeBtn) removeBtn.style.display = 'block';
+    // الحفاظ على حد 12 صورة كحد أقصى
+    this.userData.photos = uniqueCleanPhotos.slice(0, 12);
 
-                        this.showMessage(
-                            'تم تحديث صورة الغلاف بنجاح!',
-                            'success',
-                        );
-                    }
-                }
-              
+    const updateData = {
+        photos: this.userData.photos,
+        updatedAt:
+            firebase.firestore.FieldValue.serverTimestamp(),
+    };
+
+    // 3. تحديث الصورة الشخصية أو الغلاف في Firestore
+    if (targetType === 'profile') {
+        updateData.profilePicture = imageUrl;
+        this.userData.profilePicture = imageUrl;
+
+        await Promise.all([
+            this.currentUser.updateProfile({
+                photoURL: imageUrl,
+            }),
+            userRef.update(updateData),
+        ]);
+    } else {
+        updateData.coverPicture = imageUrl;
+        this.userData.coverPicture = imageUrl;
+        await userRef.update(updateData);
+    }
+
+    if (typeof this.saveUserData === 'function') {
+        this.saveUserData(this.userData);
+    }
+
+    // 4. تحديث عناصر الواجهة (UI)
+    if (targetType === 'profile') {
+        if (typeof this.updateProfileImages === 'function') {
+            this.updateProfileImages(imageUrl);
+        }
+        const profileImg =
+            document.getElementById('mainProfilePic');
+        if (profileImg) profileImg.src = imageUrl;
+        document
+            .querySelectorAll(
+                '.user-avatar-small, #headerProfilePic',
+            )
+            .forEach((img) => {
+                img.src = imageUrl;
+            });
+
+        if (typeof this.updateAllPostsProfile === 'function') {
+            this.updateAllPostsProfile(imageUrl).catch((err) =>
+                console.warn(
+                    'Background posts update failed:',
+                    err,
+                ),
+            );
+        }
+        this.showMessage(
+            'تم تحديث الصورة الشخصية بنجاح!',
+            'success',
+        );
+    } else {
+        const coverEl = document.getElementById('coverPhoto');
+        if (coverEl)
+            coverEl.style.backgroundImage = `url('${imageUrl}')`;
+
+        const removeBtn =
+            document.getElementById('removeCoverBtn');
+        if (removeBtn) removeBtn.style.display = 'block';
+
+        this.showMessage(
+            'تم تحديث صورة الغلاف بنجاح!',
+            'success',
+        );
+    }
+}
+
 
                 // 4. الدالة الموحدة للرفع (تعمل للصورة الشخصية والغلاف)
                 async handleImageUpload(event, defaultTarget = 'profile') {
