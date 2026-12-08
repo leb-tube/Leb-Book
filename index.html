@@ -2708,7 +2708,7 @@ if (typeof window.removePostVideoPreview === 'function') {
                             return 'شخصي';
                     }
                 }
-resetPublishButton() {
+async resetPublishButton() {
         this.isCreatingPost = false;
         const postBtn = document.querySelector('.post-btn');
         if (postBtn) {
