@@ -5583,40 +5583,54 @@ if (vType === 'youtube' || video.youtubeId) {
 
 
 async createPublicPost() {
-    const currentUser = window.authSystem?.currentUser;
-    if (!currentUser) {
-        alert('يجب تسجيل الدخول أولاً');
-        window.authSystem?.openAuthModal('login');
-        return;
+    // ✅ القفل عبر AbortController — يمنع النقر المتكرر
+    if (this._publicPublishController) return;
+    this._publicPublishController = new AbortController();
+    const signal = this._publicPublishController.signal;
+
+    // حفظ النص الأصلي للزر لإعادته لاحقًا
+    const postBtn = document.querySelector('.post-btn');
+    const originalBtnText = postBtn ? postBtn.textContent : 'نشر للعامة';
+
+    if (postBtn) {
+        postBtn.disabled = true;
+        postBtn.textContent = 'جاري النشر...';
     }
-
-    const contentEl = document.getElementById('publicPostContent');
-    const content = contentEl ? contentEl.value.trim() : '';
-    const privacy = document.getElementById('publicPostPrivacy')?.value || 'public';
-
-    if (!content && !this.publicPostImage && !this.publicVideoFile && !this.publicVideoLink) {
-        alert('يرجى كتابة محتوى أو إضافة صورة أو فيديو');
-        return;
-    }
-
-    // التحقق من حجم الفيديو (100MB)
-    if (this.publicVideoFile && this.publicVideoFile.size > 100 * 1024 * 1024) {
-        this.showMessage('حجم الفيديو يتجاوز 100 ميغابايت. يرجى اختيار فيديو أصغر.', 'error');
-        return;
-    }
-
     if (typeof this.showLoading === 'function') this.showLoading(true);
 
     try {
-        // 1. رفع الصورة عبر الدالة العامة uploadToCloudinaryGlobal
+        const currentUser = window.authSystem?.currentUser;
+        if (!currentUser) {
+            alert('يجب تسجيل الدخول أولاً');
+            window.authSystem?.openAuthModal('login');
+            return;
+        }
+
+        const contentEl = document.getElementById('publicPostContent');
+        const content = contentEl ? contentEl.value.trim() : '';
+        const privacy = document.getElementById('publicPostPrivacy')?.value || 'public';
+
+        if (!content && !this.publicPostImage && !this.publicVideoFile && !this.publicVideoLink) {
+            alert('يرجى كتابة محتوى أو إضافة صورة أو فيديو');
+            return;
+        }
+
+        // التحقق من حجم الفيديو (100MB)
+        if (this.publicVideoFile && this.publicVideoFile.size > 100 * 1024 * 1024) {
+            this.showMessage('حجم الفيديو يتجاوز 100 ميغابايت. يرجى اختيار فيديو أصغر.', 'error');
+            return;
+        }
+
+        // 1. رفع الصورة
         let imageUrl = null;
         if (this.publicPostImage) {
+            if (signal.aborted) return;
             imageUrl = typeof this.uploadToCloudinary === 'function'
                 ? await this.uploadToCloudinary(this.publicPostImage)
                 : await uploadToCloudinaryGlobal(this.publicPostImage);
         }
 
-        // 2. رفع الفيديو عبر الدالة العامة uploadToCloudinaryGlobal وتغليفه بنفس الهيكل المتوقع
+        // 2. رفع الفيديو
         let videoData = null;
         if (this.publicVideoFile) {
             if (typeof this.showUploadProgress === 'function') this.showUploadProgress(0);
@@ -5629,6 +5643,8 @@ async createPublicPost() {
                     ? await this.uploadToCloudinary(this.publicVideoFile, progressCallback)
                     : await uploadToCloudinaryGlobal(this.publicVideoFile, progressCallback);
 
+                if (signal.aborted) return;
+
                 videoData = {
                     type: 'direct_video',
                     url: uploadedVideoUrl,
@@ -5640,6 +5656,9 @@ async createPublicPost() {
             videoData = this.publicVideoLink;
         }
 
+        if (signal.aborted) return;
+
+        // 3. حفظ المنشور
         const userData = window.authSystem.getUserData();
         const links = typeof this.extractLinksFromContent === 'function'
             ? this.extractLinksFromContent(content)
@@ -5667,9 +5686,11 @@ async createPublicPost() {
 
         await db.collection('posts').add(postData);
 
+        if (signal.aborted) return;
+
+        // 4. التنظيف الآمن
         this.showMessage('تم نشر المنشور بنجاح!', 'success');
 
-        // التنظيف الآمن لجميع الحقول والمعاينات
         if (contentEl) {
             contentEl.value = '';
             contentEl.style.height = 'auto';
@@ -5683,21 +5704,25 @@ async createPublicPost() {
         if (typeof this.removePublicVideoFile === 'function') this.removePublicVideoFile();
 
         if (typeof this.loadPublicPosts === 'function') await this.loadPublicPosts(true);
-    } catch (error) {
-        console.error('Error creating public post:', error);
-        this.showMessage('حدث خطأ أثناء النشر: ' + error.message, 'error');
+
+    } catch (err) {
+        if (err.name === 'AbortError') {
+            console.log('تم إلغاء نشر المنشور العام بواسطة المستخدم');
+            return;
+        }
+        console.error('Error creating public post:', err);
+        this.showMessage('حدث خطأ أثناء النشر: ' + (err.message || 'يرجى المحاولة مرة أخرى'), 'error');
     } finally {
+        // ✅ إعادة ضبط كل شيء دائمًا
+        this._publicPublishController = null;
+        if (postBtn) {
+            postBtn.disabled = false;
+            postBtn.textContent = originalBtnText;  // "نشر للعامة"
+        }
         if (typeof this.showLoading === 'function') this.showLoading(false);
+        if (typeof this.hideUploadProgress === 'function') this.hideUploadProgress();
     }
 }
-
-                removePostImage() {
-                    this.postImagePreview.src = '';
-                    this.imagePreviewContainer.style.display = 'none';
-                    this.postImageUpload.value = '';
-                    this.currentPostImage = null;
-                }
-
              
 
                 // ===== التحميل والعرض =====
