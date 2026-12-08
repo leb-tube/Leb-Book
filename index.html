@@ -1241,17 +1241,20 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                         }
                     });
                 }
-                
                 performLogoutUI() {
                     const authMessages = document.querySelectorAll(
                         '.auth-message, .login-required',
                     );
                     authMessages.forEach((msg) => (msg.style.display = 'none'));
 
-                    document.getElementById('loggedOutContent').style.display ='flex';
-                    document.getElementById('mainHeader').style.display ='none';
-                    document.getElementById('mainContainer').style.display ='none';
+                    document.getElementById('loggedOutContent').style.display =
+                        'flex';
+                    document.getElementById('mainHeader').style.display =
+                        'none';
+                    document.getElementById('mainContainer').style.display =
+                        'none';
                 }
+
                 clearAllIntervals() {
                     this.intervals?.forEach((id) => clearInterval(id));
                     this.intervals = [];
