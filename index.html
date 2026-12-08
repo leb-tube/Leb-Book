@@ -2455,13 +2455,7 @@ if (typeof window.removePostVideoPreview === 'function') {
                    this.postImageUpload.value = '';
                    this.currentPostImage = null;
                 }
- resetPublishButton() {
-        this.isCreatingPost = false;
-        const postBtn = document.querySelector('.post-btn');
-        if (postBtn) {
-            postBtn.disabled = false;
-            postBtn.textContent = 'نشر';
-        }
+ 
                 async loadPosts() {
                     try {
                         const currentUserId =
@@ -2714,7 +2708,13 @@ if (typeof window.removePostVideoPreview === 'function') {
                             return 'شخصي';
                     }
                 }
-
+resetPublishButton() {
+        this.isCreatingPost = false;
+        const postBtn = document.querySelector('.post-btn');
+        if (postBtn) {
+            postBtn.disabled = false;
+            postBtn.textContent = 'نشر';
+        }
                 async deletePost(postId) {
                     if (!confirm('هل أنت متأكد من حذف هذا المنشور؟')) return;
 
