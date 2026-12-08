@@ -2155,53 +2155,16 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         this.videoLink = null;
     }
  
-      async createPost() {
-    if (this.isCreatingPost) return;
-    const currentUserId = sessionStorage.getItem('currentUserId');
-    if (!currentUserId) {
-        this.showMessage('يجب تسجيل الدخول أولاً', 'error');
-        window.authSystem?.openAuthModal('login');
-        return;
-    }
+     async createPost() {
+    // ✅ القفل عبر AbortController — يمنع النقر المتكرر
+    if (this._publishController) return;
+    this._publishController = new AbortController();
+    const signal = this._publishController.signal;
 
-    const content = this.postContent ? this.postContent.value.trim() : '';
-    const privacy = document.getElementById('postPrivacy')?.value || 'friends';
-
-    // 1. جلب ملف الفيديو المختار
-    const videoFileInput = document.getElementById('videoFileInput');
-    const selectedVideoFile =
-        videoFileInput && videoFileInput.files.length > 0
-            ? videoFileInput.files[0]
-            : null;
-
-    // 2. التحقق من وجود محتوى
-    if (
-        !content &&
-        !this.currentPostImage &&
-        !this.videoLink &&
-        !selectedVideoFile
-    ) {
-        this.showMessage(
-            'يرجى كتابة محتوى أو إضافة صورة أو فيديو',
-            'error',
-        );
-        return;
-    }
-
-    // 3. التحقق من حجم الفيديو (حد 100MB لخطة Cloudinary المجانية)
-    if (
-        selectedVideoFile &&
-        selectedVideoFile.size > 100 * 1024 * 1024
-    ) {
-        this.showMessage(
-            'حجم الفيديو يتجاوز 100 ميغابايت. يرجى اختيار فيديو أصغر.',
-            'error',
-        );
-        return;
-    }
-
-    this.isCreatingPost = true;
+    // حفظ النص الأصلي للزر لإعادته لاحقًا
     const postBtn = document.querySelector('.post-btn');
+    const originalBtnText = postBtn ? postBtn.textContent : 'نشر';
+
     if (postBtn) {
         postBtn.disabled = true;
         postBtn.textContent = 'جاري النشر...';
@@ -2209,11 +2172,56 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
     if (typeof this.showLoading === 'function') this.showLoading(true);
 
     try {
+        // ---------- التحقق من تسجيل الدخول ----------
+        const currentUserId = sessionStorage.getItem('currentUserId');
+        if (!currentUserId) {
+            this.showMessage('يجب تسجيل الدخول أولاً', 'error');
+            window.authSystem?.openAuthModal('login');
+            return;
+        }
+
+        const content = this.postContent ? this.postContent.value.trim() : '';
+        const privacy = document.getElementById('postPrivacy')?.value || 'friends';
+
+        // 1. جلب ملف الفيديو المختار
+        const videoFileInput = document.getElementById('videoFileInput');
+        const selectedVideoFile =
+            videoFileInput && videoFileInput.files.length > 0
+                ? videoFileInput.files[0]
+                : null;
+
+        // 2. التحقق من وجود محتوى
+        if (
+            !content &&
+            !this.currentPostImage &&
+            !this.videoLink &&
+            !selectedVideoFile
+        ) {
+            this.showMessage(
+                'يرجى كتابة محتوى أو إضافة صورة أو فيديو',
+                'error',
+            );
+            return;
+        }
+
+        // 3. التحقق من حجم الفيديو (حد 100MB لخطة Cloudinary المجانية)
+        if (
+            selectedVideoFile &&
+            selectedVideoFile.size > 100 * 1024 * 1024
+        ) {
+            this.showMessage(
+                'حجم الفيديو يتجاوز 100 ميغابايت. يرجى اختيار فيديو أصغر.',
+                'error',
+            );
+            return;
+        }
+
         let imageUrl = null;
         let videoData = null;
 
         // --- 1. رفع الصورة إلى Cloudinary ---
         if (this.currentPostImage) {
+            if (signal.aborted) return;
             try {
                 if (typeof this.uploadToCloudinaryGlobal === 'function') {
                     imageUrl = await this.uploadToCloudinaryGlobal(this.currentPostImage);
@@ -2238,6 +2246,8 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                     ? await this.uploadToCloudinaryGlobal(selectedVideoFile, progressCallback)
                     : await uploadToCloudinaryGlobal(selectedVideoFile, progressCallback);
 
+                if (signal.aborted) return;
+
                 // تغليف الرابط بنفس الشكل المتوقع في قاعدة البيانات
                 videoData = {
                     type: 'direct_video',
@@ -2249,27 +2259,16 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                     'حدث خطأ في رفع الفيديو: ' + error.message,
                     'error',
                 );
-                return; // ✅ إعادة ضبط الزر ستتم في finally الشامل
+                return; // ✅ إعادة الضبط في finally الشامل
             } finally {
                 if (typeof this.hideUploadProgress === 'function') this.hideUploadProgress();
             }
         } else if (this.videoLink) {
             videoData = this.videoLink;
         }
-     } catch (err) {
-        console.error('createPost error:', err);
-        this.showMessage('حدث خطأ أثناء النشر، يرجى المحاولة مرة أخرى', 'error');
-    } finally {
-        // ✅ إعادة ضبط الزر والقفل دائمًا (نجاح أو فشل)
-        this.isCreatingPost = false;
-        const btn = document.querySelector('.post-btn');
-        if (btn) {
-            btn.disabled = false;
-            btn.textContent = 'نشر';
-        }
-        if (typeof this.showLoading === 'function') this.showLoading(false);
-    }
-}
+
+        if (signal.aborted) return;
+
         // --- 3. حفظ المنشور في قاعدة البيانات ---
         const user = window.authSystem.currentUser;
         const userData = window.authSystem.getUserData();
@@ -2300,8 +2299,11 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         };
 
         const postRef = await db.collection('posts').add(postData);
-         // ✅ إضافة صورة المنشور إلى مصفوفة صور المستخدم وتحديث الواجهة فوراً
-               // ✅ حفظ صورة المنشور في مصفوفة صور المستخدم والكاش فقط
+
+        if (signal.aborted) return;
+
+        // ✅ إضافة صورة المنشور إلى مصفوفة صور المستخدم وتحديث الواجهة فوراً
+        // ✅ حفظ صورة المنشور في مصفوفة صور المستخدم والكاش فقط
         if (imageUrl && user) {
             await db.collection('users').doc(user.uid).update({
                 photos: firebase.firestore.FieldValue.arrayUnion(imageUrl)
@@ -2318,6 +2320,41 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                     window.authSystem.saveUserData(window.authSystem.userData);
                 }
             }
+        }
+
+        if (signal.aborted) return;
+
+        // ---------- نجاح النشر ----------
+        this.showMessage('تم نشر المنشور بنجاح ✅', 'success');
+
+        // (اختياري) تفريغ الحقول بعد النشر — احتفظ بما لديك أو عدّله
+        if (this.postContent) this.postContent.value = '';
+        this.currentPostImage = null;
+        this.videoLink = null;
+        if (videoFileInput) videoFileInput.value = '';
+
+        // تحديث الواجهة إن كانت لديك دالة لعرض المنشور مباشرة
+        // if (typeof this.renderNewPost === 'function') this.renderNewPost(postRef.id, postData);
+
+    } catch (err) {
+        // ✅ تجاهل خطأ الإلغاء المتعمد
+        if (err.name === 'AbortError') {
+            console.log('تم إلغاء النشر بواسطة المستخدم');
+            return;
+        }
+        console.error('createPost error:', err);
+        this.showMessage('حدث خطأ أثناء النشر: ' + (err.message || 'غير معروف'), 'error');
+    } finally {
+        // ✅ إعادة ضبط كل شيء دائمًا (نجاح / فشل / إلغاء)
+        this._publishController = null;
+        if (postBtn) {
+            postBtn.disabled = false;
+            postBtn.textContent = originalBtnText;
+        }
+        if (typeof this.showLoading === 'function') this.showLoading(false);
+        if (typeof this.hideUploadProgress === 'function') this.hideUploadProgress();
+    }
+}
              
 
             // تحديث قسم "صوري" فوراً في الواجهة
