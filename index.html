@@ -8683,10 +8683,20 @@ if (typeof AuthManager !== 'undefined') {
     });
 
     // 3. فتح نافذة اختيار الصورة عند الضغط على "تغيير الغلاف"
-    changeCoverBtn.addEventListener('click', () => {
-        coverDropdown.classList.remove('show');
-        fileInput.click();
+  document
+    .getElementById('changeCoverBtnMain')
+    .addEventListener('click', (e) => {
+        e.stopPropagation();
+        
+        // إغلاق قائمة الثلاث نقاط إن وجدت
+        const dropdown = document.getElementById('coverDropdown'); // أو اسم الكلاس الخاص بالقائمة
+        if (dropdown) dropdown.classList.remove('show');
+
+        window.activePhotoTarget = 'cover';
+        document.getElementById('coverOptionsModal').style.display = 'flex';
+        this.loadUserSavedPhotos();
     });
+
 
     // 4. عرض الصورة المختارة كخلفية للغلاف وإظهار زر الإزالة
     fileInput.addEventListener('change', (e) => {
