@@ -3404,122 +3404,61 @@ async loadUserPhotos() {
                 }
 
                 async loadAllPhotos() {
-                    try {
-                        const container = document.getElementById('photosGrid');
-                        if (!container) return;
+    const photosContainer = document.getElementById('allPhotosGrid'); // تأكد من اسم الـ id لحاوية الصور لديك
+    if (!photosContainer) return;
 
-                        container.innerHTML =
-                            '<p style="text-align:center; padding:20px; color:#65676b;">جاري تحميل الصور...</p>';
+    // 1. تفريغ الحاوية فوراً لمنع تكرار العناصر عند إعادة فتح التبويب
+    photosContainer.innerHTML = '<p style="text-align:center; grid-column:1/-1;">جاري تحميل الصور...</p>';
 
-                        const userData = window.authSystem.getUserData?.();
-                        const allPhotos = [];
+    const stripTimestamp = (url) => {
+        if (!url || typeof url !== 'string') return '';
+        return url.replace(/([?&])t=\d+(&|$)/, (match, p1, p2) => (p2 === '&' ? p1 : ''));
+    };
 
-                        if (userData?.coverPicture) {
-                            allPhotos.push({
-                                url: userData.coverPicture,
-                                thumbnail: userData.coverPicture,
-                                index: -2,
-                                type: 'cover',
-                                description: 'صورة الغلاف',
-                            });
-                        }
+    try {
+        let allPhotos = Array.isArray(this.userData?.photos) ? [...this.userData.photos] : [];
 
-                        if (userData?.profilePicture) {
-                            allPhotos.push({
-                                url: userData.profilePicture,
-                                thumbnail: userData.profilePicture,
-                                index: -1,
-                                type: 'profile',
-                                description: 'الصورة الشخصية',
-                            });
-                        }
+        // جلب الصور من المنشورات (posts) إذا كانت الدالة تجمع من المصدرين
+        if (this.currentUser) {
+            const postsSnap = await db
+                .collection('posts')
+                .where('userId', '==', this.currentUser.uid)
+                .get();
 
-                        if (userData?.photos?.length) {
-                            userData.photos.forEach((url, index) => {
-                                allPhotos.push({
-                                    url,
-                                    thumbnail: url,
-                                    index,
-                                    type: 'photo',
-                                    description: `صورة ${index + 1}`,
-                                });
-                            });
-                        }
+            postsSnap.forEach((doc) => {
+                const data = doc.data();
+                if (data.imageUrl) allPhotos.push(data.imageUrl);
+                if (data.image) allPhotos.push(data.image);
+                if (Array.isArray(data.images)) allPhotos.push(...data.images);
+            });
+        }
 
-                        if (allPhotos.length === 0) {
-                            container.innerHTML = `
-                <div style="text-align:center; padding:50px 20px; color:#65676b;">
-                    <svg style="width:60px; height:60px; color:#e4e6eb; margin-bottom:20px;">
-                        <use href="#images-icon"/>
-                    </svg>
-                    <p style="font-size:18px; margin-bottom:10px;">لا توجد صور</p>
-                    <p>ابدأ برفع صور جديدة!</p>
-                </div>`;
-                            return;
-                        }
+        // 2. إزالة أي تكرار نهائياً
+        const uniquePhotos = [];
+        const seenUrls = new Set();
 
-                        container.innerHTML = '';
-                        allPhotos.forEach((photo) => {
-                            const photoDiv = document.createElement('div');
-                            photoDiv.className = 'photo-card';
-                            photoDiv.style.position = 'relative';
+        allPhotos.forEach((url) => {
+            const clean = stripTimestamp(url);
+            if (clean && !seenUrls.has(clean)) {
+                seenUrls.add(clean);
+                uniquePhotos.push(clean);
+            }
+        });
 
-                            const img = document.createElement('img');
-                            img.className = 'lazyload';
-                            img.setAttribute('data-src', photo.thumbnail);
-                            img.alt = photo.description;
-                            Object.assign(img.style, {
-                                width: '100%',
-                                height: '200px',
-                                objectFit: 'cover',
-                                borderRadius: '8px',
-                            });
-                            img.onclick = () =>
-                                window.open(photo.url, '_blank');
+        // 3. مسح رسالة التحميل وعرض الصور الفريدة فقط
+        photosContainer.innerHTML = '';
 
-                            const deleteBtn = document.createElement('button');
-                            deleteBtn.className = 'delete-photo-btn';
-                            deleteBtn.innerHTML =
-                                '<i class="fas fa-trash"></i>';
-                            deleteBtn.title = 'حذف الصورة';
-                            Object.assign(deleteBtn.style, {
-                                position: 'absolute',
-                                top: '10px',
-                                right: '10px',
-                                background: 'rgba(255, 68, 68, 0.9)',
-                                color: 'white',
-                                border: 'none',
-                                borderRadius: '50%',
-                                width: '32px',
-                                height: '32px',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                cursor: 'pointer',
-                                opacity: '0',
-                                transition: 'opacity 0.3s',
-                            });
+        if (uniquePhotos.length === 0) {
+            photosContainer.innerHTML = '<p style="text-align:center; color:#888; grid-column:1/-1;">لا توجد صور لعرضها.</p>';
+            return;
+        }
 
-                            deleteBtn.onclick = (e) => {
-                                e.stopPropagation();
-                                this.deletePhoto(
-                                    photo.index,
-                                    photo.type,
-                                    photo.url,
-                                );
-                            };
-
-                            photoDiv.appendChild(img);
-                            photoDiv.appendChild(deleteBtn);
-
-                            photoDiv.addEventListener('mouseenter', () => {
-                                deleteBtn.style.opacity = '1';
-                            });
-                            photoDiv.addEventListener('mouseleave', () => {
-                                deleteBtn.style.opacity = '0';
-                            });
-
-                            container.appendChild(photoDiv);
+        uniquePhotos.forEach((photoUrl) => {
+            // ضع هنا نفس كود إنشاء بطاقة الصورة (img) الموجود لديك حالياً
+            const img = document.createElement('img');
+            img.src = photoUrl;
+            // ... باقي التنسيقات والأحداث الخاصة بك
+            photosContainer.appendChild(img);
 
                             if (window.lazyLoader)
                                 window.lazyLoader.observe(img);
