@@ -392,6 +392,17 @@
             flex-shrink: 0;
         }
 
+         .input-area {
+            padding: 10px 12px;
+            background: #fff;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            padding-bottom: calc(10px + env(safe-area-inset-bottom));
+            flex-shrink: 0;
+        }
+
         .input-area input {
             flex: 1;
             min-width: 0;
@@ -423,6 +434,7 @@
 
         .send-btn { background: var(--primary); color: #fff; }
         .attach-btn { background: #f0f2f5; color: var(--text); }
+
 
         /* Lightbox & Toast */
         .lightbox {
