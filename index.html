@@ -498,7 +498,8 @@
                             <button type="button" class="upload-btn" onclick="window.openVideoOptions('public')">
                                 <i class="fas fa-video"></i> فيديو
                             </button>
-                            <button type="button" class="post-btn" onclick="createPublicPost()">نشر للعامة</button>
+                            <button type="button" class="post-btn"
+        onclick="window.app.createPublicPost.call(window.app)">نشر للعامة</button>
                         </div>
 
                         <input type="file" id="publicPostImageUpload" accept="image/*" style="display: none" onchange="previewPublicPostImage(event)" />
