@@ -1491,98 +1491,103 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                     }
                 }
 
-                async applyPhotoUpdate(
-                    rawUrl,
-                    targetType,
-                    isNewUpload = false,
-                ) {
-                    const imageUrl = `${rawUrl}?t=${Date.now()}`;
-                    const userRef = db
-                        .collection('users')
-                        .doc(this.currentUser.uid);
+             async applyPhotoUpdate(
+    rawUrl,
+    targetType,
+    isNewUpload = false,
+) {
+    const imageUrl = `${rawUrl}?t=${Date.now()}`;
+    const userRef = db
+        .collection('users')
+        .doc(this.currentUser.uid);
 
-                    const updateData = {
-                        updatedAt:
-                            firebase.firestore.FieldValue.serverTimestamp(),
-                    };
-                    if (targetType === 'profile') {
-                        updateData.profilePicture = imageUrl;
+    if (!this.userData) this.userData = {};
 
-                        await Promise.all([
-                            this.currentUser.updateProfile({
-                                photoURL: imageUrl,
-                            }),
-                            userRef.update(updateData),
-                        ]);
-                    } else {
-                        updateData.coverPicture = imageUrl;
-                        await userRef.update(updateData);
-                    }
+    const updateData = {
+        updatedAt:
+            firebase.firestore.FieldValue.serverTimestamp(),
+    };
 
-                    if (!this.userData) this.userData = {};
-                    if (targetType === 'profile') {
-                        this.userData.profilePicture = imageUrl;
-                    } else {
-                        this.userData.coverPicture = imageUrl;
-                    }
+    // 1. تحديث مصفوفة الصور وإضافتها لبيانات Firestore إذا كانت مرفوعة حديثاً
+    if (isNewUpload) {
+        if (!Array.isArray(this.userData.photos)) {
+            this.userData.photos = [];
+        }
+        if (!this.userData.photos.includes(rawUrl)) {
+            this.userData.photos.unshift(rawUrl);
+            if (this.userData.photos.length > 12) {
+                this.userData.photos = this.userData.photos.slice(0, 12);
+            }
+        }
+        // ✅ السطر الناقص: إرسال مصفوفة الصور المحدثة إلى Firestore
+        updateData.photos = this.userData.photos;
+    }
 
-                    if (isNewUpload) {
-                        if (!this.userData.photos) this.userData.photos = [];
-                        if (!this.userData.photos.includes(rawUrl)) {
-                            this.userData.photos.unshift(rawUrl);
-                            if (this.userData.photos.length > 12) {
-                                this.userData.photos =
-                                    this.userData.photos.slice(0, 12);
-                            }
-                        }
-                    }
+    // 2. تحديث الصورة الشخصية أو الغلاف في Firestore
+    if (targetType === 'profile') {
+        updateData.profilePicture = imageUrl;
+        this.userData.profilePicture = imageUrl;
 
-                    if (typeof this.saveUserData === 'function') {
-                        this.saveUserData(this.userData);
-                    }
+        await Promise.all([
+            this.currentUser.updateProfile({
+                photoURL: imageUrl,
+            }),
+            userRef.update(updateData),
+        ]);
+    } else {
+        updateData.coverPicture = imageUrl;
+        this.userData.coverPicture = imageUrl;
+        await userRef.update(updateData);
+    }
 
-                    if (targetType === 'profile') {
-                        if (typeof this.updateProfileImages === 'function') {
-                            this.updateProfileImages(imageUrl);
-                        }
-                        const profileImg =
-                            document.getElementById('mainProfilePic');
-                        if (profileImg) profileImg.src = imageUrl;
-                        document
-                            .querySelectorAll(
-                                '.user-avatar-small, #headerProfilePic',
-                            )
-                            .forEach((img) => {
-                                img.src = imageUrl;
-                            });
+    if (typeof this.saveUserData === 'function') {
+        this.saveUserData(this.userData);
+    }
 
-                        if (typeof this.updateAllPostsProfile === 'function') {
-                            this.updateAllPostsProfile(imageUrl).catch((err) =>
-                                console.warn(
-                                    'Background posts update failed:',
-                                    err,
-                                ),
-                            );
-                        }
-                        this.showMessage(
-                            'تم تحديث الصورة الشخصية بنجاح!',
-                            'success',
-                        );
-                    } else {
-                        const coverEl = document.getElementById('coverPhoto');
-                        if (coverEl)
-                            coverEl.style.backgroundImage = `url('${imageUrl}')`;
+    // 3. تحديث عناصر الواجهة (UI)
+    if (targetType === 'profile') {
+        if (typeof this.updateProfileImages === 'function') {
+            this.updateProfileImages(imageUrl);
+        }
+        const profileImg =
+            document.getElementById('mainProfilePic');
+        if (profileImg) profileImg.src = imageUrl;
+        document
+            .querySelectorAll(
+                '.user-avatar-small, #headerProfilePic',
+            )
+            .forEach((img) => {
+                img.src = imageUrl;
+            });
 
-                        const removeBtn =
-                            document.getElementById('removeCoverBtn');
-                        if (removeBtn) removeBtn.style.display = 'block';
+        if (typeof this.updateAllPostsProfile === 'function') {
+            this.updateAllPostsProfile(imageUrl).catch((err) =>
+                console.warn(
+                    'Background posts update failed:',
+                    err,
+                ),
+            );
+        }
+        this.showMessage(
+            'تم تحديث الصورة الشخصية بنجاح!',
+            'success',
+        );
+    } else {
+        const coverEl = document.getElementById('coverPhoto');
+        if (coverEl)
+            coverEl.style.backgroundImage = `url('${imageUrl}')`;
 
-                        this.showMessage(
-                            'تم تحديث صورة الغلاف بنجاح!',
-                            'success',
-                        );
-                    }
-                }
+        const removeBtn =
+            document.getElementById('removeCoverBtn');
+        if (removeBtn) removeBtn.style.display = 'block';
+
+        this.showMessage(
+            'تم تحديث صورة الغلاف بنجاح!',
+            'success',
+        );
+    }
+}
+
 
                 async handleImageUpload(event, defaultTarget = 'profile') {
     const file = event.target.files[0];
