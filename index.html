@@ -191,7 +191,7 @@
             </div>
         </div>
     </div>
- </div>
+
     <header class="main-header" id="mainHeader">
         <div class="cover-photo-container">
             <div class="cover-photo" id="coverPhoto"></div>
@@ -270,6 +270,18 @@
                 </a>
             </div>
         </nav>
+         <script>
+    (function() {
+     
+      const isLoggedIn = Boolean(localStorage.getItem('userToken')); 
+      
+      if (isLoggedIn) {
+        document.documentElement.classList.add('is-logged-in');
+      } else {
+        document.documentElement.classList.add('is-logged-out');
+      }
+    })();
+  </script>
     </header>
 
     <div class="confirm-modal" id="confirmModal">
