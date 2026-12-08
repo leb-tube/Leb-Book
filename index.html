@@ -8698,60 +8698,75 @@ if (typeof AuthManager !== 'undefined') {
          
         </script>
 
-        <button
-            class="floating-chat-btn"
-            onclick="toggleChatModal()"
-            title="افتح المحادثات"
-        >
-            💬 <span>المحادثات</span>
-        </button>
+      <!-- زر فتح المحادثات -->
+<button type="button" class="floating-chat-btn" id="openChatBtn" title="افتح المحادثات" aria-label="افتح المحادثات">
+  💬 <span>المحادثات</span>
+</button>
 
-        <div
-            class="chat-modal-overlay"
-            id="chatModalOverlay"
-            onclick="closeChatOnOutsideClick(event)"
-        >
-            <div class="chat-modal-box">
-                <button
-                    class="close-chat-modal"
-                    onclick="toggleChatModal()"
-                    title=""
-                >
-                    X
-                </button>
+<!-- نافذة المحادثة -->
+<div class="chat-modal-overlay" id="chatModalOverlay" role="dialog" aria-modal="true" hidden>
+  <div class="chat-modal-box">
+    <button type="button" class="close-chat-modal" id="closeChatBtn" title="إغلاق" aria-label="إغلاق المحادثة">
+      ✕
+    </button>
+    <!-- تقييد صلاحيات الإطار لحماية الصفحة الرئيسية -->
+    <iframe 
+      class="chat-iframe" 
+      id="chatIframe" 
+      title="نافذة المحادثات"
+      sandbox="allow-scripts allow-same-origin allow-forms"
+      referrerpolicy="no-referrer"
+      loading="lazy">
+    </iframe>
+  </div>
+</div>
 
-                <iframe
-                    class="chat-iframe"
-                    id="chatIframe"
-                    loading="lazy"
-                ></iframe>
-            </div>
-        </div>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const openBtn = document.getElementById('openChatBtn');
+    const closeBtn = document.getElementById('closeChatBtn');
+    const overlay = document.getElementById('chatModalOverlay');
+    const iframe = document.getElementById('chatIframe');
+    const CHAT_URL = 'chat.html';
 
-        <script>
-            function toggleChatModal() {
-                const overlay = document.getElementById('chatModalOverlay');
-                const iframe = document.getElementById('chatIframe');
-                if (!overlay || !iframe) return;
+    if (!openBtn || !closeBtn || !overlay || !iframe) return;
 
-                const isOpening = !overlay.classList.contains('open');
+    function toggleChatModal(forceClose = false) {
+      const isOpening = forceClose ? false : !overlay.classList.contains('open');
 
-                if (isOpening) {
-                    overlay.classList.add('open');
-                    if (!iframe.getAttribute('src')) {
-                        iframe.src = 'chat.html?t=' + Date.now();
-                    }
-                } else {
-                    overlay.classList.remove('open');
-                    iframe.removeAttribute('src');
-                }
-            }
+      if (isOpening) {
+        overlay.hidden = false;
+        overlay.classList.add('open');
+        // تحميل الرابط بأمان دون إجبار المتصفح على تجاوز التخزين المؤقت بلا داعٍ
+        if (iframe.getAttribute('src') !== CHAT_URL) {
+          iframe.setAttribute('src', CHAT_URL);
+        }
+      } else {
+        overlay.classList.remove('open');
+        overlay.hidden = true;
+        // تفريغ الإطار لإيقاف أي عمليات في الخلفية
+        iframe.removeAttribute('src');
+      }
+    }
 
-            function closeChatOnOutsideClick(event) {
-                if (event.target.id === 'chatModalOverlay') {
-                    toggleChatModal();
-                }
-            }
-        </script>
+    // ربط الأحداث عبر JavaScript بدلاً من HTML
+    openBtn.addEventListener('click', () => toggleChatModal());
+    closeBtn.addEventListener('click', () => toggleChatModal(true));
+
+    // الإغلاق عند النقر خارج الصندوق
+    overlay.addEventListener('click', (event) => {
+      if (event.target === overlay) {
+        toggleChatModal(true);
+      }
+    });
+
+    // الإغلاق عند الضغط على زر الهروب (Escape)
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && overlay.classList.contains('open')) {
+        toggleChatModal(true);
+      }
+    });
+  });
+</script>
     </body>
 </html>
