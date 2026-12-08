@@ -2708,13 +2708,7 @@ if (typeof window.removePostVideoPreview === 'function') {
                             return 'شخصي';
                     }
                 }
-async resetPublishButton() {
-        this.isCreatingPost = false;
-        const postBtn = document.querySelector('.post-btn');
-        if (postBtn) {
-            postBtn.disabled = false;
-            postBtn.textContent = 'نشر';
-        }
+
                 async deletePost(postId) {
                     if (!confirm('هل أنت متأكد من حذف هذا المنشور؟')) return;
 
@@ -2765,6 +2759,13 @@ async resetPublishButton() {
                         }
                     }
                 }
+                 resetPublishButton() {
+        this.isCreatingPost = false;
+        const postBtn = document.querySelector('.post-btn');
+        if (postBtn) {
+            postBtn.disabled = false;
+            postBtn.textContent = 'نشر';
+        }
  resetPostForm() {
     this.postContent.value = '';
     this.removePostImage();
