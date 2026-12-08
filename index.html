@@ -2799,7 +2799,14 @@ if (typeof window.removePostVideoPreview === 'function') {
                         }
                     }
                 }
-                
+     
+      cancelPublish() {
+    if (this._publishController) {
+        this._publishController.abort();
+        this._publishController = null;
+        this.showMessage('تم إلغاء النشر', 'info');
+    }
+}     
  resetPostForm() {
     this.postContent.value = '';
     this.removePostImage();
