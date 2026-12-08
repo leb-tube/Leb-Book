@@ -1345,11 +1345,11 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
 
         // ✅ التعديل هنا: استخدام الدالة الموحدة الجديدة
         if (profilePicture) {
-            profileUrl = await this.uploadToCloudinaryGlobal(profilePicture);
+            profileUrl = await  uploadToCloudinaryGlobal(profilePicture);
         }
 
         if (coverPicture) {
-            coverUrl = await this.uploadToCloudinaryGlobal(coverPicture);
+            coverUrl = await uploadToCloudinaryGlobal(coverPicture);
         }
 
         const userCredential = await auth.createUserWithEmailAndPassword(email, password);
