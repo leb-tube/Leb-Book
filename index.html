@@ -1345,11 +1345,11 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
 
         // ✅ التعديل هنا: استخدام الدالة الموحدة الجديدة
         if (profilePicture) {
-            profileUrl = await this.uploadToCloudinary(profilePicture);
+            profileUrl = await this.uploadToCloudinaryGlobal(profilePicture);
         }
 
         if (coverPicture) {
-            coverUrl = await this.uploadToCloudinary(coverPicture);
+            coverUrl = await this.uploadToCloudinaryGlobal(coverPicture);
         }
 
         const userCredential = await auth.createUserWithEmailAndPassword(email, password);
@@ -2238,8 +2238,8 @@ async loadUserSavedPhotos() {
         // --- 1. رفع الصورة إلى Cloudinary ---
         if (this.currentPostImage) {
             try {
-                if (typeof this.uploadToCloudinary === 'function') {
-                    imageUrl = await this.uploadToCloudinary(this.currentPostImage);
+                if (typeof this.uploadToCloudinaryGlobal === 'function') {
+                    imageUrl = await this.uploadToCloudinaryGlobal(this.currentPostImage);
                 } else {
                     imageUrl = await uploadToCloudinaryGlobal(this.currentPostImage);
                 }
@@ -2257,8 +2257,8 @@ async loadUserSavedPhotos() {
                     if (typeof this.showUploadProgress === 'function') this.showUploadProgress(percent);
                 };
 
-                const uploadedVideoUrl = typeof this.uploadToCloudinary === 'function'
-                    ? await this.uploadToCloudinary(selectedVideoFile, progressCallback)
+                const uploadedVideoUrl = typeof this.uploadToCloudinaryGlobal === 'function'
+                    ? await this.uploadToCloudinaryGlobal(selectedVideoFile, progressCallback)
                     : await uploadToCloudinaryGlobal(selectedVideoFile, progressCallback);
 
                 // تغليف الرابط بنفس الشكل المتوقع في قاعدة البيانات
