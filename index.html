@@ -2227,6 +2227,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         }
 
         // --- 2. رفع الفيديو إلى Cloudinary مع تتبع التقدم ---
+  // --- 2. رفع الفيديو إلى Cloudinary مع تتبع التقدم ---
         if (selectedVideoFile) {
             try {
                 if (typeof this.showUploadProgress === 'function') this.showUploadProgress(0);
@@ -2243,25 +2244,26 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                     type: 'direct_video',
                     url: uploadedVideoUrl,
                 };
-            } catch (error) {
+           } catch (error) {
                 console.error('Error uploading video:', error);
                 this.showMessage(
                     'حدث خطأ في رفع الفيديو: ' + error.message,
                     'error',
                 );
+                
+                // ✅ أضف هذه الأسطر هنا قبل return لإعادة ضبط الزر والقفل
                 this.isCreatingPost = false;
-        if (postBtn) {
-            postBtn.disabled = false;
-            postBtn.textContent = 'نشر';
-        }
-        if (typeof this.showLoading === 'function') this.showLoading(false);
+                const postBtn = document.querySelector('.post-btn');
+                if (postBtn) {
+                    postBtn.disabled = false;
+                    postBtn.textContent = 'نشر';
+                }
+
+                if (typeof this.showLoading === 'function') this.showLoading(false);
                 return;
             } finally {
                 if (typeof this.hideUploadProgress === 'function') this.hideUploadProgress();
             }
-        } else if (this.videoLink) {
-            videoData = this.videoLink;
-        }
 
         // --- 3. حفظ المنشور في قاعدة البيانات ---
         const user = window.authSystem.currentUser;
