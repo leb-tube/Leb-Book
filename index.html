@@ -2154,35 +2154,10 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         if (videoLinkContainer) videoLinkContainer.style.display = 'none';
         this.videoLink = null;
     }
-let isPublishing = false; // متغير لمنع التكرار
-
-async function createPost() {
-    // 1. إذا كان النشر جارياً بالفعل، أوقف الدالة فوراً
-    if (isPublishing) return;
-
-    const btn = document.getElementById('publishBtn');
-    
-    // 2. قفل الحالة وتعطيل الزر
-    isPublishing = true;
-    btn.disabled = true;
-    btn.innerText = "جاري النشر...";
-
-    try {
-        // ضع هنا كود إرسال البيانات (سواء نص، رابط، أو فيديو)
-        await sendDataToServer(); 
-        
-        // مسح الحقول بعد النجاح
-    } catch (error) {
-        alert("حدث خطأ أثناء النشر، حاول مرة أخرى");
-    } finally {
-        // 3. إعادة تفعيل الزر بعد انتهاء العملية (سواء نجحت أو فشلت)
-        isPublishing = false;
-        btn.disabled = false;
-        btn.innerText = "نشر";
-    }
-}
+ 
 
       async createPost() {
+          if (this.isCreatingPost) return;
     const currentUserId = sessionStorage.getItem('currentUserId');
     if (!currentUserId) {
         this.showMessage('يجب تسجيل الدخول أولاً', 'error');
@@ -2225,7 +2200,12 @@ async function createPost() {
         );
         return;
     }
-
+   this.isCreatingPost = true;
+    const postBtn = document.querySelector('.post-btn');
+    if (postBtn) {
+        postBtn.disabled = true;
+        postBtn.textContent = 'جاري النشر...';
+    }
     if (typeof this.showLoading === 'function') this.showLoading(true);
 
     try {
@@ -2269,7 +2249,12 @@ async function createPost() {
                     'حدث خطأ في رفع الفيديو: ' + error.message,
                     'error',
                 );
-                if (typeof this.showLoading === 'function') this.showLoading(false);
+                this.isCreatingPost = false;
+        if (postBtn) {
+            postBtn.disabled = false;
+            postBtn.textContent = 'نشر';
+        }
+        if (typeof this.showLoading === 'function') this.showLoading(false);
                 return;
             } finally {
                 if (typeof this.hideUploadProgress === 'function') this.hideUploadProgress();
