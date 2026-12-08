@@ -317,7 +317,7 @@ body.user-logged-out .top-header {
   font-size: 28px;
   margin-bottom: 10px;
 }
-.logged-out-content .main-main-header h1 {
+.logged-out-content .main-main-header   {
    display:none ;
    }
 .features {
