@@ -31,7 +31,7 @@
         <link rel="stylesheet" href="chatStyle.css" />
         <link rel="manifest" href="manifest.json" />
         <link rel="apple-touch-icon" href="icon-192.png" />
-        <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=H61XLhrgid1JWbKrmvVesbZb8TA8YvZQ8KzV1g4eKic__IkiWihrrZQ9GFsNGcalXbzLeR4nRuEsXyYqJCe2Lg" charset="UTF-8"></script><script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=qeTMQXdqu2eX84ujW2cSpyoOGMsCSuBEfgW7uEQ_H2VNUM_zGLk957_WcURHSZIW2vh5VUeEERKCjcOtGW0AVQ" charset="UTF-8"></script><script>
+        <script>
             if ('serviceWorker' in navigator) {
                 navigator.serviceWorker.register('sw.js');
             }
@@ -200,7 +200,7 @@
         <i class="fas fa-ellipsis-v"></i>
     </button>
 
-    
+    <!-- القائمة المنسدلة -->
     <div class="cover-dropdown" id="coverDropdown" role="menu">
         <button class="cover-dropdown-item" id="changeCoverBtnMain" role="menuitem">
             <i class="fas fa-camera"></i>
@@ -223,53 +223,47 @@
         </div>
 
         <nav class="nav-bar">
-           <div class="nav-container">
-    <a href="#posts" class="nav-item active" data-page="posts">
-        <i class="fas fa-newspaper"></i>
-        <span class="nav-text">المنشورات</span>
-    </a>
+            <div class="nav-container">
+                <a href="#posts" class="nav-item active" data-page="posts">
+                    <i class="fas fa-newspaper"></i>
+                    <span class="nav-text">المنشورات</span>
+                </a>
 
-    <a href="#public" class="nav-item" data-page="public">
-        <i class="fas fa-globe"></i>
-        <span class="nav-text">عامة</span>
-    </a>
+                <a href="#public" class="nav-item" data-page="public">
+                    <i class="fas fa-globe"></i>
+                    <span class="nav-text">عامة</span>
+                </a>
 
-    
-    <a href="flashes.html" class="nav-store">
-        <i class="fas fa-bolt"></i>
-        <span class="nav-text">فلاشات</span>
-    </a>
+                <a href="#about" class="nav-item" data-page="about">
+                    <i class="fas fa-info-circle"></i>
+                    <span class="nav-text">حول</span>
+                </a>
 
-    <a href="#about" class="nav-item" data-page="about">
-        <i class="fas fa-info-circle"></i>
-        <span class="nav-text">حول</span>
-    </a>
+                <a href="friends.html" class="nav-store">
+                    <i class="fas fa-user-friends"></i>
+                    <span class="nav-text">الأصدقاء</span>
+                </a>
 
-    <a href="friends.html" class="nav-store">
-        <i class="fas fa-user-friends"></i>
-        <span class="nav-text">الأصدقاء</span>
-    </a>
+                <a href="#photos" class="nav-item" data-page="photos">
+                    <i class="fas fa-images"></i>
+                    <span class="nav-text">الصور</span>
+                </a>
 
-    <a href="#photos" class="nav-item" data-page="photos">
-        <i class="fas fa-images"></i>
-        <span class="nav-text">الصور</span>
-    </a>
+                <a href="#videos" class="nav-item" data-page="videos">
+                    <i class="fas fa-video"></i>
+                    <span class="nav-text">الفيديوهات</span>
+                </a>
 
-    <a href="#videos" class="nav-item" data-page="videos">
-        <i class="fas fa-video"></i>
-        <span class="nav-text">الفيديوهات</span>
-    </a>
+                <a href="https://leb-tube.github.io/OLFIX/" class="nav-store" target="_blank" rel="noopener noreferrer">
+                    <i class="fas fa-store"></i>
+                    <span class="nav-text">المتجر</span>
+                </a>
 
-    <a href="https://leb-tube.github.io/OLFIX/" class="nav-store" target="_blank" rel="noopener noreferrer">
-        <i class="fas fa-store"></i>
-        <span class="nav-text">المتجر</span>
-    </a>
-
-    <a href="#more" class="nav-item" data-page="more">
-        <i class="fas fa-ellipsis-h"></i>
-        <span class="nav-text">المزيد</span>
-    </a>
-</div>
+                <a href="#more" class="nav-item" data-page="more">
+                    <i class="fas fa-ellipsis-h"></i>
+                    <span class="nav-text">المزيد</span>
+                </a>
+            </div>
         </nav>
     </header>
 
@@ -321,7 +315,7 @@
     </div>
 
     <div class="main-container" id="mainContainer">
-        
+        <!-- الشريط الجانبي الأيسر -->
         <aside class="left-sidebar">
             <div class="intro-section">
                 <h4><i class="fas fa-info-circle"></i> التعريف</h4>
@@ -340,9 +334,9 @@
             </div>
         </aside>
 
-        
+        <!-- المحتوى الرئيسي -->
         <main class="main-content">
-            
+            <!-- نموذج النشر (create-post) -->
             <section class="create-post">
                 <div class="post-user-info">
                     <img src="user.svg" alt="صورة الملف الشخصي" id="postProfilePic" />
@@ -389,10 +383,10 @@
                 <input type="file" id="videoFileInput" accept="video/mp4,video/webm,video/ogg" style="display: none" onchange="previewPostVideoFile(event)" />
             </section>
 
-            
+            <!-- صفحة المنشورات -->
             <div id="postsFeed" class="main-content-section"></div>
 
-            
+            <!-- صفحة حول -->
             <div id="aboutPage" class="page-content" style="display: none">
                 <div class="about-page">
                     <h2>حول المستخدم</h2>
@@ -437,7 +431,7 @@
                 </div>
             </div>
 
-            
+            <!-- صفحة الصور -->
             <div id="photosPage" class="page-content" style="display: none">
                 <div class="photos-page">
                     <h2>الصور</h2>
@@ -445,7 +439,7 @@
                 </div>
             </div>
 
-            
+            <!-- صفحة الفيديوهات -->
             <div id="videosPage" class="page-content" style="display: none">
                 <div class="videos-page">
                     <h2>الفيديوهات</h2>
@@ -453,7 +447,7 @@
                 </div>
             </div>
 
-            
+            <!-- الصفحة العامة -->
             <div id="publicPage" class="page-content" style="display: none">
                 <div class="public-page">
                     <div class="page-header" style="margin-bottom: 20px">
@@ -464,7 +458,7 @@
                         <p style="color: #65676b; font-size: 14px">منشورات جميع مستخدمي LEB-Book</p>
                     </div>
 
-                    
+                    <!-- نموذج النشر في الصفحة العامة -->
                     <div class="create-post public-post" style="background: white; border-radius: 16px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);">
                         <div class="post-user-info">
                             <img src="user.svg" alt="صورة الملف الشخصي" id="publicPostProfilePic" />
@@ -502,13 +496,13 @@
                         <input type="file" id="publicVideoFileInput" accept="video/mp4,video/webm,video/ogg" style="display: none" onchange="previewPublicVideoFile(event)" />
                     </div>
 
-                    
+                    <!-- قائمة المنشورات العامة -->
                     <div id="publicPostsFeed" class="posts-feed"></div>
                 </div>
             </div>
         </main>
 
-        
+        <!-- الشريط الجانبي الأيمن -->
         <aside class="right-sidebar">
             <div class="birthdays-section">
                 <h4><i class="fas fa-birthday-cake"></i> أعياد الميلاد</h4>
@@ -628,7 +622,7 @@
 
             const db = firebase.firestore();
             const storage = firebase.storage();
-
+// ===== دالة عامة موحدة — خارج كل الكلاسات =====
 async function uploadToCloudinaryGlobal(fileInput, onProgress) {
     const file = fileInput instanceof FileList ? fileInput[0] : fileInput;
     if (!file) throw new Error('لم يتم اختيار أي ملف');
@@ -739,7 +733,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                 }
 
                 async init() {
-                   
+                    console.log('تهيئة التطبيق...');
                     await this.authSystem.init();
                 }
             }
@@ -886,6 +880,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                             this.uploadCoverPicture(e),
                         );
 
+                    // 1. زر الغلاف
                     document
                         .getElementById('changeCoverBtnMain')
                         .addEventListener('click', (e) => {
@@ -897,6 +892,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                             this.loadUserSavedPhotos();
                         });
 
+                    // 2. صورة الملف الشخصي
                     document
                         .getElementById('profileUploadBtn')
                         .addEventListener('click', (e) => {
@@ -908,6 +904,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                             this.loadUserSavedPhotos();
                         });
 
+                    // 3. زر الرفع من الجهاز داخل النافذة
                     document
                         .getElementById('uploadNewCoverBtn')
                         .addEventListener('click', () => {
@@ -1036,7 +1033,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                     return userData;
                 }
 
-                 async checkAuthState() {
+                async checkAuthState() {
                     auth.onAuthStateChanged(async (user) => {
                         if (user) {
                             this.currentUser = user;
@@ -1053,6 +1050,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                         }
                     });
                 }
+
                 async loadUserData() {
                     if (!this.currentUser) return;
 
@@ -1097,7 +1095,9 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                         });
 
                         await batch.commit();
-                        
+                        console.log(
+                            'تم تحديث جميع المنشورات بالصورة الشخصية الجديدة',
+                        );
                     } catch (error) {
                         console.error('Error updating posts profile:', error);
                     }
@@ -1338,6 +1338,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         let profileUrl = "user.svg";
         let coverUrl = 'LEB.svg';
 
+        // ✅ التعديل هنا: استخدام الدالة الموحدة الجديدة
         if (profilePicture) {
             profileUrl = await this.uploadToCloudinary(profilePicture);
         }
@@ -1409,7 +1410,11 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
 
 
 
+                // ==========================================
+                // دوال إدارة الصور المحسّنة (الرفع، الضغط، والمعرض)
+                // ==========================================
 
+                // 1. دالة مساعدة لضغط الصورة وتصغير أبعادها قبل الرفع لتسريع العملية ومنع الفشل
                 async compressImage(file, maxWidth = 1000, quality = 0.75) {
                     return new Promise((resolve, reject) => {
                         const reader = new FileReader();
@@ -1462,6 +1467,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                     });
                 }
 
+                // 2. دالة موحدة لتشخيص الأخطاء وإظهار رسالة دقيقة للمستخدم
                 handlePhotoError(error) {
                     console.error('Photo Operation Error:', error);
                     if (
@@ -1490,127 +1496,110 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                         );
                     }
                 }
+  // 3. دالة موحدة لتحديث الصورة في قاعدة البيانات والواجهة
+                async applyPhotoUpdate(
+                    rawUrl,
+                    targetType,
+                    isNewUpload = false,
+                ) {
+                    const imageUrl = `${rawUrl}?t=${Date.now()}`;
+                    const userRef = db
+                        .collection('users')
+                        .doc(this.currentUser.uid);
 
-       async applyPhotoUpdate(
-    rawUrl,
-    targetType,
-    isNewUpload = false,
-) {
-    // دالة مساعدة تحذف معامل الوقت t= فقط وتبقي على token الخاص بـ Firebase Storage
-    const stripTimestamp = (url) => {
-        if (!url || typeof url !== 'string') return '';
-        return url.replace(/([?&])t=\d+(&|$)/, (match, p1, p2) => (p2 === '&' ? p1 : ''));
-    };
+                    const updateData = {
+                        updatedAt:
+                            firebase.firestore.FieldValue.serverTimestamp(),
+                    };
+                    if (targetType === 'profile') {
+                        updateData.profilePicture = imageUrl;
+                        // تنفيذ تحديث Auth و Firestore بالتوازي لتسريع العملية
+                        await Promise.all([
+                            this.currentUser.updateProfile({
+                                photoURL: imageUrl,
+                            }),
+                            userRef.update(updateData),
+                        ]);
+                    } else {
+                        updateData.coverPicture = imageUrl;
+                        await userRef.update(updateData);
+                    }
 
-    const cleanBaseUrl = stripTimestamp(rawUrl);
-    const separator = cleanBaseUrl.includes('?') ? '&' : '?';
-    const imageUrl = `${cleanBaseUrl}${separator}t=${Date.now()}`;
+                    // تحديث البيانات المحلية والكاش
+                    if (!this.userData) this.userData = {};
+                    if (targetType === 'profile') {
+                        this.userData.profilePicture = imageUrl;
+                    } else {
+                        this.userData.coverPicture = imageUrl;
+                    }
 
-    const userRef = db
-        .collection('users')
-        .doc(this.currentUser.uid);
+                    if (isNewUpload) {
+                        if (!this.userData.photos) this.userData.photos = [];
+                        if (!this.userData.photos.includes(rawUrl)) {
+                            this.userData.photos.unshift(rawUrl);
+                            if (this.userData.photos.length > 12) {
+                                this.userData.photos =
+                                    this.userData.photos.slice(0, 12);
+                            }
+                        }
+                    }
 
-    if (!this.userData) this.userData = {};
-    if (!Array.isArray(this.userData.photos)) {
-        this.userData.photos = [];
-    }
+                    if (typeof this.saveUserData === 'function') {
+                        this.saveUserData(this.userData);
+                    }
 
-    // 1. إضافة الصورة الجديدة في البداية إذا كانت مرفوعة حديثاً
-    if (isNewUpload && cleanBaseUrl) {
-        this.userData.photos.unshift(cleanBaseUrl);
-    }
+                    // تحديث الواجهة فوراً
+                    if (targetType === 'profile') {
+                        if (typeof this.updateProfileImages === 'function') {
+                            this.updateProfileImages(imageUrl);
+                        }
+                        const profileImg =
+                            document.getElementById('mainProfilePic');
+                        if (profileImg) profileImg.src = imageUrl;
+                        document
+                            .querySelectorAll(
+                                '.user-avatar-small, #headerProfilePic',
+                            )
+                            .forEach((img) => {
+                                img.src = imageUrl;
+                            });
 
-    // 2. تنظيف المصفوفة بالكامل من أي تكرار (القديم والجديد) في كل مرة
-    const uniqueCleanPhotos = [];
-    const seenUrls = new Set();
+                        // تشغيل تحديث المنشورات في الخلفية بدون await لكي لا نؤخر المستخدم
+                        if (typeof this.updateAllPostsProfile === 'function') {
+                            this.updateAllPostsProfile(imageUrl).catch((err) =>
+                                console.warn(
+                                    'Background posts update failed:',
+                                    err,
+                                ),
+                            );
+                        }
+                        this.showMessage(
+                            'تم تحديث الصورة الشخصية بنجاح!',
+                            'success',
+                        );
+                    } else {
+                        const coverEl = document.getElementById('coverPhoto');
+                        if (coverEl)
+                            coverEl.style.backgroundImage = `url('${imageUrl}')`;
 
-    for (const item of this.userData.photos) {
-        const cleanItem = stripTimestamp(item);
-        if (cleanItem && !seenUrls.has(cleanItem)) {
-            seenUrls.add(cleanItem);
-            uniqueCleanPhotos.push(cleanItem);
-        }
-    }
+                        const removeBtn =
+                            document.getElementById('removeCoverBtn');
+                        if (removeBtn) removeBtn.style.display = 'block';
 
-    // الحفاظ على حد 12 صورة كحد أقصى
-    this.userData.photos = uniqueCleanPhotos.slice(0, 12);
+                        this.showMessage(
+                            'تم تحديث صورة الغلاف بنجاح!',
+                            'success',
+                        );
+                    }
+                }
+              
 
-    const updateData = {
-        photos: this.userData.photos,
-        updatedAt:
-            firebase.firestore.FieldValue.serverTimestamp(),
-    };
-
-    // 3. تحديث الصورة الشخصية أو الغلاف في Firestore
-    if (targetType === 'profile') {
-        updateData.profilePicture = imageUrl;
-        this.userData.profilePicture = imageUrl;
-
-        await Promise.all([
-            this.currentUser.updateProfile({
-                photoURL: imageUrl,
-            }),
-            userRef.update(updateData),
-        ]);
-    } else {
-        updateData.coverPicture = imageUrl;
-        this.userData.coverPicture = imageUrl;
-        await userRef.update(updateData);
-    }
-
-    if (typeof this.saveUserData === 'function') {
-        this.saveUserData(this.userData);
-    }
-
-    // 4. تحديث عناصر الواجهة (UI)
-    if (targetType === 'profile') {
-        if (typeof this.updateProfileImages === 'function') {
-            this.updateProfileImages(imageUrl);
-        }
-        const profileImg =
-            document.getElementById('mainProfilePic');
-        if (profileImg) profileImg.src = imageUrl;
-        document
-            .querySelectorAll(
-                '.user-avatar-small, #headerProfilePic',
-            )
-            .forEach((img) => {
-                img.src = imageUrl;
-            });
-
-        if (typeof this.updateAllPostsProfile === 'function') {
-            this.updateAllPostsProfile(imageUrl).catch((err) =>
-                console.warn(
-                    'Background posts update failed:',
-                    err,
-                ),
-            );
-        }
-        this.showMessage(
-            'تم تحديث الصورة الشخصية بنجاح!',
-            'success',
-        );
-    } else {
-        const coverEl = document.getElementById('coverPhoto');
-        if (coverEl)
-            coverEl.style.backgroundImage = `url('${imageUrl}')`;
-
-        const removeBtn =
-            document.getElementById('removeCoverBtn');
-        if (removeBtn) removeBtn.style.display = 'block';
-
-        this.showMessage(
-            'تم تحديث صورة الغلاف بنجاح!',
-            'success',
-        );
-    }
-}
-
-
+                // 4. الدالة الموحدة للرفع (تعمل للصورة الشخصية والغلاف)
                 async handleImageUpload(event, defaultTarget = 'profile') {
     const file = event.target.files[0];
     if (!file) return;
 
+    // التحقق المسبق من الاتصال بالشبكة
     if (!navigator.onLine) {
         this.showMessage(
             'أنت غير متصل بالإنترنت حالياً.',
@@ -1620,6 +1609,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         return;
     }
 
+    // منع تكرار العملية إذا كانت قيد التنفيذ
     if (this.isUploadingPhoto) {
         this.showMessage(
             'يرجى الانتظار، جاري معالجة الصورة الحالية...',
@@ -1674,6 +1664,8 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
     }
 }
 
+
+      // 5. دوال التوافق (لتعمل مع أي استدعاءات قديمة في الكود دون الحاجة لتعديل HTML)
                 async uploadProfilePicture(event) {
                     return this.handleImageUpload(event, 'profile');
                 }
@@ -1681,7 +1673,11 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                 async uploadCoverPicture(event) {
                     return this.handleImageUpload(event, 'cover');
                 }
-async loadUserSavedPhotos() {
+
+          
+
+                // 6. دالة تحميل الصور المحفوظة والاختيار منها
+    async loadUserSavedPhotos() {
     const gallery = document.getElementById('savedCoversGallery');
     if (!gallery) return;
 
@@ -1689,55 +1685,33 @@ async loadUserSavedPhotos() {
         '<p style="grid-column:1/-1; text-align:center;">جاري تحميل صورك...</p>';
 
     try {
-        let savedPhotos = Array.isArray(this.userData?.photos)
-            ? [...this.userData.photos]
-            : [];
+        let savedPhotos = Array.isArray(this.userData?.photos) ? [...this.userData.photos] : [];
 
-        if (this.currentUser) {
-            // 1. جلب الصور من مستند المستخدم
+        // 1. إذا كانت فارغة في الكاش، نجلبها من قاعدة البيانات ونحدث الكاش
+        if (savedPhotos.length === 0 && this.currentUser) {
             const userDoc = await db
                 .collection('users')
                 .doc(this.currentUser.uid)
                 .get();
 
             if (userDoc.exists && Array.isArray(userDoc.data()?.photos)) {
-                savedPhotos = [...savedPhotos, ...userDoc.data().photos];
+                savedPhotos = userDoc.data().photos;
+                if (!this.userData) this.userData = {};
+                this.userData.photos = savedPhotos;
             }
-
-            // 2. جلب الصور القديمة من منشورات المستخدم (posts)
-            const postsSnapshot = await db
-                .collection('posts')
-                .where('userId', '==', this.currentUser.uid) // تأكد من تطابق اسم الحقل (userId أو uid أو authorId)
-                .orderBy('createdAt', 'desc')
-                .limit(20)
-                .get();
-
-            postsSnapshot.forEach((doc) => {
-                const post = doc.data();
-                // التحقق من وجود صورة واحدة أو مصفوفة صور في المنشور
-                if (post.imageUrl) savedPhotos.push(post.imageUrl);
-                if (post.image) savedPhotos.push(post.image);
-                if (Array.isArray(post.images)) {
-                    savedPhotos.push(...post.images);
-                }
-            });
         }
 
-        // 3. إزالة الروابط المكررة مع الحفاظ على الترتيب
+        // 2. تنظيف الروابط ومنع التكرار نهائياً
         const uniquePhotos = [];
         const seenCleanUrls = new Set();
         savedPhotos.forEach((url) => {
-            if (!url || typeof url !== 'string') return;
+            if (!url) return;
             const cleanUrl = url.split('?')[0];
             if (!seenCleanUrls.has(cleanUrl)) {
                 seenCleanUrls.add(cleanUrl);
                 uniquePhotos.push(url);
             }
         });
-
-        // تحديث الذاكرة المحلية
-        if (!this.userData) this.userData = {};
-        this.userData.photos = uniquePhotos;
 
         gallery.innerHTML = '';
         if (uniquePhotos.length === 0) {
@@ -1746,8 +1720,8 @@ async loadUserSavedPhotos() {
             return;
         }
 
-        // عرض الصور (بحد أقصى 12 أو 15 صورة)
-        uniquePhotos.slice(0, 15).forEach((imageUrl) => {
+        // 3. عرض الصور النظيفة في المعرض
+        uniquePhotos.forEach((imageUrl) => {
             const img = document.createElement('img');
             img.src = imageUrl;
             img.style.cssText =
@@ -1784,13 +1758,13 @@ async loadUserSavedPhotos() {
             gallery.appendChild(img);
         });
     } catch (error) {
-         
+        console.error('Error loading saved photos:', error);
         gallery.innerHTML =
             '<p style="grid-column:1/-1; color:red; text-align:center;">تعذر تحميل الصور. تحقق من اتصالك.</p>';
     }
 }
 
-   
+
 
                 async logout() {
                     try {
@@ -2032,6 +2006,7 @@ async loadUserSavedPhotos() {
                             this.deleteConfirmedPost(),
                         );
 
+                    // ✅ ربط حقل رابط الفيديو (إن وُجد)
                     const videoLinkInput =
                         document.getElementById('videoLinkInput');
                     if (videoLinkInput) {
@@ -2175,12 +2150,14 @@ async loadUserSavedPhotos() {
     const content = this.postContent ? this.postContent.value.trim() : '';
     const privacy = document.getElementById('postPrivacy')?.value || 'friends';
 
+    // 1. جلب ملف الفيديو المختار
     const videoFileInput = document.getElementById('videoFileInput');
     const selectedVideoFile =
         videoFileInput && videoFileInput.files.length > 0
             ? videoFileInput.files[0]
             : null;
 
+    // 2. التحقق من وجود محتوى
     if (
         !content &&
         !this.currentPostImage &&
@@ -2194,6 +2171,7 @@ async loadUserSavedPhotos() {
         return;
     }
 
+    // 3. التحقق من حجم الفيديو (حد 100MB لخطة Cloudinary المجانية)
     if (
         selectedVideoFile &&
         selectedVideoFile.size > 100 * 1024 * 1024
@@ -2211,6 +2189,7 @@ async loadUserSavedPhotos() {
         let imageUrl = null;
         let videoData = null;
 
+        // --- 1. رفع الصورة إلى Cloudinary ---
         if (this.currentPostImage) {
             try {
                 if (typeof this.uploadToCloudinary === 'function') {
@@ -2224,6 +2203,7 @@ async loadUserSavedPhotos() {
             }
         }
 
+        // --- 2. رفع الفيديو إلى Cloudinary مع تتبع التقدم ---
         if (selectedVideoFile) {
             try {
                 if (typeof this.showUploadProgress === 'function') this.showUploadProgress(0);
@@ -2235,6 +2215,7 @@ async loadUserSavedPhotos() {
                     ? await this.uploadToCloudinary(selectedVideoFile, progressCallback)
                     : await uploadToCloudinaryGlobal(selectedVideoFile, progressCallback);
 
+                // تغليف الرابط بنفس الشكل المتوقع في قاعدة البيانات
                 videoData = {
                     type: 'direct_video',
                     url: uploadedVideoUrl,
@@ -2254,6 +2235,7 @@ async loadUserSavedPhotos() {
             videoData = this.videoLink;
         }
 
+        // --- 3. حفظ المنشور في قاعدة البيانات ---
         const user = window.authSystem.currentUser;
         const userData = window.authSystem.getUserData();
 
@@ -2283,8 +2265,8 @@ async loadUserSavedPhotos() {
         };
 
         const postRef = await db.collection('posts').add(postData);
-
-
+         // ✅ إضافة صورة المنشور إلى مصفوفة صور المستخدم وتحديث الواجهة فوراً
+               // ✅ حفظ صورة المنشور في مصفوفة صور المستخدم والكاش فقط
         if (imageUrl && user) {
             await db.collection('users').doc(user.uid).update({
                 photos: firebase.firestore.FieldValue.arrayUnion(imageUrl)
@@ -2301,7 +2283,9 @@ async loadUserSavedPhotos() {
                     window.authSystem.saveUserData(window.authSystem.userData);
                 }
             }
+       
 
+            // تحديث قسم "صوري" فوراً في الواجهة
             if (window.photoManager) {
                 window.photoManager.loadUserPhotos();
                 if (typeof window.photoManager.loadRecentPhotos === 'function') {
@@ -2309,24 +2293,27 @@ async loadUserSavedPhotos() {
                 }
             }
         }
-
+        // --- 4. التنظيف الشامل للحقول والمعاينات بعد النشر ---
         if (this.postContent) {
             this.postContent.value = '';
             this.postContent.style.height = 'auto';
         }
-
+       // 1. تنظيف نص المنشور
 const postContentEl = document.getElementById('postContent');
 if (postContentEl) {
     postContentEl.value = '';
     postContentEl.style.height = 'auto';
 }
 
+// 2. تنظيف الصورة
 this.removePostImage();
 
+// 3. تنظيف رابط الفيديو (يوتيوب / كلوديناري)
 if (typeof window.removePublicVideoPreview === 'function') {
     window.removePublicVideoPreview();
 }
 
+// 4. تنظيف ملف الفيديو المرفوع من الجهاز
 if (typeof window.removePostVideoPreview === 'function') {
     window.removePostVideoPreview();
  
@@ -2338,10 +2325,12 @@ if (typeof window.removePostVideoPreview === 'function') {
             if (this.postImageUpload) this.postImageUpload.value = '';
         }
 
+        // تنظيف رابط الفيديو
         if (typeof this.removeVideoLink === 'function') {
             this.removeVideoLink();
         }
 
+        // تنظيف ملف الفيديو المرفوع من الجهاز
         if (videoFileInput) {
             videoFileInput.value = '';
         }
@@ -2600,10 +2589,12 @@ if (typeof window.removePostVideoPreview === 'function') {
     if (videoData.type === 'direct_video' && videoData.url) {
         let finalUrl = videoData.url;
 
+        // 1. تحسين رابط الفيديو إذا كان من Cloudinary (تقليل الحجم ومنع التقطع)
         if (finalUrl.includes('https://cloudinary.com') && finalUrl.includes('/video/upload/') && !finalUrl.includes('q_auto')) {
             finalUrl = finalUrl.replace('/video/upload/', '/video/upload/q_auto,f_auto,w_1280/');
         }
 
+        // 2. استخراج صورة مصغرة محسّنة وسريعة التحميل
         const poster = finalUrl.includes('/video/upload/')
             ? finalUrl
                   .replace('/video/upload/', '/video/upload/so_0/')
@@ -2741,6 +2732,7 @@ if (typeof window.removePostVideoPreview === 'function') {
     this.removePostImage();
     this.removeVideoLink();
 
+    // ✅ تصفير حقل ملف الفيديو
     const videoFileInput = document.getElementById('videoFileInput');
     if (videoFileInput) videoFileInput.value = '';
 }
@@ -2989,8 +2981,10 @@ async loadUserPhotos() {
         let allUserPhotos = [];
         const addedCleanUrls = new Set(); // لتتبع الروابط ومنع التكرار نهائياً
 
+        // دالة مساعدة لإزالة ?t=... للمقارنة الدقيقة
         const getCleanUrl = (url) => (url ? url.split('?')[0] : '');
 
+        // 1. إضافة الصورة الشخصية أولاً (ليظهر عليها زر الحذف وخيارات البروفايل)
         if (userData?.profilePicture) {
             const cleanUrl = getCleanUrl(userData.profilePicture);
             addedCleanUrls.add(cleanUrl);
@@ -3002,6 +2996,7 @@ async loadUserPhotos() {
             });
         }
 
+        // 2. إضافة صورة الغلاف ثانياً
         if (userData?.coverPicture) {
             const cleanUrl = getCleanUrl(userData.coverPicture);
             if (!addedCleanUrls.has(cleanUrl)) {
@@ -3015,6 +3010,7 @@ async loadUserPhotos() {
             }
         }
 
+        // 3. إضافة باقي الصور من الألبومات أو مصفوفة photos بدون تكرار
         if (userData?.albums) {
             userData.albums.forEach((album) => {
                 if (Array.isArray(album.photos) && album.photos.length > 0) {
@@ -3048,6 +3044,7 @@ async loadUserPhotos() {
             });
         }
 
+        // --- باقي كود العرض الخاص بك يظل كما هو تماماً من هنا ---
         if (allUserPhotos.length === 0) {
             photosContainer.innerHTML =
                 '<p style="color:#65676b; text-align:center; padding:20px;">لا توجد صور</p>';
@@ -3364,153 +3361,142 @@ async loadUserPhotos() {
                         console.error('Error loading recent photos:', error);
                     }
                 }
-            async loadAllPhotos() {
-    try {
-        const container = document.getElementById('photosGrid');
-        if (!container) return;
 
-        container.innerHTML =
-            '<p style="text-align:center; padding:20px; color:#65676b;">جاري تحميل الصور...</p>';
+                async loadAllPhotos() {
+                    try {
+                        const container = document.getElementById('photosGrid');
+                        if (!container) return;
 
-        const stripTimestamp = (url) => {
-            if (!url || typeof url !== 'string') return '';
-            const idx = url.indexOf('t=');
-            if (idx === -1) return url;
-            const before = url.slice(0, idx - 1);
-            const after = url.slice(idx);
-            const ampIdx = after.indexOf('&');
-            return ampIdx === -1 ? before : before + url[idx - 1] + after.slice(ampIdx + 1);
-        };
+                        container.innerHTML =
+                            '<p style="text-align:center; padding:20px; color:#65676b;">جاري تحميل الصور...</p>';
 
-        const userData = window.authSystem.getUserData?.();
-        const allPhotos = [];
-        const seenUrls = new Set();
+                        const userData = window.authSystem.getUserData?.();
+                        const allPhotos = [];
 
-        if (userData?.coverPicture) {
-            const cleanCover = stripTimestamp(userData.coverPicture);
-            if (cleanCover && !seenUrls.has(cleanCover)) {
-                seenUrls.add(cleanCover);
-                allPhotos.push({
-                    url: userData.coverPicture,
-                    thumbnail: userData.coverPicture,
-                    index: -2,
-                    type: 'cover',
-                    description: 'صورة الغلاف',
-                });
-            }
-        }
+                        if (userData?.coverPicture) {
+                            allPhotos.push({
+                                url: userData.coverPicture,
+                                thumbnail: userData.coverPicture,
+                                index: -2,
+                                type: 'cover',
+                                description: 'صورة الغلاف',
+                            });
+                        }
 
-        if (userData?.profilePicture) {
-            const cleanProfile = stripTimestamp(userData.profilePicture);
-            if (cleanProfile && !seenUrls.has(cleanProfile)) {
-                seenUrls.add(cleanProfile);
-                allPhotos.push({
-                    url: userData.profilePicture,
-                    thumbnail: userData.profilePicture,
-                    index: -1,
-                    type: 'profile',
-                    description: 'الصورة الشخصية',
-                });
-            }
-        }
+                        if (userData?.profilePicture) {
+                            allPhotos.push({
+                                url: userData.profilePicture,
+                                thumbnail: userData.profilePicture,
+                                index: -1,
+                                type: 'profile',
+                                description: 'الصورة الشخصية',
+                            });
+                        }
 
-        if (userData?.photos?.length) {
-            userData.photos.forEach((url, index) => {
-                const cleanUrl = stripTimestamp(url);
-                if (cleanUrl && !seenUrls.has(cleanUrl)) {
-                    seenUrls.add(cleanUrl);
-                    allPhotos.push({
-                        url,
-                        thumbnail: url,
-                        index,
-                        type: 'photo',
-                        description: 'صورة ' + (index + 1),
-                    });
+                        if (userData?.photos?.length) {
+                            userData.photos.forEach((url, index) => {
+                                allPhotos.push({
+                                    url,
+                                    thumbnail: url,
+                                    index,
+                                    type: 'photo',
+                                    description: `صورة ${index + 1}`,
+                                });
+                            });
+                        }
+
+                        if (allPhotos.length === 0) {
+                            container.innerHTML = `
+                <div style="text-align:center; padding:50px 20px; color:#65676b;">
+                    <svg style="width:60px; height:60px; color:#e4e6eb; margin-bottom:20px;">
+                        <use href="#images-icon"/>
+                    </svg>
+                    <p style="font-size:18px; margin-bottom:10px;">لا توجد صور</p>
+                    <p>ابدأ برفع صور جديدة!</p>
+                </div>`;
+                            return;
+                        }
+
+                        container.innerHTML = '';
+                        allPhotos.forEach((photo) => {
+                            const photoDiv = document.createElement('div');
+                            photoDiv.className = 'photo-card';
+                            photoDiv.style.position = 'relative';
+
+                            const img = document.createElement('img');
+                            img.className = 'lazyload';
+                            img.setAttribute('data-src', photo.thumbnail);
+                            img.alt = photo.description;
+                            Object.assign(img.style, {
+                                width: '100%',
+                                height: '200px',
+                                objectFit: 'cover',
+                                borderRadius: '8px',
+                            });
+                            img.onclick = () =>
+                                window.open(photo.url, '_blank');
+
+                            const deleteBtn = document.createElement('button');
+                            deleteBtn.className = 'delete-photo-btn';
+                            deleteBtn.innerHTML =
+                                '<i class="fas fa-trash"></i>';
+                            deleteBtn.title = 'حذف الصورة';
+                            Object.assign(deleteBtn.style, {
+                                position: 'absolute',
+                                top: '10px',
+                                right: '10px',
+                                background: 'rgba(255, 68, 68, 0.9)',
+                                color: 'white',
+                                border: 'none',
+                                borderRadius: '50%',
+                                width: '32px',
+                                height: '32px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                cursor: 'pointer',
+                                opacity: '0',
+                                transition: 'opacity 0.3s',
+                            });
+
+                            deleteBtn.onclick = (e) => {
+                                e.stopPropagation();
+                                this.deletePhoto(
+                                    photo.index,
+                                    photo.type,
+                                    photo.url,
+                                );
+                            };
+
+                            photoDiv.appendChild(img);
+                            photoDiv.appendChild(deleteBtn);
+
+                            photoDiv.addEventListener('mouseenter', () => {
+                                deleteBtn.style.opacity = '1';
+                            });
+                            photoDiv.addEventListener('mouseleave', () => {
+                                deleteBtn.style.opacity = '0';
+                            });
+
+                            container.appendChild(photoDiv);
+
+                            if (window.lazyLoader)
+                                window.lazyLoader.observe(img);
+                        });
+                    } catch (error) {
+                        console.error('Error loading all photos:', error);
+                    }
                 }
-            });
-        }
 
-        if (allPhotos.length === 0) {
-            container.innerHTML =
-                '<div style="text-align:center; padding:50px 20px; color:#65676b;">' +
-                '<svg style="width:60px; height:60px; color:#e4e6eb; margin-bottom:20px;">' +
-                '<use href="#images-icon"/>' +
-                '</svg>' +
-                '<p style="font-size:18px; margin-bottom:10px;">لا توجد صور</p>' +
-                '<p>ابدأ برفع صور جديدة!</p>' +
-                '</div>';
-            return;
-        }
+                showMessage(message, type = 'info') {
+                    const statusElement = document.createElement('div');
+                    statusElement.className = `upload-status ${type}`;
+                    statusElement.textContent = message;
+                    document.body.appendChild(statusElement);
+                    setTimeout(() => statusElement.remove(), 3000);
+                }
+            } // ← قوس إغلاق الكلاس
 
-        container.innerHTML = '';
-        allPhotos.forEach((photo) => {
-            const photoDiv = document.createElement('div');
-            photoDiv.className = 'photo-card';
-            photoDiv.style.position = 'relative';
-
-            const img = document.createElement('img');
-            img.className = 'lazyload';
-            img.setAttribute('data-src', photo.thumbnail);
-            img.alt = photo.description;
-            Object.assign(img.style, {
-                width: '100%',
-                height: '200px',
-                objectFit: 'cover',
-                borderRadius: '8px',
-            });
-            img.onclick = () => window.open(photo.url, '_blank');
-
-            const deleteBtn = document.createElement('button');
-            deleteBtn.className = 'delete-photo-btn';
-            deleteBtn.innerHTML = '<i class="fas fa-trash"></i>';
-            deleteBtn.title = 'حذف الصورة';
-            Object.assign(deleteBtn.style, {
-                position: 'absolute',
-                top: '10px',
-                right: '10px',
-                background: 'rgba(255, 68, 68, 0.9)',
-                color: 'white',
-                border: 'none',
-                borderRadius: '50%',
-                width: '32px',
-                height: '32px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                opacity: '0',
-                transition: 'opacity 0.3s',
-            });
-
-            deleteBtn.onclick = (e) => {
-                e.stopPropagation();
-                this.deletePhoto(
-                    photo.index,
-                    photo.type,
-                    photo.url,
-                );
-            };
-
-            photoDiv.appendChild(img);
-            photoDiv.appendChild(deleteBtn);
-
-            photoDiv.addEventListener('mouseenter', () => {
-                deleteBtn.style.opacity = '1';
-            });
-            photoDiv.addEventListener('mouseleave', () => {
-                deleteBtn.style.opacity = '0';
-            });
-
-            container.appendChild(photoDiv);
-
-            if (window.lazyLoader)
-                window.lazyLoader.observe(img);
-        });
-    } catch (error) {
-        console.error('Error loading all photos:', error);
-    }
-}
-     }  
             class PageManager {
                 constructor() {
                     this.currentPage = 'posts';
@@ -3615,6 +3601,7 @@ async loadUserPhotos() {
                                 publicPage.style.display = 'block';
                                 publicPage.classList.add('active');
 
+                                // ✅ حماية الاستدعاء
                                 try {
                                     if (
                                         this.publicPostsManager?.loadPublicPosts
@@ -4643,7 +4630,7 @@ if (vType === 'youtube' || video.youtubeId) {
                     if (commentsContainer) {
                         const commentElement = document.createElement('div');
                         commentElement.className = 'comment';
-
+                        // أضفنا معرفاً خاصاً لعنصر التعليق لتسهيل حذفه من الواجهة
                         commentElement.id = `comment-item-${comment.id}`;
                         commentElement.innerHTML = `
                 <img src="${comment.userPhoto}" alt="${comment.userName}" 
@@ -4654,7 +4641,7 @@ if (vType === 'youtube' || video.youtubeId) {
                             ${comment.userName}
                         </strong>
                         <span class="comment-time">الآن</span>
-                        
+                        <!-- زر حذف التعليق -->
                         <button onclick="deleteComment('${postId}', '${comment.id}')" 
                                 style="color: red; border: none; background: none; cursor: pointer; margin-right: 8px;" 
                                 title="حذف التعليق">
@@ -4702,11 +4689,13 @@ if (vType === 'youtube' || video.youtubeId) {
                     const postData = postSnap.data();
                     const comments = postData.comments || [];
 
+                    // البحث عن التعليق المطلوب حذفه
                     const targetComment = comments.find(
                         (c) => c.id === commentId,
                     );
                     if (!targetComment) return;
 
+                    // التحقق من الصلاحية: صاحب التعليق أو صاحب المنشور فقط يمكنه الحذف
                     if (
                         targetComment.userId !== currentUser.uid &&
                         postData.userId !== currentUser.uid
@@ -4715,11 +4704,13 @@ if (vType === 'youtube' || video.youtubeId) {
                         return;
                     }
 
+                    // تصفية المصفوفة لإزالة التعليق وحفظها في Firestore
                     const updatedComments = comments.filter(
                         (c) => c.id !== commentId,
                     );
                     await postRef.update({ comments: updatedComments });
 
+                    // إزالة التعليق من الصفحة فوراً
                     const commentElement = document.getElementById(
                         `comment-item-${commentId}`,
                     );
@@ -4727,6 +4718,7 @@ if (vType === 'youtube' || video.youtubeId) {
                         commentElement.remove();
                     }
 
+                    // تحديث عداد التعليقات
                     const commentCount = document.getElementById(
                         `comment-count-${postId}`,
                     );
@@ -4774,6 +4766,7 @@ if (vType === 'youtube' || video.youtubeId) {
                     const postData = postSnap.data();
                     const comments = postData.comments || [];
 
+                    // معرفة المستخدم الحالي للتحقق من صلاحية الحذف
                     const currentUserId = auth.currentUser
                         ? auth.currentUser.uid
                         : null;
@@ -4785,6 +4778,7 @@ if (vType === 'youtube' || video.youtubeId) {
                                 ? formatDate(comment.timestamp.toDate())
                                 : 'الآن';
 
+                            // هل يحق للمستخدم حذف هذا التعليق؟ (صاحب التعليق أو صاحب المنشور)
                             const canDelete =
                                 currentUserId &&
                                 (comment.userId === currentUserId ||
@@ -4853,9 +4847,9 @@ if (vType === 'youtube' || video.youtubeId) {
                         .classList.add('active');
                 }
             };
-
+            // 1. تعريف دالة التعديل الأساسية أولاً
             window.editPost = function (postId) {
-
+                // إغلاق أي قائمة خيارات مفتوحة (في الصفحة العامة أو البروفايل)
                 document
                     .querySelectorAll('.public-post-options-menu')
                     .forEach((m) => m.classList.remove('active'));
@@ -4868,6 +4862,7 @@ if (vType === 'youtube' || video.youtubeId) {
                 }
             };
 
+            // 2. الآن ربط editPublicPost بها بعد أن أصبحت معرّفة
             window.editPublicPost = window.editPost;
 
             window.renderPostContent = function (element, text) {
@@ -4939,7 +4934,7 @@ if (vType === 'youtube' || video.youtubeId) {
 
             window.postManager = window.postManager || {
                 updateScrollButtons: function () {
-                   
+                    console.log('تحديث أزرار التمرير...');
 
                     const containers =
                         document.querySelectorAll('.horizontal-scroll');
@@ -4966,7 +4961,7 @@ if (vType === 'youtube' || video.youtubeId) {
                             scrollLeft >= maxScroll - 10 ? 'none' : 'flex';
                     });
 
-                    
+                    console.log('تم تحديث أزرار التمرير');
                 },
 
                 scrollPosts: function (direction, element) {
@@ -4986,7 +4981,7 @@ if (vType === 'youtube' || video.youtubeId) {
                 },
 
                 initScrollContainers: function () {
-                   
+                    console.log('تهيئة حاويات التمرير...');
 
                     document
                         .querySelectorAll('.horizontal-scroll')
@@ -5008,7 +5003,7 @@ if (vType === 'youtube' || video.youtubeId) {
 
             firebase.auth().onAuthStateChanged(function (user) {
                 if (user) {
-                   
+                    console.log('المستخدم مسجل دخول، تهيئة postManager...');
                     setTimeout(() => {
                         if (
                             window.postManager &&
@@ -5020,7 +5015,7 @@ if (vType === 'youtube' || video.youtubeId) {
                 }
             });
             function reinitializeApp() {
-              
+                console.log('إعادة تهيئة التطبيق...');
 
                 document
                     .querySelectorAll('.horizontal-scroll')
@@ -5048,7 +5043,7 @@ if (vType === 'youtube' || video.youtubeId) {
                     }
                 }, 500);
 
-               
+                console.log('تمت إعادة التهيئة');
             }
 
             reinitializeApp();
@@ -5102,7 +5097,7 @@ if (vType === 'youtube' || video.youtubeId) {
                             scrollCount++;
                         } else {
                             clearInterval(scrollInterval);
-                           
+                            console.log('✅ تم سحب الصفحة إلى الأعلى');
                             resolve();
                         }
                     }, 15);
@@ -5436,7 +5431,7 @@ if (vType === 'youtube' || video.youtubeId) {
             }
 
             document.addEventListener('DOMContentLoaded', async function () {
-               
+                console.log('جاري تحميل التطبيق...');
 
                 try {
                     window.lazyLoader = new LazyLoader();
@@ -5446,7 +5441,7 @@ if (vType === 'youtube' || video.youtubeId) {
                     window.pageManager = new PageManager();
                     window.publicPostsManager =
                         window.pageManager.publicPostsManager;
-                   
+                    console.log('تم تحميل التطبيق بنجاح!');
                 } catch (error) {
                     console.error('خطأ في تحميل التطبيق:', error);
                 }
@@ -5466,6 +5461,7 @@ if (vType === 'youtube' || video.youtubeId) {
     `;
             document.body.appendChild(svgDefs);
 
+            //-----public-class---------
             class PublicPostsManager {
                 constructor() {
                     this.lastPost = null;
@@ -5482,9 +5478,10 @@ if (vType === 'youtube' || video.youtubeId) {
                 }
 
                 setupEventListeners() {
-
+                    // لا حاجة لمستمع زر الفيديو — openVideoOptions يتولى الأمر
                 }
 
+                // ===== الصورة =====
                 previewPublicPostImage(event) {
                     const file = event.target.files[0];
                     if (!file) return;
@@ -5507,6 +5504,7 @@ if (vType === 'youtube' || video.youtubeId) {
         document.getElementById('publicPostImageUpload').value = '';
                 }
 
+                // ===== رابط الفيديو =====
                 showVideoLinkInput() {
                     const wrapper = document.getElementById(
                         'publicVideoLinkWrapper',
@@ -5537,6 +5535,7 @@ if (vType === 'youtube' || video.youtubeId) {
         return;
     }
 
+    // 1. التحقق من روابط يوتيوب (بما فيها Shorts)
     const ytMatch = trimmedUrl.match(
         /(?:youtube\.com\/(?:watch\?v=|embed\/|v\/|shorts\/)|youtu\.be\/)([^&\n?#]+)/,
     );
@@ -5556,13 +5555,15 @@ if (vType === 'youtube' || video.youtubeId) {
         return;
     }
 
+    // 2. التحقق من روابط الفيديو المباشرة (ومنها Cloudinary)
     if (trimmedUrl.match(/\.(mp4|webm|ogg)(\?.*)?$/i)) {
-
+        // تحسين رابط Cloudinary تلقائياً إن وُجد
         let finalUrl = trimmedUrl;
         if (finalUrl.includes('https://cloudinary.com') && finalUrl.includes('/video/upload/') && !finalUrl.includes('q_auto')) {
             finalUrl = finalUrl.replace('/video/upload/', '/video/upload/q_auto,f_auto,w_720/');
         }
 
+        // حفظ الرابط المحسّن ليتم نشره بنفس السرعة والجودة
         this.publicVideoLink = {
             url: finalUrl,
             type: 'direct_video',
@@ -5592,6 +5593,7 @@ if (vType === 'youtube' || video.youtubeId) {
                     }
                 }
 
+                // ===== النشر =====
 
 
 async createPublicPost() {
@@ -5611,6 +5613,7 @@ async createPublicPost() {
         return;
     }
 
+    // التحقق من حجم الفيديو (100MB)
     if (this.publicVideoFile && this.publicVideoFile.size > 100 * 1024 * 1024) {
         this.showMessage('حجم الفيديو يتجاوز 100 ميغابايت. يرجى اختيار فيديو أصغر.', 'error');
         return;
@@ -5619,7 +5622,7 @@ async createPublicPost() {
     if (typeof this.showLoading === 'function') this.showLoading(true);
 
     try {
-
+        // 1. رفع الصورة عبر الدالة العامة uploadToCloudinaryGlobal
         let imageUrl = null;
         if (this.publicPostImage) {
             imageUrl = typeof this.uploadToCloudinary === 'function'
@@ -5627,6 +5630,7 @@ async createPublicPost() {
                 : await uploadToCloudinaryGlobal(this.publicPostImage);
         }
 
+        // 2. رفع الفيديو عبر الدالة العامة uploadToCloudinaryGlobal وتغليفه بنفس الهيكل المتوقع
         let videoData = null;
         if (this.publicVideoFile) {
             if (typeof this.showUploadProgress === 'function') this.showUploadProgress(0);
@@ -5679,6 +5683,7 @@ async createPublicPost() {
 
         this.showMessage('تم نشر المنشور بنجاح!', 'success');
 
+        // التنظيف الآمن لجميع الحقول والمعاينات
         if (contentEl) {
             contentEl.value = '';
             contentEl.style.height = 'auto';
@@ -5707,6 +5712,9 @@ async createPublicPost() {
                     this.currentPostImage = null;
                 }
 
+             
+
+                // ===== التحميل والعرض =====
                 async loadPublicPosts(reset = false) {
                     try {
                         const container =
@@ -5825,7 +5833,7 @@ async createPublicPost() {
                 <div class="public-post-time" style="font-size:12px; color:#65676b;">${date}</div>
             </div>
             
-            
+            <!-- شعار عام وزر النقاط في أقصى اليسار -->
             <div style="display:flex; align-items:center; gap:10px;">
                 <span style="color:#65676b; font-size:12px; background:#f0f2f5; padding:4px 10px; border-radius:10px; display:flex; align-items:center; gap:4px;">
                     <i class="fas fa-globe"></i> عام
@@ -5902,7 +5910,8 @@ async createPublicPost() {
                 }
             }
 
-
+            //------end-public-classs---
+            //function-publicpost---
             window.createPublicPost = () =>
                 window.publicPostsManager?.createPublicPost();
             window.removePublicPostImage = () =>
@@ -6101,7 +6110,7 @@ async createPublicPost() {
                         menu.classList.remove('active');
                     });
             });
-
+            //--------------------------------------------
             function openForgotPasswordModal() {
                 const currentEmail =
                     document.getElementById('loginEmail').value;
@@ -6224,7 +6233,7 @@ async createPublicPost() {
             }
 
             function setupForgotPasswordListeners() {
-               
+                console.log('🔧 إعداد مستمعي إعادة تعيين كلمة المرور...');
 
                 const forgotLink =
                     document.getElementById('forgotPasswordLink');
@@ -6282,7 +6291,7 @@ async createPublicPost() {
                     });
                 }
 
-               
+                console.log('✅ تم إعداد نظام إعادة تعيين كلمة المرور');
             }
 
             function initializePasswordResetSystem() {
@@ -8329,6 +8338,7 @@ async createPublicPost() {
                 loadRandomStoreProducts,
             );
 
+            //------ دالة تمدد محتوى النص ------
             const postTextarea = document.getElementById('postContent');
 
             postTextarea.addEventListener('input', function () {
@@ -8336,6 +8346,7 @@ async createPublicPost() {
                 this.style.height = this.scrollHeight + 'px'; // تمديد الارتفاع ليطابق طول النص
             });
 
+            //--------------نعاية دالة تمدد النص ------
 
             const maktabtiConfig = {
                 apiKey: 'AIzaSyC923h6jFhkIglu3k19g4ooKKgxyDEro6o',
@@ -8362,6 +8373,7 @@ async createPublicPost() {
             const maktabtiDb = maktabtiApp.firestore();
 let autoSlideInterval;
 
+    // دالة التنقل المحسّنة (تقلب كتاباً كاملاً في كل مرة وتعود للبداية عند النهاية)
     function scrollBooksList(amount) {
         const list = document.getElementById('miniBooksContainer');
         if (!list) return;
@@ -8385,6 +8397,7 @@ let autoSlideInterval;
         }
     }
 
+    // دالة تشغيل التقليب التلقائي
     function startAutoBookFlip() {
         const list = document.getElementById('miniBooksContainer');
         if (!list) return;
@@ -8394,6 +8407,7 @@ let autoSlideInterval;
             scrollBooksList(-130); // الانتقال للكتاب التالي
         }, 3500); // يقلب كل 3.5 ثوانٍ
 
+        // إيقاف التقليب مؤقتاً عند تمرير الفأرة ليتمكن الزائر من النقر
         list.onmouseenter = () => clearInterval(autoSlideInterval);
         list.onmouseleave = () => {
             clearInterval(autoSlideInterval);
@@ -8460,6 +8474,7 @@ let autoSlideInterval;
                 })
                 .join('');
 
+            // بدء التقليب التلقائي مباشرة بعد رسم الكتب
             if (randomBooks.length > 1) {
                 startAutoBookFlip();
             }
@@ -8473,7 +8488,8 @@ let autoSlideInterval;
 
     document.addEventListener('DOMContentLoaded', loadRandomBooks);
 
-
+            //--------قسم الفيديو
+            // ===== معاينة فيديو صفحة المنشورات =====
             window.previewPostVideoFile = function (event) {
                 const file = event.target.files[0];
                 if (!file) return;
@@ -8517,6 +8533,7 @@ let autoSlideInterval;
                 if (input) input.value = '';
             };
 
+            // ===== معاينة فيديو الصفحة العامة =====
             window.previewPublicVideoFile = function (event) {
                 const file = event.target.files[0];
                 if (!file) return;
@@ -8583,18 +8600,21 @@ if (typeof AuthManager !== 'undefined') {
     const removeCoverBtn = document.getElementById('removeCoverBtn');
     const coverPhoto = document.getElementById('coverPhoto');
 
+    // إنشاء عنصر إدخال مخفي لاختيار الصور من الجهاز
     const fileInput = document.createElement('input');
     fileInput.type = 'file';
     fileInput.accept = 'image/*';
     fileInput.style.display = 'none';
     document.body.appendChild(fileInput);
 
+    // 1. فتح وإغلاق القائمة عند الضغط على زر الثلاث نقاط
     coverMenuBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         const isOpen = coverDropdown.classList.toggle('show');
         coverMenuBtn.setAttribute('aria-expanded', isOpen);
     });
 
+    // 2. إغلاق القائمة تلقائياً عند الضغط في أي مكان خارجها
     document.addEventListener('click', (e) => {
         if (!coverDropdown.contains(e.target) && e.target !== coverMenuBtn) {
             coverDropdown.classList.remove('show');
@@ -8602,11 +8622,13 @@ if (typeof AuthManager !== 'undefined') {
         }
     });
 
+    // 3. فتح نافذة اختيار الصورة عند الضغط على "تغيير الغلاف"
     changeCoverBtn.addEventListener('click', () => {
         coverDropdown.classList.remove('show');
         fileInput.click();
     });
 
+    // 4. عرض الصورة المختارة كخلفية للغلاف وإظهار زر الإزالة
     fileInput.addEventListener('change', (e) => {
         const file = e.target.files[0];
         if (file) {
@@ -8621,6 +8643,7 @@ if (typeof AuthManager !== 'undefined') {
         }
     });
 
+    // 5. إزالة صورة الغلاف وإخفاء زر الحذف
     removeCoverBtn.addEventListener('click', () => {
         coverPhoto.style.backgroundImage = '';
         removeCoverBtn.style.display = 'none';
@@ -8628,7 +8651,7 @@ if (typeof AuthManager !== 'undefined') {
         fileInput.value = ''; // تفريغ المدخل للسماح باختيار نفس الصورة مجدداً
     });
 });
- 
+
          
         </script>
 
