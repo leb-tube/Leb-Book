@@ -2155,13 +2155,12 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         this.videoLink = null;
     }
  
-     async createPost() {
+  async createPost() {
     // ✅ القفل عبر AbortController — يمنع النقر المتكرر
     if (this._publishController) return;
     this._publishController = new AbortController();
     const signal = this._publishController.signal;
 
-    // حفظ النص الأصلي للزر لإعادته لاحقًا
     const postBtn = document.querySelector('.post-btn');
     const originalBtnText = postBtn ? postBtn.textContent : 'نشر';
 
@@ -2183,36 +2182,24 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         const content = this.postContent ? this.postContent.value.trim() : '';
         const privacy = document.getElementById('postPrivacy')?.value || 'friends';
 
-        // 1. جلب ملف الفيديو المختار
         const videoFileInput = document.getElementById('videoFileInput');
         const selectedVideoFile =
             videoFileInput && videoFileInput.files.length > 0
                 ? videoFileInput.files[0]
                 : null;
 
-        // 2. التحقق من وجود محتوى
         if (
             !content &&
             !this.currentPostImage &&
             !this.videoLink &&
             !selectedVideoFile
         ) {
-            this.showMessage(
-                'يرجى كتابة محتوى أو إضافة صورة أو فيديو',
-                'error',
-            );
+            this.showMessage('يرجى كتابة محتوى أو إضافة صورة أو فيديو', 'error');
             return;
         }
 
-        // 3. التحقق من حجم الفيديو (حد 100MB لخطة Cloudinary المجانية)
-        if (
-            selectedVideoFile &&
-            selectedVideoFile.size > 100 * 1024 * 1024
-        ) {
-            this.showMessage(
-                'حجم الفيديو يتجاوز 100 ميغابايت. يرجى اختيار فيديو أصغر.',
-                'error',
-            );
+        if (selectedVideoFile && selectedVideoFile.size > 100 * 1024 * 1024) {
+            this.showMessage('حجم الفيديو يتجاوز 100 ميغابايت. يرجى اختيار فيديو أصغر.', 'error');
             return;
         }
 
@@ -2248,18 +2235,11 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
 
                 if (signal.aborted) return;
 
-                // تغليف الرابط بنفس الشكل المتوقع في قاعدة البيانات
-                videoData = {
-                    type: 'direct_video',
-                    url: uploadedVideoUrl,
-                };
+                videoData = { type: 'direct_video', url: uploadedVideoUrl };
             } catch (error) {
                 console.error('Error uploading video:', error);
-                this.showMessage(
-                    'حدث خطأ في رفع الفيديو: ' + error.message,
-                    'error',
-                );
-                return; // ✅ إعادة الضبط في finally الشامل
+                this.showMessage('حدث خطأ في رفع الفيديو: ' + error.message, 'error');
+                return;
             } finally {
                 if (typeof this.hideUploadProgress === 'function') this.hideUploadProgress();
             }
@@ -2302,8 +2282,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
 
         if (signal.aborted) return;
 
-        // ✅ إضافة صورة المنشور إلى مصفوفة صور المستخدم وتحديث الواجهة فوراً
-        // ✅ حفظ صورة المنشور في مصفوفة صور المستخدم والكاش فقط
+        // ✅ حفظ صورة المنشور في مصفوفة صور المستخدم والكاش
         if (imageUrl && user) {
             await db.collection('users').doc(user.uid).update({
                 photos: firebase.firestore.FieldValue.arrayUnion(imageUrl)
@@ -2320,42 +2299,6 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                     window.authSystem.saveUserData(window.authSystem.userData);
                 }
             }
-        }
-
-        if (signal.aborted) return;
-
-        // ---------- نجاح النشر ----------
-        this.showMessage('تم نشر المنشور بنجاح ✅', 'success');
-
-        // (اختياري) تفريغ الحقول بعد النشر — احتفظ بما لديك أو عدّله
-        if (this.postContent) this.postContent.value = '';
-        this.currentPostImage = null;
-        this.videoLink = null;
-        if (videoFileInput) videoFileInput.value = '';
-
-        // تحديث الواجهة إن كانت لديك دالة لعرض المنشور مباشرة
-        // if (typeof this.renderNewPost === 'function') this.renderNewPost(postRef.id, postData);
-
-    } catch (err) {
-        // ✅ تجاهل خطأ الإلغاء المتعمد
-        if (err.name === 'AbortError') {
-            console.log('تم إلغاء النشر بواسطة المستخدم');
-            return;
-        }
-        console.error('createPost error:', err);
-        this.showMessage('حدث خطأ أثناء النشر: ' + (err.message || 'غير معروف'), 'error');
-    } finally {
-        // ✅ إعادة ضبط كل شيء دائمًا (نجاح / فشل / إلغاء)
-        this._publishController = null;
-        if (postBtn) {
-            postBtn.disabled = false;
-            postBtn.textContent = originalBtnText;
-        }
-        if (typeof this.showLoading === 'function') this.showLoading(false);
-        if (typeof this.hideUploadProgress === 'function') this.hideUploadProgress();
-    }
-
-             
 
             // تحديث قسم "صوري" فوراً في الواجهة
             if (window.photoManager) {
@@ -2365,31 +2308,23 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                 }
             }
         }
+
+        if (signal.aborted) return;
+
         // --- 4. التنظيف الشامل للحقول والمعاينات بعد النشر ---
+        const postContentEl = document.getElementById('postContent');
+        if (postContentEl) {
+            postContentEl.value = '';
+            postContentEl.style.height = 'auto';
+        }
         if (this.postContent) {
             this.postContent.value = '';
             this.postContent.style.height = 'auto';
         }
-       // 1. تنظيف نص المنشور
-const postContentEl = document.getElementById('postContent');
-if (postContentEl) {
-    postContentEl.value = '';
-    postContentEl.style.height = 'auto';
-}
 
-// 2. تنظيف الصورة
-this.removePostImage();
-
-// 3. تنظيف رابط الفيديو (يوتيوب / كلوديناري)
-if (typeof window.removePublicVideoPreview === 'function') {
-    window.removePublicVideoPreview();
-}
-
-// 4. تنظيف ملف الفيديو المرفوع من الجهاز
-if (typeof window.removePostVideoPreview === 'function') {
-    window.removePostVideoPreview();
- 
-
+        // تنظيف الصورة
+        if (typeof this.removePostImage === 'function') {
+            this.removePostImage();
         } else {
             this.currentPostImage = null;
             if (this.postImagePreview) this.postImagePreview.src = '';
@@ -2398,15 +2333,18 @@ if (typeof window.removePostVideoPreview === 'function') {
         }
 
         // تنظيف رابط الفيديو
+        if (typeof window.removePublicVideoPreview === 'function') {
+            window.removePublicVideoPreview();
+        }
         if (typeof this.removeVideoLink === 'function') {
             this.removeVideoLink();
         }
 
-        // تنظيف ملف الفيديو المرفوع من الجهاز
-        if (videoFileInput) {
-            videoFileInput.value = '';
-        }
-        if (typeof this.removeVideoFile === 'function') {
+        // تنظيف ملف الفيديو المرفوع
+        if (videoFileInput) videoFileInput.value = '';
+        if (typeof window.removePostVideoPreview === 'function') {
+            window.removePostVideoPreview();
+        } else if (typeof this.removeVideoFile === 'function') {
             this.removeVideoFile();
         } else {
             const videoPreview = document.getElementById('videoPreview');
@@ -2415,87 +2353,36 @@ if (typeof window.removePostVideoPreview === 'function') {
             if (videoContainer) videoContainer.style.display = 'none';
         }
 
-        this.showMessage('تم نشر المنشور بنجاح!', 'success');
+        // ---------- نجاح النشر ----------
+        this.showMessage('تم نشر المنشور بنجاح ✅', 'success');
+
         if (typeof this.loadPosts === 'function') await this.loadPosts();
         if (typeof this.updateRelatedComponents === 'function') {
             this.updateRelatedComponents(imageUrl, videoData, privacy);
         }
         if (typeof this.closePostModal === 'function') this.closePostModal();
 
-    } catch (error) {
-        console.error('Error creating post:', error);
+    } catch (err) {
+        if (err.name === 'AbortError') {
+            console.log('تم إلغاء النشر بواسطة المستخدم');
+            return;
+        }
+        console.error('Error creating post:', err);
         this.showMessage(
-            'حدث خطأ أثناء النشر: ' +
-                (error.message || 'يرجى المحاولة مرة أخرى'),
+            'حدث خطأ أثناء النشر: ' + (err.message || 'يرجى المحاولة مرة أخرى'),
             'error',
         );
     } finally {
+        // ✅ إعادة ضبط كل شيء دائمًا
+        this._publishController = null;
+        if (postBtn) {
+            postBtn.disabled = false;
+            postBtn.textContent = originalBtnText;
+        }
         if (typeof this.showLoading === 'function') this.showLoading(false);
+        if (typeof this.hideUploadProgress === 'function') this.hideUploadProgress();
     }
 }
-
-                showUploadProgress(percent) {
-                    let el = document.getElementById('videoUploadProgress');
-                    if (!el) {
-                        el = document.createElement('div');
-                        el.id = 'videoUploadProgress';
-                        el.style.cssText = `
-            position: fixed; inset: 0; z-index: 99999;
-            background: rgba(0,0,0,0.55);
-            display: flex; align-items: center; justify-content: center;
-            backdrop-filter: blur(3px);
-        `;
-                        el.innerHTML = `
-            <div style="background:#fff; padding:24px 32px; border-radius:14px; min-width:320px; text-align:center; box-shadow:0 10px 40px rgba(0,0,0,0.3); font-family:inherit;">
-                <div style="font-size:16px; margin-bottom:14px; color:#1877f2; font-weight:600;">
-                    <i class="fas fa-video"></i> جارٍ رفع الفيديو...
-                </div>
-                <div style="height:10px; background:#e4e6eb; border-radius:6px; overflow:hidden;">
-                    <div id="videoUploadBar" style="height:100%; width:0%; background:linear-gradient(90deg,#1877f2,#42b72a); border-radius:6px; transition:width 0.25s ease;"></div>
-                </div>
-                <div id="videoUploadPct" style="margin-top:10px; font-size:14px; color:#65676b;">0%</div>
-                <div style="margin-top:6px; font-size:12px; color:#8a8d91;">يرجى عدم إغلاق الصفحة</div>
-            </div>
-        `;
-                        document.body.appendChild(el);
-                    }
-                    document.getElementById('videoUploadBar').style.width =
-                        percent + '%';
-                    document.getElementById('videoUploadPct').textContent =
-                        percent + '%';
-                }
-
-                hideUploadProgress() {
-                    const el = document.getElementById('videoUploadProgress');
-                    if (el) el.remove();
-                }
-
-                extractLinksFromContent(content) {
-                    if (!content) return [];
-
-                    const urlPattern =
-                        /(\b(https?|ftp):\/\/[-A-Z0-9+&@#\/%?=~_|!:,.;]*[-A-Z0-9+&@#\/%=~_|])/gi;
-                    const wwwPattern =
-                        /(\bwww\.[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(?:\/[^\s]*)?)/gi;
-
-                    const httpMatches = content.match(urlPattern) || [];
-                    const wwwMatches = content.match(wwwPattern) || [];
-
-                    return [...httpMatches, ...wwwMatches];
-                }
-  getContentType(content, imageUrl, videoData) {
-        if (imageUrl) return 'image';
-        if (videoData) return 'video';
-        if (content && this.extractLinksFromContent(content).length > 0) return 'link';
-        return 'text';
-    }
-                removePostImage() {
-                   this.postImagePreview.src = '';
-                   this.imagePreviewContainer.style.display = 'none';
-                   this.postImageUpload.value = '';
-                   this.currentPostImage = null;
-                }
- 
                 async loadPosts() {
                     try {
                         const currentUserId =
