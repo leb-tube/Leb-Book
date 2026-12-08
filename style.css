@@ -308,13 +308,12 @@ body.user-logged-out .top-header {
 }
 
 .logged-out-content .main-content {
-   display :none;
   max-width: 650px;
   margin-bottom: 40px;
 }
 
 .logged-out-content .main-content h1 {
-   display:none;
+   display:none !important;
   font-size: 28px;
   margin-bottom: 10px;
 }
