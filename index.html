@@ -2155,7 +2155,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         this.videoLink = null;
     }
  
-
+      
       async createPost() {
           if (this.isCreatingPost) return;
     const currentUserId = sessionStorage.getItem('currentUserId');
@@ -2759,23 +2759,24 @@ if (typeof window.removePostVideoPreview === 'function') {
                         }
                     }
                 }
-                 resetPublishButton() {
+                
+ resetPostForm() {
+    this.postContent.value = '';
+    this.removePostImage();
+    this.removeVideoLink();
+    this.resetPublishButton();
+    // ✅ تصفير حقل ملف الفيديو
+    const videoFileInput = document.getElementById('videoFileInput');
+    if (videoFileInput) videoFileInput.value = '';
+}
+        resetPublishButton() {
         this.isCreatingPost = false;
         const postBtn = document.querySelector('.post-btn');
         if (postBtn) {
             postBtn.disabled = false;
             postBtn.textContent = 'نشر';
         }
-                 }
- resetPostForm() {
-    this.postContent.value = '';
-    this.removePostImage();
-    this.removeVideoLink();
-
-    // ✅ تصفير حقل ملف الفيديو
-    const videoFileInput = document.getElementById('videoFileInput');
-    if (videoFileInput) videoFileInput.value = '';
-}
+                 }         
 
                 updateRelatedComponents(imageUrl, videoData, privacy) {
                     if (imageUrl && window.photoManager) {
