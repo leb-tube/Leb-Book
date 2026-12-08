@@ -3460,11 +3460,9 @@ async loadAllPhotos() {
 
             // ✅ زر الحذف
             const deleteBtn = document.createElement('button');
-            deleteBtn.type = 'button';
             deleteBtn.className = 'delete-photo-btn';
             deleteBtn.innerHTML = '<i class="fas fa-trash"></i>';
             deleteBtn.title = 'حذف الصورة';
-            deleteBtn.setAttribute('aria-label', `حذف ${photo.description}`);
             Object.assign(deleteBtn.style, {
                 position: 'absolute',
                 top: '10px',
@@ -3479,58 +3477,39 @@ async loadAllPhotos() {
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: 'pointer',
-                opacity: '1', // ✅ يظهر دائمًا على الأجهزة اللمسية
+                opacity: '0',
                 transition: 'opacity 0.3s',
             });
 
-            deleteBtn.addEventListener('click', (e) => {
+            deleteBtn.onclick = (e) => {
                 e.stopPropagation();
-                // ✅ حماية إن كانت deletePhoto غير موجودة
-                if (typeof this.deletePhoto === 'function') {
-                    this.deletePhoto(photo.index, photo.type, photo.url);
-                } else {
-                    console.warn('deletePhoto غير معرّفة في السياق الحالي');
-                }
-            });
+                this.deletePhoto(
+                    photo.index,
+                    photo.type,
+                    photo.url,
+                );
+            };
 
             photoDiv.appendChild(img);
             photoDiv.appendChild(deleteBtn);
 
-            // إظهار/إخفاء الزر على الأجهزة التي تدعم hover فقط
-            if (window.matchMedia('(hover: hover)').matches) {
+            photoDiv.addEventListener('mouseenter', () => {
+                deleteBtn.style.opacity = '1';
+            });
+            photoDiv.addEventListener('mouseleave', () => {
                 deleteBtn.style.opacity = '0';
-                photoDiv.addEventListener('mouseenter', () => {
-                    deleteBtn.style.opacity = '1';
-                });
-                photoDiv.addEventListener('mouseleave', () => {
-                    deleteBtn.style.opacity = '0';
-                });
-            }
+            });
 
-            fragment.appendChild(photoDiv);
-        });
+            container.appendChild(photoDiv);
 
-        container.innerHTML = '';
-        container.appendChild(fragment);
-
-        // ✅ بدء التحميل الكسول، مع fallback فوري
-        allPhotos.forEach((photo, i) => {
-            const img = container.querySelectorAll('img.lazyload')[i];
-            if (!img) return;
-            if (window.lazyLoader?.observe) {
+            if (window.lazyLoader)
                 window.lazyLoader.observe(img);
-            } else {
-                img.src = photo.thumbnail;
-            }
         });
     } catch (error) {
         console.error('Error loading all photos:', error);
-        container.innerHTML =
-            '<p style="text-align:center; padding:20px; color:#c0392b;">' +
-            'تعذر تحميل الصور، يرجى المحاولة لاحقًا.</p>';
     }
 }
-            }
+     }  
             class PageManager {
                 constructor() {
                     this.currentPage = 'posts';
