@@ -1200,13 +1200,13 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                         document.getElementById('loggedOutContent');
                     if (loggedOutContent) {
                         loggedOutContent.style.opacity = '0';
-                        loggedOutContent.style.display = 'none';
+                        loggedOutContent.style.display = 'flex';
 
                         setTimeout(() => {
                             loggedOutContent.style.display = 'none';
                             setTimeout(() => {
                                 loggedOutContent.style.transition =
-                                    'opacity 0s ease';
+                                    'opacity 0.3s ease';
                                 loggedOutContent.style.opacity = '1';
                             }, 10);
                         }, 300);
@@ -1241,19 +1241,19 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                         }
                     });
                 }
-                performLogoutUI() {
-                    const authMessages = document.querySelectorAll(
-                        '.auth-message, .login-required',
-                    );
-                    authMessages.forEach((msg) => (msg.style.display = 'none'));
+               performLogoutUI() {
+  const authMessages = document.querySelectorAll('.auth-message, .login-required');
+  authMessages.forEach((msg) => (msg.style.display = 'none'));
 
-                    document.getElementById('loggedOutContent').style.display =
-                        'flex';
-                    document.getElementById('mainHeader').style.display =
-                        'none';
-                    document.getElementById('mainContainer').style.display =
-                        'none';
-                }
+  // تحديث الحالة لتتطابق مع CSS
+  document.documentElement.classList.remove('is-logged-in');
+  document.documentElement.classList.add('is-logged-out');
+}
+
+performLoginUI() {
+  document.documentElement.classList.remove('is-logged-out');
+  document.documentElement.classList.add('is-logged-in');
+}
 
                 clearAllIntervals() {
                     this.intervals?.forEach((id) => clearInterval(id));
