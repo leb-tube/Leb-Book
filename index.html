@@ -886,16 +886,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                             this.uploadCoverPicture(e),
                         );
 
-                    document
-                        .getElementById('changeCoverBtnMain')
-                        .addEventListener('click', (e) => {
-                            e.stopPropagation();
-                            window.activePhotoTarget = 'cover';
-                            document.getElementById(
-                                'coverOptionsModal',
-                            ).style.display = 'flex';
-                            this.loadUserSavedPhotos();
-                        });
+                   
 
                     document
                         .getElementById('profileUploadBtn')
