@@ -277,20 +277,20 @@ body.user-logged-out .top-header {
   gap: 14px;
   margin-bottom: 36px;
 }
+
 /* إخفاء القسمين افتراضياً لمنع أي وميض أثناء التحميل */
-#mainHeader,
-#loggedOutContent {
+.mainHeader,
+.loggedOutContent {
   display: none;
 }
 
- html.is-logged-in #mainHeader {
+ html.is-logged-in  mainHeader {
   display: block; /* أو flex حسب تصميمك */
 }
 
- html.is-logged-out #loggedOutContent {
+ html.is-logged-out  loggedOutContent {
   display: block; /* أو flex حسب تصميمك */
 }
-
 .login-prompt-btn {
   padding: 12px 30px;
   border-radius: var(--radius-sm);
