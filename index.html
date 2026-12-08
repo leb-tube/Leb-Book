@@ -3364,68 +3364,85 @@ async loadUserPhotos() {
                         console.error('Error loading recent photos:', error);
                     }
                 }
-async loadAllPhotos() {
-    const container = document.getElementById('photosGrid');
-    if (!container) return;
-
-    // عرض حالة التحميل
-    container.innerHTML =
-        '<p style="text-align:center; padding:20px; color:#65676b;">جاري تحميل الصور...</p>';
-
+            async loadAllPhotos() {
     try {
-        // ✅ حماية من غياب authSystem
-        const userData = window.authSystem?.getUserData?.() ?? {};
-        const allPhotos = [];
-        const seenUrls = new Set();
+        const container = document.getElementById('photosGrid');
+        if (!container) return;
 
-        // ✅ دالة آمنة لإزالة timestamp
+        container.innerHTML =
+            '<p style="text-align:center; padding:20px; color:#65676b;">جاري تحميل الصور...</p>';
+
         const stripTimestamp = (url) => {
             if (!url || typeof url !== 'string') return '';
             const idx = url.indexOf('t=');
             if (idx === -1) return url;
-            const before = idx > 0 ? url.slice(0, idx - 1) : '';
+            const before = url.slice(0, idx - 1);
             const after = url.slice(idx);
             const ampIdx = after.indexOf('&');
-            return ampIdx === -1
-                ? before
-                : before + (idx > 0 ? url[idx - 1] : '') + after.slice(ampIdx + 1);
+            return ampIdx === -1 ? before : before + url[idx - 1] + after.slice(ampIdx + 1);
         };
 
-        // ✅ دالة مساعدة لإضافة صورة مع تجنب التكرار
-        const addPhoto = (url, type, index, description) => {
-            if (!url) return;
-            const cleanUrl = stripTimestamp(url);
-            if (!cleanUrl || seenUrls.has(cleanUrl)) return;
-            seenUrls.add(cleanUrl);
-            allPhotos.push({ url, thumbnail: url, type, index, description });
-        };
+        const userData = window.authSystem.getUserData?.();
+        const allPhotos = [];
+        const seenUrls = new Set();
 
-        // ترتيب الأولوية: الغلاف ← الشخصية ← الصور
-        addPhoto(userData.coverPicture, 'cover', -2, 'صورة الغلاف');
-        addPhoto(userData.profilePicture, 'profile', -1, 'الصورة الشخصية');
+        if (userData?.coverPicture) {
+            const cleanCover = stripTimestamp(userData.coverPicture);
+            if (cleanCover && !seenUrls.has(cleanCover)) {
+                seenUrls.add(cleanCover);
+                allPhotos.push({
+                    url: userData.coverPicture,
+                    thumbnail: userData.coverPicture,
+                    index: -2,
+                    type: 'cover',
+                    description: 'صورة الغلاف',
+                });
+            }
+        }
 
-        if (Array.isArray(userData.photos)) {
+        if (userData?.profilePicture) {
+            const cleanProfile = stripTimestamp(userData.profilePicture);
+            if (cleanProfile && !seenUrls.has(cleanProfile)) {
+                seenUrls.add(cleanProfile);
+                allPhotos.push({
+                    url: userData.profilePicture,
+                    thumbnail: userData.profilePicture,
+                    index: -1,
+                    type: 'profile',
+                    description: 'الصورة الشخصية',
+                });
+            }
+        }
+
+        if (userData?.photos?.length) {
             userData.photos.forEach((url, index) => {
-                addPhoto(url, 'photo', index, `صورة ${index + 1}`);
+                const cleanUrl = stripTimestamp(url);
+                if (cleanUrl && !seenUrls.has(cleanUrl)) {
+                    seenUrls.add(cleanUrl);
+                    allPhotos.push({
+                        url,
+                        thumbnail: url,
+                        index,
+                        type: 'photo',
+                        description: 'صورة ' + (index + 1),
+                    });
+                }
             });
         }
 
-        // حالة الفراغ
         if (allPhotos.length === 0) {
-            container.innerHTML = `
-                <div style="text-align:center; padding:50px 20px; color:#65676b;">
-                    <svg style="width:60px; height:60px; color:#e4e6eb; margin-bottom:20px;">
-                        <use href="#images-icon"/>
-                    </svg>
-                    <p style="font-size:18px; margin-bottom:10px;">لا توجد صور</p>
-                    <p>ابدأ برفع صور جديدة!</p>
-                </div>`;
+            container.innerHTML =
+                '<div style="text-align:center; padding:50px 20px; color:#65676b;">' +
+                '<svg style="width:60px; height:60px; color:#e4e6eb; margin-bottom:20px;">' +
+                '<use href="#images-icon"/>' +
+                '</svg>' +
+                '<p style="font-size:18px; margin-bottom:10px;">لا توجد صور</p>' +
+                '<p>ابدأ برفع صور جديدة!</p>' +
+                '</div>';
             return;
         }
 
-        // ✅ بناء الـ DOM دفعة واحدة بدل إلحاق متتالي (أسرع)
-        const fragment = document.createDocumentFragment();
-
+        container.innerHTML = '';
         allPhotos.forEach((photo) => {
             const photoDiv = document.createElement('div');
             photoDiv.className = 'photo-card';
@@ -3435,30 +3452,14 @@ async loadAllPhotos() {
             img.className = 'lazyload';
             img.setAttribute('data-src', photo.thumbnail);
             img.alt = photo.description;
-            img.loading = 'lazy';
-            img.decoding = 'async';
-            img.referrerPolicy = 'no-referrer';
             Object.assign(img.style, {
                 width: '100%',
                 height: '200px',
                 objectFit: 'cover',
                 borderRadius: '8px',
-                cursor: 'pointer',
-                background: '#f0f2f5', // خلفية أثناء التحميل
             });
+            img.onclick = () => window.open(photo.url, '_blank');
 
-            // ✅ فتح آمن ضد tabnabbing
-            img.addEventListener('click', () => {
-                window.open(photo.url, '_blank', 'noopener,noreferrer');
-            });
-
-            // ✅ fallback عند فشل التحميل
-            img.addEventListener('error', () => {
-                img.style.objectFit = 'contain';
-                img.alt = 'تعذر تحميل الصورة';
-            });
-
-            // ✅ زر الحذف
             const deleteBtn = document.createElement('button');
             deleteBtn.className = 'delete-photo-btn';
             deleteBtn.innerHTML = '<i class="fas fa-trash"></i>';
