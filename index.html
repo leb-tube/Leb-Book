@@ -1616,8 +1616,6 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         );
     }
 }
-
-
                 // 4. الدالة الموحدة للرفع (تعمل للصورة الشخصية والغلاف)
                 async handleImageUpload(event, defaultTarget = 'profile') {
     const file = event.target.files[0];
@@ -1698,10 +1696,32 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                     return this.handleImageUpload(event, 'cover');
                 }
 
-          
+            async loadUserSavedPhotos() {
+                    const gallery =
+                        document.getElementById('savedCoversGallery');
+                    if (!gallery) return;
 
-                // 6. دالة تحميل الصور المحفوظة والاختيار منها
- savedPhotos.forEach((imageUrl) => {
+                    gallery.innerHTML =
+                        '<p style="grid-column:1/-1; text-align:center;">جاري تحميل صورك...</p>';
+
+                    try {
+                        let savedPhotos = this.userData?.photos || [];
+                        if (savedPhotos.length === 0 && this.currentUser) {
+                            const userDoc = await db
+                                .collection('users')
+                                .doc(this.currentUser.uid)
+                                .get();
+                            savedPhotos = userDoc.data()?.photos || [];
+                        }
+
+                        gallery.innerHTML = '';
+                        if (savedPhotos.length === 0) {
+                            gallery.innerHTML =
+                                '<p style="grid-column:1/-1; color:#888; text-align:center;">لا توجد صور محفوظة بعد.</p>';
+                            return;
+                        }
+
+                        savedPhotos.forEach((imageUrl) => {
                             const img = document.createElement('img');
                             img.src = imageUrl;
                             img.style.cssText =
@@ -1752,15 +1772,13 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                                 }
                             };
                             gallery.appendChild(img);
-        });
-    } catch (error) {
-        console.error('Error loading saved photos:', error);
-        gallery.innerHTML =
-            '<p style="grid-column:1/-1; color:red; text-align:center;">تعذر تحميل الصور. تحقق من اتصالك.</p>';
-    }
-}
-
-
+                        });
+                    } catch (error) {
+                        console.error('Error loading saved photos:', error);
+                        gallery.innerHTML =
+                            '<p style="grid-column:1/-1; color:red; text-align:center;">تعذر تحميل الصور. تحقق من اتصالك.</p>';
+                    }
+            }
 
                 async logout() {
                     try {
