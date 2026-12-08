@@ -1491,52 +1491,57 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                     }
                 }
 
-             async applyPhotoUpdate(
+       async applyPhotoUpdate(
     rawUrl,
     targetType,
     isNewUpload = false,
 ) {
-    const imageUrl = `${rawUrl}?t=${Date.now()}`;
+    // دالة مساعدة تحذف معامل الوقت t= فقط وتبقي على token الخاص بـ Firebase Storage
+    const stripTimestamp = (url) => {
+        if (!url || typeof url !== 'string') return '';
+        return url.replace(/([?&])t=\d+(&|$)/, (match, p1, p2) => (p2 === '&' ? p1 : ''));
+    };
+
+    const cleanBaseUrl = stripTimestamp(rawUrl);
+    const separator = cleanBaseUrl.includes('?') ? '&' : '?';
+    const imageUrl = `${cleanBaseUrl}${separator}t=${Date.now()}`;
+
     const userRef = db
         .collection('users')
         .doc(this.currentUser.uid);
 
     if (!this.userData) this.userData = {};
-
-    const updateData = {
-        updatedAt:
-            firebase.firestore.FieldValue.serverTimestamp(),
-    };
-
-    // 1. تحديث مصفوفة الصور وإضافتها لبيانات Firestore إذا كانت مرفوعة حديثاً
-   if (isNewUpload) {
     if (!Array.isArray(this.userData.photos)) {
         this.userData.photos = [];
     }
 
-    // استخراج الرابط الأساسي بدون ?t= للمقارنة الدقيقة
-    const cleanNewUrl = rawUrl.split('?')[0];
-
-    // فلترة المصفوفة لحذف أي نسخة قديمة من نفس الصورة (سواء بـ ?t أو بدونها)
-    this.userData.photos = this.userData.photos.filter(
-        (existingUrl) =>
-            typeof existingUrl === 'string' &&
-            existingUrl.split('?')[0] !== cleanNewUrl
-    );
-
-    // إضافة الرابط النظيف في بداية المصفوفة
-    this.userData.photos.unshift(cleanNewUrl);
-
-    // الحفاظ على حد 12 صورة كحد أقصى
-    if (this.userData.photos.length > 12) {
-        this.userData.photos = this.userData.photos.slice(0, 12);
+    // 1. إضافة الصورة الجديدة في البداية إذا كانت مرفوعة حديثاً
+    if (isNewUpload && cleanBaseUrl) {
+        this.userData.photos.unshift(cleanBaseUrl);
     }
 
-    // إرسال المصفوفة النظيفة وغير المكررة إلى Firestore
-    updateData.photos = this.userData.photos;
-}
+    // 2. تنظيف المصفوفة بالكامل من أي تكرار (القديم والجديد) في كل مرة
+    const uniqueCleanPhotos = [];
+    const seenUrls = new Set();
 
-    // 2. تحديث الصورة الشخصية أو الغلاف في Firestore
+    for (const item of this.userData.photos) {
+        const cleanItem = stripTimestamp(item);
+        if (cleanItem && !seenUrls.has(cleanItem)) {
+            seenUrls.add(cleanItem);
+            uniqueCleanPhotos.push(cleanItem);
+        }
+    }
+
+    // الحفاظ على حد 12 صورة كحد أقصى
+    this.userData.photos = uniqueCleanPhotos.slice(0, 12);
+
+    const updateData = {
+        photos: this.userData.photos,
+        updatedAt:
+            firebase.firestore.FieldValue.serverTimestamp(),
+    };
+
+    // 3. تحديث الصورة الشخصية أو الغلاف في Firestore
     if (targetType === 'profile') {
         updateData.profilePicture = imageUrl;
         this.userData.profilePicture = imageUrl;
@@ -1557,7 +1562,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         this.saveUserData(this.userData);
     }
 
-    // 3. تحديث عناصر الواجهة (UI)
+    // 4. تحديث عناصر الواجهة (UI)
     if (targetType === 'profile') {
         if (typeof this.updateProfileImages === 'function') {
             this.updateProfileImages(imageUrl);
