@@ -2155,9 +2155,8 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         this.videoLink = null;
     }
  
-      
       async createPost() {
-          if (this.isCreatingPost) return;
+    if (this.isCreatingPost) return;
     const currentUserId = sessionStorage.getItem('currentUserId');
     if (!currentUserId) {
         this.showMessage('يجب تسجيل الدخول أولاً', 'error');
@@ -2200,7 +2199,8 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         );
         return;
     }
-   this.isCreatingPost = true;
+
+    this.isCreatingPost = true;
     const postBtn = document.querySelector('.post-btn');
     if (postBtn) {
         postBtn.disabled = true;
@@ -2227,7 +2227,6 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         }
 
         // --- 2. رفع الفيديو إلى Cloudinary مع تتبع التقدم ---
-  // --- 2. رفع الفيديو إلى Cloudinary مع تتبع التقدم ---
         if (selectedVideoFile) {
             try {
                 if (typeof this.showUploadProgress === 'function') this.showUploadProgress(0);
@@ -2244,29 +2243,33 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                     type: 'direct_video',
                     url: uploadedVideoUrl,
                 };
-          } catch (error) {
+            } catch (error) {
                 console.error('Error uploading video:', error);
                 this.showMessage(
                     'حدث خطأ في رفع الفيديو: ' + error.message,
                     'error',
                 );
-                
-                // ✅ أضف هذه الأسطر هنا قبل return لإعادة ضبط الزر والقفل
-                this.isCreatingPost = false;
-                const postBtn = document.querySelector('.post-btn');
-                if (postBtn) {
-                    postBtn.disabled = false;
-                    postBtn.textContent = 'نشر';
-                }
-
-                if (typeof this.showLoading === 'function') this.showLoading(false);
-                return;
+                return; // ✅ إعادة ضبط الزر ستتم في finally الشامل
             } finally {
                 if (typeof this.hideUploadProgress === 'function') this.hideUploadProgress();
-            } 
+            }
         } else if (this.videoLink) {
             videoData = this.videoLink;
         }
+     } catch (err) {
+        console.error('createPost error:', err);
+        this.showMessage('حدث خطأ أثناء النشر، يرجى المحاولة مرة أخرى', 'error');
+    } finally {
+        // ✅ إعادة ضبط الزر والقفل دائمًا (نجاح أو فشل)
+        this.isCreatingPost = false;
+        const btn = document.querySelector('.post-btn');
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'نشر';
+        }
+        if (typeof this.showLoading === 'function') this.showLoading(false);
+    }
+}
         // --- 3. حفظ المنشور في قاعدة البيانات ---
         const user = window.authSystem.currentUser;
         const userData = window.authSystem.getUserData();
@@ -2764,20 +2767,12 @@ if (typeof window.removePostVideoPreview === 'function') {
     this.postContent.value = '';
     this.removePostImage();
     this.removeVideoLink();
-    this.resetPublishButton();
+    
     // ✅ تصفير حقل ملف الفيديو
     const videoFileInput = document.getElementById('videoFileInput');
     if (videoFileInput) videoFileInput.value = '';
 }
-        resetPublishButton() {
-        this.isCreatingPost = true;
-        const postBtn = document.querySelector('.post-btn');
-        if (postBtn) {
-            postBtn.disabled = true;
-            postBtn.textContent = 'نشر';
-        }
-                 }         
-
+       
                 updateRelatedComponents(imageUrl, videoData, privacy) {
                     if (imageUrl && window.photoManager) {
                         setTimeout(() => {
