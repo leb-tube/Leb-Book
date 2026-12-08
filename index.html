@@ -1241,20 +1241,17 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                         }
                     });
                 }
-               performLogoutUI() {
-  const authMessages = document.querySelectorAll('.auth-message, .login-required');
-  authMessages.forEach((msg) => (msg.style.display = 'none'));
+                
+                performLogoutUI() {
+                    const authMessages = document.querySelectorAll(
+                        '.auth-message, .login-required',
+                    );
+                    authMessages.forEach((msg) => (msg.style.display = 'none'));
 
-  // تحديث الحالة لتتطابق مع CSS
-  document.documentElement.classList.remove('is-logged-in');
-  document.documentElement.classList.add('is-logged-out');
-}
-
-performLoginUI() {
-  document.documentElement.classList.remove('is-logged-out');
-  document.documentElement.classList.add('is-logged-in');
-}
-
+                    document.getElementById('loggedOutContent').style.display ='flex';
+                    document.getElementById('mainHeader').style.display ='none';
+                    document.getElementById('mainContainer').style.display ='none';
+                }
                 clearAllIntervals() {
                     this.intervals?.forEach((id) => clearInterval(id));
                     this.intervals = [];
