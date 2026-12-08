@@ -2271,17 +2271,10 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         } else if (this.videoLink) {
             videoData = this.videoLink;
         }
-         resetPublishButton() {
-        this.isCreatingPost = false;
-        const postBtn = document.querySelector('.post-btn');
-        if (postBtn) {
-            postBtn.disabled = false;
-            postBtn.textContent = 'نشر';
-        }
+        
         if (typeof this.showLoading === 'function') this.showLoading(false);
     }
 }
-   
         // --- 3. حفظ المنشور في قاعدة البيانات ---
         const user = window.authSystem.currentUser;
         const userData = window.authSystem.getUserData();
@@ -2330,7 +2323,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                     window.authSystem.saveUserData(window.authSystem.userData);
                 }
             }
-       
+             
 
             // تحديث قسم "صوري" فوراً في الواجهة
             if (window.photoManager) {
@@ -2470,7 +2463,13 @@ if (typeof window.removePostVideoPreview === 'function') {
                    this.postImageUpload.value = '';
                    this.currentPostImage = null;
                 }
-
+ resetPublishButton() {
+        this.isCreatingPost = false;
+        const postBtn = document.querySelector('.post-btn');
+        if (postBtn) {
+            postBtn.disabled = false;
+            postBtn.textContent = 'نشر';
+        }
                 async loadPosts() {
                     try {
                         const currentUserId =
