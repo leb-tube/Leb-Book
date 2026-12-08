@@ -2770,7 +2770,7 @@ if (typeof window.removePostVideoPreview === 'function') {
     if (videoFileInput) videoFileInput.value = '';
 }
         resetPublishButton() {
-        this.isCreatingPost = false;
+        this.isCreatingPost = true;
         const postBtn = document.querySelector('.post-btn');
         if (postBtn) {
             postBtn.disabled = false;
