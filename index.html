@@ -1663,8 +1663,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                 async uploadCoverPicture(event) {
                     return this.handleImageUpload(event, 'cover');
                 }
-
-    async loadUserSavedPhotos() {
+async loadUserSavedPhotos() {
     const gallery = document.getElementById('savedCoversGallery');
     if (!gallery) return;
 
@@ -1672,31 +1671,55 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         '<p style="grid-column:1/-1; text-align:center;">جاري تحميل صورك...</p>';
 
     try {
-        let savedPhotos = Array.isArray(this.userData?.photos) ? [...this.userData.photos] : [];
+        let savedPhotos = Array.isArray(this.userData?.photos)
+            ? [...this.userData.photos]
+            : [];
 
-        if (savedPhotos.length === 0 && this.currentUser) {
+        if (this.currentUser) {
+            // 1. جلب الصور من مستند المستخدم
             const userDoc = await db
                 .collection('users')
                 .doc(this.currentUser.uid)
                 .get();
 
             if (userDoc.exists && Array.isArray(userDoc.data()?.photos)) {
-                savedPhotos = userDoc.data().photos;
-                if (!this.userData) this.userData = {};
-                this.userData.photos = savedPhotos;
+                savedPhotos = [...savedPhotos, ...userDoc.data().photos];
             }
+
+            // 2. جلب الصور القديمة من منشورات المستخدم (posts)
+            const postsSnapshot = await db
+                .collection('posts')
+                .where('userId', '==', this.currentUser.uid) // تأكد من تطابق اسم الحقل (userId أو uid أو authorId)
+                .orderBy('createdAt', 'desc')
+                .limit(20)
+                .get();
+
+            postsSnapshot.forEach((doc) => {
+                const post = doc.data();
+                // التحقق من وجود صورة واحدة أو مصفوفة صور في المنشور
+                if (post.imageUrl) savedPhotos.push(post.imageUrl);
+                if (post.image) savedPhotos.push(post.image);
+                if (Array.isArray(post.images)) {
+                    savedPhotos.push(...post.images);
+                }
+            });
         }
 
+        // 3. إزالة الروابط المكررة مع الحفاظ على الترتيب
         const uniquePhotos = [];
         const seenCleanUrls = new Set();
         savedPhotos.forEach((url) => {
-            if (!url) return;
+            if (!url || typeof url !== 'string') return;
             const cleanUrl = url.split('?')[0];
             if (!seenCleanUrls.has(cleanUrl)) {
                 seenCleanUrls.add(cleanUrl);
                 uniquePhotos.push(url);
             }
         });
+
+        // تحديث الذاكرة المحلية
+        if (!this.userData) this.userData = {};
+        this.userData.photos = uniquePhotos;
 
         gallery.innerHTML = '';
         if (uniquePhotos.length === 0) {
@@ -1705,7 +1728,8 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
             return;
         }
 
-        uniquePhotos.forEach((imageUrl) => {
+        // عرض الصور (بحد أقصى 12 أو 15 صورة)
+        uniquePhotos.slice(0, 15).forEach((imageUrl) => {
             const img = document.createElement('img');
             img.src = imageUrl;
             img.style.cssText =
@@ -1742,13 +1766,13 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
             gallery.appendChild(img);
         });
     } catch (error) {
-        console.error('Error loading saved photos:', error);
+         
         gallery.innerHTML =
             '<p style="grid-column:1/-1; color:red; text-align:center;">تعذر تحميل الصور. تحقق من اتصالك.</p>';
     }
 }
 
-
+   
 
                 async logout() {
                     try {
