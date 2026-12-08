@@ -2244,7 +2244,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                     type: 'direct_video',
                     url: uploadedVideoUrl,
                 };
-           } catch (error) {
+          } catch (error) {
                 console.error('Error uploading video:', error);
                 this.showMessage(
                     'حدث خطأ في رفع الفيديو: ' + error.message,
@@ -2257,24 +2257,16 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                 if (postBtn) {
                     postBtn.disabled = false;
                     postBtn.textContent = 'نشر';
-                    this.resetPublishButton();
                 }
 
                 if (typeof this.showLoading === 'function') this.showLoading(false);
                 return;
             } finally {
                 if (typeof this.hideUploadProgress === 'function') this.hideUploadProgress();
-             }
-            
-    if (typeof this.showLoading === 'function') this.showLoading(false);
-}
+            } 
         } else if (this.videoLink) {
             videoData = this.videoLink;
         }
-        
-        if (typeof this.showLoading === 'function') this.showLoading(false);
-    }
-}
         // --- 3. حفظ المنشور في قاعدة البيانات ---
         const user = window.authSystem.currentUser;
         const userData = window.authSystem.getUserData();
