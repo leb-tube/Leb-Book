@@ -6976,12 +6976,11 @@ async createPublicPost() {
                 }
             };
 window.shareUnifiedPost = async function (postId) {
-    // 1. استخدام رابط Cloudflare Worker لتوليد معاينة OG ديناميكية ثم التوجيه للمنشور
-    const workerUrl = "https://workers.dev";
+    // ✅ استخدام رابط الـ Worker الفعلي الخاص بالصفحة الرئيسية
+    const workerUrl = "https://fragrant-limit-666c.lifenasser85.workers.dev";
     const postUrl = `${workerUrl}/?post=${encodeURIComponent(postId)}`;
     let shareText = 'شاهد هذا المنشور على LEB-Book:';
 
-    // 2. جلب مقتطف من نص المنشور من Firestore
     try {
         const docSnap = await db.collection('posts').doc(postId).get();
         if (docSnap.exists) {
@@ -6994,7 +6993,6 @@ window.shareUnifiedPost = async function (postId) {
         }
     } catch (e) {}
 
-    // حفظ بيانات المشاركة بأمان لتجنب أخطاء علامات التنصيص والأسطر الجديدة
     window._currentShareData = { postId, postUrl, shareText };
 
     const existingModal = document.getElementById('custom-share-modal');
@@ -7039,6 +7037,7 @@ window.shareUnifiedPost = async function (postId) {
 
     document.body.insertAdjacentHTML('beforeend', modalHTML);
 };
+
 
 window.executeShareAction = async function (platform) {
     const shareData = window._currentShareData;
