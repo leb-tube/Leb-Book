@@ -2542,80 +2542,68 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
 
                     return div;
                 }
-createVideoEmbed(videoData) {
-  if (!videoData) return '';
+ createVideoEmbed(videoData) {
+    if (!videoData) return '';
 
-  try {
-    const titleId = `vid-title-${videoData.postId || Math.random().toString(36).substring(2, 11)}`;
-    const titleHtml = videoData.title 
-      ? `<div id="${titleId}" class="video-title" style="margin-top:8px;font-size:15px;font-weight:bold;color:inherit;text-align:right;">${videoData.title}</div>` 
-      : '';
-
-    // 1. الفيديو المباشر (Cloudinary أو غيره)
-    if ((videoData.type === 'direct_video' || videoData.type === 'direct') && videoData.url) {
-      let finalUrl = videoData.url;
-      if (finalUrl.includes('cloudinary.com') && finalUrl.includes('/video/upload/') && !finalUrl.includes('q_auto')) {
-        finalUrl = finalUrl.replace('/video/upload/', '/video/upload/q_auto,f_auto,w_1280/');
-      }
-
-      const poster = finalUrl.includes('/video/upload/') 
-        ? finalUrl.replace('/video/upload/', '/video/upload/so_0/').replace(/\.(mp4|webm|mov|ogg)(\?.*)?$/i, '.jpg') 
+    // استخراج العنوان إن وُجد (يدعم title أو caption)
+    const videoTitle = (typeof videoData === 'object' && videoData)
+        ? (videoData.title || videoData.caption || '')
         : '';
 
-      return `
-        <div class="video-wrapper" style="margin:15px 0;">
-          <div class="direct-video-box" style="border-radius:12px;overflow:hidden;background:#000;">
-            <video controls controlsList="nodownload" preload="metadata" playsinline ${poster ? `poster="${poster}"` : ''} style="width:100%;max-height:480px;display:block;border-radius:12px;background:#000;">
-              <source src="${finalUrl}" type="video/mp4">
-              متصفحك لا يدعم تشغيل الفيديو.
-            </video>
-          </div>
-          ${titleHtml}
-        </div>`;
+    // قالب العنوان (يظهر فقط إذا كان هناك نص)
+    const titleHtml = videoTitle
+        ? `<div class="video-title" style="padding:10px 14px;font-size:15px;font-weight:600;color:#e4e6eb;background:#242526;border-bottom:1px solid #3a3b3c;">${videoTitle}</div>`
+        : '';
+
+    if (videoData.type === 'direct_video' && videoData.url) {
+        let finalUrl = videoData.url;
+
+        // 1. تحسين رابط الفيديو إذا كان من Cloudinary
+        if (finalUrl.includes('https://cloudinary.com') && finalUrl.includes('/video/upload/') && !finalUrl.includes('q_auto')) {
+            finalUrl = finalUrl.replace('/video/upload/', '/video/upload/q_auto,f_auto,w_1280/');
+        }
+
+        // 2. استخراج صورة مصغرة
+        const poster = finalUrl.includes('/video/upload/')
+            ? finalUrl
+                  .replace('/video/upload/', '/video/upload/so_0/')
+                  .replace(/\.(mp4|webm|mov|ogg)(\?.*)?$/i, '.jpg')
+            : '';
+
+        return `
+            <div class="direct-video-box" style="margin:15px 0;border-radius:12px;overflow:hidden;background:#000;">
+                ${titleHtml}
+                <video controls controlsList="nodownload" preload="metadata" playsinline
+                       ${poster ? `poster="${poster}"` : ''}
+                       style="width:100%;max-height:480px;display:block;border-radius:${videoTitle ? '0 0 12px 12px' : '12px'};background:#000;">
+                    <source src="${finalUrl}" type="video/mp4">
+                    متصفحك لا يدعم تشغيل الفيديو.
+                </video>
+            </div>`;
     }
 
-    // 2. فيديو يوتيوب
     if (videoData.type === 'youtube' && videoData.id) {
-      // جلب العنوان تلقائياً في الخلفية دون تعطيل عرض المنشور
-      if (!videoData.hasCustomTitle) {
-        const ytUrl = `https://youtube.com{videoData.id}`;
-        fetch(`https://noembed.com{encodeURIComponent(ytUrl)}`)
-          .then(res => res.json())
-          .then(data => {
-            const el = document.getElementById(titleId);
-            if (el) el.textContent = data.title || 'فيديو يوتيوب';
-          })
-          .catch(() => {
-            const el = document.getElementById(titleId);
-            if (el) el.textContent = 'فيديو يوتيوب';
-          });
-      }
-
-      return `
-        <div class="video-wrapper" style="margin:15px 0;">
-          <div class="yt-box" data-id="${videoData.id}" onclick="startYouTubeVideo(this)" style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;background:#18191a;background-image:url('https://youtube.com{videoData.id}/hqdefault.jpg');background-size:cover;background-position:center;cursor:pointer;">
-            <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:64px;height:44px;background:#ff0000;border-radius:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,0.4);">
-              <i class="fas fa-play" style="color:white;font-size:20px;margin-left:3px;"></i>
-            </div>
-          </div>
-          ${titleHtml}
-        </div>`;
+        return `
+            <div class="yt-box" data-id="${videoData.id}" onclick="startYouTubeVideo(this)"
+                 style="margin:15px 0;position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;background:#18191a;background-image:url('https://img.youtube.com/vi/${videoData.id}/hqdefault.jpg');background-size:cover;background-position:center;cursor:pointer;">
+                ${videoTitle ? `<div class="video-title" style="position:absolute;top:0;left:0;right:0;z-index:2;padding:10px 14px;font-size:15px;font-weight:600;color:#fff;background:linear-gradient(to bottom, rgba(0,0,0,0.75), transparent);">${videoTitle}</div>` : ''}
+                <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:64px;height:44px;background:#ff0000;border-radius:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,0.4);">
+                    <i class="fas fa-play" style="color:white;font-size:20px;margin-left:3px;"></i>
+                </div>
+            </div>`;
     }
 
-    // 3. في حال كان الرابط نصاً مباشراً فقط
     if (typeof videoData === 'string') {
-      return `
-        <div class="direct-video-box" style="margin:15px 0;border-radius:12px;overflow:hidden;background:#000;">
-          <video controls preload="metadata" playsinline style="width:100%;max-height:480px;display:block;">
-            <source src="${videoData}" type="video/mp4">
-          </video>
-        </div>`;
+        return `
+            <div class="direct-video-box" style="margin:15px 0;border-radius:12px;overflow:hidden;background:#000;">
+                ${titleHtml}
+                <video controls preload="metadata" playsinline style="width:100%;max-height:480px;display:block;border-radius:${videoTitle ? '0 0 12px 12px' : '12px'};">
+                    <source src="${videoData}" type="video/mp4">
+                </video>
+            </div>`;
     }
-  } catch (err) {
-    console.error('Video embed error:', err);
-  }
 
-  return '';
+    return '';
 }
 
                 formatPostDate(timestamp) {
