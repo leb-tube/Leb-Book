@@ -355,8 +355,8 @@ const viewListeners = new Map();
       showToast._timer = setTimeout(() => toast.style.display = 'none', 2000);
     }
 
-    window.sharePost = async (id, title, btnEl) => {
-      const url = `${location.origin}${location.pathname}?v=${id}`;
+       window.sharePost = async (id, title, btnEl) => {
+      const url = `https://workers.dev{id}`;
       db.collection('posts').doc(id).update({
         shares: firebase.firestore.FieldValue.increment(1)
       }).then(() => {
