@@ -568,12 +568,28 @@
           let d;
           try { d = JSON.parse(e.data); } catch { return; }
           if (d.event === 'infoDelivery' && d.info) {
+            // --- بداية كود جلب العنوان ---
+            if (d.info.videoData && d.info.videoData.title) {
+              slide.dataset.videoTitle = d.info.videoData.title;
+              // إذا كانت هذه الشريحة هي المعروضة حالياً، اكتب العنوان فوراً
+              if (slide.dataset.active === 'true') {
+                const titleEl = document.getElementById('videoTitle');
+                if (titleEl) titleEl.textContent = d.info.videoData.title;
+              }
+            }
             const p = ytPlayers[id];
             if (d.info.playerState !== undefined) {
               p.state = d.info.playerState;
-              if (p.state === 1) playerBox.classList.remove('paused');
-              else playerBox.classList.add('paused');
-            }
+              if (p.state === 1) {
+                playerBox.classList.remove('paused');
+                // تأكيد تحديث العنوان عند بدء التشغيل (التمرير لفيديو جديد)
+                const titleEl = document.getElementById('videoTitle');
+                if (titleEl && slide.dataset.videoTitle) {
+                  titleEl.textContent = slide.dataset.videoTitle;
+                }
+              } else {
+                playerBox.classList.add('paused');
+              }
             if (d.info.currentTime !== undefined) p.currentTime = d.info.currentTime;
             if (d.info.duration !== undefined) p.duration = d.info.duration;
             if (p.duration > 0) {
