@@ -368,26 +368,69 @@ const viewListeners = new Map();
       showToast._timer = setTimeout(() => toast.style.display = 'none', 2000);
     }
 
-     window.sharePost = async (id, title, btnEl) => {
-      const domain = "flashes-share" + "." + "lifenasser85" + "." + "workers" + "." + "dev";
-      const url = "https://" + domain + "/?v=" + id;
+    window.sharePost = async (id, title, btnEl) => {
+  const domain = "flashes-share" + "." + "lifenasser85" + "." + "workers" + "." + "dev";
+  const url = "https://" + domain + "/?v=" + id;
+  const shareTitle = "leb-book Flashes";
 
-      db.collection('posts').doc(id).update({
-        shares: firebase.firestore.FieldValue.increment(1)
-      }).then(() => {
-        if (btnEl) {
-          const span = btnEl.querySelector('span');
-          span.textContent = (parseInt(span.textContent) || 0) + 1;
+  // دالة مساعدة لتحديث العدّاد (Firestore + الواجهة)
+  const bumpCounter = () => {
+    db.collection("posts").doc(id).update({
+      shares: firebase.firestore.FieldValue.increment(1)
+    }).then(() => {
+      if (btnEl) {
+        const span = btnEl.querySelector("span");
+        if (span) {
+          span.textContent = (parseInt(span.textContent, 10) || 0) + 1;
         }
-      }).catch(() => {});
-
-      if (navigator.share) {
-        navigator.share({ title: 'leb-book Flashes', text: title, url: url }).catch(() => {});
-      } else if (navigator.clipboard) {
-        await navigator.clipboard.writeText(url);
-        showToast('تم نسخ رابط الفلاش!');
       }
-    };
+    }).catch((err) => {
+      console.warn("share counter update failed:", err && err.message);
+    });
+  };
+
+  // دالة نسخ احتياطية
+  const copyFallback = async () => {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(url);
+        showToast("تم نسخ رابط الفلاش!");
+        bumpCounter();
+        return true;
+      }
+    } catch (e) {
+      console.warn("clipboard failed:", e && e.message);
+    }
+    // fallback نهائي: إظهار الرابط للمستخدم
+    try {
+      window.prompt("انسخ رابط الفلاش:", url);
+      bumpCounter();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  };
+
+  // 1. محاولة Web Share API
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: shareTitle, text: title, url: url });
+      // نجحت المشاركة فعلاً
+      bumpCounter();
+      return;
+    } catch (err) {
+      // إذا أغلق المستخدم النافذة عمداً، لا نُظهر نسخاً
+      if (err && err.name === "AbortError") {
+        return;
+      }
+      // أي خطأ آخر → جرّب النسخ
+      console.warn("navigator.share failed:", err && err.message);
+    }
+  }
+
+  // 2. النسخ كخطة بديلة
+  await copyFallback();
+};
 
     window.toggleLike = async (id, btnEl) => {
       const ref = db.collection('posts').doc(id);
