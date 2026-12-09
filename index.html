@@ -6975,16 +6975,32 @@ async createPublicPost() {
                     console.error('❌ خطأ في الإعجاب:', error);
                 }
             };
+window.shareUnifiedPost = async function (postId) {
+    // 1. استخدام رابط Cloudflare Worker لتوليد معاينة OG ديناميكية ثم التوجيه للمنشور
+    const workerUrl = "https://workers.dev";
+    const postUrl = `${workerUrl}/?post=${encodeURIComponent(postId)}`;
+    let shareText = 'شاهد هذا المنشور على LEB-Book:';
 
-            window.shareUnifiedPost = async function (postId) {
-                const postUrl = `${window.location.origin}/post.html?id=${postId}`;
-                const shareText = 'شاهد هذا المنشور الرائع!';
+    // 2. جلب مقتطف من نص المنشور من Firestore
+    try {
+        const docSnap = await db.collection('posts').doc(postId).get();
+        if (docSnap.exists) {
+            const data = docSnap.data() || {};
+            const rawText = (data.content || data.text || data.title || '').trim();
+            if (rawText) {
+                const snippet = rawText.length > 80 ? rawText.substring(0, 80) + '...' : rawText;
+                shareText = `${snippet}\nشاهد المنشور كاملاً على LEB-Book:`;
+            }
+        }
+    } catch (e) {}
 
-                const existingModal =
-                    document.getElementById('custom-share-modal');
-                if (existingModal) existingModal.remove();
+    // حفظ بيانات المشاركة بأمان لتجنب أخطاء علامات التنصيص والأسطر الجديدة
+    window._currentShareData = { postId, postUrl, shareText };
 
-                const modalHTML = `
+    const existingModal = document.getElementById('custom-share-modal');
+    if (existingModal) existingModal.remove();
+
+    const modalHTML = `
     <div id="custom-share-modal" class="share-modal-overlay" onclick="if(event.target === this) this.remove()">
         <div class="share-modal-box">
             <div class="share-modal-header">
@@ -6993,99 +7009,97 @@ async createPublicPost() {
             </div>
             
             <div class="share-options-grid">
-                
-                <button class="share-option-btn" onclick="executeShareAction('${postId}', 'repost')">
+                <button class="share-option-btn" onclick="executeShareAction('repost')">
                     <span class="icon">🔁</span>
                     <span>إعادة نشر</span>
                 </button>
 
-                
-                <button class="share-option-btn" onclick="executeShareAction('${postId}', 'whatsapp', '${postUrl}', '${shareText}')">
+                <button class="share-option-btn" onclick="executeShareAction('whatsapp')">
                     <span class="icon">💬</span>
                     <span>واتساب</span>
                 </button>
 
-                
-                <button class="share-option-btn" onclick="executeShareAction('${postId}', 'twitter', '${postUrl}', '${shareText}')">
+                <button class="share-option-btn" onclick="executeShareAction('twitter')">
                     <span class="icon">𝕏</span>
                     <span>منصة X</span>
                 </button>
 
-                
-                <button class="share-option-btn" onclick="executeShareAction('${postId}', 'facebook', '${postUrl}')">
+                <button class="share-option-btn" onclick="executeShareAction('facebook')">
                     <span class="icon">📘</span>
                     <span>فيسبوك</span>
                 </button>
             </div>
 
-            
             <div class="share-link-box">
-                <input type="text" value="${postUrl}" readonly id="share-url-input">
-                <button onclick="executeShareAction('${postId}', 'copy', '${postUrl}')">نسخ</button>
+                <input type="text" value="${postUrl}" readonly id="share-url-input" onclick="this.select()">
+                <button onclick="executeShareAction('copy')">نسخ</button>
             </div>
         </div>
     </div>`;
 
-                document.body.insertAdjacentHTML('beforeend', modalHTML);
-            };
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+};
 
-            window.executeShareAction = async function (
-                postId,
-                platform,
-                url = '',
-                text = '',
-            ) {
-                try {
-                    if (platform === 'copy') {
-                        await navigator.clipboard.writeText(url);
-                        if (window.authSystem)
-                            window.authSystem.showMessage(
-                                'تم نسخ الرابط!',
-                                'success',
-                            );
-                    } else if (platform === 'whatsapp') {
-                        window.open(
-                            `https://whatsapp.com{encodeURIComponent(text + ' ' + url)}`,
-                            '_blank',
-                        );
-                    } else if (platform === 'twitter') {
-                        window.open(
-                            `https://twitter.com{encodeURIComponent(text)}&url=${encodeURIComponent(url)}`,
-                            '_blank',
-                        );
-                    } else if (platform === 'facebook') {
-                        window.open(
-                            `https://facebook.com{encodeURIComponent(url)}`,
-                            '_blank',
-                        );
-                    } else if (platform === 'repost') {
-                        if (window.authSystem)
-                            window.authSystem.showMessage(
-                                'تمت إعادة نشر المنشور في صفحتك!',
-                                'success',
-                            );
-                    }
+window.executeShareAction = async function (platform) {
+    const shareData = window._currentShareData;
+    if (!shareData) return;
 
-                    await db
-                        .collection('posts')
-                        .doc(postId)
-                        .update({
-                            shares: firebase.firestore.FieldValue.increment(1),
-                        });
+    const { postId, postUrl, shareText } = shareData;
 
-                    document
-                        .querySelectorAll(`[data-share-count="${postId}"]`)
-                        .forEach((span) => {
-                            span.textContent =
-                                (parseInt(span.textContent) || 0) + 1;
-                        });
-
-                    const modal = document.getElementById('custom-share-modal');
-                    if (modal) modal.remove();
-                } catch (error) {
-                    console.error('❌ خطأ في المشاركة:', error);
+    try {
+        if (platform === 'copy') {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(postUrl);
+            } else {
+                const input = document.getElementById('share-url-input');
+                if (input) {
+                    input.select();
+                    document.execCommand('copy');
                 }
-            };
+            }
+            if (window.authSystem) {
+                window.authSystem.showMessage('تم نسخ الرابط!', 'success');
+            }
+        } else if (platform === 'whatsapp') {
+            window.open(
+                `https://whatsapp.com{encodeURIComponent(shareText + '\n' + postUrl)}`,
+                '_blank',
+                'noopener,noreferrer'
+            );
+        } else if (platform === 'twitter') {
+            window.open(
+                `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(postUrl)}`,
+                '_blank',
+                'noopener,noreferrer'
+            );
+        } else if (platform === 'facebook') {
+            window.open(
+                `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(postUrl)}`,
+                '_blank',
+                'noopener,noreferrer'
+            );
+        } else if (platform === 'repost') {
+            if (window.authSystem) {
+                window.authSystem.showMessage('تمت إعادة نشر المنشور في صفحتك!', 'success');
+            }
+        }
+
+        // تحديث عدّاد المشاركات في Firestore والواجهة
+        await db.collection('posts').doc(postId).update({
+            shares: firebase.firestore.FieldValue.increment(1),
+        });
+
+        document.querySelectorAll(`[data-share-count="${postId}"]`).forEach((span) => {
+            span.textContent = (parseInt(span.textContent, 10) || 0) + 1;
+        });
+
+        const modal = document.getElementById('custom-share-modal');
+        if (modal) modal.remove();
+    } catch (error) {
+        console.error('❌ خطأ في المشاركة:', error);
+    }
+};
+
 
             window.focusUnifiedComment = function (postId) {
                 window.toggleCommentsVisibility(postId, true);
