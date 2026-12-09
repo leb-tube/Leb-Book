@@ -355,8 +355,10 @@ const viewListeners = new Map();
       showToast._timer = setTimeout(() => toast.style.display = 'none', 2000);
     }
 
-      window.sharePost = async (id, title, btnEl) => {
-      const url = "https://workers.dev" + id;
+     window.sharePost = async (id, title, btnEl) => {
+      const domain = "flashes-share" + "." + "lifenasser85" + "." + "workers" + "." + "dev";
+      const url = "https://" + domain + "/?v=" + id;
+
       db.collection('posts').doc(id).update({
         shares: firebase.firestore.FieldValue.increment(1)
       }).then(() => {
