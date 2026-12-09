@@ -355,8 +355,8 @@ const viewListeners = new Map();
       showToast._timer = setTimeout(() => toast.style.display = 'none', 2000);
     }
 
-       window.sharePost = async (id, title, btnEl) => {
-      const url = `https://workers.dev{id}`;
+      window.sharePost = async (id, title, btnEl) => {
+      const url = "https://workers.dev" + id;
       db.collection('posts').doc(id).update({
         shares: firebase.firestore.FieldValue.increment(1)
       }).then(() => {
@@ -367,13 +367,12 @@ const viewListeners = new Map();
       }).catch(() => {});
 
       if (navigator.share) {
-        navigator.share({ title: 'leb-book Flashes', text: title, url }).catch(() => {});
+        navigator.share({ title: 'leb-book Flashes', text: title, url: url }).catch(() => {});
       } else if (navigator.clipboard) {
         await navigator.clipboard.writeText(url);
         showToast('تم نسخ رابط الفلاش!');
       }
     };
-
 
     window.toggleLike = async (id, btnEl) => {
       const ref = db.collection('posts').doc(id);
