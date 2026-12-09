@@ -8643,24 +8643,48 @@ if (typeof AuthManager !== 'undefined') {
 /* ============================================================
    فتح المنشور المشارك تلقائياً عند وجود ?post=ID في الرابط
    ============================================================ */
+ 
 (function handleSharedPostOnLoad() {
   const params = new URLSearchParams(window.location.search);
   const sharedPostId = params.get("post") || params.get("p");
   if (!sharedPostId) return;
 
-  // 1. محاولة الانتقال لتبويب "الصفحة العامة" تلقائياً إن وجد زر لها
-  function switchToPublicFeed() {
-    const buttons = document.querySelectorAll("button, a, .tab-btn, [data-tab]");
-    for (const btn of buttons) {
-      const txt = (btn.textContent || "").trim();
-      if (txt === "الصفحة العامة" || txt.includes("الصفحة العامة")) {
-        btn.click();
-        break;
+  let tabOpened = false;
+
+  // 1. محاولة فتح تبويب "الصفحة العامة" بجميع الطرق الممكنة
+  function openPublicTab() {
+    if (tabOpened) return;
+
+    // البحث عن أي عنصر يحمل نص "عامة" أو "الصفحة العامة" في شريط التبويبات
+    const candidates = document.querySelectorAll("button, a, div, span, li");
+    for (const el of candidates) {
+      // تجاهل الحاويات الكبيرة
+      if (el.children.length > 2) continue;
+
+      const txt = (el.textContent || "").trim();
+      const onClickAttr = el.getAttribute("onclick") || "";
+      const dataTab = el.getAttribute("data-tab") || el.getAttribute("data-target") || "";
+
+      if (
+        txt === "عامة" ||
+        txt === "الصفحة العامة" ||
+        onClickAttr.includes("public") ||
+        dataTab.includes("public")
+      ) {
+        el.click();
+        tabOpened = true;
+        return;
       }
+    }
+
+    // إظهار قسم الصفحة العامة مباشرةً في حال كان مخفياً بـ CSS
+    const publicSection = document.querySelector("#public-posts, #public-feed, .public-posts, [id*='public']");
+    if (publicSection && publicSection.offsetParent === null) {
+      publicSection.style.display = "block";
     }
   }
 
-  // 2. البحث عن بطاقة المنشور في الصفحة والتمرير إليها
+  // 2. البحث عن المنشور والتمرير إليه وتمييزه
   function findAndHighlightPost() {
     const selectors = [
       `[data-post-id="${sharedPostId}"]`,
@@ -8674,34 +8698,42 @@ if (typeof AuthManager !== 'undefined') {
       const el = document.querySelector(sel);
       if (el) {
         const card = el.closest(".post-card, .post, .card, article") || el;
-        card.scrollIntoView({ behavior: "smooth", block: "center" });
-        card.style.transition = "box-shadow 0.4s ease, outline 0.4s ease";
-        card.style.outline = "2.5px solid #ff2b56";
-        card.style.boxShadow = "0 0 24px rgba(255, 43, 86, 0.45)";
-        setTimeout(() => {
-          card.style.outline = "none";
-          card.style.boxShadow = "";
-        }, 4500);
-        return true;
+        // التأكد أن العنصر مرئي وليس داخل تبويب مخفي
+        if (card.offsetParent !== null) {
+          card.scrollIntoView({ behavior: "smooth", block: "center" });
+          card.style.transition = "box-shadow 0.4s ease, outline 0.4s ease";
+          card.style.outline = "2.5px solid #ff2b56";
+          card.style.boxShadow = "0 0 24px rgba(255, 43, 86, 0.45)";
+          setTimeout(() => {
+            card.style.outline = "none";
+            card.style.boxShadow = "";
+          }, 4500);
+          return true;
+        }
       }
     }
     return false;
   }
 
-  // المحاولة المتكررة ريثما تنتهي منشورات Firestore من التحميل
-  window.addEventListener("load", () => {
-    switchToPublicFeed();
-
+  // البدء فور اكتمال DOM وتكرار المحاولة حتى تحميل المنشورات من Firestore
+  const startCheck = () => {
+    openPublicTab();
     let attempts = 0;
     const timer = setInterval(() => {
       attempts++;
-      if (findAndHighlightPost() || attempts >= 20) {
+      if (!tabOpened) openPublicTab();
+      if (findAndHighlightPost() || attempts >= 25) {
         clearInterval(timer);
       }
-    }, 500);
-  });
-})();
+    }, 400);
+  };
 
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", startCheck);
+  } else {
+    startCheck();
+  }
+})();
          
         </script>
 
