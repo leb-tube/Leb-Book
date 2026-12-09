@@ -7113,34 +7113,6 @@ window.executeShareAction = async function (platform) {
                 }
             };
 
-           window.shareUnifiedPost = async function (postId) {
-    try {
-        // استخدام رابط الـ Worker لإنشاء معاينة OG ديناميكية ثم التوجيه لصفحتك
-        const workerDomain = "https://workers.dev";
-        const shareUrl = `${workerDomain}/?post=${postId}`;
-
-        let shareText = 'شاهد هذا المنشور على Leb-Book:';
-        try {
-            const docSnap = await db
-                .collection('posts')
-                .doc(postId)
-                .get();
-            if (docSnap.exists) {
-                const data = docSnap.data();
-                const rawText = data.content || data.text || data.title || '';
-                if (rawText) {
-                    const snippet = rawText.substring(0, 80);
-                    shareText = `${snippet}...\nشاهد المنشور كاملاً على Leb-Book:`;
-                }
-            }
-        } catch (e) {}
-
-        window.openCustomShareModal(postId, shareUrl, shareText);
-    } catch (error) {
-        console.error('❌ خطأ في مشاركة المنشور:', error);
-    }
-};
-
             window.openCustomShareModal = function (
                 postId,
                 shareUrl,
