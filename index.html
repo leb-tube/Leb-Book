@@ -2542,7 +2542,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
 
                     return div;
                 }
-    createVideoEmbed(videoData) {
+ function createVideoEmbed(videoData) {
   if (!videoData) return '';
 
   // إعطاء معرف فريد للعنوان لتحديثه تلقائياً إذا كان يوتيوب
@@ -2594,17 +2594,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
 
   return '';
 }
-             // دالة لجلب عنوان يوتيوب الحقيقي
- fetchYouTubeTitle(videoId) {
-    try {
-        const res = await fetch(`https://noembed.com{videoId}`);
-        const data = await res.json();
-        return data.title || 'فيديو يوتيوب';
-    } catch (e) {
-        return 'فيديو يوتيوب';
-    }
-}
-   
+
                 formatPostDate(timestamp) {
                     if (!timestamp) return 'الآن';
 
