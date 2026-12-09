@@ -2542,29 +2542,33 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
 
                     return div;
                 }
- createVideoEmbed(videoData) {
+createVideoEmbed(videoData) {
     if (!videoData) return '';
 
-    // استخراج العنوان إن وُجد (يدعم title أو caption)
-    const videoTitle = (typeof videoData === 'object' && videoData)
-        ? (videoData.title || videoData.caption || '')
-        : '';
+    // استخراج العنوان بمرونة أكبر
+    let videoTitle = '';
+    if (typeof videoData === 'object') {
+        videoTitle = videoData.title || videoData.caption || videoData.name || '';
+    }
+    // تعقيم العنوان لمنع XSS
+    const safeTitle = String(videoTitle).replace(/[<>&"']/g, c => ({
+        '<':'&lt;', '>':'&gt;', '&':'&amp;', '"':'&quot;', "'":'&#39;'
+    })[c]);
 
-    // قالب العنوان (يظهر فقط إذا كان هناك نص)
-    const titleHtml = videoTitle
-        ? `<div class="video-title" style="padding:10px 14px;font-size:15px;font-weight:600;color:#e4e6eb;background:#242526;border-bottom:1px solid #3a3b3c;">${videoTitle}</div>`
+    const titleHtml = safeTitle
+        ? `<div class="video-title" style="padding:10px 14px;font-size:15px;font-weight:600;color:#e4e6eb;background:#242526;border-bottom:1px solid #3a3b3c;">${safeTitle}</div>`
         : '';
 
     if (videoData.type === 'direct_video' && videoData.url) {
         let finalUrl = videoData.url;
 
-        // 1. تحسين رابط الفيديو إذا كان من Cloudinary
-        if (finalUrl.includes('https://cloudinary.com') && finalUrl.includes('/video/upload/') && !finalUrl.includes('q_auto')) {
+        // إصلاح: التحقق من النطاق الصحيح (res.cloudinary.com وليس cloudinary.com فقط)
+        if (/res\.cloudinary\.com/.test(finalUrl) && finalUrl.includes('/video/upload/') && !finalUrl.includes('q_auto')) {
             finalUrl = finalUrl.replace('/video/upload/', '/video/upload/q_auto,f_auto,w_1280/');
         }
 
-        // 2. استخراج صورة مصغرة
-        const poster = finalUrl.includes('/video/upload/')
+        // poster: فقط إذا كان الرابط من Cloudinary فعلاً
+        const poster = /res\.cloudinary\.com/.test(finalUrl) && finalUrl.includes('/video/upload/')
             ? finalUrl
                   .replace('/video/upload/', '/video/upload/so_0/')
                   .replace(/\.(mp4|webm|mov|ogg)(\?.*)?$/i, '.jpg')
@@ -2575,7 +2579,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                 ${titleHtml}
                 <video controls controlsList="nodownload" preload="metadata" playsinline
                        ${poster ? `poster="${poster}"` : ''}
-                       style="width:100%;max-height:480px;display:block;border-radius:${videoTitle ? '0 0 12px 12px' : '12px'};background:#000;">
+                       style="width:100%;max-height:480px;display:block;background:#000;">
                     <source src="${finalUrl}" type="video/mp4">
                     متصفحك لا يدعم تشغيل الفيديو.
                 </video>
@@ -2586,7 +2590,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         return `
             <div class="yt-box" data-id="${videoData.id}" onclick="startYouTubeVideo(this)"
                  style="margin:15px 0;position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;background:#18191a;background-image:url('https://img.youtube.com/vi/${videoData.id}/hqdefault.jpg');background-size:cover;background-position:center;cursor:pointer;">
-                ${videoTitle ? `<div class="video-title" style="position:absolute;top:0;left:0;right:0;z-index:2;padding:10px 14px;font-size:15px;font-weight:600;color:#fff;background:linear-gradient(to bottom, rgba(0,0,0,0.75), transparent);">${videoTitle}</div>` : ''}
+                ${safeTitle ? `<div class="video-title" style="position:absolute;top:0;left:0;right:0;z-index:2;padding:10px 14px;font-size:15px;font-weight:600;color:#fff;background:linear-gradient(to bottom, rgba(0,0,0,0.75), transparent);">${safeTitle}</div>` : ''}
                 <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:64px;height:44px;background:#ff0000;border-radius:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,0.4);">
                     <i class="fas fa-play" style="color:white;font-size:20px;margin-left:3px;"></i>
                 </div>
@@ -2594,10 +2598,10 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
     }
 
     if (typeof videoData === 'string') {
+        // دعم النص مع عنوان اختياري غير ممكن هنا، لذا نعرضه بدون عنوان
         return `
             <div class="direct-video-box" style="margin:15px 0;border-radius:12px;overflow:hidden;background:#000;">
-                ${titleHtml}
-                <video controls preload="metadata" playsinline style="width:100%;max-height:480px;display:block;border-radius:${videoTitle ? '0 0 12px 12px' : '12px'};">
+                <video controls preload="metadata" playsinline style="width:100%;max-height:480px;display:block;background:#000;">
                     <source src="${videoData}" type="video/mp4">
                 </video>
             </div>`;
