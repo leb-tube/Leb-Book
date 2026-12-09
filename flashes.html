@@ -186,6 +186,25 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.sound-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+
+.sound-btn:active {
+  transform: scale(0.92);
+}
 
 
   </style>
@@ -207,7 +226,14 @@
 
 
 
-<button class="sound-btn" id="soundBtn">🔇 تشغيل الصوت</button>
+<button class="sound-btn" id="soundBtn" aria-label="تبديل الصوت">
+  <!-- أيقونة كتم الصوت الافتراضية -->
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+    <line x1="23" y1="9" x2="17" y2="15"></line>
+    <line x1="17" y1="9" x2="23" y2="15"></line>
+  </svg>
+</button>
 <div class="feed" id="feed"></div>
 <div id="debug-box">جاري بدء التشغيل...</div>
 <div class="toast" id="toast">تم نسخ رابط الفلاش!</div>
