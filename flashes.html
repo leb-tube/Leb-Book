@@ -1,277 +1,557 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 
-<!-- ===== Open Graph الأساسي ===== -->
-<meta property="og:type" content="video.other" />
-<meta property="og:site_name" content="Flashes - فلاشيز" />
-<meta property="og:title" content="فلاشيز | Flashes - فيديوهات قصيرة ممتعة" />
-<meta property="og:description" content="شاهد وشارك أروع الفيديوهات القصيرة واللحظات السريعة على منصة فلاشيز." />
-<meta property="og:url" content="https://leb-tube.github.io/Leb-Book/flashes.html" />
-<meta property="og:image" content="https://raw.githubusercontent.com/leb-tube/Leb-Book/refs/heads/main/Neon-flashes.png" />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
+  <!-- ===== Open Graph الأساسي ===== -->
+  <meta property="og:type" content="video.other" />
+  <meta property="og:site_name" content="Flashes - فلاشيز" />
+  <meta property="og:title" content="فلاشيز | Flashes - فيديوهات قصيرة ممتعة" />
+  <meta property="og:description" content="شاهد وشارك أروع الفيديوهات القصيرة واللحظات السريعة على منصة فلاشيز." />
+  <meta property="og:url" content="https://leb-tube.github.io/Leb-Book/flashes.html" />
+  <meta property="og:image" content="https://raw.githubusercontent.com/leb-tube/Leb-Book/main/og-flashes-preview.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
 
-<!-- ===== وسوم الفيديو (og:video) ===== -->
-<meta property="og:type" content="video.other">
-<meta property="og:video" content="https://res.cloudinary.com/xjw59rex/video/upload/v1796517224/aya.mp4">
-<meta property="og:video:secure_url" content="https://res.cloudinary.com/xjw59rex/video/upload/v1796517224/aya.mp4">
-<meta property="og:video:type" content="video/mp4">
-<meta property="og:video:width" content="1280">
-<meta property="og:video:height" content="720">
-<meta property="og:image" content="https://yourdomain.com/poster.jpg">
+  <!-- ===== وسوم منصة X (تويتر) ===== -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="فلاشيز | Flashes - فيديوهات قصيرة ممتعة" />
+  <meta name="twitter:description" content="شاهد وشارك أروع الفيديوهات القصيرة واللحظات السريعة على منصة فلاشيز." />
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/leb-tube/Leb-Book/main/og-flashes-preview.jpg" />
 
-<!-- ===== وسوم منصة X (تويتر) ===== -->
-<meta name="twitter:card" content="player" />
-<meta name="twitter:title" content="فلاشيز | Flashes - فيديوهات قصيرة ممتعة" />
-<meta name="twitter:description" content="شاهد وشارك أروع الفيديوهات القصيرة واللحظات السريعة على منصة فلاشيز." />
-<meta name="twitter:image" content="https://raw.githubusercontent.com/leb-tube/Leb-Book/refs/heads/main/Neon-flashes.png" />
-<meta name="twitter:player" content="https://leb-tube.github.io/Leb-Book/flashes.html" />
-<meta name="twitter:player:width" content="1280" />
-<meta name="twitter:player:height" content="720" />
+  <title>leb-book | Flashes</title>
 
-<title>leb-book | Flashes</title>
+  <!-- تسريع الاتصال بالخوادم (Preconnect) -->
+  <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
+  <link rel="preconnect" href="https://www.youtube.com" crossorigin>
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 
-  <!-- Firebase v8 (متوافق مع كودك) -->
+  <!-- Firebase v8 -->
   <script src="https://cdn.jsdelivr.net/npm/firebase@8.10.1/firebase-app.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/firebase@8.10.1/firebase-firestore.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@8.10.1/firebase-auth.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/firebase@8.10.1/firebase-firestore.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@8.10.1/firebase-database.js"></script>
 
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary: #ff2b56;
+      --glass-bg: rgba(18, 18, 22, 0.55);
+      --glass-border: rgba(255, 255, 255, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     html, body {
-      background: #000; color: #fff; font-family: system-ui, sans-serif;
-      height: 100%; overflow: hidden; user-select: none;
+      background: #000;
+      color: #fff;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      user-select: none;
       -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
     }
 
     /* ===== الشريط العلوي ===== */
     .top-bar {
-      position: fixed; top: 0; right: 0; display: flex;
-      justify-content: flex-end; padding: 12px; z-index: 1000;
+      position: fixed;
+      top: env(safe-area-inset-top, 12px);
+      right: 12px;
+      left: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 1000;
       pointer-events: none;
     }
-    .user-menu {
-      position: relative; display: flex; align-items: center; gap: 8px;
-      background: rgba(20,20,20,0.6); padding: 4px 12px 4px 4px;
-      border-radius: 30px; cursor: pointer; pointer-events: auto;
-      border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(8px);
-    }
-    .profile-pic-small {
-      width: 32px; height: 32px; border-radius: 50%; object-fit: cover;
-      border: 1px solid #555;
-    }
-    #headerUserName { font-size: 13px; font-weight: bold; }
-    .dropdown-menu {
-      display: none; position: absolute; top: 48px; right: 0;
-      background: #1c1c1e; border: 1px solid #333; border-radius: 10px;
-      min-width: 150px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.6);
-    }
-    .user-menu.active .dropdown-menu { display: block; }
-    .dropdown-item {
-      display: flex; align-items: center; gap: 10px; padding: 12px 15px;
-      color: #fff; text-decoration: none; font-size: 14px;
-    }
-    .dropdown-item:hover { background: #333; }
 
-    /* ===== زر الصوت ===== */
     .sound-btn {
-      position: fixed; top: 12px; left: 12px; z-index: 100;
-      background: rgba(30,30,30,0.6); border: 1px solid rgba(255,255,255,0.1);
-      color: #fff; padding: 8px 14px; border-radius: 25px; cursor: pointer;
-      font-size: 12px; backdrop-filter: blur(8px);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: transform 0.18s ease, background 0.2s ease;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
     }
 
-    /* ===== الحاوية ===== */
-    .feed {
-      width: 100%; height: 100vh; overflow-y: scroll;
-      scroll-snap-type: y mandatory; scrollbar-width: none;
+    .sound-btn:active {
+      transform: scale(0.9);
     }
-    .feed::-webkit-scrollbar { display: none; }
+
+    .user-menu {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--glass-bg);
+      padding: 4px 14px 4px 6px;
+      border-radius: 30px;
+      cursor: pointer;
+      pointer-events: auto;
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .profile-pic-small {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid rgba(255, 255, 255, 0.4);
+    }
+
+    #headerUserName {
+      font-size: 13px;
+      font-weight: 700;
+      max-width: 110px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      top: 48px;
+      right: 0;
+      background: rgba(24, 24, 28, 0.95);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      min-width: 160px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+    }
+
+    .user-menu.active .dropdown-menu {
+      display: block;
+    }
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      color: #fff;
+      text-decoration: none;
+      font-size: 14px;
+      transition: background 0.2s;
+    }
+
+    .dropdown-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* ===== حاوية الفيديوهات ===== */
+    .feed {
+      width: 100%;
+      height: 100dvh;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .feed::-webkit-scrollbar {
+      display: none;
+    }
+
     .slide {
-      width: 100%; height: 100vh; scroll-snap-align: start;
-      position: relative; display: flex; justify-content: center;
-      align-items: center; background: #000;
+      width: 100%;
+      height: 100dvh;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #000;
+      contain: layout style paint;
     }
 
     .player-box {
-      position: relative; width: 100vw; height: 100vh;
-      background: #000; overflow: hidden;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      overflow: hidden;
+      transform: translateZ(0);
+      will-change: transform;
     }
 
-    /* تكبير iframe لإزالة الأشرطة السوداء */
+    /* تحسين إطار يوتيوب لإزالة الحواف السوداء بسلاسة */
     .player-box iframe {
-      position: absolute; top: 50%; left: 50%;
-      transform: translate(-50%, -50%);
-      width: 100vw; height: 56.25vw;
-      min-height: 100vh; min-width: 177.77vh;
-      border: none; pointer-events: none;
-    }
-    .player-box video {
-      width: 100%; height: 100%; object-fit: cover; background: #000;
-    }
-
-    /* طبقة النقر */
-    .tap-overlay {
-      position: absolute; inset: 0; bottom: 80px; z-index: 5;
-      cursor: pointer; display: flex; align-items: center; justify-content: center;
-    }
-    .pause-indicator {
-      width: 65px; height: 65px; border-radius: 50%;
-      background: rgba(0,0,0,0.55); color: #fff;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 26px; opacity: 0; transform: scale(0.8);
-      transition: opacity 0.2s, transform 0.2s; pointer-events: none;
-    }
-    .player-box.paused .pause-indicator { opacity: 1; transform: scale(1); }
-
-    /* شريط التقدم */
-    .progress-container {
-      position: absolute; bottom: 0; left: 0; right: 0;
-      height: 4px; background: rgba(255,255,255,0.2);
-      cursor: pointer; z-index: 20; direction: ltr;
-    }
-    .progress-container:hover { height: 6px; }
-    .progress-bar {
-      height: 100%; background: #ff2b56; width: 0%;
-      transition: width 0.1s linear; pointer-events: none;
-    }
-
-    /* المعلومات */
-    .info {
-      position: absolute; bottom: 20px; right: 12px; left: 80px; z-index: 6;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(1.02);
+      width: 100vw;
+      height: 56.25vw;
+      min-height: 100dvh;
+      min-width: 177.77dvh;
+      border: none;
       pointer-events: none;
-      background: linear-gradient(transparent, rgba(0,0,0,0.8));
-      padding: 30px 10px 10px; border-radius: 12px;
     }
-    .user-info { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+
+    .player-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #000;
+      transform: translateZ(0);
+    }
+
+    /* مؤشر التحميل الدائري للفيديو */
+    .video-spinner {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 42px;
+      height: 42px;
+      border: 3px solid rgba(255, 255, 255, 0.2);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .player-box.buffering .video-spinner {
+      opacity: 1;
+    }
+
+    @keyframes spin {
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    /* طبقة النقر والإيقاف المؤقت */
+    .tap-overlay {
+      position: absolute;
+      inset: 0;
+      bottom: 85px;
+      z-index: 5;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pause-indicator {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      opacity: 0;
+      transform: scale(0.75);
+      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      pointer-events: none;
+    }
+
+    .player-box.paused .pause-indicator {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* تأثير القلب عند النقر المزدوج */
+    .double-tap-heart {
+      position: absolute;
+      font-size: 85px;
+      color: var(--primary);
+      pointer-events: none;
+      z-index: 25;
+      filter: drop-shadow(0 6px 20px rgba(255, 43, 86, 0.6));
+      animation: heartPop 0.75s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    @keyframes heartPop {
+      0% { transform: translate(-50%, -50%) scale(0.2) rotate(-12deg); opacity: 0; }
+      35% { transform: translate(-50%, -50%) scale(1.15) rotate(6deg); opacity: 1; }
+      70% { transform: translate(-50%, -50%) scale(0.95) rotate(0deg); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1.3) translateY(-20px); opacity: 0; }
+    }
+
+    /* شريط التقدم التفاعلي */
+    .progress-container {
+      position: absolute;
+      bottom: env(safe-area-inset-bottom, 0px);
+      left: 0;
+      right: 0;
+      height: 14px;
+      display: flex;
+      align-items: flex-end;
+      cursor: pointer;
+      z-index: 20;
+      direction: ltr;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 3.5px;
+      background: rgba(255, 255, 255, 0.25);
+      transition: height 0.15s ease;
+    }
+
+    .progress-container:hover .progress-track {
+      height: 6px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #ff2b56, #ff6b8b);
+      width: 0%;
+      border-radius: 0 3px 3px 0;
+      pointer-events: none;
+    }
+
+    /* تدرج سفلي لوضوح النصوص */
+    .bottom-gradient {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 45%;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.4) 55%, transparent 100%);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    /* المعلومات السفلية */
+    .info {
+      position: absolute;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      right: 14px;
+      left: 82px;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
     .user-info img {
-      width: 34px; height: 34px; border-radius: 50%;
-      object-fit: cover; border: 1px solid #fff;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
     }
-    .user-info h4 { font-size: 14px; font-weight: bold; }
+
+    .user-info h4 {
+      font-size: 15px;
+      font-weight: 700;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    }
+
+    .video-title {
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      margin-bottom: 4px;
+      direction: rtl;
+      text-align: right;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .video-desc {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.88);
+      line-height: 1.4;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
 
     /* الأزرار الجانبية */
     .actions {
-      display: flex; flex-direction: column; gap: 18px;
-      position: absolute; bottom: 18vh; left: 12px; z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      position: absolute;
+      bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+      left: 12px;
+      z-index: 15;
     }
+
     .btn {
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
-      background: none; border: none; color: #fff; cursor: pointer;
-      font-size: 11px; outline: none; text-shadow: 0 1px 3px rgba(0,0,0,0.9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
     }
+
     .icon {
-      width: 48px; height: 48px; border-radius: 50%;
-      background: rgba(0,0,0,0.35);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 22px; transition: transform 0.15s ease, background 0.15s ease;
-      backdrop-filter: blur(4px);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      transition: transform 0.18s cubic-bezier(0.175, 0.885, 0.32, 1.275), background 0.2s ease;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     }
-    .btn:active .icon { transform: scale(0.85); }
-    .icon.liked { background: #ff2b56; color: #fff; }
+
+    .btn:active .icon {
+      transform: scale(0.84);
+    }
+
+    .icon.liked {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      animation: likeBounce 0.35s ease;
+    }
+
+    @keyframes likeBounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.22); }
+    }
 
     .go-home-btn {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 44px; height: 44px; padding: 0;
-      background: #24292f; color: #fff; border: none;
-      border-radius: 50%; cursor: pointer; font-size: 16px;
-      transition: background 0.2s, transform 0.1s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 18px;
+      transition: background 0.2s, transform 0.15s;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     }
-    .go-home-btn:hover { background: #0969da; }
-    .go-home-btn:active { transform: scale(0.95); }
+
+    .go-home-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .go-home-btn:active {
+      transform: scale(0.9);
+    }
 
     /* التنبيهات */
     #debug-box {
-      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      background: #1a1a1a; border: 1px solid #444; padding: 20px;
-      border-radius: 12px; z-index: 999; text-align: center;
-      max-width: 90%; direction: ltr;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(22, 22, 26, 0.9);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      padding: 20px 26px;
+      border-radius: 16px;
+      z-index: 999;
+      text-align: center;
+      max-width: 88%;
+      font-size: 14px;
     }
+
     .toast {
-      position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
-      background: #fff; color: #000; padding: 8px 22px; border-radius: 20px;
-      font-weight: bold; display: none; z-index: 200; font-size: 13px;
+      position: fixed;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.95);
+      color: #000;
+      padding: 10px 24px;
+      border-radius: 25px;
+      font-weight: 700;
+      display: none;
+      z-index: 2000;
+      font-size: 13px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
     }
-.video-title {
-  color: #fff;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.35;
-  margin-top: 6px;    /* مسافة تفصله عن الاسم في الأعلى */
-  margin-bottom: 4px; /* مسافة تفصله عن الوصف في الأسفل */
-  direction: rtl;
-  text-align: right;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
-
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.sound-btn {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  padding: 0;
-  transition: transform 0.15s ease, background 0.2s ease;
-}
-
-.sound-btn:active {
-  transform: scale(0.92);
-}
-
-
   </style>
 </head>
 <body>
-<div class="top-bar">
-  <div class="user-menu" id="userMenu">
-      <img src="user.svg" alt="صورة" class="profile-pic-small" id="headerProfilePic"
-         onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23888%22><circle cx=%2212%22 cy=%228%22 r=%224%22/><path d=%22M4 22c0-4.4 3.6-8 8-8s8 3.6 8 8%22/></svg>'">
-    <span id="headerUserName">زائر</span>
-    <div class="dropdown-menu">
-      <a href="#" class="dropdown-item" id="logoutBtn">
-        <i class="fas fa-sign-out-alt"></i>
-        <span>تسجيل الخروج</span>
-      </a>
+
+  <div class="top-bar">
+    <div class="user-menu" id="userMenu">
+      <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23888'><circle cx='12' cy='8' r='4'/><path d='M4 22c0-4.4 3.6-8 8-8s8 3.6 8 8'/></svg>" alt="" class="profile-pic-small" id="headerProfilePic">
+      <span id="headerUserName">زائر</span>
+      <div class="dropdown-menu">
+        <a href="#" class="dropdown-item" id="logoutBtn">
+          <i class="fas fa-sign-out-alt"></i>
+          <span>تسجيل الخروج</span>
+        </a>
+      </div>
     </div>
+
+    <button class="sound-btn" id="soundBtn" title="تشغيل / كتم الصوت" aria-label="الصوت">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+    </button>
   </div>
-</div>
 
-
-
-<button class="sound-btn" id="soundBtn" aria-label="تبديل الصوت">
-  <!-- أيقونة كتم الصوت الافتراضية -->
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-    <line x1="23" y1="9" x2="17" y2="15"></line>
-    <line x1="17" y1="9" x2="23" y2="15"></line>
-  </svg>
-</button>
-<div class="feed" id="feed"></div>
-<div id="debug-box">جاري بدء التشغيل...</div>
-<div class="toast" id="toast">تم نسخ رابط الفلاش!</div>
-
+  <div id="debug-box">جاري تحميل الفلاشات...</div>
+  <div class="toast" id="toast">تم نسخ رابط الفلاش!</div>
+  <div class="feed" id="feed"></div>
 
   <script>
     /* ============================================================
-       1) إعدادات Firebase — ضع إعداداتك الحقيقية هنا
-       ============================================================ */
+       1) إعدادات Firebase
+    ============================================================ */
     const firebaseConfig = {
       apiKey: 'AIzaSyBpYsm2OBNGSP7KfLBVP1AA-2eb4wItpH0',
       authDomain: 'leb-book.firebaseapp.com',
@@ -283,7 +563,9 @@
       measurementId: 'G-HVTK327NFC',
     };
 
-    firebase.initializeApp(firebaseConfig);
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
     const db = firebase.firestore();
     const rtdb = firebase.database();
     const auth = firebase.auth();
@@ -293,19 +575,20 @@
     const toast = document.getElementById('toast');
     const soundBtn = document.getElementById('soundBtn');
 
- let isMuted = true;
-const iconMuted = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>`;
-const iconUnmuted = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>`;
+    let isMuted = true;
+    const iconMuted = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>`;
+    const iconUnmuted = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>`;
 
-let lastDoc = null;
-let isLoading = false;
-let currentUserUid = null;
-const ytPlayers = {};
-const viewListeners = new Map();
+    let lastDoc = null;
+    let isLoading = false;
+    let hasMore = true;
+    let currentUserUid = null;
+    const ytPlayers = {};
+    const viewListeners = new Map();
 
     /* ============================================================
-       2) إدارة المستخدم + الـ UID
-       ============================================================ */
+       2) إدارة المستخدم
+    ============================================================ */
     function getActiveUid() {
       if (currentUserUid) return currentUserUid;
       let guestId = localStorage.getItem('leb_uid');
@@ -337,9 +620,14 @@ const viewListeners = new Map();
       }
     });
 
-    document.getElementById('userMenu').onclick = function () {
+    document.getElementById('userMenu').onclick = function (e) {
+      e.stopPropagation();
       this.classList.toggle('active');
     };
+    document.addEventListener('click', () => {
+      document.getElementById('userMenu').classList.remove('active');
+    });
+
     document.getElementById('logoutBtn').onclick = (e) => {
       e.preventDefault();
       auth.signOut().then(() => location.href = 'index.html').catch(() => {});
@@ -347,103 +635,101 @@ const viewListeners = new Map();
 
     /* ============================================================
        3) زر الصوت العام
-       ============================================================ */
-        soundBtn.onclick = () => {
-      isMuted = !isMuted;
+    ============================================================ */
+    function toggleGlobalMute(forceUnmute = false) {
+      isMuted = forceUnmute ? false : !isMuted;
       soundBtn.innerHTML = isMuted ? iconMuted : iconUnmuted;
-      document.querySelectorAll('video.media').forEach(v => v.muted = isMuted);
+      document.querySelectorAll('video.media').forEach(v => { v.muted = isMuted; });
       Object.values(ytPlayers).forEach(p => {
         if (p && typeof p.mute === 'function') {
           isMuted ? p.mute() : p.unMute();
         }
       });
-    };
+    }
 
+    soundBtn.onclick = () => toggleGlobalMute();
 
     /* ============================================================
-       4) Toast + المشاركة الحقيقية + اللايك
-       ============================================================ */
+       4) Toast + المشاركة + الإعجاب
+    ============================================================ */
     function showToast(msg) {
       toast.textContent = msg;
       toast.style.display = 'block';
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => toast.style.display = 'none', 2000);
+      showToast._timer = setTimeout(() => toast.style.display = 'none', 2200);
+    }
+
+    function formatNumber(num) {
+      if (num >= 1000000) return (num / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+      if (num >= 1000) return (num / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+      return num.toString();
     }
 
     window.sharePost = async (id, title, btnEl) => {
-  const domain = "flashes-share" + "." + "lifenasser85" + "." + "workers" + "." + "dev";
-  const url = "https://" + domain + "/?v=" + id;
-  const shareTitle = "leb-book Flashes";
+      const domain = "flashes-share.lifenasser85.workers.dev";
+      const url = `https://${domain}/?v=${id}`;
+      const shareTitle = "leb-book Flashes";
 
-  // دالة مساعدة لتحديث العدّاد (Firestore + الواجهة)
-  const bumpCounter = () => {
-    db.collection("posts").doc(id).update({
-      shares: firebase.firestore.FieldValue.increment(1)
-    }).then(() => {
-      if (btnEl) {
-        const span = btnEl.querySelector("span");
-        if (span) {
-          span.textContent = (parseInt(span.textContent, 10) || 0) + 1;
+      const bumpCounter = () => {
+        db.collection("posts").doc(id).update({
+          shares: firebase.firestore.FieldValue.increment(1)
+        }).then(() => {
+          if (btnEl) {
+            const span = btnEl.querySelector("span");
+            if (span) {
+              const cur = parseInt(span.dataset.raw || span.textContent, 10) || 0;
+              span.dataset.raw = cur + 1;
+              span.textContent = formatNumber(cur + 1);
+            }
+          }
+        }).catch(() => {});
+      };
+
+      const copyFallback = async () => {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(url);
+            showToast("تم نسخ رابط الفلاش!");
+            bumpCounter();
+            return true;
+          }
+        } catch (_) {}
+        try {
+          window.prompt("انسخ رابط الفلاش:", url);
+          bumpCounter();
+          return true;
+        } catch (_) {
+          return false;
+        }
+      };
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: shareTitle, text: title, url });
+          bumpCounter();
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
         }
       }
-    }).catch((err) => {
-      console.warn("share counter update failed:", err && err.message);
-    });
-  };
+      await copyFallback();
+    };
 
-  // دالة نسخ احتياطية
-  const copyFallback = async () => {
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(url);
-        showToast("تم نسخ رابط الفلاش!");
-        bumpCounter();
-        return true;
-      }
-    } catch (e) {
-      console.warn("clipboard failed:", e && e.message);
-    }
-    // fallback نهائي: إظهار الرابط للمستخدم
-    try {
-      window.prompt("انسخ رابط الفلاش:", url);
-      bumpCounter();
-      return true;
-    } catch (_) {
-      return false;
-    }
-  };
-
-  // 1. محاولة Web Share API
-  if (navigator.share) {
-    try {
-      await navigator.share({ title: shareTitle, text: title, url: url });
-      // نجحت المشاركة فعلاً
-      bumpCounter();
-      return;
-    } catch (err) {
-      // إذا أغلق المستخدم النافذة عمداً، لا نُظهر نسخاً
-      if (err && err.name === "AbortError") {
-        return;
-      }
-      // أي خطأ آخر → جرّب النسخ
-      console.warn("navigator.share failed:", err && err.message);
-    }
-  }
-
-  // 2. النسخ كخطة بديلة
-  await copyFallback();
-};
-
-    window.toggleLike = async (id, btnEl) => {
+    window.toggleLike = async (id, btnEl, forceLike = false) => {
       const ref = db.collection('posts').doc(id);
       const uid = getActiveUid();
       const icon = btnEl.querySelector('.icon');
       const countSpan = btnEl.querySelector('span');
       const wasLiked = icon.classList.contains('liked');
-      const currentCount = parseInt(countSpan.textContent) || 0;
+
+      if (forceLike && wasLiked) return;
+
+      const currentCount = parseInt(countSpan.dataset.raw || countSpan.textContent, 10) || 0;
+      const newCount = wasLiked ? Math.max(0, currentCount - 1) : currentCount + 1;
 
       icon.classList.toggle('liked', !wasLiked);
-      countSpan.textContent = wasLiked ? Math.max(0, currentCount - 1) : currentCount + 1;
+      countSpan.dataset.raw = newCount;
+      countSpan.textContent = formatNumber(newCount);
 
       try {
         await db.runTransaction(async (t) => {
@@ -452,49 +738,49 @@ const viewListeners = new Map();
           const data = snap.data() || {};
           let likes = Array.isArray(data.likes) ? data.likes : (data.likes ? Object.keys(data.likes) : []);
           const exists = likes.includes(uid);
+          if (forceLike && exists) return;
           const updated = exists ? likes.filter(u => u !== uid) : [...likes, uid];
           t.update(ref, { likes: updated });
-          countSpan.textContent = updated.length;
+          countSpan.dataset.raw = updated.length;
+          countSpan.textContent = formatNumber(updated.length);
           icon.classList.toggle('liked', !exists);
         });
       } catch (err) {
         icon.classList.toggle('liked', wasLiked);
-        countSpan.textContent = currentCount;
+        countSpan.dataset.raw = currentCount;
+        countSpan.textContent = formatNumber(currentCount);
       }
     };
 
     /* ============================================================
-       5) عدّاد المشاهدات (RTDB + Firestore)
-       ============================================================ */
+       5) عدّاد المشاهدات
+    ============================================================ */
     function addViewCount(postId) {
       if (!postId) return;
-      rtdb.ref('views/' + postId).transaction((cur) => (cur || 0) + 1)
-        .catch(err => console.error('RTDB view error:', err.message));
+      rtdb.ref('views/' + postId).transaction((cur) => (cur || 0) + 1).catch(() => {});
     }
 
     function listenToViews(postId, slide, initialFirestoreViews = 0) {
-      // منع التكرار
       if (viewListeners.has(postId)) return;
       const spans = slide.querySelectorAll('.views-count');
       const ref = rtdb.ref('views/' + postId);
       const cb = (snapshot) => {
         const rtdbViews = snapshot.val() || 0;
         const total = Number(initialFirestoreViews || 0) + rtdbViews;
-        spans.forEach(s => s.textContent = total);
+        spans.forEach(s => { s.textContent = formatNumber(total); });
       };
       ref.on('value', cb);
       viewListeners.set(postId, () => ref.off('value', cb));
     }
 
-    // تنظيف المستمعين عند مغادرة الصفحة
     window.addEventListener('beforeunload', () => {
       viewListeners.forEach(unsub => { try { unsub(); } catch (_) {} });
       viewListeners.clear();
     });
 
     /* ============================================================
-       6) أدوات YouTube + Cloudinary
-       ============================================================ */
+       6) تحسين جودة الفيديو وسرعة التحميل (Cloudinary + YouTube)
+    ============================================================ */
     function extractYtId(videoData) {
       if (!videoData) return null;
       const type = (videoData.type || '').toLowerCase();
@@ -508,19 +794,38 @@ const viewListeners = new Map();
       return null;
     }
 
+    // تحسين الرابط لضمان أعلى نقاوة (1080p كحد أقصى) مع بث فوري بدون تقطيع
     function optimizeVideoUrl(url) {
       if (!url) return url;
-      if (url.includes('res.cloudinary.com') && url.includes('/upload/')) {
-        return url.replace('/upload/', '/upload/q_auto:good,f_auto,vc_auto/');
+      if (url.includes('cloudinary.com') && url.includes('/upload/')) {
+        return url.replace('/upload/', '/upload/q_auto:best,f_auto,vc_auto,c_limit,w_1080/');
       }
       return url;
     }
 
+    // استخراج صورة مصغرة عالية الوضوح للفيديو قبل بدء التشغيل
+    function getPosterUrl(url) {
+      if (!url || !url.includes('cloudinary.com')) return '';
+      return url
+        .replace('/upload/q_auto:best,f_auto,vc_auto,c_limit,w_1080/', '/upload/so_0,q_auto:good,f_jpg,w_720/')
+        .replace(/\.(mp4|mov|webm|mkv)$/i, '.jpg');
+    }
+
     /* ============================================================
-       7) بناء البطاقة
-       ============================================================ */
+       7) بناء البطاقة وتفاعلات اللمس الاحترافية
+    ============================================================ */
+    function spawnHeart(container, x, y) {
+      const heart = document.createElement('i');
+      heart.className = 'fas fa-heart double-tap-heart';
+      heart.style.left = x + 'px';
+      heart.style.top = y + 'px';
+      container.appendChild(heart);
+      setTimeout(() => heart.remove(), 800);
+    }
+
     function renderCard(id, data) {
       if (!data.videoData || !data.videoData.url) return false;
+      if (document.querySelector(`.slide[data-id="${id}"]`)) return false;
 
       const ytId = extractYtId(data.videoData);
       const slide = document.createElement('div');
@@ -538,53 +843,51 @@ const viewListeners = new Map();
       const initialViews = data.views || 0;
 
       const cleanCloudUrl = optimizeVideoUrl(data.videoData.url);
-      const posterUrl = cleanCloudUrl.includes('res.cloudinary.com')
-        ? cleanCloudUrl.replace(/\.(mp4|mov|webm)$/i, '.jpg')
-        : '';
+      const posterUrl = getPosterUrl(cleanCloudUrl);
 
       const mediaContainerHTML = ytId
         ? `<div class="yt-holder" id="yt-${id}"></div>`
-        : `<video class="media" src="${cleanCloudUrl}"
-                  ${posterUrl ? `poster="${posterUrl}"` : ''}
-                  loop ${isMuted ? 'muted' : ''} playsinline preload="metadata"
-                  onerror="this.closest('.slide').remove()"></video>`;
+        : `<video class="media" src="${cleanCloudUrl}" ${posterUrl ? `poster="${posterUrl}"` : ''} loop ${isMuted ? 'muted' : ''} playsinline webkit-playsinline preload="none" onerror="this.closest('.slide').remove()"></video>`;
 
       slide.innerHTML = `
         <div class="player-box paused">
           ${mediaContainerHTML}
+          <div class="video-spinner"></div>
+          <div class="bottom-gradient"></div>
           <div class="tap-overlay">
             <div class="pause-indicator"><i class="fas fa-play"></i></div>
           </div>
           <div class="progress-container">
-            <div class="progress-bar"></div>
+            <div class="progress-track">
+              <div class="progress-bar"></div>
+            </div>
           </div>
           <div class="actions">
-            <button class="go-home-btn" onclick="goHome(event)" title="Home" aria-label="Home">
+            <button class="go-home-btn" onclick="goHome(event)" title="الرئيسية" aria-label="الرئيسية">
               <i class="fas fa-home"></i>
             </button>
-            <button class="btn like-btn">
+            <button class="btn like-btn" aria-label="إعجاب">
               <div class="icon ${likedByMe ? 'liked' : ''}">❤️</div>
-              <span>${likesArr.length}</span>
+              <span data-raw="${likesArr.length}">${formatNumber(likesArr.length)}</span>
             </button>
             <div class="btn" style="cursor:default;">
               <div class="icon">👁️</div>
-              <span class="views-count">${initialViews}</span>
+              <span class="views-count">${formatNumber(initialViews)}</span>
             </div>
-          <button class="btn share-btn">
-  <div class="icon"><i class="fas fa-share"></i></div>
-  <span>${sharesCount}</span>
-</button>
-                    </div>
+            <button class="btn share-btn" aria-label="مشاركة">
+              <div class="icon"><i class="fas fa-share"></i></div>
+              <span data-raw="${sharesCount}">${formatNumber(sharesCount)}</span>
+            </button>
+          </div>
           <div class="info">
             <div class="user-info">
-              <img src="${userPhoto}" alt="">
+              <img src="${userPhoto}" alt="" loading="lazy" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23888%22><circle cx=%2212%22 cy=%228%22 r=%224%22/><path d=%22M4 22c0-4.4 3.6-8 8-8s8 3.6 8 8%22/></svg>'">
               <h4>${userName}</h4>
             </div>
             <div class="video-title"></div>
-            <p style="font-size:13px;color:#ddd">${text}</p>
+            ${text ? `<div class="video-desc">${text}</div>` : ''}
           </div>
         </div>
-
       `;
 
       feed.appendChild(slide);
@@ -592,21 +895,44 @@ const viewListeners = new Map();
       const playerBox = slide.querySelector('.player-box');
       const bar = slide.querySelector('.progress-bar');
       const progContainer = slide.querySelector('.progress-container');
+      const likeBtn = slide.querySelector('.like-btn');
+      const tapOverlay = slide.querySelector('.tap-overlay');
 
-      // ربط اللايك والمشاركة
-      slide.querySelector('.like-btn').onclick = (e) => {
+      likeBtn.onclick = (e) => {
         e.stopPropagation();
         window.toggleLike(id, e.currentTarget);
       };
+
       slide.querySelector('.share-btn').onclick = (e) => {
         e.stopPropagation();
         window.sharePost(id, userName, e.currentTarget);
       };
 
-      // ربط المستمع اللحظي للمشاهدات
       listenToViews(id, slide, initialViews);
 
-      /* ============ تهيئة المشغل: YouTube ============ */
+      // منطق النقر الفردي (إيقاف/تشغيل) والنقر المزدوج (إعجاب بقلب متحرك)
+      let tapTimeout = null;
+      let lastTapTime = 0;
+
+      function handleTapInteraction(e, togglePlayFn) {
+        const now = Date.now();
+        const rect = playerBox.getBoundingClientRect();
+        const x = (e.clientX || (e.touches && e.touches[0].clientX)) - rect.left;
+        const y = (e.clientY || (e.touches && e.touches[0].clientY)) - rect.top;
+
+        if (now - lastTapTime < 280) {
+          clearTimeout(tapTimeout);
+          spawnHeart(playerBox, x, y);
+          window.toggleLike(id, likeBtn, true);
+        } else {
+          tapTimeout = setTimeout(() => {
+            togglePlayFn();
+          }, 260);
+        }
+        lastTapTime = now;
+      }
+
+      /* ============ مشغل YouTube ============ */
       if (ytId) {
         const container = slide.querySelector(`#yt-${id}`);
         if (!container) return false;
@@ -624,7 +950,8 @@ const viewListeners = new Map();
           enablejsapi: 1,
           iv_load_policy: 3,
           disablekb: 1,
-          fs: 0
+          fs: 0,
+          vq: 'hd1080'
         });
 
         const iframe = document.createElement('iframe');
@@ -633,7 +960,6 @@ const viewListeners = new Map();
         iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
         iframe.allowFullscreen = true;
 
-        container.innerHTML = '';
         container.appendChild(iframe);
 
         const sendCmd = (func, args = []) => {
@@ -645,7 +971,10 @@ const viewListeners = new Map();
         };
 
         ytPlayers[id] = {
-          playVideo: () => sendCmd('playVideo'),
+          playVideo: () => {
+            sendCmd('setPlaybackQuality', ['hd1080']);
+            sendCmd('playVideo');
+          },
           pauseVideo: () => sendCmd('pauseVideo'),
           mute: () => sendCmd('mute'),
           unMute: () => sendCmd('unMute'),
@@ -656,29 +985,28 @@ const viewListeners = new Map();
         iframe.onload = () => {
           iframe.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), '*');
           if (isMuted) sendCmd('mute'); else sendCmd('unMute');
-          if (slide.dataset.active === 'true') sendCmd('playVideo');
+          if (slide.dataset.active === 'true') ytPlayers[id].playVideo();
         };
 
-               window.addEventListener('message', (e) => {
+        window.addEventListener('message', (e) => {
           if (e.source !== iframe.contentWindow) return;
           let d;
           try { d = JSON.parse(e.data); } catch { return; }
           if (d.event === 'infoDelivery' && d.info) {
-            // --- بداية كود جلب العنوان ---
             if (d.info.videoData && d.info.videoData.title) {
               const titleEl = slide.querySelector('.video-title');
-              if (titleEl) {
+              if (titleEl && !titleEl.textContent) {
                 titleEl.textContent = d.info.videoData.title;
               }
             }
-            // --- نهاية كود جلب العنوان ---
 
             const p = ytPlayers[id];
             if (d.info.playerState !== undefined) {
               p.state = d.info.playerState;
+              playerBox.classList.toggle('buffering', p.state === 3);
               if (p.state === 1) {
                 playerBox.classList.remove('paused');
-              } else {
+              } else if (p.state === 2) {
                 playerBox.classList.add('paused');
               }
             }
@@ -694,12 +1022,12 @@ const viewListeners = new Map();
           }
         });
 
-
-        // تحكم YouTube
-        slide.querySelector('.tap-overlay').onclick = () => {
-          const p = ytPlayers[id];
-          if (p.state === 1) { p.pauseVideo(); playerBox.classList.add('paused'); }
-          else { p.playVideo(); playerBox.classList.remove('paused'); }
+        tapOverlay.onclick = (e) => {
+          handleTapInteraction(e, () => {
+            const p = ytPlayers[id];
+            if (p.state === 1) { p.pauseVideo(); playerBox.classList.add('paused'); }
+            else { p.playVideo(); playerBox.classList.remove('paused'); }
+          });
         };
 
         progContainer.onclick = (e) => {
@@ -712,29 +1040,48 @@ const viewListeners = new Map();
           bar.style.width = (percent * 100) + '%';
         };
 
-      /* ============ تهيئة المشغل: HTML5 / Cloudinary ============ */
+      /* ============ مشغل HTML5 / Cloudinary عالي السلاسة ============ */
       } else {
         const video = slide.querySelector('video.media');
         if (!video) return false;
 
-        video.ontimeupdate = () => {
-          if (video.duration) {
-            bar.style.width = ((video.currentTime / video.duration) * 100) + '%';
-          }
-          if (video.currentTime >= 3 && !slide._viewCommitted) {
-            slide._viewCommitted = true;
-            addViewCount(id);
-          }
-        };
+        // إظهار مؤشر التحميل عند التقطيع وإخفاؤه عند الجاهزية
+        video.addEventListener('waiting', () => playerBox.classList.add('buffering'));
+        video.addEventListener('playing', () => {
+          playerBox.classList.remove('buffering');
+          playerBox.classList.remove('paused');
+        });
+        video.addEventListener('canplay', () => playerBox.classList.remove('buffering'));
 
-        slide.querySelector('.tap-overlay').onclick = () => {
-          if (video.paused) {
-            video.play().catch(() => {});
-            playerBox.classList.remove('paused');
-          } else {
-            video.pause();
-            playerBox.classList.add('paused');
+        // تحديث شريط التقدم بسلاسة 60fps باستخدام requestAnimationFrame
+        let rafId = null;
+        function updateSmoothProgress() {
+          if (!video.paused && !video.ended && video.duration) {
+            bar.style.width = ((video.currentTime / video.duration) * 100) + '%';
+            if (video.currentTime >= 3 && !slide._viewCommitted) {
+              slide._viewCommitted = true;
+              addViewCount(id);
+            }
+            rafId = requestAnimationFrame(updateSmoothProgress);
           }
+        }
+
+        video.addEventListener('play', () => {
+          cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(updateSmoothProgress);
+        });
+        video.addEventListener('pause', () => cancelAnimationFrame(rafId));
+
+        tapOverlay.onclick = (e) => {
+          handleTapInteraction(e, () => {
+            if (video.paused) {
+              video.play().catch(() => {});
+              playerBox.classList.remove('paused');
+            } else {
+              video.pause();
+              playerBox.classList.add('paused');
+            }
+          });
         };
 
         progContainer.onclick = (e) => {
@@ -753,16 +1100,21 @@ const viewListeners = new Map();
     }
 
     /* ============================================================
-       8) التحميل المسبق + IntersectionObserver
-       ============================================================ */
+       8) إدارة الذاكرة والتحميل الذكي للفيديو الحالي والتالي فقط
+    ============================================================ */
     function managePreloading(activeSlide) {
       const allSlides = Array.from(document.querySelectorAll('.slide'));
       const activeIdx = allSlides.indexOf(activeSlide);
       allSlides.forEach((s, idx) => {
         const v = s.querySelector('video.media');
         if (!v) return;
-        if (idx === activeIdx || idx === activeIdx + 1) v.preload = 'auto';
-        else v.preload = 'none';
+        if (idx === activeIdx) {
+          v.preload = 'auto';
+        } else if (idx === activeIdx + 1) {
+          v.preload = 'metadata';
+        } else {
+          v.preload = 'none';
+        }
       });
     }
 
@@ -782,13 +1134,17 @@ const viewListeners = new Map();
 
           if (video) {
             video.muted = isMuted;
-            video.play().catch(() => {});
+            video.play().catch(() => {
+              video.muted = true;
+              video.play().catch(() => {});
+            });
           } else if (ytPlayer && typeof ytPlayer.playVideo === 'function') {
             isMuted ? ytPlayer.mute() : ytPlayer.unMute();
             ytPlayer.playVideo();
           }
         } else {
           slide.dataset.active = 'false';
+          if (playerBox) playerBox.classList.remove('buffering');
           if (video) {
             video.pause();
             video.currentTime = 0;
@@ -797,17 +1153,17 @@ const viewListeners = new Map();
           }
         }
       });
-    }, { threshold: 0.6 });
+    }, { threshold: 0.65 });
 
     /* ============================================================
        9) جلب الفلاشات من Firestore
-       ============================================================ */
+    ============================================================ */
     async function loadFlashes(isFirst = false) {
-      if (isLoading) return;
+      if (isLoading || !hasMore) return;
       isLoading = true;
       if (isFirst) {
         debug.style.display = 'block';
-        debug.textContent = 'جاري جلب الفيديوهات...';
+        debug.textContent = 'جاري تحميل الفلاشات...';
       }
 
       try {
@@ -821,7 +1177,7 @@ const viewListeners = new Map();
           }
         }
 
-        let queryRef = db.collection('posts').limit(30);
+        let queryRef = db.collection('posts').limit(20);
         if (lastDoc) queryRef = queryRef.startAfter(lastDoc);
 
         const snap = await queryRef.get();
@@ -841,29 +1197,41 @@ const viewListeners = new Map();
             const isPublic = data.privacy === 'public' || (data.links && data.links.privacy === 'public');
             if (isPublic && renderCard(d.id, data)) count++;
           });
+        } else {
+          hasMore = false;
         }
 
         if (count > 0 || document.querySelectorAll('.slide').length > 0) {
           debug.style.display = 'none';
         } else if (isFirst) {
-          debug.innerHTML = `تم فحص ${snap.size} منشور، ولم يُعثر على فيديوهات عامة.`;
+          debug.innerHTML = `لا توجد فيديوهات عامة متاحة حالياً.`;
         }
       } catch (err) {
         debug.style.display = 'block';
-        debug.innerHTML = `❌ <b>خطأ:</b><br>${err.message}`;
+        debug.innerHTML = `❌ <b>حدث خطأ:</b><br>${err.message}`;
       }
       isLoading = false;
     }
 
-    feed.onscroll = () => {
-      if (feed.scrollTop + feed.clientHeight >= feed.scrollHeight - 250) {
+    feed.addEventListener('scroll', () => {
+      if (feed.scrollTop + feed.clientHeight >= feed.scrollHeight - 400) {
         loadFlashes(false);
       }
-    };
+    }, { passive: true });
 
     /* ============================================================
-       10) زر الرئيسية
-       ============================================================ */
+       10) التنقل عبر لوحة المفاتيح (للحواسيب) + زر الرئيسية
+    ============================================================ */
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        feed.scrollBy({ top: window.innerHeight, behavior: 'smooth' });
+      } else if (e.key === 'ArrowUp') {
+        feed.scrollBy({ top: -window.innerHeight, behavior: 'smooth' });
+      } else if (e.key === 'm' || e.key === 'M') {
+        toggleGlobalMute();
+      }
+    });
+
     function goHome(e) {
       if (e) e.preventDefault();
       const target = 'index.html';
@@ -873,9 +1241,6 @@ const viewListeners = new Map();
     }
     window.goHome = goHome;
 
-    /* ============================================================
-       11) بدء التحميل
-       ============================================================ */
     loadFlashes(true);
   </script>
 </body>
