@@ -477,7 +477,7 @@
               <img src="${userPhoto}" alt="">
               <h4>${userName}</h4>
             </div>
-            <div class="video-title"id="videoTitle"></div>
+            <div class="video-title"></div>
             <p style="font-size:13px;color:#ddd">${text}</p>
           </div>
         </div>
@@ -566,7 +566,7 @@
               slide.dataset.videoTitle = d.info.videoData.title;
               // إذا كانت هذه الشريحة هي المعروضة حالياً، اكتب العنوان فوراً
               if (slide.dataset.active === 'true') {
-                const titleEl = document.getElementById('videoTitle');
+                const titleEl = document.getElementById('.video-title');
                 if (titleEl) titleEl.textContent = d.info.videoData.title;
               }
             }
