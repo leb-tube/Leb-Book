@@ -319,9 +319,9 @@ const viewListeners = new Map();
     /* ============================================================
        3) زر الصوت العام
        ============================================================ */
-    soundBtn.onclick = (e) => {
+        soundBtn.onclick = () => {
       isMuted = !isMuted;
-      e.target.textContent = isMuted ? '🔇 تشغيل الصوت' : '🔊 كتم الصوت';
+      soundBtn.innerHTML = isMuted ? iconMuted : iconUnmuted;
       document.querySelectorAll('video.media').forEach(v => v.muted = isMuted);
       Object.values(ytPlayers).forEach(p => {
         if (p && typeof p.mute === 'function') {
@@ -329,6 +329,7 @@ const viewListeners = new Map();
         }
       });
     };
+
 
     /* ============================================================
        4) Toast + المشاركة الحقيقية + اللايك
