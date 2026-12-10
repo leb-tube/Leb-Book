@@ -637,32 +637,24 @@
       document.getElementById('userMenu').classList.remove('active');
     });
 
- document.addEventListener('DOMContentLoaded', () => {
-  const logoutBtn = document.getElementById('logoutBtn');
-  if (logoutBtn) {
-    logoutBtn.onclick = (e) => {
-      e.preventDefault();
-      auth.signOut().then(() => location.href = 'index.html').catch(() => {});
-    };
-  }
+// زر تسجيل الخروج
+const logoutBtn = document.getElementById('logoutBtn');
+if (logoutBtn) {
+  logoutBtn.onclick = (e) => {
+    e.preventDefault();
+    auth.signOut().then(() => location.href = 'index.html').catch(() => {});
+  };
+}
 
-  // تأكد أن هذا الاسم يطابق تماماً الـ id الموجود في HTML
-  const loginBtn = document.getElementById('Login'); 
-  if (loginBtn) {
-    loginBtn.onclick = (e) => {
-      e.preventDefault();
-      location.href = 'index.html?action=login';
-    };
-  }
-});
-document.addEventListener('DOMContentLoaded', () => {
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('action') === 'login') {
-    // استبدل السطر التالي بطريقة استدعاء النافذة في مشروعك
-    openAuthModal('login'); 
-  }
-});
-                
+// زر تسجيل الدخول (تأكد أن الـ id في HTML هو Login أو عدله ليطابقه)
+const loginBtn = document.getElementById('Login');
+if (loginBtn) {
+  loginBtn.onclick = (e) => {
+    e.preventDefault();
+    location.href = 'index.html?action=login';
+  };
+}
+
     /* ============================================================
        3) زر الصوت العام
     ============================================================ */
