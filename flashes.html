@@ -651,8 +651,7 @@ auth.onAuthStateChanged((user) => {
         window.currentUserUid = null;
 
         if (nameEl) nameEl.textContent = 'زائر';
-        if (picEl) picEl.src = DEFAULT_AVATAR; // إعادة الصورة الافتراضية
-
+        if (picEl) picEl.src = DEFAULT_AVATAR || user.photoURL ;
         // إظهار تسجيل الدخول + إخفاء تسجيل الخروج
         if (Loginbtn) Loginbtn.style.display = 'flex';
         if (logoutBtn) logoutBtn.style.display = 'none';
