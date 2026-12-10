@@ -608,26 +608,47 @@
       return guestId;
     }
 
-    auth.onAuthStateChanged((user) => {
-      const nameEl = document.getElementById('headerUserName');
-      const picEl = document.getElementById('headerProfilePic');
-      if (user) {
-        currentUserUid = user.uid;
-        nameEl.textContent = user.displayName || 'مستخدم';
-        if (user.photoURL) picEl.src = user.photoURL;
-        db.collection('users').doc(user.uid).get().then((doc) => {
-          if (doc.exists) {
-            const u = doc.data();
-            const img = u.photo || u.profilePic || u.image;
-            if (img) picEl.src = img;
-            if (u.name || u.userName) nameEl.textContent = u.name || u.userName;
-          }
-        }).catch(() => {});
-      } else {
-        currentUserUid = null;
-        nameEl.textContent = 'زائر';
+   auth.onAuthStateChanged((user) => {
+  const nameEl    = document.getElementById('headerUserName');
+  const picEl     = document.getElementById('headerProfilePic');
+  const loginBtn  = document.getElementById('loginBtn');
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  if (user) {
+    // ===== مسجل دخول =====
+    window.currentUserUid = user.uid;
+
+    // 1) الاسم والصورة الأساسية
+    if (nameEl) nameEl.textContent = user.displayName || 'مستخدم';
+    if (picEl && user.photoURL) picEl.src = user.photoURL;
+
+    // 2) إخفاء تسجيل الدخول + إظهار تسجيل الخروج
+    if (loginBtn)  loginBtn.style.display  = 'none';
+    if (logoutBtn) logoutBtn.style.display = 'flex';
+
+    // 3) جلب بيانات إضافية من Firestore
+    db.collection('users').doc(user.uid).get().then((doc) => {
+      if (doc.exists) {
+        const u = doc.data();
+        const img = u.photo || u.profilePic || u.image;
+        if (img && picEl) picEl.src = img;
+        if (nameEl && (u.name || u.userName)) {
+          nameEl.textContent = u.name || u.userName;
+        }
       }
-    });
+    }).catch(() => {});
+
+  } else {
+    // ===== زائر =====
+    window.currentUserUid = null;
+
+    if (nameEl) nameEl.textContent = 'زائر';
+
+    // إظهار تسجيل الدخول + إخفاء تسجيل الخروج
+    if (loginBtn)  loginBtn.style.display  = 'flex';
+    if (logoutBtn) logoutBtn.style.display = 'none';
+  }
+});
 // داخل الكلاس في index.html (مثلاً في نهاية constructor أو init)
 const params = new URLSearchParams(window.location.search);
 if (params.get('action') === 'login') {
