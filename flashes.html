@@ -622,8 +622,8 @@ auth.onAuthStateChanged((user) => {
         window.currentUserUid = user.uid;
 
         // 1) الاسم والصورة الأساسية
-        if (nameEl) nameEl.textContent = 'user.displayName' || 'مستخدم';
-        const picEl = document.getElementById('headerProfilePic');
+        if (nameEl) nameEl.textContent = user.displayName || 'مستخدم';
+        if (picEl) picEl.src = user.photoURL || DEFAULT_AVATAR;
 
         // 2) إخفاء تسجيل الدخول + إظهار تسجيل الخروج
         if (Loginbtn) Loginbtn.style.display = 'none';
