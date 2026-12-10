@@ -690,6 +690,15 @@ if (Loginbtn) {
     location.href = 'index.html?action=login';
   };
 }
+if (user) {
+    // إخفاء تسجيل الدخول بالقوة + إظهار تسجيل الخروج
+    if (loginBtn) loginBtn.style.setProperty('display', 'none', 'important');
+    if (logoutBtn) logoutBtn.style.setProperty('display', 'flex', 'important');
+} else {
+    // إظهار تسجيل الدخول + إخفاء تسجيل الخروج
+    if (loginBtn) loginBtn.style.setProperty('display', 'flex', 'important');
+    if (logoutBtn) logoutBtn.style.setProperty('display', 'none', 'important');
+}
 
     /* ============================================================
        3) زر الصوت العام
