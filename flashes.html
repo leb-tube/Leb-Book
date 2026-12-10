@@ -533,7 +533,7 @@
       <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23888'><circle cx='12' cy='8' r='4'/><path d='M4 22c0-4.4 3.6-8 8-8s8 3.6 8 8'/></svg>" alt="" class="profile-pic-small" id="headerProfilePic">
       <span id="headerUserName">زائر</span>
       <div class="dropdown-menu">
-           <a href="#" class="dropdown-item" id="login">
+           <a href="#" class="dropdown-item" id="loginbtn">
           <i class="fas fa-sign-in-alt"></i>
           <span>تسجيل دخول</span>
         </a>
@@ -641,12 +641,11 @@
       e.preventDefault();
       auth.signOut().then(() => location.href = 'index.html').catch(() => {});
     };
-setupEventListeners() {
-                    document
-                        .getElementById('login')
-                        .addEventListener('click', () =>
-                            this.openAuthModal('login'),
-                        );
+document.getElementById('Loginbtn').addEventListener('click', (e) => {
+  e.preventDefault();
+  this.openAuthModal('login');
+});
+                
     /* ============================================================
        3) زر الصوت العام
     ============================================================ */
