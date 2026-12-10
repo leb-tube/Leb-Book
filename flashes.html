@@ -641,7 +641,7 @@
       e.preventDefault();
       auth.signOut().then(() => location.href = 'index.html').catch(() => {});
     };
-document.getElementById('Loginbtn').onclick =  (e) => {
+ document.getElementById('Login').onclick = (e) => {
   e.preventDefault();
   location.href = 'index.html?action=login';
 };
