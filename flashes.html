@@ -655,7 +655,13 @@
     };
   }
 });
-
+document.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('action') === 'login') {
+    // استبدل السطر التالي بطريقة استدعاء النافذة في مشروعك
+    openAuthModal('login'); 
+  }
+});
                 
     /* ============================================================
        3) زر الصوت العام
