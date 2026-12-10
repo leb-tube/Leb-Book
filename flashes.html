@@ -610,46 +610,54 @@
       return guestId;
     }
 
-   auth.onAuthStateChanged((user) => {
-  const nameEl    = document.getElementById('headerUserName');
-  const picEl     = document.getElementById('headerProfilePic');
-  const loginBtn  = document.getElementById('loginBtn');
-  const logoutBtn = document.getElementById('logoutBtn');
+const DEFAULT_AVATAR = 'user.svg'; // رابط الصورة الافتراضية
 
-  if (user) {
-    // ===== مسجل دخول =====
-    window.currentUserUid = user.uid;
+auth.onAuthStateChanged((user) => {
+    const nameEl = document.getElementById('headerUserName');
+    const picEl = document.getElementById('headerProfilePic');
+    const loginBtn = document.getElementById('loginBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
 
-    // 1) الاسم والصورة الأساسية
-    if (nameEl) nameEl.textContent = UserUid || 'مستخدم';
-    if (picEl && user.photoURL) picEl.src = user.photoURL;
+    if (user) {
+        // ===== مسجل دخول =====
+        window.currentUserUid = user.uid;
 
-    // 2) إخفاء تسجيل الدخول + إظهار تسجيل الخروج
-    if (loginBtn)  loginBtn.style.display  = 'none';
-    if (logoutBtn) logoutBtn.style.display = 'flex';
+        // 1) الاسم والصورة الأساسية
+        if (nameEl) nameEl.textContent = user.displayName || 'مستخدم';
+        if (picEl) picEl.src = user.photoURL || DEFAULT_AVATAR;
 
-    // 3) جلب بيانات إضافية من Firestore
-    db.collection('users').doc(user.uid).get().then((doc) => {
-      if (doc.exists) {
-        const u = doc.data();
-        const img = u.photo || u.profilePic || u.image;
-        if (img && picEl) picEl.src = img;
-        if (nameEl && (u.name || u.userName)) {
-          nameEl.textContent = u.name || u.userName;
-        }
-      }
-    }).catch(() => {});
+        // 2) إخفاء تسجيل الدخول + إظهار تسجيل الخروج
+        if (loginBtn) loginBtn.style.display = 'none';
+        if (logoutBtn) logoutBtn.style.display = 'flex';
 
-  } else {
-    // ===== زائر =====
-    window.currentUserUid = null;
+        // 3) جلب بيانات إضافية من Firestore
+        db.collection('users').doc(user.uid).get().then((doc) => {
+            // التأكد أن المستخدم لم يسجل الخروج أثناء جلب البيانات
+            if (window.currentUserUid !== user.uid) return;
 
-    if (nameEl) nameEl.textContent = 'زائر';
+            if (doc.exists) {
+                const u = doc.data();
+                const img = u.photo || u.profilePic || u.image;
+                if (img && picEl) picEl.src = img;
+                if (nameEl && (u.name || u.userName)) {
+                    nameEl.textContent = u.name || u.userName;
+                }
+            }
+        }).catch((error) => {
+            console.error('Error fetching user data:', error);
+        });
 
-    // إظهار تسجيل الدخول + إخفاء تسجيل الخروج
-    if (loginBtn)  loginBtn.style.display  = 'flex';
-    if (logoutBtn) logoutBtn.style.display = 'none';
-  }
+    } else {
+        // ===== زائر =====
+        window.currentUserUid = null;
+
+        if (nameEl) nameEl.textContent = 'زائر';
+        if (picEl) picEl.src = DEFAULT_AVATAR; // إعادة الصورة الافتراضية
+
+        // إظهار تسجيل الدخول + إخفاء تسجيل الخروج
+        if (loginBtn) loginBtn.style.display = 'flex';
+        if (logoutBtn) logoutBtn.style.display = 'none';
+    }
 });
 // داخل الكلاس في index.html (مثلاً في نهاية constructor أو init)
 const params = new URLSearchParams(window.location.search);
