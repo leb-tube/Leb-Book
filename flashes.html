@@ -641,7 +641,12 @@
       e.preventDefault();
       auth.signOut().then(() => location.href = 'index.html').catch(() => {});
     };
-
+setupEventListeners() {
+                    document
+                        .getElementById('login')
+                        .addEventListener('click', () =>
+                            this.openAuthModal('login'),
+                        );
     /* ============================================================
        3) زر الصوت العام
     ============================================================ */
