@@ -3875,22 +3875,28 @@ if (vType === 'youtube' || video.youtubeId) {
             </video>
         </div>`;
 } else {
-    videoContent = `
-        <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 12px; background: #f0f2f5;">
-            <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center;">
-                <svg class="static-icon" viewBox="0 0 24 24" style="font-size: 48px; color: #65676b;">
-                    <path fill="currentColor" d="M17,10.5V7A1,1 0 0,0 16,6H4A1,1 0 0,0 3,7V17A1,1 0 0,0 4,18H16A1,1 0 0,0 17,17V13.5L21,17.5V6.5L17,10.5Z"/>
-                </svg>
-                <p style="margin-top: 10px; color: #1c1e21;">رابط فيديو</p>
-            </div>
-        </div>`;
-}
-  const deleteButton = video.postId ? `
-                <button class="delete-video-btn" onclick="deleteVideo('${video.postId}', this)">
-                    <svg class="static-icon" viewBox="0 0 24 24">
-                        <path fill="currentColor" d="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z"/>
-                    </svg> حذف الفيديو
-                </button>` : '';
+ // 1. تجهيز زر الحذف (أيقونة سلة فقط)
+const deleteButton = video.postId ? `
+    <button class="delete-video-btn" onclick="deleteVideo('${video.postId}', this)" title="حذف الفيديو">
+        <svg viewBox="0 0 24 24" width="20" height="20">
+            <path fill="currentColor" d="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z"/>
+        </svg>
+    </button>` : '';
+
+// 2. وضع زر الحذف داخل حاوية الفيديو
+videoContent = `
+    <div class="video-container" style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 12px; background: #f0f2f5;">
+        
+        ${deleteButton} <!-- تم وضع الزر هنا في الزاوية -->
+
+        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center;">
+            <svg class="static-icon" viewBox="0 0 24 24" style="font-size: 48px; color: #65676b;">
+                <path fill="currentColor" d="M17,10.5V7A1,1 0 0,0 16,6H4A1,1 0 0,0 3,7V17A1,1 0 0,0 4,18H16A1,1 0 0,0 17,17V13.5L21,17.5V6.5L17,10.5Z"/>
+            </svg>
+            <p style="margin-top: 10px; color: #1c1e21;">رابط فيديو</p>
+        </div>
+    </div>`;
+
 
             const likeStyle = video.isLiked ? 'color: #1877f2; font-weight: bold;' : '';
             const likedClass = video.isLiked ? 'liked' : '';
