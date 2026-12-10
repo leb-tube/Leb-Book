@@ -203,7 +203,7 @@
             <span>تغيير الغلاف</span>
         </button>
         <button class="cover-dropdown-item danger" id="removeCoverBtn" role="menuitem" style="display: none">
-            <i class="fas fa-trash"></i>
+            <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/705f7c81acea15325f1e7a21eae80e03414b9226/trash-FABRICA.svg" width="15" alt="" style="filter: brightness(0) invert(1);">
             <span>إزالة الغلاف</span>
         </button>
     </div>
@@ -358,7 +358,7 @@
                 <div id="imagePreviewContainer" style="display: none; margin-bottom: 15px">
                     <img id="postImagePreview" alt="معاينة الصورة" style="max-width: 100%; max-height: 300px; border-radius: 12px; display: block;" />
                     <button type="button" onclick="removePostImage()" style="margin-top: 10px; padding: 8px 16px; background: #ff4444; color: white; border: none; border-radius: 8px; cursor: pointer;">
-                        <i class="fas fa-trash"></i> حذف الصورة
+                        <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/705f7c81acea15325f1e7a21eae80e03414b9226/trash-FABRICA.svg" width="15" alt="" style="filter: brightness(0) invert(1);">حذف الصورة
                     </button>
                 </div>
 
@@ -2504,7 +2504,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                         <span>تعديل</span>
                     </a>
                     <a class="post-menu-item delete" onclick="confirmDeletePost('${postId}')">
-                        <i class="fas fa-trash"></i>
+                        <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/705f7c81acea15325f1e7a21eae80e03414b9226/trash-FABRICA.svg" width="15" alt="" style="filter: brightness(0) invert(1);">
                         <span>حذف</span>
                     </a>
                 </div>
@@ -2587,7 +2587,7 @@ createVideoEmbed(videoData) {
                  style="margin:15px 0;position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;background:#18191a;background-image:url('https://img.youtube.com/vi/${videoData.id}/hqdefault.jpg');background-size:cover;background-position:center;cursor:pointer;">
                 ${safeTitle ? `<div class="video-title" style="position:absolute;top:0;left:0;right:0;z-index:2;padding:10px 14px;font-size:15px;font-weight:600;color:#fff;background:linear-gradient(to bottom, rgba(0,0,0,0.75), transparent);">${safeTitle}</div>` : ''}
                 <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:64px;height:44px;background:#ff0000;border-radius:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,0.4);">
-                    <i class="fas fa-play" style="color:white;font-size:20px;margin-left:3px;"></i>
+                   <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/3743058325aea5a623eae906120f0899ea55e8db/play-vizo.svg" width="18" alt="" style="filter: brightness(0) invert(1); margin-left: 3px; vertical-align: middle;"> 
                 </div>
             </div>`;
     }
@@ -3124,7 +3124,7 @@ async loadUserPhotos() {
                 </button>
                 <button onclick="window.photoManager.deletePhotoFromSidebar('${photoUrl}', '${photoType}', ${index})" 
                         style="background: #ff4444; color: white;">
-                    <i class="fas fa-trash"></i> حذف الصورة
+                    <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/705f7c81acea15325f1e7a21eae80e03414b9226/trash-FABRICA.svg" width="15" alt="" style="filter: brightness(0) invert(1);"> حذف الصورة
                 </button>
                 <button onclick="this.closest('.photo-options-modal').remove()">
                     <i class="fas fa-times"></i> إلغاء
@@ -5873,7 +5873,7 @@ async createPublicPost() {
                                 <i class="fas fa-edit"></i> تعديل
                             </a>
                             <a class="public-post-options-item delete" onclick="confirmDeletePublicPost('${postId}')">
-                                <i class="fas fa-trash"></i> حذف
+                                <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/705f7c81acea15325f1e7a21eae80e03414b9226/trash-FABRICA.svg" width="15" alt="" style="filter: brightness(0) invert(1);"> حذف
                             </a>
                         `
                                 : `
