@@ -626,7 +626,7 @@ auth.onAuthStateChanged((user) => {
         
 
         // 2) إخفاء تسجيل الدخول + إظهار تسجيل الخروج
-        if (Loginbtn) Loginbtn.style.display = 'none';
+        if (Loginbtn) Loginbtn.style.display = 'none !important';
         if (logoutBtn) logoutBtn.style.display = 'flex';
 
         // 3) جلب بيانات إضافية من Firestore
@@ -655,7 +655,7 @@ auth.onAuthStateChanged((user) => {
 
         // إظهار تسجيل الدخول + إخفاء تسجيل الخروج
         if (Loginbtn) Loginbtn.style.display = 'flex';
-        if (logoutBtn) logoutBtn.style.display = 'none';
+        if (logoutBtn) logoutBtn.style.display = 'none !important';
     }
 });
 // داخل الكلاس في index.html (مثلاً في نهاية constructor أو init)
