@@ -628,6 +628,11 @@
         nameEl.textContent = 'زائر';
       }
     });
+// داخل الكلاس في index.html (مثلاً في نهاية constructor أو init)
+const params = new URLSearchParams(window.location.search);
+if (params.get('action') === 'login') {
+  this.openAuthModal('login');
+}
 
     document.getElementById('userMenu').onclick = function (e) {
       e.stopPropagation();
