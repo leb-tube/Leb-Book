@@ -645,6 +645,12 @@ document.getElementById('Loginbtn').addEventListener('click', (e) => {
   e.preventDefault();
   location.href = 'index.html?action=login';
 });
+const params = new URLSearchParams(window.location.search);
+if (params.get('action') === 'login') {
+  this.openAuthModal('login');
+  // اختياري: تنظيف الرابط ليعود index.html فقط بدون علامات زائدة
+  window.history.replaceState({}, document.title, 'index.html');
+}
 
                 
     /* ============================================================
