@@ -524,7 +524,7 @@
       font-size: 13px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
     }
-    .loginBtn { display: none; };
+    .Loginbtn { display: none; };
      .logoutBtn {display: none;};
   </style>
 </head>
@@ -610,8 +610,7 @@
       return guestId;
     }
 
-const DEFAULT_AVATAR = 'user.svg'; // رابط الصورة الافتراضية
-
+ 
 auth.onAuthStateChanged((user) => {
     const nameEl = document.getElementById('headerUserName');
     const picEl = document.getElementById('headerProfilePic');
@@ -623,11 +622,11 @@ auth.onAuthStateChanged((user) => {
         window.currentUserUid = user.uid;
 
         // 1) الاسم والصورة الأساسية
-        if (nameEl) nameEl.textContent = user.displayName || 'مستخدم';
-        if (picEl) picEl.src = user.photoURL || DEFAULT_AVATAR;
+        if (nameEl) nameEl.textContent = 'user.displayName' || 'مستخدم';
+        
 
         // 2) إخفاء تسجيل الدخول + إظهار تسجيل الخروج
-        if (loginBtn) loginBtn.style.display = 'none';
+        if (Loginbtn) Loginbtn.style.display = 'none';
         if (logoutBtn) logoutBtn.style.display = 'flex';
 
         // 3) جلب بيانات إضافية من Firestore
@@ -655,7 +654,7 @@ auth.onAuthStateChanged((user) => {
         if (picEl) picEl.src = DEFAULT_AVATAR; // إعادة الصورة الافتراضية
 
         // إظهار تسجيل الدخول + إخفاء تسجيل الخروج
-        if (loginBtn) loginBtn.style.display = 'flex';
+        if (Loginbtn) Loginbtn.style.display = 'flex';
         if (logoutBtn) logoutBtn.style.display = 'none';
     }
 });
@@ -690,15 +689,7 @@ if (Loginbtn) {
     location.href = 'index.html?action=login';
   };
 }
-if (user) {
-    // إخفاء تسجيل الدخول بالقوة + إظهار تسجيل الخروج
-    if (loginBtn) loginBtn.style.setProperty('display', 'none', 'important');
-    if (logoutBtn) logoutBtn.style.setProperty('display', 'flex', 'important');
-} else {
-    // إظهار تسجيل الدخول + إخفاء تسجيل الخروج
-    if (loginBtn) loginBtn.style.setProperty('display', 'flex', 'important');
-    if (logoutBtn) logoutBtn.style.setProperty('display', 'none', 'important');
-}
+
 
     /* ============================================================
        3) زر الصوت العام
