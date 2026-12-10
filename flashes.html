@@ -532,7 +532,7 @@
 
   <div class="top-bar">
     <div class="user-menu" id="userMenu">
-      <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23888'><circle cx='12' cy='8' r='4'/><path d='M4 22c0-4.4 3.6-8 8-8s8 3.6 8 8'/></svg>" alt="" class="profile-pic-small" id="headerProfilePic">
+      <img src="data:image/svg+xml;utf8,<svg xmlns='user.svg">
       <span id="headerUserName">زائر</span>
       <div class="dropdown-menu">
            <a href="#" class="dropdown-item" id="Loginbtn">
@@ -610,7 +610,7 @@
       return guestId;
     }
 
- 
+ const DEFAULT_AVATAR = 'user.svg';
 auth.onAuthStateChanged((user) => {
     const nameEl = document.getElementById('headerUserName');
     const picEl = document.getElementById('headerProfilePic');
@@ -623,11 +623,11 @@ auth.onAuthStateChanged((user) => {
 
         // 1) الاسم والصورة الأساسية
         if (nameEl) nameEl.textContent = 'user.displayName' || 'مستخدم';
-        
+        const picEl = document.getElementById('headerProfilePic');
 
         // 2) إخفاء تسجيل الدخول + إظهار تسجيل الخروج
-        if (Loginbtn) Loginbtn.style.display = 'none !important';
-        if (logoutBtn) logoutBtn.style.display = 'flex';
+        if (Loginbtn) Loginbtn.style.display = 'none';
+        if (logoutBtn) logoutBtn.style.display = 'flex  ';
 
         // 3) جلب بيانات إضافية من Firestore
         db.collection('users').doc(user.uid).get().then((doc) => {
@@ -655,7 +655,7 @@ auth.onAuthStateChanged((user) => {
 
         // إظهار تسجيل الدخول + إخفاء تسجيل الخروج
         if (Loginbtn) Loginbtn.style.display = 'flex';
-        if (logoutBtn) logoutBtn.style.display = 'none !important';
+        if (logoutBtn) logoutBtn.style.display = 'none';
     }
 });
 // داخل الكلاس في index.html (مثلاً في نهاية constructor أو init)
