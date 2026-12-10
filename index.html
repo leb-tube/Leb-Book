@@ -3301,6 +3301,8 @@ async loadUserPhotos() {
                             deleteBtn.className = 'delete-photo-btn';
                             deleteBtn.innerHTML =
                             '<img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/705f7c81acea15325f1e7a21eae80e03414b9226/trash-FABRICA.svg" width="15" alt="" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);">';
+                                Object.assign(deleteBtn.style, {
+                                position: 'absolute',
                                 top: '5px',
                                 left: '5px',
                                 background: 'rgba(255, 68, 68, 0.9)',
