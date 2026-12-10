@@ -610,7 +610,7 @@
       return guestId;
     }
 
-  
+ const DEFAULT_AVATAR = 'https://raw.githubusercontent.com/leb-tube/Leb-Book/1e6c386d00cc2a0162b98619e1aa1fb51cb38dda/user.svg' ; 
 auth.onAuthStateChanged((user) => {
     const nameEl = document.getElementById('headerUserName');
     const picEl = document.getElementById('headerProfilePic');
@@ -627,7 +627,7 @@ auth.onAuthStateChanged((user) => {
 
         // 2) إخفاء تسجيل الدخول + إظهار تسجيل الخروج
         if (Loginbtn) Loginbtn.style.display = 'none';
-        if (logoutBtn) logoutBtn.style.display = 'flex  ';
+        if (logoutBtn) logoutBtn.style.display = 'block';
 
         // 3) جلب بيانات إضافية من Firestore
         db.collection('users').doc(user.uid).get().then((doc) => {
@@ -653,7 +653,7 @@ auth.onAuthStateChanged((user) => {
         if (nameEl) nameEl.textContent = 'زائر';
         if (picEl) picEl.src = DEFAULT_AVATAR || user.photoURL ;
         // إظهار تسجيل الدخول + إخفاء تسجيل الخروج
-        if (Loginbtn) Loginbtn.style.display = 'flex';
+        if (Loginbtn) Loginbtn.style.display = 'block';
         if (logoutBtn) logoutBtn.style.display = 'none';
     }
 });
