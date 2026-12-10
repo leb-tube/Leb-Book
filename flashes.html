@@ -637,20 +637,24 @@
       document.getElementById('userMenu').classList.remove('active');
     });
 
-    document.getElementById('logoutBtn').onclick = (e) => {
+ document.addEventListener('DOMContentLoaded', () => {
+  const logoutBtn = document.getElementById('logoutBtn');
+  if (logoutBtn) {
+    logoutBtn.onclick = (e) => {
       e.preventDefault();
       auth.signOut().then(() => location.href = 'index.html').catch(() => {});
     };
- document.getElementById('Loginbtn').onclick = (e) => {
-  e.preventDefault();
-  location.href = 'index.html?action=login';
-};
-const params = new URLSearchParams(window.location.search);
-if (params.get('action') === 'loginbtn') {
-  this.openAuthModal('login');
-  // اختياري: تنظيف الرابط ليعود index.html فقط بدون علامات زائدة
-  window.history.replaceState({}, document.title, 'index.html');
-}
+  }
+
+  // تأكد أن هذا الاسم يطابق تماماً الـ id الموجود في HTML
+  const loginBtn = document.getElementById('Login'); 
+  if (loginBtn) {
+    loginBtn.onclick = (e) => {
+      e.preventDefault();
+      location.href = 'index.html?action=login';
+    };
+  }
+});
 
                 
     /* ============================================================
