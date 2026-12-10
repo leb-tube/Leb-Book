@@ -1791,6 +1791,15 @@ body.user-logged-out .top-header {
     align-items: center;
     justify-content: center;
 }
+.cover-menu-btn img {
+    filter: brightness(0) invert(1);
+    width: 16px;
+}
+
+/* تغميق الخلفية قليلاً عند تمرير الفأرة */
+.cover-menu-btn:hover {
+    background-color: rgba(0, 0, 0, 0.45);
+}
 .cover-dropdown {
     display: none; /* مخفية افتراضياً */
     position: absolute;
