@@ -1780,7 +1780,7 @@ body.user-logged-out .top-header {
     top: 15px;
     left: 15px; /* أو right: 15px حسب اتجاه صفحتك */
     z-index: 999; /* لضمان ظهوره فوق صورة الغلاف */
-    background-color: rgba(0, 0, 0, 0.6); /* خلفية داكنة لتوضيحه */
+    background-color: rgba(0, 0, 0, 0.25); /* خلفية داكنة لتوضيحه */
     color: #ffffff; /* لون أبيض للنقاط */
     border: none;
     border-radius: 50%;
