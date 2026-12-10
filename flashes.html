@@ -533,7 +533,7 @@
       <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23888'><circle cx='12' cy='8' r='4'/><path d='M4 22c0-4.4 3.6-8 8-8s8 3.6 8 8'/></svg>" alt="" class="profile-pic-small" id="headerProfilePic">
       <span id="headerUserName">زائر</span>
       <div class="dropdown-menu">
-           <a href="#" class="dropdown-item" id="loginbtn">
+           <a href="#" class="dropdown-item" id="Loginbtn">
           <i class="fas fa-sign-in-alt"></i>
           <span>تسجيل دخول</span>
         </a>
@@ -653,7 +653,7 @@ if (logoutBtn) {
 
 // زر تسجيل الدخول (تأكد أن الـ id في HTML هو Login أو عدله ليطابقه)
 const loginBtn = document.getElementById('Loginbtn');
-if (loginBtn) {
+if (Loginbtn) {
   loginBtn.onclick = (e) => {
     e.preventDefault();
     location.href = 'index.html?action=login';
