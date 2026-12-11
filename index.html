@@ -3875,8 +3875,7 @@ if (vType === 'youtube' || video.youtubeId) {
             </video>
         </div>`;
 } else {
- // 1. تجهيز زر الحذف (أيقونة سلة فقط)
-const deleteButton = video.postId ? `
+ const deleteButton = video.postId ? `
     <button class="delete-video-btn" onclick="deleteVideo('${video.postId}', this)" title="حذف الفيديو">
         <svg viewBox="0 0 24 24" width="20" height="20">
             <path fill="currentColor" d="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z"/>
@@ -3894,9 +3893,9 @@ videoContent = `
                 <path fill="currentColor" d="M17,10.5V7A1,1 0 0,0 16,6H4A1,1 0 0,0 3,7V17A1,1 0 0,0 4,18H16A1,1 0 0,0 17,17V13.5L21,17.5V6.5L17,10.5Z"/>
             </svg>
             <p style="margin-top: 10px; color: #1c1e21;">رابط فيديو</p>
-        </div>
-    </div>
-    `;
+           </div>
+                </div>
+            `;
             const likeStyle = video.isLiked ? 'color: #1877f2; font-weight: bold;' : '';
             const likedClass = video.isLiked ? 'liked' : '';
             const likesDisplay = video.likesCount > 0 ? '(' + video.likesCount + ')' : '';
@@ -3924,6 +3923,7 @@ videoContent = `
                     </div>
                 </div>
             `;
+
 
                             const likeBtn =
                                 videoCard.querySelector('.video-like-btn');
