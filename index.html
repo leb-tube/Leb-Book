@@ -2521,7 +2521,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
             <button class="action-btn ${Array.isArray(post.likes) && post.likes.includes(window.authSystem?.currentUser?.uid) ? 'liked' : ''}
                     data-like-btn="${postId}" onclick="window.toggleUnifiedLike('${postId}', this)"
                     style="${post.likes?.includes(window.authSystem?.currentUser?.uid) ? 'color:#1877f2;' : ''}">
-                <i class="${post.likes?.includes(window.authSystem?.currentUser?.uid) ? 'fas' : 'far'} fa-thumbs-up"></i>
+                <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/3350c09cdaef1e283b182a8b972f910e9b9e761b/svg-bank/like-icon.svg" width="18" height="18" alt="" style="${post.likes?.includes(window.authSystem?.currentUser?.uid) ? 'filter: invert(39%) sepia(93%) saturate(1850%) hue-rotate(199deg) brightness(96%) contrast(94%); opacity: 1;' : 'opacity: 0.7;'} vertical-align: middle; margin-left: 6px;">
                 <span>أعجبني (<span data-like-count="${postId}">${post.likes?.length || 0}</span>)</span>
             </button>
             <button class="action-btn" onclick="window.focusUnifiedComment('${postId}')">
@@ -2531,7 +2531,8 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                 <span>تعليق (<span data-comment-count="${postId}">${post.comments?.length || 0}</span>)</span>
             </button>
             <button class="action-btn" onclick="window.shareUnifiedPost('${postId}')">
-                <i class="fas fa-share"></i>
+                <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/c05dc93de11c40345516597fa6047f3b5a8227c6/svg-bank/share-icon.svg" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">  
+
                 <span>مشاركة (<span data-share-count="${postId}">${post.shares || 0}</span>)</span>
             </button>
         </div>
@@ -5910,12 +5911,13 @@ async createPublicPost() {
  <span data-share-count="${postId}">${post.shares || 0}</span></span>
         </div>
         <div class="public-post-actions">
-            <button class="public-post-action-btn ${hasLiked ? 'liked' : ''}" data-like-btn="${postId}" onclick="window.toggleUnifiedLike('${postId}', this)">
-                <i class="${hasLiked ? 'fas' : 'far'} fa-thumbs-up"></i> أعجبني
-            </button>
+       <button class="public-post-action-btn ${hasLiked ? 'liked' : ''}" data-like-btn="${postId}" onclick="window.toggleUnifiedLike('${postId}', this)">
+    <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/3350c09cdaef1e283b182a8b972f910e9b9e761b/svg-bank/like-icon.svg" width="18" height="18" alt="" style="${hasLiked ? 'filter: invert(39%) sepia(93%) saturate(1850%) hue-rotate(199deg) brightness(96%) contrast(94%); opacity: 1;' : 'opacity: 0.7;'} vertical-align: middle; margin-left: 6px;"> أعجبني
+</button>
             <button class="public-post-action-btn" onclick="window.focusUnifiedComment('${postId}')">
 <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/caf103f7d536348ba1a5a329e6883f6dd8bed2d9/svg-bank/comment-icon.svg.com" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle;"> تعليق</button>
-            <button class="public-post-action-btn" onclick="window.shareUnifiedPost('${postId}')"><i class="fas fa-share"></i> مشاركة</button>
+            <button class="public-post-action-btn" onclick="window.shareUnifiedPost('${postId}')"> <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/c05dc93de11c40345516597fa6047f3b5a8227c6/svg-bank/share-icon.svg" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;"> مشاركة
+</button>
         </div>
         ${typeof renderPostCommentsSection === 'function' ? renderPostCommentsSection(post, postId) : ''}
     `;
