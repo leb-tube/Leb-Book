@@ -653,7 +653,7 @@ body.user-logged-out .top-header {
   flex-direction: column;
   gap: 16px;
   height: auto;             /* يسمح للشريط بالتمدد حسب طول البطاقتين */
-  min-height: 100vh;        /* يجعله يمتد على كامل طول الشاشة على الأقل */
+  min-height: 130vh;        /* يجعله يمتد على كامل طول الشاشة على الأقل */
   overflow-y: visible; 
 }
 
