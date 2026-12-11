@@ -649,9 +649,12 @@ body.user-logged-out .top-header {
 }
 
 .left-sidebar, .right-sidebar {
-  display: flex;
+   display: flex;
   flex-direction: column;
-  gap: 16px; 
+  gap: 16px;
+  height: auto;             /* يسمح للشريط بالتمدد حسب طول البطاقتين */
+  min-height: 100vh;        /* يجعله يمتد على كامل طول الشاشة على الأقل */
+  overflow-y: visible; 
 }
 
 .intro-section, .photos-section, .birthdays-section, .leb-books-widget, .mini-store-box {
