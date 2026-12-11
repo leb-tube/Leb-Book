@@ -3701,6 +3701,7 @@ deleteBtn.style.cssText = `
                         console.error('Error loading about info:', error);
                     }
                 }
+
                 async function loadVideosPage() {
     const container = document.getElementById('videosGrid');
     if (!container) return;
@@ -4048,6 +4049,7 @@ deleteBtn.style.cssText = `
     }
 }
 
+                
                 async loadPhotosPage() {
                     if (window.photoManager) {
                         await window.photoManager.loadAllPhotos();
