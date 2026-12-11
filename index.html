@@ -2584,14 +2584,10 @@ createVideoEmbed(videoData) {
     if (videoData.type === 'youtube' && videoData.id) {
         return `
 <div class="yt-box" data-id="${videoData.id}" onclick="startYouTubeVideo(this)"
-     style="margin:15px 0;position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;background:#18191a;background-image:url('https://youtube.com{videoData.id}/hqdefault.jpg');background-size:cover;background-position:center;cursor:pointer;">
-    ${safeTitle ? `<div class="video-title" style="position:absolute;top:0;left:0;right:0;z-index:2;padding:10px 14px;font-size:15px;font-weight:600;color:#fff;background:linear-gradient(to bottom, rgba(0,0,0,0.75), transparent);">${safeTitle}</div>` : ''}
-    <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/3743058325aea5a623eae906120f0899ea55e8db/play-vizo.svg" alt="" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:32px !important;height:32px !important;max-width:32px;filter:brightness(0) invert(1) drop-shadow(0 2px 8px rgba(0,0,0,0.65));">
-</div>
+     'style="position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; opacity:0.85;">' +
+    '<div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:54px; height:38px; background:#ff0000; border-radius:10px; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 10px rgba(0,0,0,0.45);">' +
+'<img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/bccd7e07ffbee26e33df63fff7fb2dab328b3771/play-vizo.svg" alt="" style="width:20px !important; height:20px !important; max-width:20px; filter:brightness(0) invert(1); margin-left:3px;"></div>';
 
-</div>
-
-</div>`;
 
     }
 
@@ -6352,10 +6348,10 @@ sendBtn.disabled = false;
                     var vid = box.getAttribute('data-id');
                     box.removeAttribute('data-active');
                     box.innerHTML =
-                        '<img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/216783bbe86972453bada74ea8573b87a5b6965c/video-off.svg" ' +
-                        'style="position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; opacity:0.85;">' +
-                        '<div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:64px; height:44px; background:#ff0000; border-radius:12px; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(0,0,0,0.4);">' +
-                        '<img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/bccd7e07ffbee26e33df63fff7fb2dab328b3771/play-vizo.svg" alt="" style="width:20px !important; height:20px !important; max-width:20px; filter:brightness(0) invert(1); margin-left:3px;"></div>';
+     '<img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/216783bbe86972453bada74ea8573b87a5b6965c/video-off.svg" ' +
+    'style="position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; opacity:0.85;">' +
+    '<div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:54px; height:38px; background:#ff0000; border-radius:10px; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 10px rgba(0,0,0,0.45);">' +
+'<img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/bccd7e07ffbee26e33df63fff7fb2dab328b3771/play-vizo.svg" alt="" style="width:20px !important; height:20px !important; max-width:20px; filter:brightness(0) invert(1); margin-left:3px;"></div>';
                 }
             }
 
