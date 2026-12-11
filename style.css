@@ -1531,26 +1531,40 @@ body.user-logged-out .top-header {
   box-shadow: var(--shadow-sm);
 }
 
+/* تنسيق زر الحذف الدائري */
 .delete-video-btn {
-  position: absolute;
-  top: 14px;
-  left: 14px;
-  background: var(--danger-light);
-  color: var(--danger);
-  border: none;
-  padding: 6px 12px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+    position: absolute;
+    top: 12px;
+    left: 12px; /* وضعناه يساراً لأن يوتيوب يضع زر المشاركة/المشاهدة لاحقاً في اليمين */
+    z-index: 9999; /* رقم عالٍ لضمان ظهوره فوق مشغل يوتيوب */
+    
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background-color: rgba(0, 0, 0, 0.75);
+    color: #ffffff;
+    
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.2s ease-in-out;
+}
+
+/* يظهر الزر بمجرد دخول الماوس على بطاقة الفيديو أو حاوية الفيديو */
+.video-card:hover .delete-video-btn,
+.video-container:hover .delete-video-btn {
+    opacity: 1;
+    visibility: visible;
 }
 
 .delete-video-btn:hover {
-  background: var(--danger);
-  color: #fff;
+    background-color: #e41e3f;
+    transform: scale(1.1);
 }
 
 .video-actions {
