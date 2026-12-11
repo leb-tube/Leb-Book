@@ -365,10 +365,10 @@
 
                 <div class="post-options">
                     <button class="upload-btn" onclick="document.getElementById('postImageUpload').click()">
-                        <i class="fas fa-image"></i> صورة
+<img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/1c74f3bba732dee52e7124946f26f6da7a6e17f7/svg-bank/image-icon.svg" width="18" height="18" alt="" style="filter: invert(56%) sepia(67%) saturate(464%) hue-rotate(76deg) brightness(95%) contrast(92%); vertical-align: middle; margin-left: 6px;"> صورة
                     </button>
                     <button type="button" class="upload-btn" onclick="window.openVideoOptions('post')">
-                        <i class="fas fa-video"></i> فيديو
+<img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/1c74f3bba732dee52e7124946f26f6da7a6e17f7/svg-bank/video-icon.svg" width="18" height="18" alt="" style="filter: invert(36%) sepia(84%) saturate(2890%) hue-rotate(342deg) brightness(96%) contrast(94%); vertical-align: middle; margin-left: 6px;"> فيديو
                     </button>
                     
                 <button type="button" id="publishBtn" class="post-btn" onclick="createPost()">نشر</button>
@@ -489,10 +489,10 @@
 
                         <div class="post-options">
                             <button type="button" class="upload-btn" onclick="document.getElementById('publicPostImageUpload').click()">
-                                <i class="fas fa-image"></i> صورة
+                                 <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/1c74f3bba732dee52e7124946f26f6da7a6e17f7/svg-bank/image-icon.svg" width="18" height="18" alt="" style="filter: invert(56%) sepia(67%) saturate(464%) hue-rotate(76deg) brightness(95%) contrast(92%); vertical-align: middle; margin-left: 6px;"> صورة
                             </button>
                             <button type="button" class="upload-btn" onclick="window.openVideoOptions('public')">
-                                <i class="fas fa-video"></i> فيديو
+                                <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/1c74f3bba732dee52e7124946f26f6da7a6e17f7/svg-bank/video-icon.svg" width="18" height="18" alt="" style="filter: invert(36%) sepia(84%) saturate(2890%) hue-rotate(342deg) brightness(96%) contrast(94%); vertical-align: middle; margin-left: 6px;"> فيديو
                             </button>
                         <button type="button" class="post-btn" onclick="createPublicPost()">نشر للعامة</button>
                         </div>
@@ -5899,9 +5899,12 @@ async createPublicPost() {
         ${mediaContent}
         
         <div class="public-post-stats">
-            <span><i class="far fa-thumbs-up"></i> <span data-like-count="${postId}">${post.likes?.length || 0}</span></span>
-            <span><i class="far fa-comment"></i> <span data-comment-count="${postId}">${post.comments?.length || 0}</span></span>
-            <span><i class="fas fa-share"></i> <span data-share-count="${postId}">${post.shares || 0}</span></span>
+            <span><img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/c05dc93de11c40345516597fa6047f3b5a8227c6/svg-bank/like-icon.svg" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;"> إعجاب
+ <span data-like-count="${postId}">${post.likes?.length || 0}</span></span>
+            <span><img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/c05dc93de11c40345516597fa6047f3b5a8227c6/svg-bank/comment-icon.svg" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;"> تعليق
+ <span data-comment-count="${postId}">${post.comments?.length || 0}</span></span>
+            <span><img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/c05dc93de11c40345516597fa6047f3b5a8227c6/svg-bank/share-icon.svg" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;"> مشاركة
+ <span data-share-count="${postId}">${post.shares || 0}</span></span>
         </div>
         <div class="public-post-actions">
             <button class="public-post-action-btn ${hasLiked ? 'liked' : ''}" data-like-btn="${postId}" onclick="window.toggleUnifiedLike('${postId}', this)">
@@ -6965,10 +6968,16 @@ sendBtn.disabled = false;
                             button.style.color = nowLiked ? '#1877f2' : '';
                             const icon = button.querySelector('i');
                             if (icon)
-                                icon.className = nowLiked
-                                    ? 'fas fa-thumbs-up'
-                                    : 'far fa-thumbs-up';
-                        });
+                       if (icon) {
+    if (nowLiked) {
+        icon.style.filter = 'invert(39%) sepia(93%) saturate(1850%) hue-rotate(199deg) brightness(96%) contrast(94%)';
+        icon.style.opacity = '1';
+    } else {
+        icon.style.filter = 'none';
+        icon.style.opacity = '0.7';
+    }
+}
+
 
                     document
                         .querySelectorAll(`[data-like-count="${postId}"]`)
