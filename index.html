@@ -6471,26 +6471,28 @@ sendBtn.disabled = false;
                     });
             };
 
-            window.toggleCommentMenu = function (event, menuId) {
-                event.stopPropagation();
-                document
-                    .querySelectorAll('.comment-options-dropdown')
-                    .forEach((menu) => {
-                        if (menu.id !== menuId) {
-                            menu.style.display = 'none';
-                            menu.parentElement?.classList.remove('active');
-                        }
-                    });
-                const targetMenu = document.getElementById(menuId);
-                if (targetMenu) {
-                    const isOpening = targetMenu.style.display !== 'block';
-                    targetMenu.style.display = isOpening ? 'block' : 'none';
-                    targetMenu.parentElement?.classList.toggle(
-                        'active',
-                        isOpening,
-                    );
-                }
-            };
+           window.toggleCommentMenu = function (event, menuId) {
+    event.stopPropagation();
+    const btn = event.currentTarget;
+    // يبحث عن القائمة داخل نفس حاوية الزر المضغوط أولاً
+    const targetMenu = btn?.parentElement?.querySelector('.comment-options-dropdown') || document.getElementById(menuId);
+
+    // إغلاق جميع القوائم الأخرى باستثناء القائمة الحالية
+    document.querySelectorAll('.comment-options-dropdown').forEach((menu) => {
+        if (menu !== targetMenu) {
+            menu.style.display = 'none';
+            menu.parentElement?.classList.remove('active');
+        }
+    });
+
+    // فتح أو إغلاق القائمة المستهدفة
+    if (targetMenu) {
+        const isOpening = targetMenu.style.display !== 'block';
+        targetMenu.style.display = isOpening ? 'block' : 'none';
+        targetMenu.parentElement?.classList.toggle('active', isOpening);
+    }
+};
+
 
             document.addEventListener('click', () => {
                 document
