@@ -2508,8 +2508,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                 </button>
                 <div class="post-menu" id="postMenu-${postId}">
                     <a class="post-menu-item" onclick="editPost('${postId}')">
-                        <i class="fas fa-edit"></i>
-                        <span>تعديل</span>
+    <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/e09b63dec1872ae47d75ca7b9347898602e4e8a7/svg-bank/write-content-icon.svg" width="15" alt="" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);">                        <span>تعديل</span>
                     </a>
                     <a class="post-menu-item delete" onclick="confirmDeletePost('${postId}')">
                         <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/705f7c81acea15325f1e7a21eae80e03414b9226/trash-FABRICA.svg" width="15" alt="" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);">
@@ -6370,13 +6369,16 @@ sendBtn.disabled = false;
 
                     var vid = box.getAttribute('data-id');
                     box.removeAttribute('data-active');
-                    box.innerHTML =
-     '<img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/216783bbe86972453bada74ea8573b87a5b6965c/video-off.svg" ' +
-    'style="position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; opacity:0.85;">' +
-    '<div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:54px; height:38px; background:#ff0000; border-radius:10px; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 10px rgba(0,0,0,0.45);">' +
-'<img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/bccd7e07ffbee26e33df63fff7fb2dab328b3771/play-vizo.svg" alt="" style="width:20px !important; height:20px !important; max-width:20px; filter:brightness(0) invert(1); margin-left:3px;"></div>';
-                }
-            }
+                  box.innerHTML =
+  // الخلفية (صورة الفيديو المعطّل)
+  '<img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/216783bbe86972453bada74ea8573b87a5b6965c/video-off.svg" ' +
+  'style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0.85;">' +
+
+  // زر التشغيل الأحمر
+  '<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:54px;height:38px;background:#ff0000;border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,0.45);">' +
+    '<img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/bccd7e07ffbee26e33df63fff7fb2dab328b3771/play-vizo.svg" alt="" ' +
+    'style="width:20px !important;height:20px !important;max-width:20px;filter:brightness(0) invert(1);margin-left:3px;">' +
+  '</div>';
 
             function startYouTubeVideo(boxElement) {
                 if (boxElement.getAttribute('data-active') === '1') return;
