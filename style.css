@@ -636,8 +636,8 @@ body.user-logged-out .top-header {
 }
 .nav-item svg,
 .nav-store svg {
-  width: 20px;  /* عدّل الرقم حسب الحجم المناسب لك */
-  height: 20px;
+  width: 30px;  /* عدّل الرقم حسب الحجم المناسب لك */
+  height: 30px;
   flex-shrink: 0; /* يمنع انكماش الأيقونة إذا كان النص طويلاً */
 }
 
