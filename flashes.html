@@ -1221,61 +1221,61 @@ if (Loginbtn) {
     /* ============================================================
        9) جلب الفلاشات من Firestore
     ============================================================ */
-    async function loadFlashes(isFirst = false) {
-      if (isLoading || !hasMore) return;
-      isLoading = true;
-      if (isFirst) {
-        debug.style.display = 'block';
-        debug.textContent = 'جاري تحميل الفلاشات...';
+async function loadFlashes(isFirst = false) {
+  if (isLoading) return;
+  if (isFirst) { hasMore = true; lastDoc = null; }
+  if (!hasMore) return;
+  isLoading = true;
+
+  if (isFirst) {
+    debug.style.display = 'block';
+    debug.textContent = 'جاري تحميل الفلاشات...';
+  }
+
+  try {
+    const sharedId = new URLSearchParams(location.search).get('v');
+    if (isFirst && sharedId) {
+      const sDoc = await db.collection('posts').doc(sharedId).get();
+      if (sDoc.exists) {
+        const sData = sDoc.data() || {};
+        const isPublic = sData.privacy === 'public' || (sData.links && sData.links.privacy === 'public');
+        if (isPublic) renderCard(sDoc.id, sData);
       }
-
-      try {
-        const sharedId = new URLSearchParams(location.search).get('v');
-        if (isFirst && sharedId) {
-          const sDoc = await db.collection('posts').doc(sharedId).get();
-          if (sDoc.exists) {
-            const sData = sDoc.data() || {};
-            const isPublic = sData.privacy === 'public' || (sData.links && sData.links.privacy === 'public');
-            if (isPublic) renderCard(sDoc.id, sData);
-          }
-        }
-
-        let queryRef = db.collection('posts').limit(20);
-        if (lastDoc) queryRef = queryRef.startAfter(lastDoc);
-
-        const snap = await queryRef.get();
-        let count = 0;
-
-        if (!snap.empty) {
-          lastDoc = snap.docs[snap.docs.length - 1];
-          const docs = snap.docs.sort((a, b) => {
-            const tA = a.data().timestamp ? (a.data().timestamp.seconds || a.data().timestamp) : 0;
-            const tB = b.data().timestamp ? (b.data().timestamp.seconds || b.data().timestamp) : 0;
-            return Number(tB) - Number(tA);
-          });
-
-          docs.forEach((d) => {
-            if (isFirst && d.id === sharedId) return;
-            const data = d.data() || {};
-            const isPublic = data.privacy === 'public' || (data.links && data.links.privacy === 'public');
-            if (isPublic && renderCard(d.id, data)) count++;
-          });
-        } else {
-          hasMore = false;
-        }
-
-        if (count > 0 || document.querySelectorAll('.slide').length > 0) {
-          debug.style.display = 'none';
-        } else if (isFirst) {
-          debug.innerHTML = `لا توجد فيديوهات عامة متاحة حالياً.`;
-        }
-      } catch (err) {
-        debug.style.display = 'block';
-        debug.innerHTML = `❌ <b>حدث خطأ:</b><br>${err.message}`;
-      }
-      isLoading = false;
     }
 
+    let queryRef = db.collection('posts')
+      .orderBy('timestamp', 'desc')
+      .limit(20);
+    if (lastDoc) queryRef = queryRef.startAfter(lastDoc);
+
+    const snap = await queryRef.get();
+    let count = 0;
+
+    if (!snap.empty) {
+      lastDoc = snap.docs[snap.docs.length - 1];
+      snap.docs.forEach((d) => {
+        if (isFirst && d.id === sharedId) return;
+        const data = d.data() || {};
+        const isPublic = data.privacy === 'public' || (data.links && data.links.privacy === 'public');
+        if (isPublic && renderCard(d.id, data)) count++;
+      });
+      if (snap.docs.length < 20) hasMore = false;
+    } else {
+      hasMore = false;
+    }
+
+    if (count > 0 || document.querySelectorAll('.slide').length > 0) {
+      debug.style.display = 'none';
+    } else if (isFirst) {
+      debug.innerHTML = `لا توجد فيديوهات عامة متاحة حالياً.`;
+    }
+  } catch (err) {
+    debug.style.display = 'block';
+    debug.innerHTML = `❌ <b>حدث خطأ:</b><br>${err.message}`;
+  } finally {
+    isLoading = false;
+  }
+}
     feed.addEventListener('scroll', () => {
       if (feed.scrollTop + feed.clientHeight >= feed.scrollHeight - 400) {
         loadFlashes(false);
