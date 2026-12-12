@@ -634,6 +634,12 @@ body.user-logged-out .top-header {
   color: var(--primary);
   border-bottom-color: var(--primary);
 }
+.nav-item svg,
+.nav-store svg {
+  width: 20px;  /* عدّل الرقم حسب الحجم المناسب لك */
+  height: 20px;
+  flex-shrink: 0; /* يمنع انكماش الأيقونة إذا كان النص طويلاً */
+}
 
 /* ==========================================================================
    5. الهيكل الشبكي الرئيسي والأشرطة الجانبية (Main Container & Sidebars)
