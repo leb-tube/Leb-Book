@@ -453,7 +453,7 @@
                         </div>
                     </div>
                     <button type="button" class="edit-info-btn" onclick="editAboutInfo()">
-                        <i class="fas fa-edit"></i> تعديل المعلومات
+                        <img src="svg-bank/write-content-icon.svg" alt="مستخدم" width="16" height="16"> تعديل المعلومات
                     </button>
                 </div>
             </div>
@@ -5554,7 +5554,7 @@ async createPublicPost() {
                             isCurrentUser
                                 ? `
                             <a class="public-post-options-item edit" onclick="editPublicPost('${postId}')">
-                                <i class="fas fa-edit"></i> تعديل
+                                <img src="svg-bank/write-content-icon.svg" alt="مستخدم" width="16" height="16"> تعديل
                             </a>
                             <a class="public-post-options-item delete" onclick="confirmDeletePublicPost('${postId}')">
                                 <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/705f7c81acea15325f1e7a21eae80e03414b9226/trash-FABRICA.svg" width="15" alt="" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);"> حذف
@@ -5562,7 +5562,7 @@ async createPublicPost() {
                         `
                                 : `
                             <a class="public-post-options-item" onclick="reportPublicPost('${postId}')">
-                                <i class="fas fa-flag"></i> إبلاغ
+                                <img src="svg-bank/flag-2-svgrepo-com.svg" alt="مستخدم" width="16" height="16"> إبلاغ
                             </a>
                         `
                         }
