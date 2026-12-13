@@ -37,12 +37,9 @@
 }
 
 html, body {
-   margin: 0;
-  min-height: 100vh; /* يأخذ كامل ارتفاع الشاشة */
-  display: flex;
-  flex-direction: column;
-  justify-content: center; /* توسيط عمودي */
-  align-items: center;
+    max-width: 100%;
+    overflow-x: hidden;
+    position: relative;
 }
 
 
