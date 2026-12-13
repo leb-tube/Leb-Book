@@ -1117,7 +1117,53 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                         console.error('Error updating posts profile:', error);
                     }
                 }
+async handleImageUpload(event, defaultTarget = 'profile') {
+    const file = event.target.files[0];
+    if (!file) return;
 
+    if (!navigator.onLine) {
+        this.showMessage('أنت غير متصل بالإنترنت حالياً.', 'error');
+        event.target.value = '';
+        return;
+    }
+
+    if (this.isUploadingPhoto) {
+        this.showMessage('يرجى الانتظار، جاري معالجة الصورة الحالية...', 'info');
+        return;
+    }
+
+    const targetType = window.activePhotoTarget || defaultTarget;
+    this.isUploadingPhoto = true;
+
+    try {
+        this.showMessage('جاري ضغط الصورة وتجهيزها...', 'info');
+        const compressedFile = await this.compressImage(
+            file,
+            targetType === 'cover' ? 1200 : 600,
+        );
+
+        this.showMessage('جاري رفع الصورة إلى السيرفر...', 'info');
+
+        const uploadPromise = uploadToCloudinaryGlobal(compressedFile);
+        const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('UPLOAD_TIMEOUT')), 25000),
+        );
+
+        const rawUrl = await Promise.race([uploadPromise, timeoutPromise]);
+        if (!rawUrl) throw new Error('EMPTY_URL');
+
+        this.showMessage('جاري حفظ التغييرات...', 'info');
+        await this.applyPhotoUpdate(rawUrl, targetType, true);
+
+        const modal = document.getElementById('coverOptionsModal');
+        if (modal) modal.style.display = 'none';
+    } catch (error) {
+        this.handlePhotoError(error);
+    } finally {
+        this.isUploadingPhoto = false;
+        event.target.value = '';
+    }
+}
                 updateUIWithLocalData(userData) {
                     if (!userData) return;
 
@@ -8462,53 +8508,7 @@ if (typeof AuthManager !== 'undefined') {
           // ============================================================
 // ربط أزرار الصور (الغلاف + الشخصية)
 // ============================================================
-    async handleImageUpload(event, defaultTarget = 'profile') {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    if (!navigator.onLine) {
-        this.showMessage('أنت غير متصل بالإنترنت حالياً.', 'error');
-        event.target.value = '';
-        return;
-    }
-
-    if (this.isUploadingPhoto) {
-        this.showMessage('يرجى الانتظار، جاري معالجة الصورة الحالية...', 'info');
-        return;
-    }
-
-    const targetType = window.activePhotoTarget || defaultTarget;
-    this.isUploadingPhoto = true;
-
-    try {
-        this.showMessage('جاري ضغط الصورة وتجهيزها...', 'info');
-        const compressedFile = await this.compressImage(
-            file,
-            targetType === 'cover' ? 1200 : 600,
-        );
-
-        this.showMessage('جاري رفع الصورة إلى السيرفر...', 'info');
-
-        const uploadPromise = uploadToCloudinaryGlobal(compressedFile);
-        const timeoutPromise = new Promise((_, reject) =>
-            setTimeout(() => reject(new Error('UPLOAD_TIMEOUT')), 25000),
-        );
-
-        const rawUrl = await Promise.race([uploadPromise, timeoutPromise]);
-        if (!rawUrl) throw new Error('EMPTY_URL');
-
-        this.showMessage('جاري حفظ التغييرات...', 'info');
-        await this.applyPhotoUpdate(rawUrl, targetType, true);
-
-        const modal = document.getElementById('coverOptionsModal');
-        if (modal) modal.style.display = 'none';
-    } catch (error) {
-        this.handlePhotoError(error);
-    } finally {
-        this.isUploadingPhoto = false;
-        event.target.value = '';
-    }
-}    
+   
 function openPhotoPicker(targetType) {
     window.activePhotoTarget = targetType; // 'cover' أو 'profile'
 
