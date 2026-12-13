@@ -1,4 +1,4 @@
- <!doctype html>
+  <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8" />
@@ -912,11 +912,11 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                         .getElementById('changeCoverBtnMain')
                         .addEventListener('click', (e) => {
                             e.stopPropagation();
-                            window.activePhotoTarget = 'cover';
+                            
                             document.getElementById(
                                 'coverOptionsModal',
                             ).style.display = 'flex';
-                            this.loadUserSavedPhotos();
+                            
                         });
 
                     // 2. صورة الملف الشخصي
@@ -924,11 +924,11 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                         .getElementById('profileUploadBtn')
                         .addEventListener('click', (e) => {
                             e.stopPropagation();
-                            window.activePhotoTarget = 'profile';
+                          
                             document.getElementById(
                                 'coverOptionsModal',
                             ).style.display = 'flex';
-                            this.loadUserSavedPhotos();
+                          
                         });
 
                     // 3. زر الرفع من الجهاز داخل النافذة
@@ -938,15 +938,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                             document.getElementById(
                                 'coverOptionsModal',
                             ).style.display = 'none';
-                            if (window.activePhotoTarget === 'profile') {
-                                document
-                                    .getElementById('profileUploadInput')
-                                    .click();
-                            } else {
-                                document
-                                    .getElementById('coverUploadInput')
-                                    .click();
-                            }
+                            
                         });
                     document
                         .getElementById('removeCoverBtn')
@@ -1096,11 +1088,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                                 userData.profilePicture,
                             );
 
-                            if (window.photoManager) {
-                                window.photoManager.loadUserPhotos();
-                                window.photoManager.loadUserPhotos();
-                                window.photoManager.loadAllPhotos();
-                            }
+                       
                         }
                     } catch (error) {
                         console.error('Error loading user data:', error);
@@ -1201,10 +1189,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                         window.postManager.loadPosts();
                     }
                     setTimeout(() => {
-                        if (window.photoManager) {
-                            window.photoManager.loadUserPhotos();
-                            window.photoManager.loadRecentPhotos();
-                             window.photoManager.loadAllPhotos();
+                      
                         }
                     }, 1000);
                 }
@@ -1523,285 +1508,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                         );
                     }
                 }
-  // 3. دالة موحدة لتحديث الصورة في قاعدة البيانات والواجهة
-              async applyPhotoUpdate(
-    rawUrl,
-    targetType,
-    isNewUpload = false,
-) {
-    // دالة مساعدة تحذف معامل الوقت t= فقط وتبقي على token الخاص بـ Firebase Storage
-    const stripTimestamp = (url) => {
-        if (!url || typeof url !== 'string') return '';
-        return url.replace(/([?&])t=\d+(&|$)/, (match, p1, p2) => (p2 === '&' ? p1 : ''));
-    };
-
-    const cleanBaseUrl = stripTimestamp(rawUrl);
-    const separator = cleanBaseUrl.includes('?') ? '&' : '?';
-    const imageUrl = `${cleanBaseUrl}${separator}t=${Date.now()}`;
-
-    const userRef = db
-        .collection('users')
-        .doc(this.currentUser.uid);
-
-    if (!this.userData) this.userData = {};
-    if (!Array.isArray(this.userData.photos)) {
-        this.userData.photos = [];
-    }
-
-    // 1. إضافة الصورة الجديدة في البداية إذا كانت مرفوعة حديثاً
-    if (isNewUpload && cleanBaseUrl) {
-        this.userData.photos.unshift(cleanBaseUrl);
-    }
-
-    // 2. تنظيف المصفوفة بالكامل من أي تكرار (القديم والجديد) في كل مرة
-    const uniqueCleanPhotos = [];
-    const seenUrls = new Set();
-
-    for (const item of this.userData.photos) {
-        const cleanItem = stripTimestamp(item);
-        if (cleanItem && !seenUrls.has(cleanItem)) {
-            seenUrls.add(cleanItem);
-            uniqueCleanPhotos.push(cleanItem);
-        }
-    }
-
-    // الحفاظ على حد 12 صورة كحد أقصى
-    this.userData.photos = uniqueCleanPhotos.slice(0, 12);
-
-    const updateData = {
-        photos: this.userData.photos,
-        updatedAt:
-            firebase.firestore.FieldValue.serverTimestamp(),
-    };
-
-    // 3. تحديث الصورة الشخصية أو الغلاف في Firestore
-    if (targetType === 'profile') {
-        updateData.profilePicture = imageUrl;
-        this.userData.profilePicture = imageUrl;
-
-        await Promise.all([
-            this.currentUser.updateProfile({
-                photoURL: imageUrl,
-            }),
-            userRef.update(updateData),
-        ]);
-    } else {
-        updateData.coverPicture = imageUrl;
-        this.userData.coverPicture = imageUrl;
-        await userRef.update(updateData);
-    }
-
-    if (typeof this.saveUserData === 'function') {
-        this.saveUserData(this.userData);
-    }
-
-    // 4. تحديث عناصر الواجهة (UI)
-    if (targetType === 'profile') {
-        if (typeof this.updateProfileImages === 'function') {
-            this.updateProfileImages(imageUrl);
-        }
-        const profileImg =
-            document.getElementById('mainProfilePic');
-        if (profileImg) profileImg.src = imageUrl;
-        document
-            .querySelectorAll(
-                '.user-avatar-small, #headerProfilePic',
-            )
-            .forEach((img) => {
-                img.src = imageUrl;
-            });
-
-        if (typeof this.updateAllPostsProfile === 'function') {
-            this.updateAllPostsProfile(imageUrl).catch((err) =>
-                console.warn(
-                    'Background posts update failed:',
-                    err,
-                ),
-            );
-        }
-        this.showMessage(
-            'تم تحديث الصورة الشخصية بنجاح!',
-            'success',
-        );
-    } else {
-        const coverEl = document.getElementById('coverPhoto');
-        if (coverEl)
-            coverEl.style.backgroundImage = `url('${imageUrl}')`;
-
-        const removeBtn =
-            document.getElementById('removeCoverBtn');
-        if (removeBtn) removeBtn.style.display = 'block';
-
-        this.showMessage(
-            'تم تحديث صورة الغلاف بنجاح!',
-            'success',
-        );
-    }
-}
-                // 4. الدالة الموحدة للرفع (تعمل للصورة الشخصية والغلاف)
-                async handleImageUpload(event, defaultTarget = 'profile') {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    // التحقق المسبق من الاتصال بالشبكة
-    if (!navigator.onLine) {
-        this.showMessage(
-            'أنت غير متصل بالإنترنت حالياً.',
-            'error',
-        );
-        event.target.value = '';
-        return;
-    }
-
-    // منع تكرار العملية إذا كانت قيد التنفيذ
-    if (this.isUploadingPhoto) {
-        this.showMessage(
-            'يرجى الانتظار، جاري معالجة الصورة الحالية...',
-            'info',
-        );
-        return;
-    }
-
-    const targetType =
-        window.activePhotoTarget || defaultTarget;
-    this.isUploadingPhoto = true;
-
-    try {
-        this.showMessage('جاري ضغط الصورة وتجهيزها...', 'info');
-        const compressedFile = await this.compressImage(
-            file,
-            targetType === 'cover' ? 1200 : 600,
-        );
-
-        this.showMessage(
-            'جاري رفع الصورة إلى السيرفر...',
-            'info',
-        );
-
-        const uploadPromise = uploadToCloudinaryGlobal(compressedFile);
-
-        const timeoutPromise = new Promise((_, reject) =>
-            setTimeout(
-                () => reject(new Error('UPLOAD_TIMEOUT')),
-                25000,
-            ),
-        );
-
-        const rawUrl = await Promise.race([
-            uploadPromise,
-            timeoutPromise,
-        ]);
-        if (!rawUrl) throw new Error('EMPTY_URL');
-
-        this.showMessage('جاري حفظ التغييرات...', 'info');
-        await this.applyPhotoUpdate(rawUrl, targetType, true);
-
-        const modal =
-            document.getElementById('coverOptionsModal');
-        if (modal) modal.style.display = 'none';
-
-    } catch (error) {
-        this.handlePhotoError(error);
-    } finally {
-        this.isUploadingPhoto = false;
-        event.target.value = '';
-    }
-}
-
-
-      // 5. دوال التوافق (لتعمل مع أي استدعاءات قديمة في الكود دون الحاجة لتعديل HTML)
-                async uploadProfilePicture(event) {
-                    return this.handleImageUpload(event, 'profile');
-                }
-
-                async uploadCoverPicture(event) {
-                    return this.handleImageUpload(event, 'cover');
-                }
-
-            async loadUserSavedPhotos() {
-                    const gallery =
-                        document.getElementById('savedCoversGallery');
-                    if (!gallery) return;
-
-                    gallery.innerHTML =
-                        '<p style="grid-column:1/-1; text-align:center;">جاري تحميل صورك...</p>';
-
-                    try {
-                        let savedPhotos = this.userData?.photos || [];
-                        if (savedPhotos.length === 0 && this.currentUser) {
-                            const userDoc = await db
-                                .collection('users')
-                                .doc(this.currentUser.uid)
-                                .get();
-                            savedPhotos = userDoc.data()?.photos || [];
-                        }
-
-                        gallery.innerHTML = '';
-                        if (savedPhotos.length === 0) {
-                            gallery.innerHTML =
-                                '<p style="grid-column:1/-1; color:#888; text-align:center;">لا توجد صور محفوظة بعد.</p>';
-                            return;
-                        }
-
-                        savedPhotos.forEach((imageUrl) => {
-                            const img = document.createElement('img');
-                            img.src = imageUrl;
-                            img.style.cssText =
-                                'width:100%; height:90px; object-fit:cover; border-radius:6px; cursor:pointer; border:2px solid transparent; transition:0.2s;';
-                            img.onmouseover = () =>
-                                (img.style.borderColor = '#1877f2');
-                            img.onmouseout = () =>
-                                (img.style.borderColor = 'transparent');
-
-                            img.onclick = async () => {
-                                if (this.isUploadingPhoto) return;
-                                if (!navigator.onLine) {
-                                    this.showMessage(
-                                        'لا يوجد اتصال بالإنترنت.',
-                                        'error',
-                                    );
-                                    return;
-                                }
-
-                                this.isUploadingPhoto = true;
-                                gallery.style.opacity = '0.5';
-                                gallery.style.pointerEvents = 'none';
-                                this.showMessage(
-                                    'جاري تحديث الصورة...',
-                                    'info',
-                                );
-
-                                try {
-                                    const targetType =
-                                        window.activePhotoTarget || 'cover';
-                                    await this.applyPhotoUpdate(
-                                        imageUrl,
-                                        targetType,
-                                        false,
-                                    );
-
-                                    const modal =
-                                        document.getElementById(
-                                            'coverOptionsModal',
-                                        );
-                                    if (modal) modal.style.display = 'none';
-                                } catch (error) {
-                                    this.handlePhotoError(error);
-                                } finally {
-                                    this.isUploadingPhoto = false;
-                                    gallery.style.opacity = '1';
-                                    gallery.style.pointerEvents = 'auto';
-                                }
-                            };
-                            gallery.appendChild(img);
-                        });
-                    } catch (error) {
-                        console.error('Error loading saved photos:', error);
-                        gallery.innerHTML =
-                            '<p style="grid-column:1/-1; color:red; text-align:center;">تعذر تحميل الصور. تحقق من اتصالك.</p>';
-                    }
-            }
-
+ 
                 async logout() {
                     try {
                         this.stopAllMedia();
@@ -2738,9 +2445,7 @@ if (videoData.type === 'youtube' && videoData.id) {
                 updateRelatedComponents(imageUrl, videoData, privacy) {
                     if (imageUrl && window.photoManager) {
                         setTimeout(() => {
-                            window.photoManager.loadAllPhotos?.();
-                            window.photoManager.loadUserPhotos?.();
-                            window.photoManager.loadRecentPhotos?.();
+                        
                         }, 500);
                     }
 
@@ -2819,683 +2524,10 @@ if (videoData.type === 'youtube' && videoData.id) {
 
                 setupEventListeners() {}
 
-                async loadRecentPhotosFromPosts() {
-                    try {
-                        const currentUser = window.authSystem?.currentUser;
-                        if (!currentUser) return;
+  
+               
 
-                        const photosContainer =
-                            document.getElementById('recentPhotos');
-                        if (!photosContainer) return;
-
-                        const postsSnapshot = await db
-                            .collection('posts')
-                            .where('userId', '==', currentUser.uid)
-                            .where('imageUrl', '!=', null)
-                            .orderBy('imageUrl')
-                            .orderBy('timestamp', 'desc')
-                            .limit(12)
-                            .get();
-
-                        const recentPhotos = [];
-                        postsSnapshot.forEach((doc) => {
-                            const post = doc.data();
-                            if (post.imageUrl) {
-                                recentPhotos.push({
-                                    url: post.imageUrl,
-                                    timestamp: post.timestamp,
-                                    postId: doc.id,
-                                });
-                            }
-                        });
-
-                        if (recentPhotos.length === 0) {
-                            this.loadRecentPhotos();
-                            return;
-                        }
-
-                        recentPhotos.sort((a, b) => {
-                            const dateA = a.timestamp?.toDate
-                                ? a.timestamp.toDate()
-                                : new Date();
-                            const dateB = b.timestamp?.toDate
-                                ? b.timestamp.toDate()
-                                : new Date();
-                            return dateB - dateA;
-                        });
-
-                        this.displayRecentPhotos(recentPhotos.slice(0, 6));
-                    } catch (error) {
-                        console.error(
-                            'Error loading recent photos from posts:',
-                            error,
-                        );
-
-                        this.loadRecentPhotos();
-                    }
-                }
-
-                displayRecentPhotos(photos) {
-                    const container = document.getElementById('recentPhotos');
-                    if (!container) return;
-
-                    container.innerHTML = '';
-
-                    if (photos.length === 0) {
-                        container.innerHTML =
-                            '<p style="color:#65676b; text-align:center; padding:20px;">لا توجد صور حديثة</p>';
-                        return;
-                    }
-
-                    photos.forEach((photo, index) => {
-                        const imgContainer = document.createElement('div');
-                        imgContainer.style.position = 'relative';
-                        imgContainer.style.cursor = 'pointer';
-
-                        const img = document.createElement('img');
-                        img.src = photo.url;
-                        img.loading = 'lazy';
-                        img.alt = `صورة حديثة ${index + 1}`;
-                        img.style.width = '100%';
-                        img.style.height = '80px';
-                        img.style.objectFit = 'cover';
-                        img.style.borderRadius = '6px';
-                        img.onclick = () => window.open(photo.url, '_blank');
-
-                        if (photo.postId) {
-                            const deleteBtn = document.createElement('div');
-                            deleteBtn.className = 'delete-photo-btn';
-                            deleteBtn.innerHTML =
-                          '   <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/705f7c81acea15325f1e7a21eae80e03414b9226/trash-FABRICA.svg" width="15" alt="" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);"> ';
-                                deleteBtn.style.top = '5px';
-                            deleteBtn.style.left = '5px';
-                            deleteBtn.style.background =
-                                'rgba(255, 68, 68, 0.1)';
-                            deleteBtn.style.color = 'white';
-                            deleteBtn.style.width = '22px';
-                            deleteBtn.style.height = '22px';
-                            deleteBtn.style.borderRadius = '50%';
-                            deleteBtn.style.display = 'flex';
-                            deleteBtn.style.alignItems = 'center';
-                            deleteBtn.style.justifyContent = 'center';
-                            deleteBtn.style.fontSize = '10px';
-                            deleteBtn.style.cursor = 'pointer';
-                            deleteBtn.style.opacity = '0';
-                            deleteBtn.style.transition = 'opacity 0.3s';
-
-                            deleteBtn.onclick = (e) => {
-                                e.stopPropagation();
-                                this.deletePhotoFromPost(photo.postId, index);
-                            };
-
-                            imgContainer.appendChild(img);
-                            imgContainer.appendChild(deleteBtn);
-
-                            imgContainer.addEventListener('mouseenter', () => {
-                                deleteBtn.style.opacity = '1';
-                            });
-
-                            imgContainer.addEventListener('mouseleave', () => {
-                                deleteBtn.style.opacity = '0';
-                            });
-                        } else {
-                            imgContainer.appendChild(img);
-                        }
-
-                        container.appendChild(imgContainer);
-                    });
-                }
-
-                async deletePhotoFromPost(postId, photoIndex) {
-                    if (
-                        !confirm(
-                            'هل تريد حذف هذه الصورة؟\nملاحظة: هذا سيحذف الصورة فقط وليس المنشور كاملاً.',
-                        )
-                    ) {
-                        return;
-                    }
-
-                    try {
-                        await db.collection('posts').doc(postId).update({
-                            imageUrl: null,
-                        });
-
-                        this.showMessage('تم حذف الصورة من المنشور', 'success');
-                        this.loadRecentPhotosFromPosts();
-                        this.loadUserPhotos();
-                    } catch (error) {
-                        console.error('Error deleting photo from post:', error);
-                        this.showMessage('حدث خطأ أثناء حذف الصورة', 'error');
-                    }
-                }
-
-  async loadUserPhotos() {
-                    try {
-                        const userData = window.authSystem?.getUserData();
-                        const photosContainer =
-                            document.getElementById('userPhotos');
-                        if (!photosContainer) return;
-
-                        photosContainer.innerHTML = '';
-                        let allUserPhotos = [];
-
-                        if (userData?.albums) {
-                            userData.albums.forEach((album) => {
-                                if (
-                                    Array.isArray(album.photos) &&
-                                    album.photos.length > 0
-                                ) {
-                                    album.photos.forEach((photo, idx) => {
-                                        allUserPhotos.push({
-                                            url: photo.url || photo,
-                                            type: album.type || 'photo',
-                                            index: idx,
-                                            albumName: album.name || 'ألبوم',
-                                        });
-                                    });
-                                }
-                            });
-                        } else if (Array.isArray(userData?.photos)) {
-                            userData.photos.forEach((url, idx) => {
-                                if (url) {
-                                    allUserPhotos.push({
-                                        url: url,
-                                        type: 'photo',
-                                        index: idx,
-                                        albumName: 'صوري',
-                                    });
-                                }
-                            });
-                        }
-
-                        if (userData?.profilePicture) {
-                            allUserPhotos.push({
-                                url: userData.profilePicture,
-                                type: 'profile',
-                                index: -1,
-                                albumName: 'الصورة الشخصية',
-                            });
-                        }
-
-                        if (userData?.coverPicture) {
-                            allUserPhotos.push({
-                                url: userData.coverPicture,
-                                type: 'cover',
-                                index: -2,
-                                albumName: 'صورة الغلاف',
-                            });
-                        }
-
-                        if (allUserPhotos.length === 0) {
-                            photosContainer.innerHTML =
-                                '<p style="color:#65676b; text-align:center; padding:20px;">لا توجد صور</p>';
-                            return;
-                        }
-
-                        const photosToShow = allUserPhotos.slice(0, 6);
-                        photosToShow.forEach((photo) => {
-                            const container = document.createElement('div');
-                            container.style.cssText =
-                                'position: relative; display: inline-block; overflow: hidden;';
-
-                            const img = document.createElement('img');
-                            img.className = 'lazyload';
-                            img.setAttribute('data-src', photo.url);
-                            if (!window.lazyLoader) img.src = photo.url;
-                            img.alt = `صورة من ${photo.albumName}`;
-                            img.style.cursor = 'pointer';
-
-                            img.onclick = () => {
-                                if (
-                                    (photo.type === 'profile' ||
-                                        photo.type === 'cover') &&
-                                    typeof this.showPhotoOptions === 'function'
-                                ) {
-                                    this.showPhotoOptions(
-                                        photo.url,
-                                        photo.type,
-                                        photo.index,
-                                    );
-                                } else {
-                                    window.open(photo.url, '_blank');
-                                }
-                            };
-
-                            container.appendChild(img);
-
-                            if (
-                                photo.type === 'profile' ||
-                                photo.type === 'cover'
-                            ) {
-                                const deleteBtn = document.createElement('div');
-                                deleteBtn.className = 'delete-photo-btn';
-                                deleteBtn.innerHTML =
-                                    '<i class="fas fa-trash"></i>';
-                                deleteBtn.title = `حذف ${photo.albumName}`;
-                                deleteBtn.style.cssText = `
-                    position: absolute; top: 5px; left: 5px; z-index: 10;
-                    background: rgba(255, 68, 68, 0.9); color: white;
-                    width: 25px; height: 25px; border-radius: 50%;
-                    display: flex; align-items: center; justify-content: center;
-                    font-size: 12px; cursor: pointer; opacity: 0;
-                    transition: opacity 0.2s ease, transform 0.2s ease;
-                `;
-
-                                deleteBtn.onclick = (e) => {
-                                    e.stopPropagation();
-                                    this.deletePhotoFromSidebar(
-                                        photo.url,
-                                        photo.type,
-                                        photo.index,
-                                    );
-                                };
-
-                                container.addEventListener('mouseenter', () => {
-                                    deleteBtn.style.opacity = '1';
-                                });
-
-                                container.addEventListener('mouseleave', () => {
-                                    deleteBtn.style.opacity = '0';
-                                });
-
-                                container.appendChild(deleteBtn);
-                            }
-
-                            photosContainer.appendChild(container);
-
-                            if (window.lazyLoader) {
-                                window.lazyLoader.observe(img);
-                            }
-                        });
-                    } catch (error) {
-                        console.error('Error loading user photos:', error);
-                    }
-                }
-
-                showPhotoOptions(photoUrl, photoType, index) {
-                    const options = document.createElement('div');
-                    options.className = 'photo-options-modal';
-                    options.innerHTML = `
-        <div class="photo-options-content">
-            <h4>خيارات الصورة</h4>
-            <div class="photo-options-buttons">
-                <button onclick="window.open('${photoUrl}', '_blank')">
-                    <i class="fas fa-expand"></i> عرض الصورة
-                </button>
-                <button onclick="window.photoManager.deletePhotoFromSidebar('${photoUrl}', '${photoType}', ${index})" 
-                        style="background: #ff4444; color: white;">
-                    <i class="fas fa-trash"></i> حذف الصورة
-                </button>
-                <button onclick="this.closest('.photo-options-modal').remove()">
-                    <i class="fas fa-times"></i> إلغاء
-                </button>
-            </div>
-        </div>
-    `;
-
-                    document.body.appendChild(options);
-
-                    options.onclick = (e) => {
-                        if (e.target === options) {
-                            options.remove();
-                        }
-                    };
-                }
-
-
-                resetProfilePictureUI() {
-                    const defaultImage = 'user.svg';
-                    [
-                        'headerProfilePic',
-                        'mainProfilePic',
-                        'postProfilePic',
-                    ].forEach((id) => {
-                        const el = document.getElementById(id);
-                        if (el) el.src = defaultImage;
-                    });
-                }
-
-                resetCoverPictureUI() {
-                    const cover = document.getElementById('coverPhoto');
-                    if (cover) cover.style.backgroundImage = '';
-                    const btn = document.getElementById('removeCoverBtn');
-                    if (btn) btn.style.display = 'none';
-                }
-
-                async deletePhoto(
-                    photoIndex,
-                    photoType = 'photo',
-                    photoUrl = null,
-                ) {
-                    const label =
-                        photoType === 'profile'
-                            ? 'الصورة الشخصية'
-                            : photoType === 'cover'
-                              ? 'صورة الغلاف'
-                              : 'هذه الصورة';
-
-                    if (!confirm(`هل أنت متأكد من حذف ${label}؟`)) return;
-
-                    try {
-                        const user = window.authSystem?.currentUser;
-                        if (!user) throw new Error('يجب تسجيل الدخول أولاً');
-
-                        const userData = window.authSystem.getUserData?.();
-                        if (!userData) return;
-
-                        if (photoType === 'profile') {
-                            await db
-                                .collection('users')
-                                .doc(user.uid)
-                                .update({ profilePicture: '' });
-                            userData.profilePicture = '';
-                            window.authSystem.saveUserData?.(userData); // حفظ محلي
-                            this.resetProfilePictureUI();
-                            this.showMessage(
-                                'تم حذف الصورة الشخصية بنجاح',
-                                'success',
-                            );
-                        } else if (photoType === 'cover') {
-                            await db
-                                .collection('users')
-                                .doc(user.uid)
-                                .update({ coverPicture: '' });
-                            userData.coverPicture = '';
-                            window.authSystem.saveUserData?.(userData); // حفظ محلي
-                            this.resetCoverPictureUI();
-                            this.showMessage(
-                                'تم حذف صورة الغلاف بنجاح',
-                                'success',
-                            );
-                        } else {
-                            const updatedPhotos = [...(userData.photos || [])];
-
-                            let targetIndex = photoIndex;
-                            if (
-                                (!Number.isInteger(targetIndex) ||
-                                    targetIndex < 0) &&
-                                photoUrl
-                            ) {
-                                targetIndex = updatedPhotos.indexOf(photoUrl);
-                            }
-
-                            if (
-                                targetIndex < 0 ||
-                                targetIndex >= updatedPhotos.length
-                            ) {
-                                this.showMessage(
-                                    'الصورة غير موجودة أو تم حذفها مسبقاً',
-                                    'error',
-                                );
-                                return;
-                            }
-
-                            updatedPhotos.splice(targetIndex, 1);
-                            await db
-                                .collection('users')
-                                .doc(user.uid)
-                                .update({ photos: updatedPhotos });
-                            userData.photos = updatedPhotos;
-                            window.authSystem.saveUserData?.(userData);
-                            this.showMessage('تم حذف الصورة بنجاح', 'success');
-                        }
-
-                        if (typeof this.loadAllPhotos === 'function')
-                            this.loadAllPhotos();
-                        if (typeof this.loadRecentPhotos === 'function')
-                            this.loadRecentPhotos();
-                        if (typeof this.loadUserPhotos === 'function')
-                            this.loadUserPhotos();
-                    } catch (error) {
-                        console.error('Error deleting photo:', error);
-                        this.showMessage('حدث خطأ أثناء حذف الصورة', 'error');
-                    }
-                }
-
-                async deletePhotoFromSidebar(
-                    photoUrl,
-                    photoType = 'photo',
-                    index = null,
-                ) {
-                    return this.deletePhoto(
-                        index,
-                        photoType || 'photo',
-                        photoUrl,
-                    );
-                }
-
-                async loadRecentPhotos() {
-                    try {
-                        const photosContainer =
-                            document.getElementById('recentPhotos');
-                        if (!photosContainer) return;
-
-                        photosContainer.innerHTML = '';
-
-                        const userData = window.authSystem.getUserData?.();
-                        if (!userData) return;
-
-                        const recentPhotos = (userData.photos || []).slice(
-                            0,
-                            6,
-                        );
-
-                        if (recentPhotos.length === 0) {
-                            photosContainer.innerHTML =
-                                '<p style="color:#65676b; text-align:center; padding:20px;">لا توجد صور حديثة</p>';
-                            return;
-                        }
-
-                        recentPhotos.forEach((photoUrl, index) => {
-                            const container = document.createElement('div');
-                            container.style.position = 'relative';
-
-                            const img = document.createElement('img');
-                            img.className = 'lazyload';
-                            img.setAttribute('data-src', photoUrl);
-                            img.alt = `صورة ${index + 1}`;
-                            img.onclick = () => window.open(photoUrl, '_blank');
-
-                            const deleteBtn = document.createElement('div');
-                            deleteBtn.className = 'delete-photo-btn';
-                            deleteBtn.innerHTML =
-                            '  <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/705f7c81acea15325f1e7a21eae80e03414b9226/trash-FABRICA.svg">';
-                                Object.assign(deleteBtn.style, {
-                                position: 'absolute',
-                                top: '5px',
-                                left: '5px',
-                                background: 'rgba(255, 68, 68, 0.1)',
-                                color: 'white',
-                                width: '15px',
-                                height: '15px',
-                                borderRadius: '50%',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                fontSize: '12px',
-                                cursor: 'pointer',
-                                opacity: '0',
-                                transition: 'opacity 0.2s',
-                            });
-
-                            deleteBtn.onclick = (e) => {
-                                e.stopPropagation();
-                                this.deletePhoto(index, 'photo', photoUrl);
-                            };
-
-                            container.appendChild(img);
-                            container.appendChild(deleteBtn);
-                            photosContainer.appendChild(container);
-
-                            container.addEventListener('mouseenter', () => {
-                                deleteBtn.style.opacity = '1';
-                            });
-                            container.addEventListener('mouseleave', () => {
-                                deleteBtn.style.opacity = '0';
-                            });
-
-                            if (window.lazyLoader)
-                                window.lazyLoader.observe(img);
-                        });
-                    } catch (error) {
-                        console.error('Error loading recent photos:', error);
-                    }
-                }
-
-     async loadAllPhotos() {
-    try {
-        const container = document.getElementById('photosGrid');
-        if (!container) return;
-
-        container.innerHTML =
-            '<p style="text-align:center; padding:20px; color:#65676b;">جاري تحميل الصور...</p>';
-
-        const stripTimestamp = (url) => {
-            if (!url || typeof url !== 'string') return '';
-            return url.replace(/([?&])t=\d+(&|$)/, (match, p1, p2) => (p2 === '&' ? p1 : ''));
-        };
-
-        const userData = window.authSystem.getUserData?.();
-        const allPhotos = [];
-        const seenUrls = new Set();
-
-        // 1. إضافة صورة الغلاف إذا وُجدت وتسجيل رابطها
-        if (userData?.coverPicture) {
-            const cleanCover = stripTimestamp(userData.coverPicture);
-            if (cleanCover && !seenUrls.has(cleanCover)) {
-                seenUrls.add(cleanCover);
-                allPhotos.push({
-                    url: userData.coverPicture,
-                    thumbnail: userData.coverPicture,
-                    index: -2,
-                    type: 'cover',
-                    description: 'صورة الغلاف',
-                });
-            }
-        }
-
-        // 2. إضافة الصورة الشخصية إذا وُجدت ولم تكن مكررة
-        if (userData?.profilePicture) {
-            const cleanProfile = stripTimestamp(userData.profilePicture);
-            if (cleanProfile && !seenUrls.has(cleanProfile)) {
-                seenUrls.add(cleanProfile);
-                allPhotos.push({
-                    url: userData.profilePicture,
-                    thumbnail: userData.profilePicture,
-                    index: -1,
-                    type: 'profile',
-                    description: 'الصورة الشخصية',
-                });
-            }
-        }
-
-        // 3. إضافة باقي الصور من المصفوفة مع تخطي أي صورة أُضيفت أعلاه كغلاف أو صورة شخصية
-        if (userData?.photos?.length) {
-            userData.photos.forEach((url, index) => {
-                const cleanUrl = stripTimestamp(url);
-                if (cleanUrl && !seenUrls.has(cleanUrl)) {
-                    seenUrls.add(cleanUrl);
-                    allPhotos.push({
-                        url,
-                        thumbnail: url,
-                        index,
-                        type: 'photo',
-                        description: `صورة ${index + 1}`,
-                    });
-                }
-            });
-        }
-
-        if (allPhotos.length === 0) {
-            container.innerHTML = `
-                <div style="text-align:center; padding:50px 20px; color:#65676b;">
-                    <svg style="width:60px; height:60px; color:#e4e6eb; margin-bottom:20px;">
-                        <use href="#images-icon"/>
-                    </svg>
-                    <p style="font-size:18px; margin-bottom:10px;">لا توجد صور</p>
-                    <p>ابدأ برفع صور جديدة!</p>
-                </div>`;
-            return;
-        }
-
-        container.innerHTML = '';
-        allPhotos.forEach((photo) => {
-            const photoDiv = document.createElement('div');
-            photoDiv.className = 'photo-card';
-            photoDiv.style.position = 'relative';
-
-            const img = document.createElement('img');
-            img.className = 'lazyload';
-            img.setAttribute('data-src', photo.thumbnail);
-            img.alt = photo.description;
-            Object.assign(img.style, {
-                width: '100%',
-                height: '200px',
-                objectFit: 'cover',
-                borderRadius: '8px',
-            });
-            img.onclick = () => window.open(photo.url, '_blank');
-
-            const deleteBtn = document.createElement('button');
-            deleteBtn.className = 'delete-photo-btn';
-            deleteBtn.innerHTML = 
-'  <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/705f7c81acea15325f1e7a21eae80e03414b9226/trash-FABRICA.svg" width="15" alt="" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);">';
-            deleteBtn.title = 'حذف الصورة';
-            Object.assign(deleteBtn.style, {
-                position: 'absolute',
-                top: '10px',
-                right: '10px',
-                background: 'rgba(255, 68, 68, 0.1)',
-                color: 'white',
-                border: 'none',
-                borderRadius: '50%',
-                width: '32px',
-                height: '32px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                opacity: '0',
-                transition: 'opacity 0.3s',
-            });
-
-            deleteBtn.onclick = (e) => {
-                e.stopPropagation();
-                this.deletePhoto(
-                    photo.index,
-                    photo.type,
-                    photo.url,
-                );
-            };
-
-            photoDiv.appendChild(img);
-            photoDiv.appendChild(deleteBtn);
-
-            photoDiv.addEventListener('mouseenter', () => {
-                deleteBtn.style.opacity = '1';
-            });
-            photoDiv.addEventListener('mouseleave', () => {
-                deleteBtn.style.opacity = '0';
-            });
-
-            container.appendChild(photoDiv);
-
-            if (window.lazyLoader)
-                window.lazyLoader.observe(img);
-        });
-    } catch (error) {
-        console.error('Error loading all photos:', error);
-    }
-}
-
-                showMessage(message, type = 'info') {
-                    const statusElement = document.createElement('div');
-                    statusElement.className = `upload-status ${type}`;
-                    statusElement.textContent = message;
-                    document.body.appendChild(statusElement);
-                    setTimeout(() => statusElement.remove(), 3000);
-                }
-            } // ← قوس إغلاق الكلاس
+   
 
             class PageManager {
                 constructor() {
@@ -4048,16 +3080,7 @@ async  loadVideosPage() {
         container.innerHTML = `<p style="text-align: center; padding: 40px; color: #e41e3f;">حدث خطأ أثناء تحميل الفيديوهات. الرجاء إعادة المحاولة.</p>`;
     }
 }
-        
-  async loadPhotosPage() {
-                    if (window.photoManager) {
-                        await window.photoManager.loadAllPhotos();
-                        await window.photoManager.loadUserPhotos();
-                       await window.photoManager.loadRecentPhotos();
-                    }
-                }
-                
-              
+   
 
                 async editPost(postId) {
                     try {
@@ -4924,7 +3947,7 @@ async  loadVideosPage() {
 
             window.viewImage = function (imageUrl, userName) {
                 window.open(imageUrl, '_blank');
-            };
+            };photosContainer
 
             window.viewAllPhotos = function () {
                 if (window.pageManager) {
@@ -4935,10 +3958,7 @@ async  loadVideosPage() {
                 window.location.href = 'friends.html';
             };
 
-            window.viewAllRecentPhotos = function () {
-                if (window.pageManager) {
-                    window.pageManager.showPage('photos');
-                }
+          
             };
 
             window.postManager = window.postManager || {
@@ -5459,14 +4479,7 @@ async  loadVideosPage() {
             const svgDefs = document.createElement('svg');
             svgDefs.style.display = 'none';
             svgDefs.innerHTML = `
-        <defs>
-            <symbol id="post-icon" viewBox="0 0 24 24">
-                <path fill="currentColor" d="M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.19C16.5,7.69 17.21,8 18,8A3,3 0 0,0 21,5A3,3 0 0,0 18,2A3,3 0 0,0 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.81C7.5,9.31 6.79,9 6,9A3,3 0 0,0 3,12A3,3 0 0,0 6,15C6.79,15 7.5,14.69 8.04,14.19L15.16,18.34C15.11,18.55 15.08,18.77 15.08,19C15.08,20.61 16.39,21.91 18,21.91C19.61,21.91 20.92,20.61 20.92,19A2.92,2.92 0 0,0 18,16.08Z"/>
-            </symbol>
-            <symbol id="images-icon" viewBox="0 0 24 24">
-                <path fill="currentColor" d="M22,16V4A2,2 0 0,0 20,2H8A2,2 0 0,0 6,4V16A2,2 0 0,0 8,18H20A2,2 0 0,0 22,16M11,12L13.03,14.71L16,11L20,16H8M2,6V20A2,2 0 0,0 4,22H18V20H4V6"/>
-            </symbol>
-        </defs>
+      
     `;
             document.body.appendChild(svgDefs);
 
@@ -8655,9 +7668,9 @@ if (typeof AuthManager !== 'undefined') {
         const dropdown = document.getElementById('coverDropdown'); // أو اسم الكلاس الخاص بالقائمة
         if (dropdown) dropdown.classList.remove('show');
 
-        window.activePhotoTarget = 'cover';
+        
         document.getElementById('coverOptionsModal').style.display = 'flex';
-        this.loadUserSavedPhotos();
+       
     });
 
 
