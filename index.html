@@ -2237,11 +2237,6 @@ async createPost() {
     }
 }
 
-            } catch (cacheErr) {
-                console.warn('تم النشر لكن فشل تحديث الكاش المحلي:', cacheErr);
-            }
-        }
-
         // ---------- 8. التنظيف الشامل بعد النشر ----------
         const postContentEl = document.getElementById('postContent');
         if (postContentEl) {
