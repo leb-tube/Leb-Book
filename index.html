@@ -2234,23 +2234,24 @@ async createPost() {
 
         // ---------- 7. حفظ الصورة في مصفوفة المستخدم + photoManager (معزول تمامًا) ----------
        
+// ---------- 7. حفظ الصورة في مصفوفة المستخدم + photoManager (معزول تمامًا) ----------
+if (imageUrl) {
+    // 7b. تحديث photoManager (معزول)
+    if (window.photoManager?.registerPhoto) {
+        try {
+            await window.photoManager.registerPhoto(imageUrl, 'post', postRef.id);
+            await Promise.all([
+                window.photoManager.loadAllPhotos?.(),
+                window.photoManager.loadUserPhotos?.(),
+            ]);
+        } catch (photoMgrErr) {
+            console.warn('تم النشر لكن فشل تسجيل الصورة في المعرض:', photoMgrErr);
+        }
+    }
 
-            // 7b. تحديث photoManager (معزول)
-            if (window.photoManager?.registerPhoto) {
-                try {
-                    await window.photoManager.registerPhoto(imageUrl, 'post', postRef.id);
-                    await Promise.all([
-                        window.photoManager.loadAllPhotos?.(),
-                        window.photoManager.loadUserPhotos?.(),
-                    ]);
-                } catch (photoMgrErr) {
-                    console.warn('تم النشر لكن فشل تسجيل الصورة في المعرض:', photoMgrErr);
-                }
-            }
-
-            // 7c. تحديث كاش authSystem المحلي
-            try {
-                       const cachedUser = window.authSystem?.userData;
+    // 7c. تحديث كاش authSystem المحلي
+    try {
+        const cachedUser = window.authSystem?.userData;
         if (cachedUser) {
             if (!Array.isArray(cachedUser.photos)) cachedUser.photos = [];
             const stripT = (u) => typeof u === 'string' ? u.replace(/([?&])t=\d+(?=&|$)/g, '$1').replace(/[?&]$/, '') : u;
@@ -2264,7 +2265,8 @@ async createPost() {
     } catch (cacheErr) {
         console.warn('تم النشر لكن فشل تحديث الكاش المحلي:', cacheErr);
     }
-          }
+}
+// ← ✅ هذا القوس يغلق if (imageUrl) — وهو المفقود سابقاً
 
         // ---------- 8. التنظيف الشامل بعد النشر ----------
         const postContentEl = document.getElementById('postContent');
