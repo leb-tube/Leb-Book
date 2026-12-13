@@ -4578,21 +4578,22 @@ window.postManager = window.postManager || {
         });
     },
 
-    scrollPosts: function (direction, element) {
-        const container = element
-            .closest('.horizontal-scroll-container')
-            ?.querySelector('.horizontal-scroll');
-        if (!container) return;
+  scrollPosts: function (direction, element) {
+                    const container = element
+                        .closest('.horizontal-scroll-container')
+                        ?.querySelector('.horizontal-scroll');
+                    if (!container) return;
 
-        const scrollAmount = 300;
-        container.scrollBy({
-            left: direction === 'left' ? -scrollAmount : scrollAmount,
-            behavior: 'smooth',
-        });
+                    const scrollAmount = 300;
+                    container.scrollBy({
+                        left:
+                            direction === 'left' ? -scrollAmount : scrollAmount,
+                        behavior: 'smooth',
+                    });
 
-        setTimeout(() => this.updateScrollButtons(), 300);
-    },
-};
+                    setTimeout(() => this.updateScrollButtons(), 300);
+                },
+
                 initScrollContainers: function () {
                  
 
@@ -4609,7 +4610,6 @@ window.postManager = window.postManager || {
                     }, 1000);
                 },
             };
-
             window.scrollContent = function (direction, element) {
                 window.postManager.scrollPosts(direction, element);
             };
