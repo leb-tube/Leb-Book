@@ -4549,6 +4549,10 @@ async  loadVideosPage() {
                     window.pageManager.closeEditModal();
                 }
             };
+ window.viewImage = function (imageUrl, userName) {
+    window.open(imageUrl, '_blank');
+};
+
 window.viewAllPhotos = function () {
     if (window.pageManager?.navigateTo) {
         window.pageManager.navigateTo('photos');
@@ -4561,22 +4565,6 @@ window.viewAllPhotos = function () {
 window.viewAllFriends = function () {
     window.location.href = 'friends.html';
 };
-
-window.postManager = window.postManager || {
-    updateScrollButtons: function () {
-        const containers = document.querySelectorAll('.horizontal-scroll');
-        containers.forEach((container) => {
-            const leftBtn = container.parentElement?.querySelector('.scroll-btn.left');
-            const rightBtn = container.parentElement?.querySelector('.scroll-btn.right');
-            if (!leftBtn || !rightBtn) return;
-
-            const scrollLeft = container.scrollLeft;
-            const maxScroll = container.scrollWidth - container.clientWidth;
-
-            leftBtn.style.display = scrollLeft <= 10 ? 'none' : 'flex';
-            rightBtn.style.display = scrollLeft >= maxScroll - 10 ? 'none' : 'flex';
-        });
-    },
 
   scrollPosts: function (direction, element) {
                     const container = element
