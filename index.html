@@ -2204,34 +2204,7 @@ async createPost() {
         }
 
         // ---------- 7. حفظ الصورة في مصفوفة المستخدم + photoManager (معزول تمامًا) ----------
-        if (imageUrl) {
-            // 7a. تحديث users.photos بشكل آمن (مع تنظيف التكرارات)
-            try {
-                const userDocRef = db.collection('users').doc(authUser.uid);
-                const userDoc = await userDocRef.get();
-                const existingPhotos = userDoc.exists && Array.isArray(userDoc.data().photos)
-                    ? userDoc.data().photos
-                    : [];
-
-                // ✅ منع التكرار مع تجاهل ?t=
-                const stripT = (u) => typeof u === 'string' ? u.replace(/([?&])t=\d+(?=&|$)/g, '$1').replace(/[?&]$/, '') : u;
-                const cleanTarget = stripT(imageUrl);
-                const alreadyExists = existingPhotos.some(p => stripT(p) === cleanTarget);
-
-                if (!alreadyExists) {
-                    const updatedPhotos = [imageUrl, ...existingPhotos]
-                        .map(stripT)
-                        .filter((v, i, arr) => v && arr.indexOf(v) === i)
-                        .slice(0, 12);
-
-                    await userDocRef.set(
-                        { photos: updatedPhotos },
-                        { merge: true }
-                    );
-                }
-            } catch (photosErr) {
-                console.warn('تم النشر لكن فشل تحديث مصفوفة صور المستخدم:', photosErr);
-            }
+       
 
             // 7b. تحديث photoManager (معزول)
             if (window.photoManager?.registerPhoto) {
@@ -2248,17 +2221,22 @@ async createPost() {
 
             // 7c. تحديث كاش authSystem المحلي
             try {
-                const cachedUser = window.authSystem?.userData;
-                if (cachedUser) {
-                    if (!Array.isArray(cachedUser.photos)) cachedUser.photos = [];
-                    const stripT = (u) => typeof u === 'string' ? u.replace(/([?&])t=\d+(?=&|$)/g, '$1').replace(/[?&]$/, '') : u;
-                    const cleanTarget = stripT(imageUrl);
-                    const alreadyExists = cachedUser.photos.some(p => stripT(p) === cleanTarget);
-                    if (!alreadyExists) cachedUser.photos.unshift(imageUrl);
-                    if (typeof window.authSystem.saveUserData === 'function') {
-                        await window.authSystem.saveUserData(cachedUser);
-                    }
-                }
+                       const cachedUser = window.authSystem?.userData;
+        if (cachedUser) {
+            if (!Array.isArray(cachedUser.photos)) cachedUser.photos = [];
+            const stripT = (u) => typeof u === 'string' ? u.replace(/([?&])t=\d+(?=&|$)/g, '$1').replace(/[?&]$/, '') : u;
+            const cleanTarget = stripT(imageUrl);
+            const alreadyExists = cachedUser.photos.some(p => stripT(p) === cleanTarget);
+            if (!alreadyExists) cachedUser.photos.unshift(imageUrl);
+            if (typeof window.authSystem.saveUserData === 'function') {
+                await window.authSystem.saveUserData(cachedUser);
+            }
+        }
+    } catch (cacheErr) {
+        console.warn('تم النشر لكن فشل تحديث الكاش المحلي:', cacheErr);
+    }
+}
+
             } catch (cacheErr) {
                 console.warn('تم النشر لكن فشل تحديث الكاش المحلي:', cacheErr);
             }
@@ -2691,27 +2669,28 @@ if (videoData.type === 'youtube' && videoData.id) {
     if (videoFileInput) videoFileInput.value = '';
 }
        
-                updateRelatedComponents(imageUrl, videoData, privacy) {
-                    if (imageUrl && window.photoManager) {
-    await window.photoManager.registerPhoto(imageUrl, 'post', postRef.id);
-    window.photoManager.loadAllPhotos();
-    window.photoManager.loadUserPhotos();
+    updateRelatedComponents(imageUrl, videoData, privacy) {
+    if (videoData && window.pageManager?.currentPage === 'videos') {
+        window.pageManager.loadVideosPage?.();
+    }
+    if (privacy === 'public' && window.publicPostsManager) {
+        setTimeout(() => {
+            window.publicPostsManager.loadPublicPosts?.(true);
+        }, 1000);
+    }
 }
 
-                    if (
-                        videoData &&
-                        window.pageManager?.currentPage === 'videos'
-                    ) {
-                        window.pageManager.loadVideosPage?.();
-                    }
+    // ✅ باقي المنطق كما هو (بدون تغيير)
+    if (videoData && window.pageManager?.currentPage === 'videos') {
+        window.pageManager.loadVideosPage?.();
+    }
 
-                    if (privacy === 'public' && window.publicPostsManager) {
-                        setTimeout(() => {
-                            window.publicPostsManager.loadPublicPosts?.(true);
-                        }, 1000);
-                    }
-                }
-
+    if (privacy === 'public' && window.publicPostsManager) {
+        setTimeout(() => {
+            window.publicPostsManager.loadPublicPosts?.(true);
+        }, 1000);
+    }
+}
             closePostModal() {
         const postModal = document.getElementById('createPostModal');
         if (postModal && postModal.style.display === 'block') {
