@@ -6352,32 +6352,10 @@ sendBtn.disabled = false;
                 }, 1000);
             });
 
-            function stopAllActiveVideos(exceptVideo) {
-                var videos = document.querySelectorAll('video');
-                for (var i = 0; i < videos.length; i++) {
-                    if (videos[i] !== exceptVideo && !videos[i].paused) {
-                        videos[i].pause();
-                    }
-                }
-
-                var activeBoxes = document.querySelectorAll(
-                    '.yt-box[data-active="1"]',
-                );
-                for (var j = 0; j < activeBoxes.length; j++) {
-                    var box = activeBoxes[j];
-                    if (exceptVideo && box.contains(exceptVideo)) continue;
-
-                    var vid = box.getAttribute('data-id');
-                    box.removeAttribute('data-active');
-    box.innerHTML = `
-  <div class="yt-box"
-       data-id="${videoData.id}"
-       onclick="startYouTubeVideo(this)"
-       style="margin:15px 0;position:relative;padding-bottom:56.25%;height:0;
-              overflow:hidden;border-radius:12px;background:#18191a;
-              background-image:url('https://img.youtube.com/vi/${videoData.id}/hqdefault.jpg');
-              background-size:cover;background-position:center;cursor:pointer;">
-
+          /* ===== دالة مساعدة لبناء محتوى البطاقة ===== */
+function ytCardInner(videoId, title) {
+  const safeTitle = title || '';
+  return `
     ${safeTitle ? `
       <div class="video-title"
            style="position:absolute;top:0;left:0;right:0;z-index:2;padding:10px 14px;
@@ -6385,7 +6363,6 @@ sendBtn.disabled = false;
                   background:linear-gradient(to bottom, rgba(0,0,0,0.75), transparent);">
         ${safeTitle}
       </div>` : ''}
-
     <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
                 width:54px;height:38px;background:#ff0000;border-radius:10px;
                 display:flex;align-items:center;justify-content:center;
@@ -6394,67 +6371,67 @@ sendBtn.disabled = false;
            alt=""
            style="width:20px !important;height:20px !important;max-width:20px;
                   filter:brightness(0) invert(1);margin-left:3px;">
-    </div>
-  </div>`;
-                }
-            }
-            function startYouTubeVideo(boxElement) {
-                if (boxElement.getAttribute('data-active') === '1') return;
+    </div>`;
+}
 
-                stopAllActiveVideos(null);
+/* ===== إيقاف كل الفيديوهات النشطة ===== */
+function stopAllActiveVideos(exceptVideo) {
+  document.querySelectorAll('video').forEach(v => {
+    if (v !== exceptVideo && !v.paused) v.pause();
+  });
 
-                var videoId = (boxElement.getAttribute('data-id') || '').trim();
-                if (!videoId) return;
+  document.querySelectorAll('.yt-box[data-active="1"]').forEach(box => {
+    if (exceptVideo && box.contains(exceptVideo)) return;
 
-                boxElement.setAttribute('data-active', '1');
-                boxElement.innerHTML = '';
+    const vid   = box.getAttribute('data-id')    || '';
+    const title = box.getAttribute('data-title') || '';
 
-                var iframe = document.createElement('iframe');
+    box.removeAttribute('data-active');
+    box.style.backgroundImage = vid
+      ? `url('https://img.youtube.com/vi/${vid}/hqdefault.jpg')`
+      : '';
+    box.innerHTML = ytCardInner(vid, title);
+  });
+}
 
-                iframe.src =
-                    'https://www.youtube.com/embed/' +
-                    videoId +
-                    '?autoplay=1&rel=0';
-                iframe.style.position = 'absolute';
-                iframe.style.top = '0';
-                iframe.style.left = '0';
-                iframe.style.width = '100%';
-                iframe.style.height = '100%';
-                iframe.style.border = '0';
-                iframe.allow =
-                    'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
-                iframe.allowFullscreen = true;
+/* ===== تشغيل فيديو يوتيوب ===== */
+function startYouTubeVideo(boxElement) {
+  if (boxElement.getAttribute('data-active') === '1') return;
 
-                boxElement.appendChild(iframe);
-            }
+  stopAllActiveVideos(null);            // يوقف كل البطاقات الأخرى
 
-            window.addEventListener('beforeunload', function () {
-                stopAllActiveVideos(null);
-            });
+  const videoId = (boxElement.getAttribute('data-id') || '').trim();
+  if (!videoId) return;
 
-            document.addEventListener(
-                'play',
-                function (e) {
-                    if (e.target && e.target.tagName === 'VIDEO') {
-                        stopAllActiveVideos(e.target);
-                    }
-                },
-                true,
-            );
+  boxElement.setAttribute('data-active', '1');
+  boxElement.innerHTML = '';
 
-            document.addEventListener(
-                'click',
-                function (e) {
-                    if (
-                        e.target.closest(
-                            '.nav-item, .tab-btn, .friend-tab, [data-page], [data-tab]',
-                        )
-                    ) {
-                        stopAllActiveVideos(null);
-                    }
-                },
-                true,
-            );
+  const iframe = document.createElement('iframe');
+  iframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`;
+  iframe.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;border:0;';
+  iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+  iframe.allowFullscreen = true;
+
+  boxElement.appendChild(iframe);
+}
+
+/* ===== مستمعو الأحداث ===== */
+window.addEventListener('beforeunload', () => stopAllActiveVideos(null));
+
+document.addEventListener('play', e => {
+  if (e.target && e.target.tagName === 'VIDEO') stopAllActiveVideos(e.target);
+}, true);
+
+document.addEventListener('click', e => {
+  if (e.target.closest('.nav-item, .tab-btn, .friend-tab, [data-page], [data-tab]')) {
+    stopAllActiveVideos(null);
+  }
+}, true);
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopAllActiveVideos(null);
+});
+        
 
             document.addEventListener('visibilitychange', function () {
                 if (document.hidden) stopAllActiveVideos(null);
