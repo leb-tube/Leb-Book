@@ -6369,8 +6369,11 @@ sendBtn.disabled = false;
 
                     var vid = box.getAttribute('data-id');
                     box.removeAttribute('data-active');
-     box.innerHTML = `
-  <div style="margin:15px 0;position:relative;padding-bottom:56.25%;height:0;
+    box.innerHTML = `
+  <div class="yt-box"
+       data-id="${videoData.id}"
+       onclick="startYouTubeVideo(this)"
+       style="margin:15px 0;position:relative;padding-bottom:56.25%;height:0;
               overflow:hidden;border-radius:12px;background:#18191a;
               background-image:url('https://img.youtube.com/vi/${videoData.id}/hqdefault.jpg');
               background-size:cover;background-position:center;cursor:pointer;">
@@ -6394,7 +6397,6 @@ sendBtn.disabled = false;
     </div>
   </div>
 `;
-}
             }
             function startYouTubeVideo(boxElement) {
                 if (boxElement.getAttribute('data-active') === '1') return;
