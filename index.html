@@ -343,7 +343,15 @@
 
             <div class="photos-section">
                 <div class="sidebar-title">
-                    <h4><i class="fas fa-images"></i> صوري</h4>
+                   <h4>
+  <img 
+    src="https://raw.githubusercontent.com/leb-tube/Leb-Book/9b430f5b894d1028037f057cd0a99609db01eb89/svg-bank/image-icon.svg" 
+    alt="Images" 
+    style="width: 18px; height: 18px; vertical-align: middle; margin-left: 6px; flex-shrink: 0;"
+  />
+  صوري
+</h4>
+
                     <a href="#" class="see-all" onclick="viewAllPhotos()">عرض الكل</a>
                 </div>
                 <div class="photos-grid" id="userPhotos"></div>
@@ -2310,13 +2318,6 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                 }
             }
 
-            // تحديث قسم "صوري" فوراً في الواجهة
-            if (window.photoManager) {
-                window.photoManager.loadUserPhotos();
-                if (typeof window.photoManager.loadRecentPhotos === 'function') {
-                    window.photoManager.loadRecentPhotos();
-                }
-            }
         }
 
         if (signal.aborted) return;
