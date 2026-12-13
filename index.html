@@ -5553,16 +5553,16 @@ async createPublicPost() {
                         ${
                             isCurrentUser
                                 ? `
-                            <a class="public-post-options-item edit" onclick="editPublicPost('${postId}')">
-                                <img src="svg-bank/write-content-icon.svg" alt="مستخدم" width="16" height="16"> تعديل
-                            </a>
+                            <a class="public-post-optionstem edit" oncl-iick="editPublicPost('${postId}')">
+                              <img src="svg-bank/write-content-icon.svg" alt="" width="16" height="16"> تعديل                            </a>
                             <a class="public-post-options-item delete" onclick="confirmDeletePublicPost('${postId}')">
-                                <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/705f7c81acea15325f1e7a21eae80e03414b9226/trash-FABRICA.svg" width="15" alt="" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);"> حذف
+                             <img src="trash-FABRICA.svg" alt="" width="15" height="15" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);"> حذف
+حذف
                             </a>
                         `
                                 : `
                             <a class="public-post-options-item" onclick="reportPublicPost('${postId}')">
-                                <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/4f12c5737348ee0c82013cdb218190732a894390/svg-bank/flag-2-svgrepo-com.svg" alt="مستخدم" width="15" height="15"> إبلاغ
+                           <img src="svg-bank/flag-2-svgrepo-com.svg" alt="" width="15" height="15"> إبلاغ
                             </a>
                         `
                         }
