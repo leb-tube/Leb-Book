@@ -4550,24 +4550,57 @@ async  loadVideosPage() {
                 }
             };
  window.viewImage = function (imageUrl, userName) {
-    window.open(imageUrl, '_blank');
-};
+                window.open(imageUrl, '_blank');
+            };
 
-window.vndow.pageManager?.navigateTo) {
-        window.pageManager.navigateTo('photos');
-    } elseiewAllPhotos = function () {
-    if (wi {
-        document.querySelector('[data-page="photos"]')?.click();
-    }
-    if (window.photoManager) window.photoManager.loadAllPhotos();
-};
+            window.viewAllPhotos = function () {
+                if (window.pageManager) {
+                    window.pageManager.showPage('photos');
+                }
+            };
+            window.viewAllFriends = function () {
+                window.location.href = 'friends.html';
+            };
 
-window.viewAllFriends = function () {
-    window.location.href = 'friends.html;
-}
-};
+            window.viewAllRecentPhotos = function () {
+                if (window.pageManager) {
+                    window.pageManager.showPage('photos');
+                }
+            };
 
-  scrollPosts: function (direction, element) {
+            window.postManager = window.postManager || {
+                updateScrollButtons: function () {
+                    console.log('تحديث أزرار التمرير...');
+
+                    const containers =
+                        document.querySelectorAll('.horizontal-scroll');
+
+                    containers.forEach((container) => {
+                        const leftBtn =
+                            container.parentElement?.querySelector(
+                                '.scroll-btn.left',
+                            );
+                        const rightBtn =
+                            container.parentElement?.querySelector(
+                                '.scroll-btn.right',
+                            );
+
+                        if (!leftBtn || !rightBtn) return;
+
+                        const scrollLeft = container.scrollLeft;
+                        const maxScroll =
+                            container.scrollWidth - container.clientWidth;
+
+                        leftBtn.style.display =
+                            scrollLeft <= 10 ? 'none' : 'flex';
+                        rightBtn.style.display =
+                            scrollLeft >= maxScroll - 10 ? 'none' : 'flex';
+                    });
+
+                    console.log('تم تحديث أزرار التمرير');
+                },
+
+                scrollPosts: function (direction, element) {
                     const container = element
                         .closest('.horizontal-scroll-container')
                         ?.querySelector('.horizontal-scroll');
@@ -4582,7 +4615,6 @@ window.viewAllFriends = function () {
 
                     setTimeout(() => this.updateScrollButtons(), 300);
                 },
-
                 initScrollContainers: function () {
                  
 
