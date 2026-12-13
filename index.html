@@ -773,6 +773,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                     this.currentUser = null;
                     this.userData = null;
                     this.sessionTimeout = null;
+                  this.isUploadingPhoto = false;
                     this.init();
                 }
 
@@ -895,10 +896,10 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                    document.getElementById('changeCoverBtnDropdown')?.addEventListener('click', (e) => {
     e.preventDefault();
     // نفس ما يفعله changeCoverBtnMain
-    window.activePhotoTarget = 'profile'; // ⚠️ انظر الملاحظة
+    window.activePhotoTarget = 'cover'; // ⚠️ انظر الملاحظة
     const modal = document.getElementById('coverOptionsModal');
     if (modal) modal.style.display = 'flex';
-    if (window.photoManager) window.photoManager.loadSavedPhotosForPicker('profile');
+    if (window.photoManager) window.photoManager.loadSavedPhotosForPicker('cover');
 });
 
                    
@@ -920,17 +921,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                             
                         });
 
-                    // 2. صورة الملف الشخصي
-                    document
-                        .getElementById('profileUploadBtn')
-                        .addEventListener('click', (e) => {
-                            e.stopPropagation();
-                          
-                            document.getElementById(
-                                'coverOptionsModal',
-                            ).style.display = 'flex';
-                          
-                        });
+                  
 
                     // 3. زر الرفع من الجهاز داخل النافذة
                     document
@@ -1699,14 +1690,7 @@ async handleImageUpload(event, defaultTarget = 'profile') {
         if (removeBtn) removeBtn.style.display = 'block';
     }
 
-    // 6. تسجيل الصورة في السجل الموحد وتحديث المعرض
-    if (typeof this.registerPhoto === 'function') {
-        try {
-            await this.registerPhoto(imageUrl, targetType, null);
-        } catch (err) {
-            console.warn('applyPhotoUpdate: registerPhoto فشل', err);
-        }
-    }
+     
 
    if (window.photoManager) {
     await window.photoManager.registerPhoto(imageUrl, targetType, null);
@@ -2280,7 +2264,7 @@ async createPost() {
     } catch (cacheErr) {
         console.warn('تم النشر لكن فشل تحديث الكاش المحلي:', cacheErr);
     }
-
+          }
 
         // ---------- 8. التنظيف الشامل بعد النشر ----------
         const postContentEl = document.getElementById('postContent');
