@@ -899,11 +899,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
     if (window.photoManager) window.photoManager.loadSavedPhotosForPicker('profile');
 });
 
-                    document
-                        .getElementById('profileUploadInput')
-                        .addEventListener('change', (e) =>
-                            this.uploadProfilePicture(e),
-                        );
+                   
                     document
                         .getElementById('coverUploadInput')
                         .addEventListener('change', (e) =>
