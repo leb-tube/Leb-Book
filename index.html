@@ -2966,87 +2966,68 @@ if (videoData.type === 'youtube' && videoData.id) {
                     }
                 }
 
-async loadUserPhotos() {
-    try {
-        const userData = window.authSystem?.getUserData();
-        const photosContainer = document.getElementById('userPhotos');
-        if (!photosContainer) return;
+  async loadUserPhotos() {
+                    try {
+                        const userData = window.authSystem?.getUserData();
+                        const photosContainer =
+                            document.getElementById('userPhotos');
+                        if (!photosContainer) return;
 
-        photosContainer.innerHTML = '';
-        let allUserPhotos = [];
-        const addedCleanUrls = new Set(); // لتتبع الروابط ومنع التكرار نهائياً
+                        photosContainer.innerHTML = '';
+                        let allUserPhotos = [];
 
-        // دالة مساعدة لإزالة ?t=... للمقارنة الدقيقة
-        const getCleanUrl = (url) => (url ? url.split('?')[0] : '');
-
-        // 1. إضافة الصورة الشخصية أولاً (ليظهر عليها زر الحذف وخيارات البروفايل)
-        if (userData?.profilePicture) {
-            const cleanUrl = getCleanUrl(userData.profilePicture);
-            addedCleanUrls.add(cleanUrl);
-            allUserPhotos.push({
-                url: userData.profilePicture,
-                type: 'profile',
-                index: -1,
-                albumName: 'الصورة الشخصية',
-            });
-        }
-
-        // 2. إضافة صورة الغلاف ثانياً
-        if (userData?.coverPicture) {
-            const cleanUrl = getCleanUrl(userData.coverPicture);
-            if (!addedCleanUrls.has(cleanUrl)) {
-                addedCleanUrls.add(cleanUrl);
-                allUserPhotos.push({
-                    url: userData.coverPicture,
-                    type: 'cover',
-                    index: -2,
-                    albumName: 'صورة الغلاف',
-                });
-            }
-        }
-
-        // 3. إضافة باقي الصور من الألبومات أو مصفوفة photos بدون تكرار
-        if (userData?.albums) {
-            userData.albums.forEach((album) => {
-                if (Array.isArray(album.photos) && album.photos.length > 0) {
-                    album.photos.forEach((photo, idx) => {
-                        const rawUrl = photo.url || photo;
-                        const cleanUrl = getCleanUrl(rawUrl);
-                        if (cleanUrl && !addedCleanUrls.has(cleanUrl)) {
-                            addedCleanUrls.add(cleanUrl);
-                            allUserPhotos.push({
-                                url: rawUrl,
-                                type: album.type || 'photo',
-                                index: idx,
-                                albumName: album.name || 'ألبوم',
+                        if (userData?.albums) {
+                            userData.albums.forEach((album) => {
+                                if (
+                                    Array.isArray(album.photos) &&
+                                    album.photos.length > 0
+                                ) {
+                                    album.photos.forEach((photo, idx) => {
+                                        allUserPhotos.push({
+                                            url: photo.url || photo,
+                                            type: album.type || 'photo',
+                                            index: idx,
+                                            albumName: album.name || 'ألبوم',
+                                        });
+                                    });
+                                }
+                            });
+                        } else if (Array.isArray(userData?.photos)) {
+                            userData.photos.forEach((url, idx) => {
+                                if (url) {
+                                    allUserPhotos.push({
+                                        url: url,
+                                        type: 'photo',
+                                        index: idx,
+                                        albumName: 'صوري',
+                                    });
+                                }
                             });
                         }
-                    });
-                }
-            });
-        } else if (Array.isArray(userData?.photos)) {
-            userData.photos.forEach((url, idx) => {
-                const cleanUrl = getCleanUrl(url);
-                if (cleanUrl && !addedCleanUrls.has(cleanUrl)) {
-                    addedCleanUrls.add(cleanUrl);
-                    allUserPhotos.push({
-                        url: url,
-                        type: 'photo',
-                        index: idx,
-                        albumName: 'صوري',
-                    });
-                }
-            });
-        }
 
-        // --- باقي كود العرض الخاص بك يظل كما هو تماماً من هنا ---
-        if (allUserPhotos.length === 0) {
-            photosContainer.innerHTML =
-                '<p style="color:#65676b; text-align:center; padding:20px;">لا توجد صور</p>';
-            return;
-        }
-     
+                        if (userData?.profilePicture) {
+                            allUserPhotos.push({
+                                url: userData.profilePicture,
+                                type: 'profile',
+                                index: -1,
+                                albumName: 'الصورة الشخصية',
+                            });
+                        }
 
+                        if (userData?.coverPicture) {
+                            allUserPhotos.push({
+                                url: userData.coverPicture,
+                                type: 'cover',
+                                index: -2,
+                                albumName: 'صورة الغلاف',
+                            });
+                        }
+
+                        if (allUserPhotos.length === 0) {
+                            photosContainer.innerHTML =
+                                '<p style="color:#65676b; text-align:center; padding:20px;">لا توجد صور</p>';
+                            return;
+                        }
 
                         const photosToShow = allUserPhotos.slice(0, 6);
                         photosToShow.forEach((photo) => {
@@ -3084,18 +3065,18 @@ async loadUserPhotos() {
                                 photo.type === 'cover'
                             ) {
                                 const deleteBtn = document.createElement('div');
-deleteBtn.className = 'delete-photo-btn';
-deleteBtn.innerHTML = '<img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/705f7c81acea15325f1e7a21eae80e03414b9226/trash-FABRICA.svg" width="15" alt="" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%); display: block;">';
-deleteBtn.title = `حذف ${photo.albumName}`;
-deleteBtn.style.cssText = `
-    position: absolute; top: 5px; left: 5px; z-index: 10;
-    background: transparent;
-    width: 25px; height: 25px;
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer; opacity: 1;
-    transition: opacity 0.2s ease, transform 0.2s ease;
-`;
-
+                                deleteBtn.className = 'delete-photo-btn';
+                                deleteBtn.innerHTML =
+                                    '<i class="fas fa-trash"></i>';
+                                deleteBtn.title = `حذف ${photo.albumName}`;
+                                deleteBtn.style.cssText = `
+                    position: absolute; top: 5px; left: 5px; z-index: 10;
+                    background: rgba(255, 68, 68, 0.9); color: white;
+                    width: 25px; height: 25px; border-radius: 50%;
+                    display: flex; align-items: center; justify-content: center;
+                    font-size: 12px; cursor: pointer; opacity: 0;
+                    transition: opacity 0.2s ease, transform 0.2s ease;
+                `;
 
                                 deleteBtn.onclick = (e) => {
                                     e.stopPropagation();
@@ -3140,7 +3121,7 @@ deleteBtn.style.cssText = `
                 </button>
                 <button onclick="window.photoManager.deletePhotoFromSidebar('${photoUrl}', '${photoType}', ${index})" 
                         style="background: #ff4444; color: white;">
-                    <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/705f7c81acea15325f1e7a21eae80e03414b9226/trash-FABRICA.svg" width="15" alt="" style="filter: brightness(0) invert(1);"> حذف الصورة
+                    <i class="fas fa-trash"></i> حذف الصورة
                 </button>
                 <button onclick="this.closest('.photo-options-modal').remove()">
                     <i class="fas fa-times"></i> إلغاء
@@ -3157,6 +3138,7 @@ deleteBtn.style.cssText = `
                         }
                     };
                 }
+
 
                 resetProfilePictureUI() {
                     const defaultImage = 'user.svg';
