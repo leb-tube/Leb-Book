@@ -1689,9 +1689,6 @@ async handleImageUpload(event, defaultTarget = 'profile') {
         const removeBtn = document.getElementById('removeCoverBtn');
         if (removeBtn) removeBtn.style.display = 'block';
     }
-
-     
-
    if (window.photoManager) {
     await window.photoManager.registerPhoto(imageUrl, targetType, null);
     window.photoManager.loadAllPhotos();
@@ -3149,16 +3146,7 @@ class PhotoManager {
             gallery.appendChild(img);
         });
     }
-// ✅ سجّل الصورة في السجل الموحّد
-if (window.photoManager?.registerPhoto) {
-    try {
-        await window.photoManager.registerPhoto(imageUrl, targetType, null);
-        window.photoManager.loadAllPhotos?.();
-        window.photoManager.loadUserPhotos?.();
-    } catch (e) {
-        console.warn('applyPhotoUpdate: فشل تسجيل الصورة في المعرض', e);
-    }
-}
+
     // ============================================================
     // 5. showMessage
     // ============================================================
