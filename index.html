@@ -220,8 +220,8 @@
 </div>
 
         <div class="profile-section">
-            <div class="profile-pic-container" id="profileUploadBtn"
-     onclick="document.getElementById('profileUploadInput').click()">
+        <div class="profile-pic-container" id="profileUploadBtn">
+  onclick="document.getElementById('profileUploadInput').click()">
                 <img src="user.svg" alt="صورة الملف الشخصي" class="profile-pic-large" id="mainProfilePic" />
             </div>
             <div class="profile-info">
@@ -879,13 +879,16 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                         });
 
                     document
-                        .getElementById('changeProfileBtn')
-                        .addEventListener('click', (e) => {
-                            e.preventDefault();
-                            document
-                                .getElementById('profileUploadInput')
-                                .click();
-                        });
+    .getElementById('changeProfileBtn')
+    ?.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.activePhotoTarget = 'profile';
+        const modal = document.getElementById('coverOptionsModal');
+        if (modal) modal.style.display = 'flex';
+        if (window.photoManager?.loadSavedPhotosForPicker) {
+            window.photoManager.loadSavedPhotosForPicker('profile');
+        }
+    });
                     document
                         .getElementById('closeCoverModal')
                         .addEventListener('click', () => {
@@ -893,45 +896,51 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                                 'coverOptionsModal',
                             ).style.display = 'none';
                         });
-                   document.getElementById('changeCoverBtnDropdown')?.addEventListener('click', (e) => {
+                  document.getElementById('changeCoverBtnDropdown')?.addEventListener('click', (e) => {
     e.preventDefault();
-    // نفس ما يفعله changeCoverBtnMain
-    window.activePhotoTarget = 'cover'; // ⚠️ انظر الملاحظة
+    window.activePhotoTarget = 'cover';
     const modal = document.getElementById('coverOptionsModal');
     if (modal) modal.style.display = 'flex';
-    if (window.photoManager) window.photoManager.loadSavedPhotosForPicker('cover');
+    if (window.photoManager?.loadSavedPhotosForPicker) {
+        window.photoManager.loadSavedPhotosForPicker('cover');
+    }
 });
-
                    
-                    document
-                        .getElementById('coverUploadInput')
-                        .addEventListener('change', (e) =>
-                            this.uploadCoverPicture(e),
-                        );
-
+                 
                     // 1. زر الغلاف
-                    document
-                        .getElementById('changeCoverBtnMain')
-                        .addEventListener('click', (e) => {
-                            e.stopPropagation();
-                            
-                            document.getElementById(
-                                'coverOptionsModal',
-                            ).style.display = 'flex';
-                            
-                        });
+                    // 1. زر الغلاف
+document
+    .getElementById('changeCoverBtnMain')
+    ?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        window.activePhotoTarget = 'cover';
+        const modal = document.getElementById('coverOptionsModal');
+        if (modal) modal.style.display = 'flex';
+        if (window.photoManager?.loadSavedPhotosForPicker) {
+            window.photoManager.loadSavedPhotosForPicker('cover');
+        }
+    });
+                  // 2. صورة الملف الشخصي — تفتح مودال الخيارات (نفس الغلاف)
+document
+    .getElementById('profileUploadBtn')
+    ?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        window.activePhotoTarget = 'profile';
+        const modal = document.getElementById('coverOptionsModal');
+        if (modal) modal.style.display = 'flex';
+        if (window.photoManager?.loadSavedPhotosForPicker) {
+            window.photoManager.loadSavedPhotosForPicker('profile');
+        }
+    });
 
-                  
-
-                    // 3. زر الرفع من الجهاز داخل النافذة
-                    document
-                        .getElementById('uploadNewCoverBtn')
-                        .addEventListener('click', () => {
-                            document.getElementById(
-                                'coverOptionsModal',
-                            ).style.display = 'none';
-                            
-                        });
+// 3. زر الرفع من الجهاز داخل النافذة
+document
+    .getElementById('uploadNewCoverBtn')
+    ?.addEventListener('click', () => {
+        const target = window.activePhotoTarget || 'cover';
+        const inputId = target === 'profile' ? 'profileUploadInput' : 'coverUploadInput';
+        document.getElementById(inputId)?.click();
+    });
                     document
                         .getElementById('removeCoverBtn')
                         .addEventListener('click', async () => {
