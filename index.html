@@ -1098,7 +1098,8 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
 
                             if (window.photoManager) {
                                 window.photoManager.loadUserPhotos();
-                                window.photoManager.loadRecentPhotos();
+                                window.photoManager.loadUserPhotos();
+                                window.photoManager.loadAllPhotos();
                             }
                         }
                     } catch (error) {
@@ -1203,6 +1204,7 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                         if (window.photoManager) {
                             window.photoManager.loadUserPhotos();
                             window.photoManager.loadRecentPhotos();
+                             window.photoManager.loadAllPhotos();
                         }
                     }, 1000);
                 }
@@ -4047,11 +4049,7 @@ async  loadVideosPage() {
 }
 
                 
-                async loadPhotosPage() {
-                    if (window.photoManager) {
-                        await window.photoManager.loadAllPhotos();
-                    }
-                }
+              
 
                 async editPost(postId) {
                     try {
