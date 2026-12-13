@@ -620,8 +620,10 @@
         </div>
     </div>
 
-    <input type="file" id="profileUploadInput" accept="image/*" style="display: none" />
-    <input type="file" id="coverUploadInput" accept="image/*" style="display: none" />
+   <input type="file" id="profileUploadInput" accept="image/*" style="display: none"
+       onchange="window.authSystem.handleImageUpload(event, 'profile')" />
+<input type="file" id="coverUploadInput" accept="image/*" style="display: none"
+       onchange="window.authSystem.handleImageUpload(event, 'cover')" />
         <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
         <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
         <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
@@ -1676,6 +1678,53 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         );
     }
 }
+          async handleImageUpload(event, defaultTarget = 'profile') {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    if (!navigator.onLine) {
+        this.showMessage('أنت غير متصل بالإنترنت حالياً.', 'error');
+        event.target.value = '';
+        return;
+    }
+
+    if (this.isUploadingPhoto) {
+        this.showMessage('يرجى الانتظار، جاري معالجة الصورة الحالية...', 'info');
+        return;
+    }
+
+    const targetType = window.activePhotoTarget || defaultTarget;
+    this.isUploadingPhoto = true;
+
+    try {
+        this.showMessage('جاري ضغط الصورة وتجهيزها...', 'info');
+        const compressedFile = await this.compressImage(
+            file,
+            targetType === 'cover' ? 1200 : 600,
+        );
+
+        this.showMessage('جاري رفع الصورة إلى السيرفر...', 'info');
+
+        const uploadPromise = uploadToCloudinaryGlobal(compressedFile);
+        const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('UPLOAD_TIMEOUT')), 25000),
+        );
+
+        const rawUrl = await Promise.race([uploadPromise, timeoutPromise]);
+        if (!rawUrl) throw new Error('EMPTY_URL');
+
+        this.showMessage('جاري حفظ التغييرات...', 'info');
+        await this.applyPhotoUpdate(rawUrl, targetType, true);
+
+        const modal = document.getElementById('coverOptionsModal');
+        if (modal) modal.style.display = 'none';
+    } catch (error) {
+        this.handlePhotoError(error);
+    } finally {
+        this.isUploadingPhoto = false;
+        event.target.value = '';
+    }
+}    
                 async logout() {
                     try {
                         this.stopAllMedia();
@@ -3114,7 +3163,16 @@ class PhotoManager {
             gallery.appendChild(img);
         });
     }
-
+// ✅ سجّل الصورة في السجل الموحّد
+if (window.photoManager?.registerPhoto) {
+    try {
+        await window.photoManager.registerPhoto(imageUrl, targetType, null);
+        window.photoManager.loadAllPhotos?.();
+        window.photoManager.loadUserPhotos?.();
+    } catch (e) {
+        console.warn('applyPhotoUpdate: فشل تسجيل الصورة في المعرض', e);
+    }
+}
     // ============================================================
     // 5. showMessage
     // ============================================================
@@ -8447,6 +8505,65 @@ if (typeof AuthManager !== 'undefined') {
     startCheck();
   }
 })();
+          // ============================================================
+// ربط أزرار الصور (الغلاف + الشخصية)
+// ============================================================
+
+function openPhotoPicker(targetType) {
+    window.activePhotoTarget = targetType; // 'cover' أو 'profile'
+
+    const modal = document.getElementById('coverOptionsModal');
+    if (!modal) {
+        console.warn('coverOptionsModal غير موجود');
+        return;
+    }
+    modal.style.display = 'flex';
+
+    // حمّل الصور المحفوظة
+    if (window.photoManager?.loadSavedPhotosForPicker) {
+        window.photoManager.loadSavedPhotosForPicker(targetType);
+    }
+}
+
+// زر تغيير الغلاف (داخل قائمة الغلاف)
+document.getElementById('changeCoverBtnMain')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    document.getElementById('coverDropdown')?.classList.remove('show');
+    openPhotoPicker('cover');
+});
+
+// زر تغيير الغلاف (في قائمة المستخدم بالهيدر)
+document.getElementById('changeCoverBtnDropdown')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    openPhotoPicker('cover');
+});
+
+// زر تغيير الصورة الشخصية (من قائمة المستخدم)
+document.getElementById('changeProfileBtn')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    openPhotoPicker('profile');
+});
+
+// زر تحميل صورة جديدة داخل المودال
+document.getElementById('uploadNewCoverBtn')?.addEventListener('click', () => {
+    const target = window.activePhotoTarget || 'cover';
+    const inputId = target === 'profile' ? 'profileUploadInput' : 'coverUploadInput';
+    document.getElementById(inputId)?.click();
+});
+
+// زر إغلاق المودال
+document.getElementById('closeCoverModal')?.addEventListener('click', () => {
+    const modal = document.getElementById('coverOptionsModal');
+    if (modal) modal.style.display = 'none';
+});
+
+// النقر على خلفية المودال يغلقه
+document.getElementById('coverOptionsModal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'coverOptionsModal') {
+        e.target.style.display = 'none';
+    }
+});
          
         </script>
 
