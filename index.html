@@ -184,7 +184,12 @@
                 <p>انشر منشوراتك، صورك، وفيديوهاتك مع مجتمع LEB-Book</p>
             </div>
             <div class="feature-item">
-                <i class="fas fa-comments"></i>
+                <img 
+  src="https://raw.githubusercontent.com/leb-tube/Leb-Book/b59ef3847652e0bda9375982795c2011fd30582e/svg-bank/comment-icon.svg" 
+  alt="Comments" 
+  style="width: 16px; height: 16px; vertical-align: middle; flex-shrink: 0;"
+/>
+
                 <h3>تفاعل مع المحتوى</h3>
                 <p>علق، شارك، وأعجب بما يعجبك من محتوى متنوع</p>
             </div>
@@ -6715,11 +6720,21 @@ ${
                     comments.length > 0
                         ? `<button type="button" class="toggle-comments-btn" data-toggle-comments="${postId}" onclick="window.toggleCommentsVisibility('${postId}')"
                    style="background:none; border:none; color:#65676b; font-size:13px; font-weight:600; cursor:pointer; padding:4px 0 8px; display:flex; align-items:center; gap:6px;">
-               <i class="fas fa-comments"></i> <span>إظهار الكل (${comments.length})</span>
+               <img 
+  src="https://raw.githubusercontent.com/leb-tube/Leb-Book/b59ef3847652e0bda9375982795c2011fd30582e/svg-bank/comment-icon.svg" 
+  alt="Comments" 
+  style="width: 16px; height: 16px; vertical-align: middle; flex-shrink: 0;"
+/>
+ <span>إظهار الكل (${comments.length})</span>
            </button>`
                         : `<button type="button" class="toggle-comments-btn" data-toggle-comments="${postId}" onclick="window.toggleCommentsVisibility('${postId}')"
                    style="display:none; background:none; border:none; color:#65676b; font-size:13px; font-weight:600; cursor:pointer; padding:4px 0 8px; align-items:center; gap:6px;">
-               <i class="fas fa-comments"></i> <span>إخفاء التعليقات</span>
+               <img 
+  src="https://raw.githubusercontent.com/leb-tube/Leb-Book/b59ef3847652e0bda9375982795c2011fd30582e/svg-bank/comment-icon.svg" 
+  alt="Comments" 
+  style="width: 16px; height: 16px; vertical-align: middle; flex-shrink: 0;"
+/>
+ <span>إخفاء التعليقات</span>
            </button>`;
 
                 return `
