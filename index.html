@@ -6215,7 +6215,8 @@ async createPublicPost() {
                     const sendBtn = document.getElementById('sendResetBtn');
                     const originalText = sendBtn.innerHTML;
                     sendBtn.innerHTML =
-                        '<i class="fas fa-spinner fa-spin"></i> جاري الإرسال...';
+                     '<img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/a38417265906a2347430a860f1e8e38599425b27/svg-bank/spinner.svg" alt="Loading" class="custom-spin" style="width: 16px; height: 16px; vertical-align: middle; margin-left: 6px;" /> جاري الإرسال...';
+
                     sendBtn.disabled = true;
 
                     await firebase.auth().sendPasswordResetEmail(email);
