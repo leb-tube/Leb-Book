@@ -37,11 +37,23 @@
 }
 
 html, body {
-    max-width: 100%;
-    overflow-x: hidden;
-    position: relative;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  overflow-x: hidden;
+}
+header {
+  width: 100%;
+  padding: 15px max(5%, calc((100% - 1280px) / 2)); /* يبقي المحتوى بعرض 1280px في الوسط تماماً */
+  box-sizing: border-box;
 }
 
+/* لتوسيط أي حاوية محتوى (أخبار، مقالات، إلخ) */
+.container, main {
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto; /* التوسيط الأفقي التام */
+}
 
 a {
   text-decoration: none;
