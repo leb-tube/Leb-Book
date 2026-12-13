@@ -2664,22 +2664,10 @@ if (videoData.type === 'youtube' && videoData.id) {
     if (videoFileInput) videoFileInput.value = '';
 }
        
-    updateRelatedComponents(imageUrl, videoData, privacy) {
+   updateRelatedComponents(imageUrl, videoData, privacy) {
     if (videoData && window.pageManager?.currentPage === 'videos') {
         window.pageManager.loadVideosPage?.();
     }
-    if (privacy === 'public' && window.publicPostsManager) {
-        setTimeout(() => {
-            window.publicPostsManager.loadPublicPosts?.(true);
-        }, 1000);
-    }
-}
-
-    // ✅ باقي المنطق كما هو (بدون تغيير)
-    if (videoData && window.pageManager?.currentPage === 'videos') {
-        window.pageManager.loadVideosPage?.();
-    }
-
     if (privacy === 'public' && window.publicPostsManager) {
         setTimeout(() => {
             window.publicPostsManager.loadPublicPosts?.(true);
