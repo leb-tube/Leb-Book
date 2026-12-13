@@ -4549,72 +4549,50 @@ async  loadVideosPage() {
                     window.pageManager.closeEditModal();
                 }
             };
-
-          
-            window.viewAllPhotos = function() {
-    // انتقل إلى صفحة الصور
+window.viewAllPhotos = function () {
     if (window.pageManager?.navigateTo) {
         window.pageManager.navigateTo('photos');
     } else {
-        // بديل: فعّل الرابط في nav
         document.querySelector('[data-page="photos"]')?.click();
     }
+    if (window.photoManager) window.photoManager.loadAllPhotos();
+};
 
-            window.viewAllFriends = function () {
-                window.location.href = 'friends.html';
-            };
+window.viewAllFriends = function () {
+    window.location.href = 'friends.html';
+};
 
-          
-            };
+window.postManager = window.postManager || {
+    updateScrollButtons: function () {
+        const containers = document.querySelectorAll('.horizontal-scroll');
+        containers.forEach((container) => {
+            const leftBtn = container.parentElement?.querySelector('.scroll-btn.left');
+            const rightBtn = container.parentElement?.querySelector('.scroll-btn.right');
+            if (!leftBtn || !rightBtn) return;
 
-            window.postManager = window.postManager || {
-                updateScrollButtons: function () {
-                    
+            const scrollLeft = container.scrollLeft;
+            const maxScroll = container.scrollWidth - container.clientWidth;
 
-                    const containers =
-                        document.querySelectorAll('.horizontal-scroll');
+            leftBtn.style.display = scrollLeft <= 10 ? 'none' : 'flex';
+            rightBtn.style.display = scrollLeft >= maxScroll - 10 ? 'none' : 'flex';
+        });
+    },
 
-                    containers.forEach((container) => {
-                        const leftBtn =
-                            container.parentElement?.querySelector(
-                                '.scroll-btn.left',
-                            );
-                        const rightBtn =
-                            container.parentElement?.querySelector(
-                                '.scroll-btn.right',
-                            );
+    scrollPosts: function (direction, element) {
+        const container = element
+            .closest('.horizontal-scroll-container')
+            ?.querySelector('.horizontal-scroll');
+        if (!container) return;
 
-                        if (!leftBtn || !rightBtn) return;
+        const scrollAmount = 300;
+        container.scrollBy({
+            left: direction === 'left' ? -scrollAmount : scrollAmount,
+            behavior: 'smooth',
+        });
 
-                        const scrollLeft = container.scrollLeft;
-                        const maxScroll =
-                            container.scrollWidth - container.clientWidth;
-
-                        leftBtn.style.display =
-                            scrollLeft <= 10 ? 'none' : 'flex';
-                        rightBtn.style.display =
-                            scrollLeft >= maxScroll - 10 ? 'none' : 'flex';
-                    });
-
-                   
-                },
-
-                scrollPosts: function (direction, element) {
-                    const container = element
-                        .closest('.horizontal-scroll-container')
-                        ?.querySelector('.horizontal-scroll');
-                    if (!container) return;
-
-                    const scrollAmount = 300;
-                    container.scrollBy({
-                        left:
-                            direction === 'left' ? -scrollAmount : scrollAmount,
-                        behavior: 'smooth',
-                    });
-
-                    setTimeout(() => this.updateScrollButtons(), 300);
-                },
-
+        setTimeout(() => this.updateScrollButtons(), 300);
+    },
+};
                 initScrollContainers: function () {
                  
 
