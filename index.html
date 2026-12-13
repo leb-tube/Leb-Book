@@ -1181,19 +1181,39 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
                         'grid';
                 }
 
-                updateUIAfterLogin() {
-                    this.showMainUI();
-                    if (window.postManager) {
-                        window.postManager.loadPosts();
-                    }
-                    document.body.classList.add('user-logged-in');
+               updateUIAfterLogin() {
+    this.showMainUI();
+    document.body.classList.add('user-logged-in');
 
-                    if (window.postManager) {
-                        window.postManager.loadPosts();
-                    }
-                    
-                    }, 1000);
-                }
+    // 1. تحميل المنشورات (مرة واحدة)
+    if (window.postManager) {
+        window.postManager.loadPosts();
+    }
+
+    // 2. تحميل صور المستخدم (تبويب الصور + الشريط الجانبي)
+    if (window.photoManager) {
+        window.photoManager.loadAllPhotos();
+        window.photoManager.loadUserPhotos();
+    }
+
+    // 3. تحديث صورة الغلاف إن وُجدت
+    const userData = this.getUserData?.();
+    if (userData) {
+        if (userData.coverPicture) {
+            const cover = document.getElementById('coverPhoto');
+            if (cover) cover.style.backgroundImage = `url('${userData.coverPicture}')`;
+            const removeBtn = document.getElementById('removeCoverBtn');
+            if (removeBtn) removeBtn.style.display = 'block';
+        }
+        if (userData.profilePicture) {
+            ['headerProfilePic', 'mainProfilePic', 'postProfilePic', 'publicPostProfilePic']
+                .forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.src = userData.profilePicture;
+                });
+        }
+    }
+}
                  updateUIAfterLogout() {
                     const mainHeader = document.getElementById('mainHeader');
                     const mainContainer =
