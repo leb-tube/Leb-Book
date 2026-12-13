@@ -1742,7 +1742,7 @@ body.user-logged-out .top-header {
     top: auto !important;
     display: flex !important;
   }
-  .right-sidebar {
+  .right-sidebar .left-sidebar {
     display: none !important; /* يبقى مخفياً */
   }
   .cover-photo-container {
