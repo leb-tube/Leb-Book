@@ -3658,6 +3658,7 @@ if (videoData.type === 'youtube' && videoData.id) {
                                 photosPage.style.display = 'block';
                                 photosPage.classList.add('active');
                                 this.loadPhotosPage();
+                             
                             }
                             break;
                         }
@@ -4047,7 +4048,14 @@ async  loadVideosPage() {
         container.innerHTML = `<p style="text-align: center; padding: 40px; color: #e41e3f;">حدث خطأ أثناء تحميل الفيديوهات. الرجاء إعادة المحاولة.</p>`;
     }
 }
-
+        
+  async loadPhotosPage() {
+                    if (window.photoManager) {
+                        await window.photoManager.loadAllPhotos();
+                        await window.photoManager.loadUserPhotos();
+                       await window.photoManager.loadRecentPhotos();
+                    }
+                }
                 
               
 
