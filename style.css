@@ -666,7 +666,7 @@ body.user-logged-out .top-header {
   align-items: start;
 }
 
-.left-sidebar  {display: flex;flex-direction: column;gap: 16px; height: auto;max-height: 60vh;overflow-y: visible; }
+.left-sidebar  {display: flex;flex-direction: column;gap: 16px; height: auto;max-height: 55vh;overflow-y: visible; }
 .right-sidebar { display: flex;flex-direction: column;gap: 16px; height: auto;max-height: 95vh;overflow-y: visible; }
 
 .intro-section, .photos-section, .birthdays-section, .leb-books-widget, .mini-store-box {
