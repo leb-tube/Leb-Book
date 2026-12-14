@@ -666,14 +666,8 @@ body.user-logged-out .top-header {
   align-items: start;
 }
 
-.left-sidebar, .right-sidebar {
-   display: flex;
-  flex-direction: column;
-  gap: 16px;
-  height: auto;             /* يسمح للشريط بالتمدد حسب طول البطاقتين */
-  min-height: 80vh;        /* يجعله يمتد على كامل طول الشاشة على الأقل */
-  overflow-y: visible; 
-}
+.left-sidebar  {display: flex;flex-direction: column;gap: 16px; height: auto;min-height: 80vh;overflow-y: visible; }
+.right-sidebar { display: flex;flex-direction: column;gap: 16px; height: auto;min-height: 100vh;overflow-y: visible; }
 
 .intro-section, .photos-section, .birthdays-section, .leb-books-widget, .mini-store-box {
   background: var(--bg-card);
