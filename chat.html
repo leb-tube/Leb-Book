@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
@@ -899,27 +899,49 @@ function formatContent(text) {
         }
     }
 
-    async function deleteMessage(messageId) {
-        if (!messageId || !currentChatId) return;
-        if (!confirm('هل تريد حذف هذه الرسالة؟')) return;
+ function customConfirm(message) {
+    return new Promise((resolve) => {
+        const overlay = document.getElementById('customConfirmOverlay');
+        const textEl = document.getElementById('customConfirmText');
+        const yesBtn = document.getElementById('customConfirmYes');
+        const noBtn = document.getElementById('customConfirmNo');
 
-        try {
-            await db.collection('chats')
-                .doc(currentChatId)
-                .collection('messages')
-                .doc(messageId)
-                .delete();
+        textEl.textContent = message;
+        overlay.style.display = 'flex';
 
-            showToast('تم حذف الرسالة', 'success');
-        } catch (err) {
-            console.error('فشل الحذف:', err);
-            showToast('تعذر الحذف: ' + err.message, 'error');
-        }
+        const cleanup = (result) => {
+            overlay.style.display = 'none';
+            yesBtn.onclick = null;
+            noBtn.onclick = null;
+            resolve(result);
+        };
+
+        yesBtn.onclick = () => cleanup(true);
+        noBtn.onclick = () => cleanup(false);
+    });
+}
+
+async function deleteMessage(messageId) {
+    if (!messageId || !currentChatId) return;
+    if (!await customConfirm('هل تريد حذف هذه الرسالة؟')) return;
+
+    try {
+        await db.collection('chats')
+            .doc(currentChatId)
+            .collection('messages')
+            .doc(messageId)
+            .delete();
+
+        showToast('تم حذف الرسالة', 'success');
+    } catch (err) {
+        console.error('فشل الحذف:', err);
+        showToast('تعذر الحذف: ' + err.message, 'error');
     }
+}
 
-   async function clearCurrentChat() {
+async function clearCurrentChat() {
     if (!currentChatId) return showToast('اختر محادثة أولاً', 'error');
-    if (!confirm('هل أنت متأكد من مسح جميع الرسائل في هذه المحادثة؟')) return;
+    if (!await customConfirm('هل أنت متأكد من مسح جميع الرسائل في هذه المحادثة؟')) return;
 
     try {
         const messagesRef = db.collection('chats').doc(currentChatId).collection('messages');
@@ -943,7 +965,26 @@ function formatContent(text) {
         showToast('تعذر المسح: ' + err.message, 'error');
     }
 }
+// ضع هذا خارج onSnapshot مرة واحدة فقط
+document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.del-msg-btn');
+    if (btn) {
+        deleteMessage(btn.dataset.id); // أو الطريقة التي تمرر بها messageId
+    }
+});
+
  
 </script>
+<!-- نافذة التأكيد المخصصة -->
+<div id="customConfirmOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); align-items:center; justify-content:center; z-index:99999; direction:rtl; font-family:inherit;">
+  <div style="background:#1e1e24; color:#fff; padding:22px; border-radius:12px; text-align:center; max-width:300px; width:90%; box-shadow:0 8px 25px rgba(0,0,0,0.4);">
+    <p id="customConfirmText" style="margin:0 0 20px; font-size:15px; line-height:1.5;"></p>
+    <div style="display:flex; gap:10px; justify-content:center;">
+      <button id="customConfirmYes" type="button" style="flex:1; background:#e53935; color:#fff; border:none; padding:9px 16px; border-radius:8px; cursor:pointer; font-weight:bold;">تأكيد</button>
+      <button id="customConfirmNo" type="button" style="flex:1; background:#444; color:#fff; border:none; padding:9px 16px; border-radius:8px; cursor:pointer;">إلغاء</button>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
