@@ -75,39 +75,49 @@
       left: -9999px;
     }
 
-    #custom-lang-select {
-      padding: 8px 12px;
-      border-radius: 6px;
-      border: 1px solid #ccc;
-      font-size: 15px;
-      cursor: pointer;
-      max-width: 240px;
-    }
-/* التنسيق الأساسي على الشاشات المتوسطة والكبيرة */
+     /* الحاوية الخارجية للأيقونة والقائمة */
+.lang-icon-wrapper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;  /* عرض ثابت تماماً يمنع أي تذبذب */
+    height: 36px; /* ارتفاع متناسق مع أزرار الهيدر */
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.05);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.2s;
+}
+
+.lang-icon-wrapper:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+/* تنسيق الأيقونة الظاهرة */
+.lang-icon {
+    font-size: 18px;
+    line-height: 1;
+    pointer-events: none; /* يجعل النقرة تمر مباشرة إلى القائمة المنسدلة */
+}
+
+/* إخفاء شكل الـ select فوق الأيقونة مع إبقائه قابلاً للنقر */
 #custom-lang-select {
-  max-width: 130px;          /* تحديد أقصى عرض للقائمة */
-  width: auto;
-  padding: 6px 8px;
-  border-radius: 6px;
-  border: 1px solid #ccc;
-  font-size: 14px;
-  cursor: pointer;
-  
-  /* منع النص الطويل من توسيع الزر */
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  flex-shrink: 0;            /* يمنع اختفاء الزر أو انضغاطه بشكل مشوه */
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0; /* شفاف تماماً ليُظهر الأيقونة تحته */
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
 }
 
-/* تنسيق مخصص للشاشات الصغيرة (الجوال أقل من 600px) */
-@media (max-width: 600px) {
-  #custom-lang-select {
-    max-width: 58px;         /* تصغير العرض على الجوال لترك مساحة للشعار */
-    font-size: 12px;
-    padding: 4px 6px;
-  }
-
-  .search-bar{display: none}
+/* تنسيق خيارات القائمة عند فتحها لتكون مقروءة بوضوح */
+#custom-lang-select option {
+    background: #1a1a1a; /* لون خلفية داكن متناسق مع موقعك */
+    color: #fff;
+    font-size: 14px;
+    direction: rtl;
 }
-
