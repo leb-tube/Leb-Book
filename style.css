@@ -44,14 +44,15 @@
 /* تنسيق مخصص للشاشات الصغيرة (الجوال أقل من 600px) */
 @media (max-width: 600px) {
   #custom-lang-select {
-    max-width: 85px;         /* تصغير العرض على الجوال لترك مساحة للشعار */
+    max-width: 58px;         /* تصغير العرض على الجوال لترك مساحة للشعار */
     font-size: 12px;
     padding: 4px 6px;
   }
 
   /* تقليص حقل البحث قليلاً على الجوال إذا كان يزاحم العناصر */
-  .top-header .search-bar {
+  .top-header  {
     max-width: 120px;
   }
+  .search-bar{display: none}
 }
 
