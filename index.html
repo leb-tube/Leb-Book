@@ -130,10 +130,12 @@
             <i class="fas fa-play-circle logo-icon"></i>
             <span>LEB-Book</span>
         </a>
-        <input type="text" class="search-bar" placeholder="🔍 ابحث في LEB-Book..." />
-<select id="custom-lang-select" class="notranslate" onchange="changeLanguage(this.value)">
+      <div class="lang-icon-wrapper notranslate">
+    <span class="lang-icon">🌐</span>
+    <select id="custom-lang-select" onchange="changeLanguage(this.value)" title="تغيير اللغة">
         <option value="ar">العربية</option>
     </select>
+</div>
         <div class="user-menu" id="userMenu">
             <img src="user.svg" alt="صورة الملف الشخصي" class="profile-pic-small" id="headerProfilePic" />
             <span id="headerUserName">زائر</span>
