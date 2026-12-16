@@ -335,294 +335,289 @@
         </div>
     </div>
 
-    <div class="main-container" id="mainContainer">
-        
-        <aside class="left-sidebar">
-            <div class="intro-section">
-                <h4><img src="svg-bank/user-profile.svg" alt="مستخدم" width="16" height="16"> التعريف</h4>
-                <p><img src="svg-bank/place-svgrepo-com.svg" alt="مستخدم" width="16" height="16"> بيروت، لبنان</p>
-                <p><img src="svg-bank/briefcase-svgrepo-com.svg" alt="مستخدم" width="16" height="16"> مصمم جرافيك</p>
-                <p><img src="svg-bank/graduation-svgrepo-com.svg" alt="مستخدم" width="16" height="16"> الجامعة اللبنانية</p>
-                <p><img src="svg-bank/calendar-svgrepo-com.svg" alt="مستخدم" width="16" height="16"> انضم منذ ٢٠٢٣</p>
+<div class="main-container" id="mainContainer">
+
+    <!-- الشريط الجانبي الأيمن في RTL (التعريف، صوري، الأصدقاء، نشاط الحساب) -->
+    <aside class="left-sidebar">
+        <div class="intro-section">
+            <h4><img src="svg-bank/user-profile.svg" alt="مستخدم" width="16" height="16"> التعريف</h4>
+            <p><img src="svg-bank/place-svgrepo-com.svg" alt="المكان" width="16" height="16"> بيروت، لبنان</p>
+            <p><img src="svg-bank/briefcase-svgrepo-com.svg" alt="المهنة" width="16" height="16"> مصمم جرافيك</p>
+            <p><img src="svg-bank/graduation-svgrepo-com.svg" alt="التعليم" width="16" height="16"> الجامعة اللبنانية</p>
+            <p><img src="svg-bank/calendar-svgrepo-com.svg" alt="تاريخ الانضمام" width="16" height="16"> انضم منذ ٢٠٢٣</p>
+        </div>
+
+        <div class="photos-section">
+            <div class="sidebar-title">
+                <h4>
+                    <img src="svg-bank/image-icon.svg" alt="صوري" width="18" height="18" />
+                    صوري
+                </h4>
+                <a href="#" class="see-all" onclick="viewAllPhotos()">عرض الكل</a>
             </div>
+            <div class="photos-grid" id="userPhotos"></div>
+        </div>
 
-            <div class="photos-section">
-                <div class="sidebar-title">
-                   <h4>
-  <img 
-    src="svg-bank/image-icon.svg" 
-    alt="Images" 
-    style="width: 18px; height: 18px; vertical-align: middle; margin-left: 6px; flex-shrink: 0;"
-  />
-  صوري
-</h4>
-
-                    <a href="#" class="see-all" onclick="viewAllPhotos()">عرض الكل</a>
-                </div>
-                <div class="photos-grid" id="userPhotos"></div>
+        <!-- بطاقة الأصدقاء (مربوطة بكلاس .friends-section و .friends-grid من ملف CSS) -->
+        <div class="friends-section">
+            <div class="sidebar-title">
+                <h4>
+                    <img src="svg-bank/user-profile.svg" alt="الأصدقاء" width="18" height="18" />
+                    الأصدقاء <span class="friends-count" id="friendsTotalCount">(128)</span>
+                </h4>
+                <a href="#" class="see-all" onclick="viewAllFriends()">عرض الكل</a>
             </div>
-        </aside>
+            <div class="friends-grid" id="userFriendsGrid">
+                <!-- يتم ملء عناصر الأصدقاء (.friend-item) هنا -->
+            </div>
+        </div>
 
-        
-        <main class="main-content">
-            
-            <section class="create-post">
-                <div class="post-user-info">
-                    <img src="user.svg" alt="صورة الملف الشخصي" id="postProfilePic" />
-                    <div>
-                        <strong id="postUserName">زائر</strong>
-                        <div class="post-meta">
-                            <select id="postPrivacy" style="border: none; background: none; color: #65676b; font-size: 14px; padding: 5px;">
-                                <option value="public">🌍 عام للجميع</option>
-                                <option value="friends">👥 الأصدقاء فقط</option>
-                                <option value="private">🔒 خاص بي فقط</option>
-                            </select>
-                        </div>
+        <!-- بطاقة نشاط الحساب -->
+        <div class="intro-section">
+            <h4>
+                <img src="svg-bank/user-profile.svg" alt="نشاط الحساب" width="16" height="16" />
+                نشاط الحساب
+            </h4>
+            <p>📝 المنشورات: <strong>42 منشوراً</strong></p>
+            <p>⚡ الفلاشات: <strong>15 فلاشة</strong></p>
+            <p>⭐ التقييم: <strong>عضو نشط</strong></p>
+        </div>
+    </aside>
+
+
+    <!-- العمود الأوسط: صندوق النشر والمنشورات والصفحات الفرعية -->
+    <main class="main-content">
+
+        <section class="create-post">
+            <div class="post-user-info">
+                <img src="user.svg" alt="صورة الملف الشخصي" id="postProfilePic" />
+                <div>
+                    <strong id="postUserName">زائر</strong>
+                    <div class="post-meta">
+                        <select id="postPrivacy" style="border: none; background: none; color: #65676b; font-size: 14px; padding: 5px;">
+                            <option value="public">🌍 عام للجميع</option>
+                            <option value="friends">👥 الأصدقاء فقط</option>
+                            <option value="private">🔒 خاص بي فقط</option>
+                        </select>
                     </div>
                 </div>
-                <textarea placeholder="ما الذي يدور في ذهنك؟" id="postContent"></textarea>
+            </div>
+            <textarea placeholder="ما الذي يدور في ذهنك؟" id="postContent"></textarea>
 
-                <div id="imagePreviewContainer" style="display: none; margin-bottom: 15px">
-                    <img id="postImagePreview" alt="معاينة الصورة" style="max-width: 100%; max-height: 300px; border-radius: 12px; display: block;" />
-                    <button type="button" onclick="removePostImage()" style="margin-top: 10px; padding: 8px 16px; background: #ff4444; color: white; border: none; border-radius: 8px; cursor: pointer;">
-                        <img src="trash-FABRICA.svg" width="15" alt="" style="filter: brightness(0) invert(1);">حذف الصورة
-                    </button>
-                </div>
+            <div id="imagePreviewContainer" style="display: none; margin-bottom: 15px">
+                <img id="postImagePreview" alt="معاينة الصورة" style="max-width: 100%; max-height: 300px; border-radius: 12px; display: block;" />
+                <button type="button" onclick="removePostImage()" style="margin-top: 10px; padding: 8px 16px; background: #ff4444; color: white; border: none; border-radius: 8px; cursor: pointer;">
+                    <img src="trash-FABRICA.svg" width="15" alt="" style="filter: brightness(0) invert(1);"> حذف الصورة
+                </button>
+            </div>
 
-                <div class="post-options">
-                    <button class="upload-btn" onclick="document.getElementById('postImageUpload').click()">
-<img src="svg-bank/image-icon.svg" width="18" height="18" alt="" style="filter: invert(56%) sepia(67%) saturate(464%) hue-rotate(76deg) brightness(95%) contrast(92%); vertical-align: middle; margin-left: 6px;"> صورة
-                    </button>
-                    <button type="button" class="upload-btn" onclick="window.openVideoOptions('post')">
-<img src="svg-bank/video-icon.svg" width="18" height="18" alt="" style="filter: invert(36%) sepia(84%) saturate(2890%) hue-rotate(342deg) brightness(96%) contrast(94%); vertical-align: middle; margin-left: 6px;"> فيديو
-                    </button>
-                    
+            <div class="post-options">
+                <button type="button" class="upload-btn" onclick="document.getElementById('postImageUpload').click()">
+                    <img src="svg-bank/image-icon.svg" width="18" height="18" alt="" style="filter: invert(56%) sepia(67%) saturate(464%) hue-rotate(76deg) brightness(95%) contrast(92%); vertical-align: middle; margin-left: 6px;"> صورة
+                </button>
+                <button type="button" class="upload-btn" onclick="window.openVideoOptions('post')">
+                    <img src="svg-bank/video-icon.svg" width="18" height="18" alt="" style="filter: invert(36%) sepia(84%) saturate(2890%) hue-rotate(342deg) brightness(96%) contrast(94%); vertical-align: middle; margin-left: 6px;"> فيديو
+                </button>
                 <button type="button" id="publishBtn" class="post-btn" onclick="createPost()">نشر</button>
-
-                </div>
-
-                <div id="videoLinkContainer" style="display: none; margin: 10px 0; padding: 12px; background: #f0f2f5; border-radius: 10px; border: 1px solid #ccd0d5;">
-                    <div style="display: flex; gap: 8px; align-items: center">
-                        <input type="url" id="videoLinkInput" placeholder="الصق رابط فيديو YouTube أو MP4..." style="flex: 1; padding: 9px 14px; border: 1px solid #ccd0d5; border-radius: 8px; font-size: 14px; background: #fff; outline: none;" oninput="window.postManager.handleVideoLink(this.value)" />
-                        <button type="button" onclick="window.postManager.removeVideoLink()" style="background: #e4e6eb; border: none; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-weight: bold;">✕</button>
-                    </div>
-                    <div id="videoLinkPreview" style="margin-top: 8px"></div>
-                </div>
-                   
-  
-                 <input type="file" id="postImageUpload" accept="image/*" style="display:none;" onchange="window.postManager.previewPostImage(event)" />
-                <input type="file" id="videoFileInput" accept="video/mp4,video/webm,video/ogg" style="display: none" onchange="previewPostVideoFile(event)" />
-            </section>
-
-            
-            <div id="postsFeed" class="main-content-section"></div>
-
-            
-            <div id="aboutPage" class="page-content" style="display: none">
-                <div class="about-page">
-                    <h2>حول المستخدم</h2>
-                    <div class="info-item">
-                        <img src="svg-bank/user-profile.svg " alt="مستخدم" width="16" height="16">
-                        <div>
-                            <strong>الاسم:</strong>
-                            <span id="aboutName">لم يتم التحديد</span>
-                        </div>
-                    </div>
-                    <div class="info-item">
-                        <img src="svg-bank/birthday-born-b-day-date-of-birth-svgrepo-com.svg" alt="مستخدم" width="16" height="16">
-                        <div>
-                            <strong>تاريخ الميلاد:</strong>
-                            <span id="aboutBirthday">لم يتم التحديد</span>
-                        </div>
-                    </div>
-                    <div class="info-item">
-                        <img src="svg-bank/graduation-svgrepo-com.svg" alt="مستخدم" width="16" height="16">
-                        <div>
-                            <strong>المهنة:</strong>
-                            <span id="aboutJob">لم يتم التحديد</span>
-                        </div>
-                    </div>
-                    <div class="info-item">
-                        <img src="svg-bank/graduation-svgrepo-com.svg" alt="مستخدم" width="16" height="16">
-                        <div>
-                            <strong>التعليم:</strong>
-                            <span id="aboutEducation">لم يتم التحديد</span>
-                        </div>
-                    </div>
-                    <div class="info-item">
-                        <img src="svg-bank/place-svgrepo-com.svg "alt="مستخدم" width="16" height="16">
-                        <div>
-                            <strong>المكان:</strong>
-                            <span id="aboutLocation">لم يتم التحديد</span>
-                        </div>
-                    </div>
-                    <button type="button" class="edit-info-btn" onclick="editAboutInfo()">
-                        <img src="svg-bank/write-content-icon.svg" alt="مستخدم" width="16" height="16"> تعديل المعلومات
-                    </button>
-                </div>
             </div>
 
-            
-            <div id="photosPage" class="page-content" style="display: none">
-                <div class="photos-page">
-                    <h2>الصور</h2>
-                    <div id="photosGrid" class="photos-masonry"></div>
+            <div id="videoLinkContainer" style="display: none; margin: 10px 0; padding: 12px; background: #f0f2f5; border-radius: 10px; border: 1px solid #ccd0d5;">
+                <div style="display: flex; gap: 8px; align-items: center">
+                    <input type="url" id="videoLinkInput" placeholder="الصق رابط فيديو YouTube أو MP4..." style="flex: 1; padding: 9px 14px; border: 1px solid #ccd0d5; border-radius: 8px; font-size: 14px; background: #fff; outline: none;" oninput="window.postManager.handleVideoLink(this.value)" />
+                    <button type="button" onclick="window.postManager.removeVideoLink()" style="background: #e4e6eb; border: none; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-weight: bold;">✕</button>
                 </div>
+                <div id="videoLinkPreview" style="margin-top: 8px"></div>
             </div>
 
-            
-            <div id="videosPage" class="page-content" style="display: none">
-                <div class="videos-page">
-                    <h2>الفيديوهات</h2>
-                    <div id="videosGrid" class="video-grid"></div>
-                </div>
-            </div>
+            <input type="file" id="postImageUpload" accept="image/*" style="display:none;" onchange="window.postManager.previewPostImage(event)" />
+            <input type="file" id="videoFileInput" accept="video/mp4,video/webm,video/ogg" style="display: none" onchange="previewPostVideoFile(event)" />
+        </section>
 
-            
-            <div id="publicPage" class="page-content" style="display: none">
-                <div class="public-page">
-                    <div class="page-header" style="margin-bottom: 20px">
-                        <h2 style="color: #1c1e21; margin-bottom: 10px">
-                            <i class="fas fa-globe" style="color: #1877f2; margin-left: 10px"></i>
-                            الصفحة العامة
-                        </h2>
-                        <p style="color: #65676b; font-size: 14px">منشورات جميع مستخدمي LEB-Book</p>
+
+        <div id="postsFeed" class="main-content-section"></div>
+
+
+        <div id="aboutPage" class="page-content" style="display: none">
+            <div class="about-page">
+                <h2>حول المستخدم</h2>
+                <div class="info-item">
+                    <img src="svg-bank/user-profile.svg" alt="مستخدم" width="16" height="16">
+                    <div>
+                        <strong>الاسم:</strong>
+                        <span id="aboutName">لم يتم التحديد</span>
                     </div>
+                </div>
+                <div class="info-item">
+                    <img src="svg-bank/birthday-born-b-day-date-of-birth-svgrepo-com.svg" alt="تاريخ الميلاد" width="16" height="16">
+                    <div>
+                        <strong>تاريخ الميلاد:</strong>
+                        <span id="aboutBirthday">لم يتم التحديد</span>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <img src="svg-bank/briefcase-svgrepo-com.svg" alt="المهنة" width="16" height="16">
+                    <div>
+                        <strong>المهنة:</strong>
+                        <span id="aboutJob">لم يتم التحديد</span>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <img src="svg-bank/graduation-svgrepo-com.svg" alt="التعليم" width="16" height="16">
+                    <div>
+                        <strong>التعليم:</strong>
+                        <span id="aboutEducation">لم يتم التحديد</span>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <img src="svg-bank/place-svgrepo-com.svg" alt="المكان" width="16" height="16">
+                    <div>
+                        <strong>المكان:</strong>
+                        <span id="aboutLocation">لم يتم التحديد</span>
+                    </div>
+                </div>
+                <button type="button" class="edit-info-btn" onclick="editAboutInfo()">
+                    <img src="svg-bank/write-content-icon.svg" alt="تعديل" width="16" height="16"> تعديل المعلومات
+                </button>
+            </div>
+        </div>
 
-                    
-                    <div class="create-post public-post" style="background: white; border-radius: 16px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);">
-                        <div class="post-user-info">
-                            <img src="user.svg" alt="صورة الملف الشخصي" id="publicPostProfilePic" />
-                            <div>
-                                <strong id="publicPostUserName">زائر</strong>
-                                <div class="post-meta">
-                                    <select id="publicPostPrivacy" style="border: none; background: none; color: #65676b; font-size: 14px; padding: 5px;">
-                                        <option value="public">🌍 عام للجميع</option>
-                                        <option value="friends">👥 الأصدقاء فقط</option>
-                                        <option value="private">🔒 خاص بي فقط</option>
-                                    </select>
-                                </div>
+
+        <div id="photosPage" class="page-content" style="display: none">
+            <div class="photos-page">
+                <h2>الصور</h2>
+                <div id="photosGrid" class="photos-masonry"></div>
+            </div>
+        </div>
+
+
+        <div id="videosPage" class="page-content" style="display: none">
+            <div class="videos-page">
+                <h2>الفيديوهات</h2>
+                <div id="videosGrid" class="video-grid"></div>
+            </div>
+        </div>
+
+
+        <div id="publicPage" class="page-content" style="display: none">
+            <div class="public-page">
+                <div class="page-header" style="margin-bottom: 20px">
+                    <h2 style="color: #1c1e21; margin-bottom: 10px">
+                        <i class="fas fa-globe" style="color: #1877f2; margin-left: 10px"></i>
+                        الصفحة العامة
+                    </h2>
+                    <p style="color: #65676b; font-size: 14px">منشورات جميع مستخدمي LEB-Book</p>
+                </div>
+
+                <div class="create-post public-post" style="background: white; border-radius: 16px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);">
+                    <div class="post-user-info">
+                        <img src="user.svg" alt="صورة الملف الشخصي" id="publicPostProfilePic" />
+                        <div>
+                            <strong id="publicPostUserName">زائر</strong>
+                            <div class="post-meta">
+                                <select id="publicPostPrivacy" style="border: none; background: none; color: #65676b; font-size: 14px; padding: 5px;">
+                                    <option value="public">🌍 عام للجميع</option>
+                                    <option value="friends">👥 الأصدقاء فقط</option>
+                                    <option value="private">🔒 خاص بي فقط</option>
+                                </select>
                             </div>
                         </div>
-                        <textarea placeholder="شارك شيئاً مع المجتمع..." id="publicPostContent"></textarea>
+                    </div>
+                    <textarea placeholder="شارك شيئاً مع المجتمع..." id="publicPostContent"></textarea>
 
-                        <div id="publicImagePreviewContainer" style="display: none; margin: 10px 0">
-                            <img id="publicPostImagePreview" style="max-width: 100%; border-radius: 10px" />
-                            <button type="button" onclick="removePublicPostImage()" style="background: #e4e6eb; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; margin-top: 6px;">إزالة الصورة</button>
-                        </div>
+                    <div id="publicImagePreviewContainer" style="display: none; margin: 10px 0">
+                        <img id="publicPostImagePreview" style="max-width: 100%; border-radius: 10px" />
+                        <button type="button" onclick="removePublicPostImage()" style="background: #e4e6eb; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; margin-top: 6px;">إزالة الصورة</button>
+                    </div>
 
-                        <div id="publicVideoLinkWrapper" style="display: none; margin: 10px 0"></div>
+                    <div id="publicVideoLinkWrapper" style="display: none; margin: 10px 0"></div>
 
-                        <div class="post-options">
-                            <button type="button" class="upload-btn" onclick="document.getElementById('publicPostImageUpload').click()">
-                                 <img src="svg-bank/image-icon.svg" width="18" height="18" alt="" style="filter: invert(56%) sepia(67%) saturate(464%) hue-rotate(76deg) brightness(95%) contrast(92%); vertical-align: middle; margin-left: 6px;"> صورة
-                            </button>
-                            <button type="button" class="upload-btn" onclick="window.openVideoOptions('public')">
-                                <img src="svg-bank/video-icon.svg" width="18" height="18" alt="" style="filter: invert(36%) sepia(84%) saturate(2890%) hue-rotate(342deg) brightness(96%) contrast(94%); vertical-align: middle; margin-left: 6px;"> فيديو
-                            </button>
+                    <div class="post-options">
+                        <button type="button" class="upload-btn" onclick="document.getElementById('publicPostImageUpload').click()">
+                            <img src="svg-bank/image-icon.svg" width="18" height="18" alt="" style="filter: invert(56%) sepia(67%) saturate(464%) hue-rotate(76deg) brightness(95%) contrast(92%); vertical-align: middle; margin-left: 6px;"> صورة
+                        </button>
+                        <button type="button" class="upload-btn" onclick="window.openVideoOptions('public')">
+                            <img src="svg-bank/video-icon.svg" width="18" height="18" alt="" style="filter: invert(36%) sepia(84%) saturate(2890%) hue-rotate(342deg) brightness(96%) contrast(94%); vertical-align: middle; margin-left: 6px;"> فيديو
+                        </button>
                         <button type="button" class="post-btn" onclick="createPublicPost()">نشر للعامة</button>
-                        </div>
-
-                        <input type="file" id="publicPostImageUpload" accept="image/*" style="display: none" onchange="previewPublicPostImage(event)" />
-                        <input type="file" id="publicVideoFileInput" accept="video/mp4,video/webm,video/ogg" style="display: none" onchange="previewPublicVideoFile(event)" />
                     </div>
 
-                    
-                    <div id="publicPostsFeed" class="posts-feed"></div>
-                </div>
-            </div>
-        </main>
-
-        
-        <aside class="right-sidebar">
-            <div class="birthdays-section">
-                <h4><img src="svg-bank/birthday-born-b-day-date-of-birth-svgrepo-com.svg" alt="مستخدم" width="16" height="16"> أعياد الميلاد</h4>
-                <div id="birthdaysList">
-                    <p style="color: #65676b; text-align: center; padding: 20px;">
-                        لا توجد أعياد ميلاد قريبة
-                    </p>
-                </div>
-            </div>
-
-            <div class="leb-books-widget">
-                <div class="leb-books-header">
-                        <h4><i class="fas fa-book-open"></i> مكتبتي الرقمية</h4>
-                        <a
-                            href="https://leb-tube.github.io/maktabti-market-of-books/"
-                            target="_blank"
-                            class="leb-books-all"
-                            >تصفح الكل</a
-                        >
-                    </div>
-
-                    <div class="leb-books-slider-wrapper">
-                        <button
-                            type="button"
-                            class="leb-books-arrow right"
-                            onclick="scrollBooksList(130)"
-                            title="السابق"
-                        >
-                            <img src="chevron-right.svg" alt="chevron-right" width="16" height="16">
-
-                        </button>
-
-                        <div class="leb-books-grid" id="miniBooksContainer">
-                            <p
-                                style="
-                                    font-size: 13px;
-                                    color: #65676b;
-                                    text-align: center;
-                                    width: 100%;
-                                    padding: 15px 0;
-                                "
-                            >
-                                جاري تحميل الكتب...
-                            </p>
-                        </div>
-
-                        <button
-                            type="button"
-                            class="leb-books-arrow left"
-                            onclick="scrollBooksList(-130)"
-                            title="التالي"
-                        >
-                            <img src="chevron-left.svg" alt="chevron-left" width="16" height="16">
-                        </button>
-                    </div>
-            </div>
-
-            <div class="mini-store-box">
-                <div class="sidebar-title">
-                    <h4><i class="fas fa-store"></i> من متجر OLFIX</h4>
-                    <a href="https://leb-tube.github.io/OLFIX/" target="_blank" rel="noopener noreferrer" class="see-all">زيارة المتجر</a>
+                    <input type="file" id="publicPostImageUpload" accept="image/*" style="display: none" onchange="previewPublicPostImage(event)" />
+                    <input type="file" id="publicVideoFileInput" accept="video/mp4,video/webm,video/ogg" style="display: none" onchange="previewPublicVideoFile(event)" />
                 </div>
 
-                <div class="mini-products-list" id="miniProductsContainer">
-                    <p style="font-size: 13px; color: #65676b; text-align: center;">
-                        جاري جلب أحدث العروض...
-                    </p>
-                </div>
+                <div id="publicPostsFeed" class="posts-feed"></div>
             </div>
-        </aside>
-    </div>
-
-    <div id="coverOptionsModal" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 9999; align-items: center; justify-content: center;">
-        <div style="background: #fff; padding: 20px; border-radius: 10px; width: 90%; max-width: 500px; max-height: 80vh; overflow-y: auto; direction: rtl;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                <h3 style="margin: 0">تغيير صورة الغلاف</h3>
-                <button id="closeCoverModal" style="border: none; background: none; font-size: 20px; cursor: pointer;">&times;</button>
-            </div>
-
-            <button id="uploadNewCoverBtn" style="width: 100%; padding: 12px; background: #1877f2; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; margin-bottom: 15px;">
-                <i class="fas fa-upload"></i> تحميل صورة جديدة من الجهاز
-            </button>
-
-            <hr style="border: 0; border-top: 1px solid #eee; margin: 15px 0;" />
-            <h4 style="margin-bottom: 10px; color: #555">أو اختر من صورك المحفوظة:</h4>
-
-            <div id="savedCoversGallery" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;"></div>
         </div>
+    </main>
+
+
+    <!-- الشريط الجانبي الأيسر في RTL (أعياد الميلاد، مكتبتي الرقمية، متجر OLFIX) -->
+    <aside class="right-sidebar">
+        <div class="birthdays-section">
+            <h4><img src="svg-bank/birthday-born-b-day-date-of-birth-svgrepo-com.svg" alt="أعياد الميلاد" width="16" height="16"> أعياد الميلاد</h4>
+            <div id="birthdaysList">
+                <p style="color: #65676b; text-align: center; padding: 20px;">
+                    لا توجد أعياد ميلاد قريبة
+                </p>
+            </div>
+        </div>
+
+        <div class="leb-books-widget">
+            <div class="leb-books-header">
+                <h4><i class="fas fa-book-open"></i> مكتبتي الرقمية</h4>
+                <a href="https://leb-tube.github.io/maktabti-market-of-books/" target="_blank" class="leb-books-all">تصفح الكل</a>
+            </div>
+
+            <div class="leb-books-slider-wrapper">
+                <button type="button" class="leb-books-arrow right" onclick="scrollBooksList(130)" title="السابق">
+                    <img src="chevron-right.svg" alt="chevron-right" width="16" height="16">
+                </button>
+
+                <div class="leb-books-grid" id="miniBooksContainer">
+                    <p style="font-size: 13px; color: #65676b; text-align: center; width: 100%; padding: 15px 0;">
+                        جاري تحميل الكتب...
+                    </p>
+                </div>
+
+                <button type="button" class="leb-books-arrow left" onclick="scrollBooksList(-130)" title="التالي">
+                    <img src="chevron-left.svg" alt="chevron-left" width="16" height="16">
+                </button>
+            </div>
+        </div>
+
+        <div class="mini-store-box">
+            <div class="sidebar-title">
+                <h4><i class="fas fa-store"></i> من متجر OLFIX</h4>
+                <a href="https://leb-tube.github.io/OLFIX/" target="_blank" rel="noopener noreferrer" class="see-all">زيارة المتجر</a>
+            </div>
+
+            <div class="mini-products-list" id="miniProductsContainer">
+                <p style="font-size: 13px; color: #65676b; text-align: center;">
+                    جاري جلب أحدث العروض...
+                </p>
+            </div>
+        </div>
+    </aside>
+</div>
+
+<div id="coverOptionsModal" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 9999; align-items: center; justify-content: center;">
+    <div style="background: #fff; padding: 20px; border-radius: 10px; width: 90%; max-width: 500px; max-height: 80vh; overflow-y: auto; direction: rtl;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h3 style="margin: 0">تغيير صورة الغلاف</h3>
+            <button id="closeCoverModal" style="border: none; background: none; font-size: 20px; cursor: pointer;">&times;</button>
+        </div>
+
+        <button id="uploadNewCoverBtn" style="width: 100%; padding: 12px; background: #1877f2; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; margin-bottom: 15px;">
+            <i class="fas fa-upload"></i> تحميل صورة جديدة من الجهاز
+        </button>
+
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 15px 0;" />
+        <h4 style="margin-bottom: 10px; color: #555">أو اختر من صورك المحفوظة:</h4>
+
+        <div id="savedCoversGallery" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;"></div>
     </div>
+</div>
+
 
    <input type="file" id="profileUploadInput" accept="image/*" style="display: none"
        onchange="window.authSystem.handleImageUpload(event, 'profile')" />
