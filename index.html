@@ -125,20 +125,23 @@
     </div>
 </div>
 
-    <header class="top-header">
-        <a href="#" class="logo" onclick="goToHome()">
-            <i class="fas fa-play-circle logo-icon"></i>
-            <span>LEB-Book</span>
-        </a>
-<select id="custom-lang-select" class="notranslate" onchange="changeLanguage(this.value)">
-    <option value="ar">العربية (الأصلية)</option>
-  </select>
+  <header class="top-header">
+    <a href="#" class="logo" onclick="goToHome()">
+        <i class="fas fa-play-circle logo-icon"></i>
+        <!-- إضافة notranslate حتى لا يترجم جوجل اسم المنصة -->
+        <span class="notranslate">LEB-Book</span>
+    </a>
 
-  <div id="google_translate_element"></div> 
-        <input type="text" class="search-bar" placeholder="🔍 ابحث في LEB-Book..." />
-        <div class="user-menu" id="userMenu">
-            <img src="user.svg" alt="صورة الملف الشخصي" class="profile-pic-small" id="headerProfilePic" />
-            <span id="headerUserName">زائر</span>
+    <input type="text" class="search-bar" placeholder="🔍 ابحث في LEB-Book..." />
+
+    <!-- قائمة اختيار اللغة في مكان مناسب بجانب قائمة المستخدم -->
+    <select id="custom-lang-select" class="notranslate" onchange="changeLanguage(this.value)">
+        <option value="ar">العربية</option>
+    </select>
+
+    <div class="user-menu" id="userMenu">
+        <img src="user.svg" alt="صورة الملف الشخصي" class="profile-pic-small" id="headerProfilePic" />
+        <span id="headerUserName">زائر</span>
 
             <div class="dropdown-menu" id="dropdownMenu">
                 <a href="#" class="dropdown-item" id="profileBtn">
@@ -8682,6 +8685,6 @@ document.getElementById('coverOptionsModal')?.addEventListener('click', (e) => {
       document.body.appendChild(s);
     })();
   </script>
+<div id="google_translate_element"></div>
     </body>
 </html>
- 
