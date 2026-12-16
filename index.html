@@ -8520,65 +8520,89 @@ document.getElementById('coverOptionsModal')?.addEventListener('click', (e) => {
   });
 </script>
  
+<script>
+  const rtlLangs = ['ar', 'he', 'iw', 'fa', 'ur', 'ps', 'sd', 'ug', 'yi', 'ckb', 'dv'];
+  let googleSelectElement = null;
 
-  <script>
-    const rtlLangs = ['ar', 'he', 'iw', 'fa', 'ur', 'ps', 'sd', 'ug', 'yi', 'ckb', 'dv'];
-    let googleSelectElement = null;
+  // 1. دالة قراءة اللغة الحالية من كوكي Google Translate
+  function getSavedLanguage() {
+    const match = document.cookie.match(/(?:^|;\s*)googtrans=\/ar\/([^;]+)/);
+    return match ? match[1] : 'ar';
+  }
 
-    function googleTranslateElementInit() {
-      // بدون layout وبدون includedLanguages لضمان توليد قائمة <select> لكل لغات العالم
-      new google.translate.TranslateElement({
-        pageLanguage: 'ar',
-        autoDisplay: false
-      }, 'google_translate_element');
+  // 2. تطبيق الاتجاه فوراً عند تحميل الصفحة بناءً على اللغة المحفوظة
+  const initialLang = getSavedLanguage();
+  document.documentElement.dir = rtlLangs.includes(initialLang) ? 'rtl' : 'ltr';
 
-      // فحص دوري سريع لالتقاط قائمة اللغات بمجرد بنائها من جوجل
-      const checkInterval = setInterval(() => {
-        const select = document.querySelector('select.goog-te-combo');
-        if (select && select.options.length > 1) {
-          clearInterval(checkInterval);
-          googleSelectElement = select;
-          populateCustomSelect(select);
-        }
-      }, 200);
-    }
+  function googleTranslateElementInit() {
+    new google.translate.TranslateElement({
+      pageLanguage: 'ar',
+      autoDisplay: false
+    }, 'google_translate_element');
 
-    function populateCustomSelect(googleSelect) {
-      const customSelect = document.getElementById('custom-lang-select');
-      Array.from(googleSelect.options).forEach(opt => {
-        if (opt.value && opt.value !== 'ar') {
-          const newOption = document.createElement('option');
-          newOption.value = opt.value;
-          newOption.textContent = opt.textContent;
-          customSelect.appendChild(newOption);
-        }
-      });
-    }
-
-    function changeLanguage(lang) {
-      document.documentElement.dir = rtlLangs.includes(lang) ? 'rtl' : 'ltr';
-
-      if (lang === 'ar') {
-        document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-        document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=" + location.hostname + ";";
-        location.reload();
-        return;
+    const checkInterval = setInterval(() => {
+      const select = document.querySelector('select.goog-te-combo');
+      if (select && select.options.length > 1) {
+        clearInterval(checkInterval);
+        googleSelectElement = select;
+        populateCustomSelect(select);
       }
+    }, 200);
+  }
 
-      if (googleSelectElement) {
-        googleSelectElement.value = lang;
-        googleSelectElement.dispatchEvent(new Event('change', { bubbles: true }));
+  function populateCustomSelect(googleSelect) {
+    const customSelect = document.getElementById('custom-lang-select');
+    if (!customSelect) return;
+
+    Array.from(googleSelect.options).forEach(opt => {
+      if (opt.value && opt.value !== 'ar') {
+        const newOption = document.createElement('option');
+        newOption.value = opt.value;
+        newOption.textContent = opt.textContent;
+        customSelect.appendChild(newOption);
       }
+    });
+
+    // 3. مزامنة القائمة المنسدلة لتعرض اللغة المترجمة حالياً بعد التحديث
+    const currentLang = getSavedLanguage();
+    customSelect.value = currentLang;
+    document.documentElement.dir = rtlLangs.includes(currentLang) ? 'rtl' : 'ltr';
+  }
+
+  function changeLanguage(lang) {
+    document.documentElement.dir = rtlLangs.includes(lang) ? 'rtl' : 'ltr';
+
+    if (lang === 'ar') {
+      // 4. مسح كوكي الترجمة بجميع صيغ النطاقات لضمان العودة النظيفة للعربية
+      const host = location.hostname;
+      const rootDomain = host.split('.').slice(-2).join('.');
+      const cookiesToClear = [
+        "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;",
+        `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${host};`,
+        `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${host};`,
+        `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${rootDomain};`
+      ];
+      cookiesToClear.forEach(c => document.cookie = c);
+
+      location.reload();
+      return;
     }
 
-    // تحميل سكربت جوجل بالرابط الكامل دون اختصار
-    (function() {
-      const s = document.createElement('script');
-      s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
-      s.async = true;
-      document.body.appendChild(s);
-    })();
-  </script>
+    if (googleSelectElement) {
+      googleSelectElement.value = lang;
+      googleSelectElement.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+
+  // تحميل سكربت جوجل بالرابط الكامل
+  (function() {
+    const s = document.createElement('script');
+    s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+    s.async = true;
+    document.body.appendChild(s);
+  })();
+</script>
+
  <div id="google_translate_element"></div>
     </body>
 </html>
