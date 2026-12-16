@@ -24,3 +24,34 @@
       cursor: pointer;
       max-width: 240px;
     }
+/* التنسيق الأساسي على الشاشات المتوسطة والكبيرة */
+#custom-lang-select {
+  max-width: 130px;          /* تحديد أقصى عرض للقائمة */
+  width: auto;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+  cursor: pointer;
+  
+  /* منع النص الطويل من توسيع الزر */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;            /* يمنع اختفاء الزر أو انضغاطه بشكل مشوه */
+}
+
+/* تنسيق مخصص للشاشات الصغيرة (الجوال أقل من 600px) */
+@media (max-width: 600px) {
+  #custom-lang-select {
+    max-width: 85px;         /* تصغير العرض على الجوال لترك مساحة للشعار */
+    font-size: 12px;
+    padding: 4px 6px;
+  }
+
+  /* تقليص حقل البحث قليلاً على الجوال إذا كان يزاحم العناصر */
+  .top-header .search-bar {
+    max-width: 120px;
+  }
+}
+
