@@ -119,29 +119,24 @@
             </button>
             <button id="sendResetBtn" 
                     style="flex: 1; padding: 14px; background: #1a73e8; border: none; border-radius: 8px; color: white; font-weight: 600; cursor: pointer; transition: background 0.3s;">
-                <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/27efc13dd4c6bfa3dc115ae0e047dc8e98fd1a51/Fox-plane-icon.svg" width="16" alt="" style="filter: brightness(0) invert(1); vertical-align: middle;"></i> إرسال الرابط
+                <img src="Fox-plane-icon.svg" width="16" alt="" style="filter: brightness(0) invert(1); vertical-align: middle;"></i> إرسال الرابط
             </button>
         </div>
     </div>
 </div>
 
-  <header class="top-header">
-    <a href="#" class="logo" onclick="goToHome()">
-        <i class="fas fa-play-circle logo-icon"></i>
-        <!-- إضافة notranslate حتى لا يترجم جوجل اسم المنصة -->
-        <span class="notranslate">LEB-Book</span>
-    </a>
-
-    <input type="text" class="search-bar" placeholder="🔍 ابحث في LEB-Book..." />
-
-    <!-- قائمة اختيار اللغة في مكان مناسب بجانب قائمة المستخدم -->
-    <select id="custom-lang-select" class="notranslate" onchange="changeLanguage(this.value)">
+    <header class="top-header">
+        <a href="#" class="logo" onclick="goToHome()">
+            <i class="fas fa-play-circle logo-icon"></i>
+            <span>LEB-Book</span>
+        </a>
+        <input type="text" class="search-bar" placeholder="🔍 ابحث في LEB-Book..." />
+<select id="custom-lang-select" class="notranslate" onchange="changeLanguage(this.value)">
         <option value="ar">العربية</option>
     </select>
-
-    <div class="user-menu" id="userMenu">
-        <img src="user.svg" alt="صورة الملف الشخصي" class="profile-pic-small" id="headerProfilePic" />
-        <span id="headerUserName">زائر</span>
+        <div class="user-menu" id="userMenu">
+            <img src="user.svg" alt="صورة الملف الشخصي" class="profile-pic-small" id="headerProfilePic" />
+            <span id="headerUserName">زائر</span>
 
             <div class="dropdown-menu" id="dropdownMenu">
                 <a href="#" class="dropdown-item" id="profileBtn">
@@ -195,7 +190,7 @@
             </div>
             <div class="feature-item">
                 <img 
-  src="https://raw.githubusercontent.com/leb-tube/Leb-Book/b59ef3847652e0bda9375982795c2011fd30582e/svg-bank/comment-icon.svg" 
+  src="svg-bank/comment-icon.svg" 
   alt="Comments" 
   style="width: 16px; height: 16px; vertical-align: middle; flex-shrink: 0;"
 />
@@ -211,17 +206,17 @@
             <div class="cover-photo" id="coverPhoto"></div>
 
       <button class="cover-menu-btn" id="coverMenuBtn" aria-haspopup="true" aria-expanded="false" aria-label="خيارات الغلاف">
-<img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/4b8d57a7cb5b39cd064f37ae4b7cd1cb6374f5b9/3-dots.svg" width="13" alt="" style="vertical-align: middle;">
+<img src="3-dots.svg" width="13" alt="" style="vertical-align: middle;">
     </button>
 
-    <!-- القائمة المنسدلة -->
+    
     <div class="cover-dropdown" id="coverDropdown" role="menu">
         <button class="cover-dropdown-item" id="changeCoverBtnMain" role="menuitem">
             <i class="fas fa-camera"></i>
             <span>تغيير الغلاف</span>
         </button>
         <button class="cover-dropdown-item danger" id="removeCoverBtn" role="menuitem" style="display: none">
-            <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/705f7c81acea15325f1e7a21eae80e03414b9226/trash-FABRICA.svg" width="15" alt="" style="filter: brightness(0) invert(1);">
+            <img src="trash-FABRICA.svg" width="15" alt="" style="filter: brightness(0) invert(1);">
             <span>إزالة الغلاف</span>
         </button>
     </div>
@@ -239,50 +234,50 @@
         <nav class="nav-bar">
     <div class="nav-container">
         <a href="#posts" class="nav-item active" data-page="posts" style="display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none;">
-            <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/aa0e923e8bb948e1ef0aa98f123bb69e250f448c/svg-bank/write-content-icon.svg" width="30" height="30" alt="">
+            <img src="svg-bank/write-content-icon.svg" width="30" height="30" alt="">
             <span class="nav-text">المنشورات</span>
         </a>
 
         <a href="#public" class="nav-item" data-page="public" style="display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none;">
-            <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/aa0e923e8bb948e1ef0aa98f123bb69e250f448c/svg-bank/Public-Post.svg" width="30" height="30" alt="">
+            <img src="svg-bank/Public-Post.svg" width="30" height="30" alt="">
             <span class="nav-text">عامة</span>
         </a>
 
         <a href="flashes.html" class="nav-store" style="display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none;">
-            <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/aa0e923e8bb948e1ef0aa98f123bb69e250f448c/svg-bank/lightning-strike.svg" width="30" height="30" alt="">
+            <img src="svg-bank/lightning-strike.svg" width="30" height="30" alt="">
             <span class="nav-text">فلاشات</span>
         </a>
 
         <a href="#about" class="nav-item" data-page="about" style="display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none;">
-            <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/aa0e923e8bb948e1ef0aa98f123bb69e250f448c/svg-bank/info-about-icon.svg" width="30" height="30" alt="">
+            <img src="svg-bank/info-about-icon.svg" width="30" height="30" alt="">
             <span class="nav-text">حول</span>
         </a>
 
         <a href="friends.html" class="nav-store" style="display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none;">
-            <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/aa0e923e8bb948e1ef0aa98f123bb69e250f448c/svg-bank/friends-icon.svg" width="30" height="30" alt="">
+            <img src="svg-bank/friends-icon.svg" width="30" height="30" alt="">
             <span class="nav-text">الأصدقاء</span>
         </a>
 
         <a href="#photos" class="nav-item" data-page="photos" style="display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none;">
-            <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/aa0e923e8bb948e1ef0aa98f123bb69e250f448c/svg-bank/photo-gallery-icon.svg" width="30" height="30" alt="">
+            <img src="svg-bank/photo-gallery-icon.svg" width="30" height="30" alt="">
             <span class="nav-text">الصور</span>
         </a>
 
         <a href="#videos" class="nav-item" data-page="videos" style="display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none;">
-            <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/aa0e923e8bb948e1ef0aa98f123bb69e250f448c/svg-bank/video-icon.svg" width="30" height="30" alt="" style="filter: invert(36%) sepia(84%) saturate(2890%) hue-rotate(342deg) brightness(96%) contrast(94%);">
+            <img src="svg-bank/video-icon.svg" width="30" height="30" alt="" style="filter: invert(36%) sepia(84%) saturate(2890%) hue-rotate(342deg) brightness(96%) contrast(94%);">
             <span class="nav-text">الفيديوهات</span>
         </a>
          <a href="https://leb-tube.github.io/BelaHasana404/belahasana" class="nav-store" target="_blank" rel="noopener noreferrer" style="display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none;">
-            <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/ac872811a905fa5103ea8fb6869fc1aed2deb69a/svg-bank/man-reading-newspaper-icon.svg" width="30" height="30" alt="">
+            <img src="svg-bank/man-reading-newspaper-icon.svg" width="30" height="30" alt="">
             <span class="nav-text">بلاحصانة-404</span>
         </a>
         <a href="https://leb-tube.github.io/OLFIX/" class="nav-store" target="_blank" rel="noopener noreferrer" style="display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none;">
-            <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/26f343945946ac84fddba644b181566531db5852/svg-bank/store-icon.svg" width="30" height="30" alt="">
+            <img src="svg-bank/store-icon.svg" width="30" height="30" alt="">
             <span class="nav-text">المتجر</span>
         </a>
 
         <a href="#more" class="nav-item" data-page="more" style="display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none;">
-            <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/4b8d57a7cb5b39cd064f37ae4b7cd1cb6374f5b9/3-dots.svg" width="30" height="30" alt="" style="object-fit: contain;">
+            <img src="3-dots.svg" width="30" height="30" alt="" style="object-fit: contain;">
             <span class="nav-text">المزيد</span>
         </a>
     </div>
@@ -339,7 +334,7 @@
     </div>
 
     <div class="main-container" id="mainContainer">
-        <!-- الشريط الجانبي الأيسر -->
+        
         <aside class="left-sidebar">
             <div class="intro-section">
                 <h4><img src="svg-bank/user-profile.svg" alt="مستخدم" width="16" height="16"> التعريف</h4>
@@ -353,7 +348,7 @@
                 <div class="sidebar-title">
                    <h4>
   <img 
-    src="https://raw.githubusercontent.com/leb-tube/Leb-Book/9b430f5b894d1028037f057cd0a99609db01eb89/svg-bank/image-icon.svg" 
+    src="svg-bank/image-icon.svg" 
     alt="Images" 
     style="width: 18px; height: 18px; vertical-align: middle; margin-left: 6px; flex-shrink: 0;"
   />
@@ -366,9 +361,9 @@
             </div>
         </aside>
 
-        <!-- المحتوى الرئيسي -->
+        
         <main class="main-content">
-            <!-- نموذج النشر (create-post) -->
+            
             <section class="create-post">
                 <div class="post-user-info">
                     <img src="user.svg" alt="صورة الملف الشخصي" id="postProfilePic" />
@@ -388,16 +383,16 @@
                 <div id="imagePreviewContainer" style="display: none; margin-bottom: 15px">
                     <img id="postImagePreview" alt="معاينة الصورة" style="max-width: 100%; max-height: 300px; border-radius: 12px; display: block;" />
                     <button type="button" onclick="removePostImage()" style="margin-top: 10px; padding: 8px 16px; background: #ff4444; color: white; border: none; border-radius: 8px; cursor: pointer;">
-                        <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/705f7c81acea15325f1e7a21eae80e03414b9226/trash-FABRICA.svg" width="15" alt="" style="filter: brightness(0) invert(1);">حذف الصورة
+                        <img src="trash-FABRICA.svg" width="15" alt="" style="filter: brightness(0) invert(1);">حذف الصورة
                     </button>
                 </div>
 
                 <div class="post-options">
                     <button class="upload-btn" onclick="document.getElementById('postImageUpload').click()">
-<img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/1c74f3bba732dee52e7124946f26f6da7a6e17f7/svg-bank/image-icon.svg" width="18" height="18" alt="" style="filter: invert(56%) sepia(67%) saturate(464%) hue-rotate(76deg) brightness(95%) contrast(92%); vertical-align: middle; margin-left: 6px;"> صورة
+<img src="svg-bank/image-icon.svg" width="18" height="18" alt="" style="filter: invert(56%) sepia(67%) saturate(464%) hue-rotate(76deg) brightness(95%) contrast(92%); vertical-align: middle; margin-left: 6px;"> صورة
                     </button>
                     <button type="button" class="upload-btn" onclick="window.openVideoOptions('post')">
-<img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/1c74f3bba732dee52e7124946f26f6da7a6e17f7/svg-bank/video-icon.svg" width="18" height="18" alt="" style="filter: invert(36%) sepia(84%) saturate(2890%) hue-rotate(342deg) brightness(96%) contrast(94%); vertical-align: middle; margin-left: 6px;"> فيديو
+<img src="svg-bank/video-icon.svg" width="18" height="18" alt="" style="filter: invert(36%) sepia(84%) saturate(2890%) hue-rotate(342deg) brightness(96%) contrast(94%); vertical-align: middle; margin-left: 6px;"> فيديو
                     </button>
                     
                 <button type="button" id="publishBtn" class="post-btn" onclick="createPost()">نشر</button>
@@ -417,10 +412,10 @@
                 <input type="file" id="videoFileInput" accept="video/mp4,video/webm,video/ogg" style="display: none" onchange="previewPostVideoFile(event)" />
             </section>
 
-            <!-- صفحة المنشورات -->
+            
             <div id="postsFeed" class="main-content-section"></div>
 
-            <!-- صفحة حول -->
+            
             <div id="aboutPage" class="page-content" style="display: none">
                 <div class="about-page">
                     <h2>حول المستخدم</h2>
@@ -465,7 +460,7 @@
                 </div>
             </div>
 
-            <!-- صفحة الصور -->
+            
             <div id="photosPage" class="page-content" style="display: none">
                 <div class="photos-page">
                     <h2>الصور</h2>
@@ -473,7 +468,7 @@
                 </div>
             </div>
 
-            <!-- صفحة الفيديوهات -->
+            
             <div id="videosPage" class="page-content" style="display: none">
                 <div class="videos-page">
                     <h2>الفيديوهات</h2>
@@ -481,7 +476,7 @@
                 </div>
             </div>
 
-            <!-- الصفحة العامة -->
+            
             <div id="publicPage" class="page-content" style="display: none">
                 <div class="public-page">
                     <div class="page-header" style="margin-bottom: 20px">
@@ -492,7 +487,7 @@
                         <p style="color: #65676b; font-size: 14px">منشورات جميع مستخدمي LEB-Book</p>
                     </div>
 
-                    <!-- نموذج النشر في الصفحة العامة -->
+                    
                     <div class="create-post public-post" style="background: white; border-radius: 16px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);">
                         <div class="post-user-info">
                             <img src="user.svg" alt="صورة الملف الشخصي" id="publicPostProfilePic" />
@@ -518,10 +513,10 @@
 
                         <div class="post-options">
                             <button type="button" class="upload-btn" onclick="document.getElementById('publicPostImageUpload').click()">
-                                 <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/1c74f3bba732dee52e7124946f26f6da7a6e17f7/svg-bank/image-icon.svg" width="18" height="18" alt="" style="filter: invert(56%) sepia(67%) saturate(464%) hue-rotate(76deg) brightness(95%) contrast(92%); vertical-align: middle; margin-left: 6px;"> صورة
+                                 <img src="svg-bank/image-icon.svg" width="18" height="18" alt="" style="filter: invert(56%) sepia(67%) saturate(464%) hue-rotate(76deg) brightness(95%) contrast(92%); vertical-align: middle; margin-left: 6px;"> صورة
                             </button>
                             <button type="button" class="upload-btn" onclick="window.openVideoOptions('public')">
-                                <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/1c74f3bba732dee52e7124946f26f6da7a6e17f7/svg-bank/video-icon.svg" width="18" height="18" alt="" style="filter: invert(36%) sepia(84%) saturate(2890%) hue-rotate(342deg) brightness(96%) contrast(94%); vertical-align: middle; margin-left: 6px;"> فيديو
+                                <img src="svg-bank/video-icon.svg" width="18" height="18" alt="" style="filter: invert(36%) sepia(84%) saturate(2890%) hue-rotate(342deg) brightness(96%) contrast(94%); vertical-align: middle; margin-left: 6px;"> فيديو
                             </button>
                         <button type="button" class="post-btn" onclick="createPublicPost()">نشر للعامة</button>
                         </div>
@@ -530,13 +525,13 @@
                         <input type="file" id="publicVideoFileInput" accept="video/mp4,video/webm,video/ogg" style="display: none" onchange="previewPublicVideoFile(event)" />
                     </div>
 
-                    <!-- قائمة المنشورات العامة -->
+                    
                     <div id="publicPostsFeed" class="posts-feed"></div>
                 </div>
             </div>
         </main>
 
-        <!-- الشريط الجانبي الأيمن -->
+        
         <aside class="right-sidebar">
             <div class="birthdays-section">
                 <h4><img src="svg-bank/birthday-born-b-day-date-of-birth-svgrepo-com.svg" alt="مستخدم" width="16" height="16"> أعياد الميلاد</h4>
@@ -565,7 +560,7 @@
                             onclick="scrollBooksList(130)"
                             title="السابق"
                         >
-                            <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/34cf835ee9682890b4e6b3b2a027740fdcb35147/chevron-right.svg" alt="chevron-right" width="16" height="16">
+                            <img src="chevron-right.svg" alt="chevron-right" width="16" height="16">
 
                         </button>
 
@@ -589,7 +584,7 @@
                             onclick="scrollBooksList(-130)"
                             title="التالي"
                         >
-                            <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/34cf835ee9682890b4e6b3b2a027740fdcb35147/chevron-left.svg" alt="chevron-left" width="16" height="16">
+                            <img src="chevron-left.svg" alt="chevron-left" width="16" height="16">
                         </button>
                     </div>
             </div>
@@ -659,7 +654,7 @@
 
             const db = firebase.firestore();
             const storage = firebase.storage();
-// ===== دالة عامة موحدة — خارج كل الكلاسات =====
+
 async function uploadToCloudinaryGlobal(fileInput, onProgress) {
     const file = fileInput instanceof FileList ? fileInput[0] : fileInput;
     if (!file) throw new Error('لم يتم اختيار أي ملف');
@@ -912,10 +907,8 @@ async function uploadToCloudinaryGlobal(fileInput, onProgress) {
         window.photoManager.loadSavedPhotosForPicker('cover');
     }
 });
-                   
-                 
-                    // 1. زر الغلاف
-                    // 1. زر الغلاف
+
+
 document
     .getElementById('changeCoverBtnMain')
     ?.addEventListener('click', (e) => {
@@ -927,7 +920,7 @@ document
             window.photoManager.loadSavedPhotosForPicker('cover');
         }
     });
-                  // 2. صورة الملف الشخصي — تفتح مودال الخيارات (نفس الغلاف)
+
 document
     .getElementById('profileUploadBtn')
     ?.addEventListener('click', (e) => {
@@ -940,7 +933,6 @@ document
         }
     });
 
-// 3. زر الرفع من الجهاز داخل النافذة
 document
     .getElementById('uploadNewCoverBtn')
     ?.addEventListener('click', () => {
@@ -1236,18 +1228,15 @@ async handleImageUpload(event, defaultTarget = 'profile') {
     this.showMainUI();
     document.body.classList.add('user-logged-in');
 
-    // 1. تحميل المنشورات (مرة واحدة)
     if (window.postManager) {
         window.postManager.loadPosts();
     }
 
-    // 2. تحميل صور المستخدم (تبويب الصور + الشريط الجانبي)
     if (window.photoManager) {
         window.photoManager.loadAllPhotos();
         window.photoManager.loadUserPhotos();
     }
 
-    // 3. تحديث صورة الغلاف إن وُجدت
     const userData = this.getUserData?.();
     if (userData) {
         if (userData.coverPicture) {
@@ -1422,7 +1411,6 @@ async handleImageUpload(event, defaultTarget = 'profile') {
         let profileUrl = "user.svg";
         let coverUrl = 'LEB.svg';
 
-        // ✅ التعديل هنا: استخدام الدالة الموحدة الجديدة
         if (profilePicture) {
             profileUrl = await  uploadToCloudinaryGlobal(profilePicture);
         }
@@ -1494,11 +1482,7 @@ async handleImageUpload(event, defaultTarget = 'profile') {
 
 
 
-                // ==========================================
-                // دوال إدارة الصور المحسّنة (الرفع، الضغط، والمعرض)
-                // ==========================================
 
-                // 1. دالة مساعدة لضغط الصورة وتصغير أبعادها قبل الرفع لتسريع العملية ومنع الفشل
                 async compressImage(file, maxWidth = 1000, quality = 0.75) {
                     return new Promise((resolve, reject) => {
                         const reader = new FileReader();
@@ -1551,7 +1535,6 @@ async handleImageUpload(event, defaultTarget = 'profile') {
                     });
                 }
 
-                // 2. دالة موحدة لتشخيص الأخطاء وإظهار رسالة دقيقة للمستخدم
                 handlePhotoError(error) {
                     console.error('Photo Operation Error:', error);
                     if (
@@ -1580,19 +1563,18 @@ async handleImageUpload(event, defaultTarget = 'profile') {
                         );
                     }
                 }
-  // 3. دالة موحدة لتحديث الصورة في قاعدة البيانات والواجهة
+
    async applyPhotoUpdate(
     rawUrl,
     targetType,
     isNewUpload = false,
 ) {
-    // 0. التحقق من صحة نوع الهدف
+
     if (!['profile', 'cover'].includes(targetType)) {
         console.warn('applyPhotoUpdate: targetType غير صالح =>', targetType);
         return;
     }
 
-    // 1. تنظيف الرابط والتحقق من صلاحيته
     const stripTimestamp = (url) => {
         if (!url || typeof url !== 'string') return '';
         return url
@@ -1616,7 +1598,6 @@ async handleImageUpload(event, defaultTarget = 'profile') {
         this.userData.photos = [];
     }
 
-    // 2. تجهيز مصفوفة صور جديدة (بدون تعديل الحالة الحالية قبل نجاح الحفظ)
     const rawList = isNewUpload
         ? [imageUrl, ...this.userData.photos]
         : this.userData.photos;
@@ -1632,7 +1613,6 @@ async handleImageUpload(event, defaultTarget = 'profile') {
         }
     }
 
-    // الحفاظ على حد 12 صورة كحد أقصى
     const nextPhotos = uniqueCleanPhotos.slice(0, 12);
 
     const updateData = {
@@ -1646,7 +1626,6 @@ async handleImageUpload(event, defaultTarget = 'profile') {
         updateData.coverPicture = imageUrl;
     }
 
-    // 3. تحديث قاعدة البيانات أولاً (Firestore & Auth)
     try {
         if (targetType === 'profile') {
             await Promise.all([
@@ -1664,7 +1643,6 @@ async handleImageUpload(event, defaultTarget = 'profile') {
         return; // لا نعدل الحالة في الذاكرة إذا فشل الحفظ
     }
 
-    // 4. تحديث الحالة في الذاكرة بعد نجاح الحفظ
     this.userData.photos = nextPhotos;
     if (targetType === 'profile') {
         this.userData.profilePicture = imageUrl;
@@ -1680,7 +1658,6 @@ async handleImageUpload(event, defaultTarget = 'profile') {
         }
     }
 
-    // 5. تحديث عناصر الواجهة (UI)
     if (targetType === 'profile') {
         if (typeof this.updateProfileImages === 'function') {
             this.updateProfileImages(imageUrl);
@@ -1711,7 +1688,6 @@ async handleImageUpload(event, defaultTarget = 'profile') {
     window.photoManager.loadUserPhotos();
 }
 
-    // 7. رسالة النجاح بعد إتمام كل العمليات
     if (typeof this.showMessage === 'function') {
         this.showMessage(
             targetType === 'profile'
@@ -1962,7 +1938,6 @@ async handleImageUpload(event, defaultTarget = 'profile') {
                             this.deleteConfirmedPost(),
                         );
 
-                    // ✅ ربط حقل رابط الفيديو (إن وُجد)
                     const videoLinkInput =
                         document.getElementById('videoLinkInput');
                     if (videoLinkInput) {
@@ -2096,7 +2071,7 @@ async handleImageUpload(event, defaultTarget = 'profile') {
     }
  
 async createPost() {
-    // ✅ قفل بسيط يمنع النقر المتكرر
+
     if (this._publishController) return;
     this._publishController = new AbortController();
     const signal = this._publishController.signal;
@@ -2112,7 +2087,7 @@ async createPost() {
     if (typeof this.showLoading === 'function') this.showLoading(true);
 
     try {
-        // ---------- 1. التحقق من تسجيل الدخول ----------
+
         const currentUserId = sessionStorage.getItem('currentUserId');
         if (!currentUserId) {
             this.showMessage?.('يجب تسجيل الدخول أولاً', 'error');
@@ -2127,7 +2102,6 @@ async createPost() {
             return;
         }
 
-        // ---------- 2. قراءة المحتوى والتحقق منه ----------
         const content = this.postContent ? this.postContent.value.trim() : '';
 
         let privacy = document.getElementById('postPrivacy')?.value || 'friends';
@@ -2153,7 +2127,6 @@ async createPost() {
         let imageUrl = null;
         let videoData = null;
 
-        // ---------- 3. رفع الصورة ----------
         if (this.currentPostImage) {
             if (signal.aborted) return;
             try {
@@ -2171,7 +2144,6 @@ async createPost() {
             }
         }
 
-        // ---------- 4. رفع الفيديو أو استخدام الرابط ----------
         if (selectedVideoFile) {
             try {
                 if (typeof this.showUploadProgress === 'function') this.showUploadProgress(0);
@@ -2204,7 +2176,6 @@ async createPost() {
 
         if (signal.aborted) return;
 
-        // ---------- 5. بناء بيانات المنشور ----------
         const userData = (typeof window.authSystem?.getUserData === 'function')
             ? window.authSystem.getUserData()
             : null;
@@ -2234,7 +2205,6 @@ async createPost() {
                 : 'text',
         };
 
-        // ---------- 6. حفظ المنشور في قاعدة البيانات ----------
         let postRef;
         try {
             postRef = await db.collection('posts').add(postData);
@@ -2245,11 +2215,9 @@ async createPost() {
             return;
         }
 
-        // ---------- 7. حفظ الصورة في مصفوفة المستخدم + photoManager (معزول تمامًا) ----------
-       
-// ---------- 7. حفظ الصورة في مصفوفة المستخدم + photoManager (معزول تمامًا) ----------
+
 if (imageUrl) {
-    // 7b. تحديث photoManager (معزول)
+
     if (window.photoManager?.registerPhoto) {
         try {
             await window.photoManager.registerPhoto(imageUrl, 'post', postRef.id);
@@ -2262,7 +2230,6 @@ if (imageUrl) {
         }
     }
 
-    // 7c. تحديث كاش authSystem المحلي
     try {
         const cachedUser = window.authSystem?.userData;
         if (cachedUser) {
@@ -2279,9 +2246,8 @@ if (imageUrl) {
         console.warn('تم النشر لكن فشل تحديث الكاش المحلي:', cacheErr);
     }
 }
-// ← ✅ هذا القوس يغلق if (imageUrl) — وهو المفقود سابقاً
 
-        // ---------- 8. التنظيف الشامل بعد النشر ----------
+
         const postContentEl = document.getElementById('postContent');
         if (postContentEl) {
             postContentEl.value = '';
@@ -2292,7 +2258,6 @@ if (imageUrl) {
             this.postContent.style.height = '';
         }
 
-        // تنظيف الصورة
         if (typeof this.removePostImage === 'function') {
             this.removePostImage();
         } else {
@@ -2302,7 +2267,6 @@ if (imageUrl) {
             if (this.postImageUpload) this.postImageUpload.value = '';
         }
 
-        // تنظيف رابط الفيديو
         if (typeof window.removePublicVideoPreview === 'function') {
             window.removePublicVideoPreview();
         }
@@ -2312,7 +2276,6 @@ if (imageUrl) {
             this.videoLink = null; // ✅ تصفير احتياطي
         }
 
-        // تنظيف ملف الفيديو
         if (videoFileInput) videoFileInput.value = '';
         if (typeof window.removePostVideoPreview === 'function') {
             window.removePostVideoPreview();
@@ -2325,10 +2288,8 @@ if (imageUrl) {
             if (videoContainer) videoContainer.style.display = 'none';
         }
 
-        // ---------- 9. نجاح النشر ----------
         this.showMessage?.('تم نشر المنشور بنجاح ✅', 'success');
 
-        // ✅ هذه الخطوات معزولة حتى لا تُظهر "فشل النشر" بعد نجاحه
         if (typeof this.loadPosts === 'function') {
             try { await this.loadPosts(); }
             catch (loadErr) { console.warn('تم النشر لكن فشل تحميل المنشورات:', loadErr); }
@@ -2349,7 +2310,6 @@ if (imageUrl) {
         }
         console.error('Error creating post:', err);
 
-        // ✅ رسالة دقيقة بناءً على ما إذا كان المنشور قد نُشر فعلاً
         if (postCreated) {
             this.showMessage?.('تم نشر المنشور، لكن حدث خطأ أثناء تحديث الواجهة. حدّث الصفحة إن لزم.', 'warning');
         } else {
@@ -2359,7 +2319,7 @@ if (imageUrl) {
             );
         }
     } finally {
-        // ✅ إعادة ضبط الحالة دائمًا
+
         this._publishController = null;
         if (postBtn) {
             postBtn.disabled = false;
@@ -2487,14 +2447,14 @@ if (imageUrl) {
                 isCurrentUserPost
                     ? `
                 <button class="post-menu-btn" onclick="togglePostMenu('${postId}')">
-                     <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/4b8d57a7cb5b39cd064f37ae4b7cd1cb6374f5b9/3-dots.svg" width="14" alt="" style="vertical align: middle;">
+                     <img src="3-dots.svg" width="14" alt="" style="vertical align: middle;">
                 </button>
                 <div class="post-menu" id="postMenu-${postId}">
                     <a class="post-menu-item" onclick="editPost('${postId}')">
-    <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/e09b63dec1872ae47d75ca7b9347898602e4e8a7/svg-bank/write-content-icon.svg" width="15" alt="" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);">                        <span>تعديل</span>
+    <img src="svg-bank/write-content-icon.svg" width="15" alt="" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);"> <span>تعديل</span>
                     </a>
                     <a class="post-menu-item delete" onclick="confirmDeletePost('${postId}')">
-                        <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/705f7c81acea15325f1e7a21eae80e03414b9226/trash-FABRICA.svg" width="15" alt="" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);">
+                        <img src="trash-FABRICA.svg" width="15" alt="" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);">
                         <span>حذف</span>
                     </a>
                 </div>
@@ -2510,15 +2470,15 @@ if (imageUrl) {
             <button class="action-btn ${Array.isArray(post.likes) && post.likes.includes(window.authSystem?.currentUser?.uid) ? 'liked' : ''}
                     data-like-btn="${postId}" onclick="window.toggleUnifiedLike('${postId}', this)"
                     style="${post.likes?.includes(window.authSystem?.currentUser?.uid) ? 'color:#1877f2;' : ''}">
-                <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/3350c09cdaef1e283b182a8b972f910e9b9e761b/svg-bank/like-icon.svg" width="18" height="18" alt="" style="${post.likes?.includes(window.authSystem?.currentUser?.uid) ? 'filter: invert(39%) sepia(93%) saturate(1850%) hue-rotate(199deg) brightness(96%) contrast(94%); opacity: 1;' : 'opacity: 0.7;'} vertical-align: middle; margin-left: 6px;">
+                <img src="svg-bank/like-icon.svg" width="18" height="18" alt="" style="${post.likes?.includes(window.authSystem?.currentUser?.uid) ? 'filter: invert(39%) sepia(93%) saturate(1850%) hue-rotate(199deg) brightness(96%) contrast(94%); opacity: 1;' : 'opacity: 0.7;'} vertical-align: middle; margin-left: 6px;">
                 <span>أعجبني (<span data-like-count="${postId}">${post.likes?.length || 0}</span>)</span>
             </button>
             <button class="action-btn" onclick="window.focusUnifiedComment('${postId}')">
-                 <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/c05dc93de11c40345516597fa6047f3b5a8227c6/svg-bank/comment-icon.svg" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
+                 <img src="svg-bank/comment-icon.svg" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
                 <span>تعليق (<span data-comment-count="${postId}">${post.comments?.length || 0}</span>)</span>
             </button>
             <button class="action-btn" onclick="window.shareUnifiedPost('${postId}')">
-                <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/c05dc93de11c40345516597fa6047f3b5a8227c6/svg-bank/share-icon.svg" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">  
+                <img src="svg-bank/share-icon.svg" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">  
 
                 <span>مشاركة (<span data-share-count="${postId}">${post.shares || 0}</span>)</span>
             </button>
@@ -2531,12 +2491,11 @@ if (imageUrl) {
 createVideoEmbed(videoData) {
     if (!videoData) return '';
 
-    // استخراج العنوان بمرونة أكبر
     let videoTitle = '';
     if (typeof videoData === 'object') {
         videoTitle = videoData.title || videoData.caption || videoData.name || '';
     }
-    // تعقيم العنوان لمنع XSS
+
     const safeTitle = String(videoTitle).replace(/[<>&"']/g, c => ({
         '<':'&lt;', '>':'&gt;', '&':'&amp;', '"':'&quot;', "'":'&#39;'
     })[c]);
@@ -2548,12 +2507,10 @@ createVideoEmbed(videoData) {
     if (videoData.type === 'direct_video' && videoData.url) {
         let finalUrl = videoData.url;
 
-        // إصلاح: التحقق من النطاق الصحيح (res.cloudinary.com وليس cloudinary.com فقط)
         if (/res\.cloudinary\.com/.test(finalUrl) && finalUrl.includes('/video/upload/') && !finalUrl.includes('q_auto')) {
             finalUrl = finalUrl.replace('/video/upload/', '/video/upload/q_auto,f_auto,w_1280/');
         }
 
-        // poster: فقط إذا كان الرابط من Cloudinary فعلاً
         const poster = /res\.cloudinary\.com/.test(finalUrl) && finalUrl.includes('/video/upload/')
             ? finalUrl
                   .replace('/video/upload/', '/video/upload/so_0/')
@@ -2574,18 +2531,20 @@ createVideoEmbed(videoData) {
 
 if (videoData.type === 'youtube' && videoData.id) {
     return `
-        <div class="yt-box" data-id="${videoData.id}" onclick="startYouTubeVideo(this)"
-             style="margin:15px 0;position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;background:#18191a;background-image:url(' https://img.youtube.com/vi/${videoData.id}/hqdefault.jpg');background-size:cover;background-position:center;cursor:pointer;">
-            ${safeTitle ? `<div class="video-title" style="position:absolute;top:0;left:0;right:0;z-index:2;padding:10px 14px;font-size:15px;font-weight:600;color:#fff;background:linear-gradient(to bottom, rgba(0,0,0,0.75), transparent);">${safeTitle}</div>` : ''}
-            <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:54px;height:38px;background:#ff0000;border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,0.45);">
-                <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/bccd7e07ffbee26e33df63fff7fb2dab328b3771/play-vizo.svg" alt="" style="width:16px !important;height:16px !important;max-width:16px;filter:brightness(0) invert(1);margin-left:3px;">
-            </div>
-        </div>
+<div class="yt-box" data-id="${videoData.id}" onclick="startYouTubeVideo(this)" style="margin:15px 0; position:relative; padding-bottom:56.25%; border-radius:12px; overflow:hidden; background:#18191a; cursor:pointer; background-image:url('https://img.youtube.com/vi/${videoData.id}/hqdefault.jpg'); background-size:cover; background-position:center;">
+  <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:68px; height:48px; display:flex; align-items:center; justify-content:center;">
+    <svg viewBox="0 0 68 48" style="width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 10px rgba(0,0,0,0.45));">
+      <path fill="#ff0000" d="M66.52,7.74c-0.78-2.93-2.49-5.41-5.42-6.19C55.79,.13,34,0,34,0S12.21,.13,6.9,1.55 C3.97,2.33,2.27,4.81,1.48,7.74C0.06,13.05,0,24,0,24s0.06,10.95,1.48,16.26c0.78,2.93,2.49,5.41,5.42,6.19 C12.21,47.87,34,48,34,48s21.79-0.13,27.1-1.55c2.93-0.78,4.64-3.26,5.42-6.19C67.94,34.95,68,24,68,24S67.94,13.05,66.52,7.74z"></path>
+      <path fill="#ffffff" d="M 45,24 27,14 27,34"></path>
+    </svg>
+  </div>
+</div>
+
     `;
 }
 
     if (typeof videoData === 'string') {
-        // دعم النص مع عنوان اختياري غير ممكن هنا، لذا نعرضه بدون عنوان
+
         return `
             <div class="direct-video-box" style="margin:15px 0;border-radius:12px;overflow:hidden;background:#000;">
                 <video controls preload="metadata" playsinline style="width:100%;max-height:480px;display:block;background:#000;">
@@ -2702,8 +2661,7 @@ if (videoData.type === 'youtube' && videoData.id) {
     this.postContent.value = '';
     this.removePostImage();
     this.removeVideoLink();
-    
-    // ✅ تصفير حقل ملف الفيديو
+
     const videoFileInput = document.getElementById('videoFileInput');
     if (videoFileInput) videoFileInput.value = '';
 }
@@ -2735,7 +2693,7 @@ if (videoData.type === 'youtube' && videoData.id) {
             <div class="empty-state">
                 <div class="empty-state-icon">
                     
-<img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/caf103f7d536348ba1a5a329e6883f6dd8bed2d9/svg-bank/comment-icon.svg.com" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle;">
+<img src="svg-bank/comment-icon.svg.com" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle;">
                 </div>
                 <h3>${title}</h3>
                 <p>${message}</p>
@@ -2779,9 +2737,8 @@ class PhotoManager {
 
     setupEventListeners() {}
 
-    // ============================================================
-    // 0. دوال إعادة التعيين (موجودة مسبقاً)
-    // ============================================================
+
+
 
     resetProfilePictureUI() {
         const defaultImage = 'user.svg';
@@ -2798,9 +2755,8 @@ class PhotoManager {
         if (btn) btn.style.display = 'none';
     }
 
-    // ============================================================
-    // 1. دوال مساعدة
-    // ============================================================
+
+
 
     stripTimestamp(url) {
         if (!url || typeof url !== 'string') return '';
@@ -2835,9 +2791,8 @@ class PhotoManager {
         };
     }
 
-    // ============================================================
-    // 2. السجل الموحّد
-    // ============================================================
+
+
 
     getAllPhotoRecords() {
         const userData = window.authSystem?.getUserData?.();
@@ -2907,9 +2862,8 @@ class PhotoManager {
         return record;
     }
 
-    // ============================================================
-    // 3. الحذف الموحّد
-    // ============================================================
+
+
 
     async deletePhotoRecord(record) {
         if (!record?.url) return;
@@ -2978,9 +2932,8 @@ class PhotoManager {
         this.loadUserPhotos();
     }
 
-    // ============================================================
-    // 4. العرض
-    // ============================================================
+
+
 
     async loadAllPhotos() {
         const container = document.getElementById('photosGrid');
@@ -3042,7 +2995,7 @@ class PhotoManager {
             const deleteBtn = document.createElement('button');
             deleteBtn.className = 'delete-photo-btn';
             deleteBtn.innerHTML =
-                '<img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/705f7c81acea15325f1e7a21eae80e03414b9226/trash-FABRICA.svg" width="15" alt="" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);">';
+                '<img src="trash-FABRICA.svg" width="15" alt="" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);">';
             deleteBtn.title = 'حذف الصورة';
             Object.assign(deleteBtn.style, {
                 position: 'absolute',
@@ -3163,9 +3116,8 @@ class PhotoManager {
         });
     }
 
-    // ============================================================
-    // 5. showMessage
-    // ============================================================
+
+
 
     showMessage(message, type = 'info') {
         const statusElement = document.createElement('div');
@@ -3282,7 +3234,6 @@ class PhotoManager {
                                 publicPage.style.display = 'block';
                                 publicPage.classList.add('active');
 
-                                // ✅ حماية الاستدعاء
                                 try {
                                     if (
                                         this.publicPostsManager?.loadPublicPosts
@@ -4311,7 +4262,7 @@ async  loadVideosPage() {
                     if (commentsContainer) {
                         const commentElement = document.createElement('div');
                         commentElement.className = 'comment';
-                        // أضفنا معرفاً خاصاً لعنصر التعليق لتسهيل حذفه من الواجهة
+
                         commentElement.id = `comment-item-${comment.id}`;
                         commentElement.innerHTML = `
                 <img src="${comment.userPhoto}" alt="${comment.userName}" 
@@ -4322,7 +4273,7 @@ async  loadVideosPage() {
                             ${comment.userName}
                         </strong>
                         <span class="comment-time">الآن</span>
-                        <!-- زر حذف التعليق -->
+                        
                         <button onclick="deleteComment('${postId}', '${comment.id}')" 
                                 style="color: red; border: none; background: none; cursor: pointer; margin-right: 8px;" 
                                 title="حذف التعليق">
@@ -4370,13 +4321,11 @@ async  loadVideosPage() {
                     const postData = postSnap.data();
                     const comments = postData.comments || [];
 
-                    // البحث عن التعليق المطلوب حذفه
                     const targetComment = comments.find(
                         (c) => c.id === commentId,
                     );
                     if (!targetComment) return;
 
-                    // التحقق من الصلاحية: صاحب التعليق أو صاحب المنشور فقط يمكنه الحذف
                     if (
                         targetComment.userId !== currentUser.uid &&
                         postData.userId !== currentUser.uid
@@ -4385,13 +4334,11 @@ async  loadVideosPage() {
                         return;
                     }
 
-                    // تصفية المصفوفة لإزالة التعليق وحفظها في Firestore
                     const updatedComments = comments.filter(
                         (c) => c.id !== commentId,
                     );
                     await postRef.update({ comments: updatedComments });
 
-                    // إزالة التعليق من الصفحة فوراً
                     const commentElement = document.getElementById(
                         `comment-item-${commentId}`,
                     );
@@ -4399,7 +4346,6 @@ async  loadVideosPage() {
                         commentElement.remove();
                     }
 
-                    // تحديث عداد التعليقات
                     const commentCount = document.getElementById(
                         `comment-count-${postId}`,
                     );
@@ -4447,7 +4393,6 @@ async  loadVideosPage() {
                     const postData = postSnap.data();
                     const comments = postData.comments || [];
 
-                    // معرفة المستخدم الحالي للتحقق من صلاحية الحذف
                     const currentUserId = auth.currentUser
                         ? auth.currentUser.uid
                         : null;
@@ -4459,7 +4404,6 @@ async  loadVideosPage() {
                                 ? formatDate(comment.timestamp.toDate())
                                 : 'الآن';
 
-                            // هل يحق للمستخدم حذف هذا التعليق؟ (صاحب التعليق أو صاحب المنشور)
                             const canDelete =
                                 currentUserId &&
                                 (comment.userId === currentUserId ||
@@ -4528,9 +4472,9 @@ async  loadVideosPage() {
                         .classList.add('active');
                 }
             };
-            // 1. تعريف دالة التعديل الأساسية أولاً
+
             window.editPost = function (postId) {
-                // إغلاق أي قائمة خيارات مفتوحة (في الصفحة العامة أو البروفايل)
+
                 document
                     .querySelectorAll('.public-post-options-menu')
                     .forEach((m) => m.classList.remove('active'));
@@ -4543,7 +4487,6 @@ async  loadVideosPage() {
                 }
             };
 
-            // 2. الآن ربط editPublicPost بها بعد أن أصبحت معرّفة
             window.editPublicPost = window.editPost;
 
             window.renderPostContent = function (element, text) {
@@ -5132,7 +5075,6 @@ async  loadVideosPage() {
     `;
             document.body.appendChild(svgDefs);
 
-            //-----public-class---------
             class PublicPostsManager {
                 constructor() {
                     this.lastPost = null;
@@ -5149,10 +5091,9 @@ async  loadVideosPage() {
                 }
 
                 setupEventListeners() {
-                    // لا حاجة لمستمع زر الفيديو — openVideoOptions يتولى الأمر
+
                 }
 
-                // ===== الصورة =====
                 previewPublicPostImage(event) {
                     const file = event.target.files[0];
                     if (!file) return;
@@ -5175,7 +5116,6 @@ async  loadVideosPage() {
         document.getElementById('publicPostImageUpload').value = '';
                 }
 
-                // ===== رابط الفيديو =====
                 showVideoLinkInput() {
                     const wrapper = document.getElementById(
                         'publicVideoLinkWrapper',
@@ -5206,7 +5146,6 @@ async  loadVideosPage() {
         return;
     }
 
-    // 1. التحقق من روابط يوتيوب (بما فيها Shorts)
     const ytMatch = trimmedUrl.match(
         /(?:youtube\.com\/(?:watch\?v=|embed\/|v\/|shorts\/)|youtu\.be\/)([^&\n?#]+)/,
     );
@@ -5226,15 +5165,13 @@ async  loadVideosPage() {
         return;
     }
 
-    // 2. التحقق من روابط الفيديو المباشرة (ومنها Cloudinary)
     if (trimmedUrl.match(/\.(mp4|webm|ogg)(\?.*)?$/i)) {
-        // تحسين رابط Cloudinary تلقائياً إن وُجد
+
         let finalUrl = trimmedUrl;
         if (finalUrl.includes('https://cloudinary.com') && finalUrl.includes('/video/upload/') && !finalUrl.includes('q_auto')) {
             finalUrl = finalUrl.replace('/video/upload/', '/video/upload/q_auto,f_auto,w_720/');
         }
 
-        // حفظ الرابط المحسّن ليتم نشره بنفس السرعة والجودة
         this.publicVideoLink = {
             url: finalUrl,
             type: 'direct_video',
@@ -5264,11 +5201,10 @@ async  loadVideosPage() {
                     }
                 }
 
-                // ===== النشر =====
 
 
 async createPublicPost() {
-    // ✅ قفل بسيط يمنع النقر المتكرر (ليس إلغاءً فعليًا)
+
     if (this._publicPublishController) return;
     this._publicPublishController = new AbortController();
     const signal = this._publicPublishController.signal;
@@ -5284,7 +5220,7 @@ async createPublicPost() {
     if (typeof this.showLoading === 'function') this.showLoading(true);
 
     try {
-        // 1. التحقق من تسجيل الدخول
+
         const currentUser = window.authSystem?.currentUser;
         if (!currentUser) {
             if (typeof this.showMessage === 'function') {
@@ -5296,7 +5232,6 @@ async createPublicPost() {
             return;
         }
 
-        // 2. قراءة المحتوى والتحقق منه
         const contentEl = document.getElementById('publicPostContent');
         const content = contentEl?.value.trim() || '';
 
@@ -5313,13 +5248,11 @@ async createPublicPost() {
             return;
         }
 
-        // 3. التحقق من حجم الفيديو
         if (this.publicVideoFile && this.publicVideoFile.size > 100 * 1024 * 1024) {
             this.showMessage?.('حجم الفيديو يتجاوز 100 ميغابايت. يرجى اختيار فيديو أصغر.', 'error');
             return;
         }
 
-        // 4. رفع الصورة
         let imageUrl = null;
         if (this.publicPostImage) {
             if (signal.aborted) return;
@@ -5334,7 +5267,6 @@ async createPublicPost() {
             }
         }
 
-        // 5. رفع الفيديو أو استخدام الرابط
         let videoData = null;
         if (this.publicVideoFile) {
             if (typeof this.showUploadProgress === 'function') this.showUploadProgress(0);
@@ -5356,7 +5288,7 @@ async createPublicPost() {
                 if (typeof this.hideUploadProgress === 'function') this.hideUploadProgress();
             }
         } else if (this.publicVideoLink) {
-            // ✅ التحقق من وجود رابط فعلي داخل الكائن
+
             const linkUrl = typeof this.publicVideoLink === 'string'
                 ? this.publicVideoLink
                 : this.publicVideoLink?.url;
@@ -5369,7 +5301,6 @@ async createPublicPost() {
 
         if (signal.aborted) return;
 
-        // 6. بناء بيانات المنشور
         const userData = (typeof window.authSystem?.getUserData === 'function')
             ? window.authSystem.getUserData()
             : null;
@@ -5398,7 +5329,6 @@ async createPublicPost() {
                 : 'text',
         };
 
-        // 7. حفظ المنشور
         let postRef;
         try {
             postRef = await db.collection('posts').add(postData);
@@ -5409,7 +5339,6 @@ async createPublicPost() {
             return;
         }
 
-        // 8. تسجيل الصورة — معزول تمامًا حتى لا يُفسد نجاح النشر
         if (imageUrl && window.photoManager?.registerPhoto) {
             try {
                 await window.photoManager.registerPhoto(imageUrl, 'post', postRef.id);
@@ -5422,7 +5351,6 @@ async createPublicPost() {
             }
         }
 
-        // 9. رسالة النجاح والتنظيف
         this.showMessage?.('تم نشر المنشور بنجاح!', 'success');
 
         if (contentEl) {
@@ -5446,14 +5374,13 @@ async createPublicPost() {
         }
         console.error('Error creating public post:', err);
 
-        // ✅ رسالة دقيقة: إذا كان المنشور قد نُشر فعلاً، لا نقول "فشل النشر"
         if (postCreated) {
             this.showMessage?.('تم نشر المنشور، لكن حدث خطأ أثناء تحديث الواجهة. حدّث الصفحة إن لزم.', 'warning');
         } else {
             this.showMessage?.('حدث خطأ أثناء النشر: ' + (err.message || 'يرجى المحاولة مرة أخرى'), 'error');
         }
     } finally {
-        // ✅ إعادة ضبط الحالة دائمًا
+
         this._publicPublishController = null;
         if (postBtn) {
             postBtn.disabled = false;
@@ -5463,9 +5390,7 @@ async createPublicPost() {
         if (typeof this.hideUploadProgress === 'function') this.hideUploadProgress();
     }
 }
-             
 
-                // ===== التحميل والعرض =====
                 async loadPublicPosts(reset = false) {
                     try {
                         const container =
@@ -5584,23 +5509,24 @@ async createPublicPost() {
                 <div class="public-post-time" style="font-size:12px; color:#65676b;">${date}</div>
             </div>
             
-            <!-- شعار عام وزر النقاط في أقصى اليسار -->
+            
             <div style="display:flex; align-items:center; gap:10px;">
                 <span style="color:#65676b; font-size:12px; background:#f0f2f5; padding:4px 10px; border-radius:10px; display:flex; align-items:center; gap:4px;">
                     <i class="fas fa-globe"></i> عام
                 </span>
                 <div class="post-options-wrapper" style="position:relative;">
                     <button class="public-post-options-btn" onclick="togglePublicPostMenu('${postId}', event)">
-                          <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/4b8d57a7cb5b39cd064f37ae4b7cd1cb6374f5b9/3-dots.svg" width="14" alt="" style="vertical align: middle;">
+                          <img src="3-dots.svg" width="14" alt="" style="vertical align: middle;">
                     </button>
                     <div class="public-post-options-menu" id="publicPostMenu-${postId}">
                         ${
                             isCurrentUser
                                 ? `
-                            <a class="public-post-optionstem edit" oncl-iick="editPublicPost('${postId}')">
-                              <img src="svg-bank/write-content-icon.svg" alt="" width="16" height="16"> تعديل                            </a>
+                            <a class="public-post-options-item edit " onclick="editPublicPost('${postId}')">
+                               <img src="svg-bank/write-content-icon.svg" width="15" alt="" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);"> <span>تعديل</span>
+                    </a>
                             <a class="public-post-options-item delete" onclick="confirmDeletePublicPost('${postId}')">
-                             <img src="trash-FABRICA.svg" alt="" width="15" height="15" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);"> حذف
+                             <img src="trash-FABRICA.svg" alt="" width="15" height="15" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);"> <span>حذف</span>
 حذف
                             </a>
                         `
@@ -5620,22 +5546,22 @@ async createPublicPost() {
         ${mediaContent}
         
         <div class="public-post-stats">
-            <span><img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/c05dc93de11c40345516597fa6047f3b5a8227c6/svg-bank/like-icon.svg" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;"> إعجاب
+            <span><img src="svg-bank/like-icon.svg" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;"> إعجاب
  <span data-like-count="${postId}">${post.likes?.length || 0}</span></span>
-            <span><img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/c05dc93de11c40345516597fa6047f3b5a8227c6/svg-bank/comment-icon.svg" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;"> تعليق
+            <span><img src="svg-bank/comment-icon.svg" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;"> تعليق
  <span data-comment-count="${postId}">${post.comments?.length || 0}</span></span>
-            <span><img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/c05dc93de11c40345516597fa6047f3b5a8227c6/svg-bank/share-icon.svg" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;"> مشاركة
+            <span><img src="svg-bank/share-icon.svg" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;"> مشاركة
  <span data-share-count="${postId}">${post.shares || 0}</span></span>
         </div>
   <div class="public-post-actions">
     <button class="public-post-action-btn ${hasLiked ? 'liked' : ''}" data-like-btn="${postId}" onclick="window.toggleUnifiedLike('${postId}', this)">
-        <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/3350c09cdaef1e283b182a8b972f910e9b9e761b/svg-bank/like-icon.svg" width="18" height="18" alt="" style="${hasLiked ? 'filter: invert(39%) sepia(93%) saturate(1850%) hue-rotate(199deg) brightness(96%) contrast(94%); opacity: 1;' : 'opacity: 0.7;'} vertical-align: middle; margin-left: 6px;"> أعجبني
+        <img src="svg-bank/like-icon.svg" width="18" height="18" alt="" style="${hasLiked ? 'filter: invert(39%) sepia(93%) saturate(1850%) hue-rotate(199deg) brightness(96%) contrast(94%); opacity: 1;' : 'opacity: 0.7;'} vertical-align: middle; margin-left: 6px;"> أعجبني
     </button>
     <button class="public-post-action-btn" onclick="window.focusUnifiedComment('${postId}')">
-        <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/c05dc93de11c40345516597fa6047f3b5a8227c6/svg-bank/comment-icon.svg" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">تعليق
+        <img src="svg-bank/comment-icon.svg" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">تعليق
     </button>
     <button class="public-post-action-btn" onclick="window.shareUnifiedPost('${postId}')">
-        <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/c05dc93de11c40345516597fa6047f3b5a8227c6/svg-bank/share-icon.svg" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;"> مشاركة
+        <img src="svg-bank/share-icon.svg" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;"> مشاركة
     </button>
 </div>
 
@@ -5669,8 +5595,7 @@ async createPublicPost() {
                 }
             }
 
-            //------end-public-classs---
-            //function-publicpost---
+
             window.createPublicPost = () =>
                 window.publicPostsManager?.createPublicPost();
             window.removePublicPostImage = () =>
@@ -5688,8 +5613,11 @@ async createPublicPost() {
                 }
                if (videoData.type === 'youtube' && videoData.id) {
     return `<div class="yt-box" data-id="${videoData.id}" onclick="startYouTubeVideo(this)" style="margin:15px 0; position:relative; padding-bottom:56.25%; border-radius:12px; overflow:hidden; background:#18191a; cursor:pointer; background-image:url('https://img.youtube.com/vi/${videoData.id}/hqdefault.jpg'); background-size:cover; background-position:center;">
-        <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:54px; height:38px; background:#f00; border-radius:10px; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 10px rgba(0,0,0,0.45);">
-            <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/bccd7e07ffbee26e33df63fff7fb2dab328b3771/play-vizo.svg" alt="" style="width:16px !important; height:16px !important; max-width:16px; filter:brightness(0) invert(1); margin-left:3px;">
+  <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:68px; height:48px; display:flex; align-items:center; justify-content:center;">
+    <svg viewBox="0 0 68 48" style="width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 10px rgba(0,0,0,0.45));">
+      <path fill="#ff0000" d="M66.52,7.74c-0.78-2.93-2.49-5.41-5.42-6.19C55.79,.13,34,0,34,0S12.21,.13,6.9,1.55 C3.97,2.33,2.27,4.81,1.48,7.74C0.06,13.05,0,24,0,24s0.06,10.95,1.48,16.26c0.78,2.93,2.49,5.41,5.42,6.19 C12.21,47.87,34,48,34,48s21.79-0.13,27.1-1.55c2.93-0.78,4.64-3.26,5.42-6.19C67.94,34.95,68,24,68,24S67.94,13.05,66.52,7.74z"></path>
+      <path fill="#ffffff" d="M 45,24 27,14 27,34"></path>
+    </svg>
         </div>
     </div>`;
 }
@@ -5872,7 +5800,7 @@ async createPublicPost() {
                         menu.classList.remove('active');
                     });
             });
-            //--------------------------------------------
+
             function openForgotPasswordModal() {
                 const currentEmail =
                     document.getElementById('loginEmail').value;
@@ -5921,7 +5849,7 @@ async createPublicPost() {
                     const sendBtn = document.getElementById('sendResetBtn');
                     const originalText = sendBtn.innerHTML;
                     sendBtn.innerHTML =
-                     '<img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/a38417265906a2347430a860f1e8e38599425b27/svg-bank/spinner.svg" alt="Loading" class="custom-spin" style="width: 16px; height: 16px; vertical-align: middle; margin-left: 6px;" /> جاري الإرسال...';
+                     '<img src="svg-bank/spinner.svg" alt="Loading" class="custom-spin" style="width: 16px; height: 16px; vertical-align: middle; margin-left: 6px;" /> جاري الإرسال...';
 
                     sendBtn.disabled = true;
 
@@ -5943,7 +5871,7 @@ async createPublicPost() {
                 } catch (error) {
                     console.error('خطأ في إعادة تعيين كلمة المرور:', error);
 const sendBtn = document.getElementById('sendResetBtn');
-sendBtn.innerHTML = '<img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/27efc13dd4c6bfa3dc115ae0e047dc8e98fd1a51/Fox-plane-icon.svg" width="16" alt="" style="filter: brightness(0) invert(1); vertical-align: middle;">';
+sendBtn.innerHTML = '<img src="Fox-plane-icon.svg" width="16" alt="" style="filter: brightness(0) invert(1); vertical-align: middle;">';
 sendBtn.disabled = false;
 
 
@@ -6081,12 +6009,10 @@ function ytCardInner(videoId, title) {
                 width:54px;height:38px;background:#ff0000;border-radius:10px;
                 display:flex;align-items:center;justify-content:center;
                 box-shadow:0 3px 10px rgba(0,0,0,0.45);">
-      <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/bccd7e07ffbee26e33df63fff7fb2dab328b3771/play-vizo.svg"
-           alt=""
-           style="width:20px !important;height:20px !important;max-width:20px;
-                  filter:brightness(0) invert(1);margin-left:3px;">
+      <img src="play-vizo.svg" alt="" style="width:24px;height:24px;display:block;filter:brightness(0) invert(1);">
     </div>`;
 }
+
 
 /* ===== إيقاف كل الفيديوهات النشطة ===== */
 function stopAllActiveVideos(exceptVideo) {
@@ -6192,10 +6118,9 @@ document.addEventListener('visibilitychange', () => {
            window.toggleCommentMenu = function (event, menuId) {
     event.stopPropagation();
     const btn = event.currentTarget;
-    // يبحث عن القائمة داخل نفس حاوية الزر المضغوط أولاً
+
     const targetMenu = btn?.parentElement?.querySelector('.comment-options-dropdown') || document.getElementById(menuId);
 
-    // إغلاق جميع القوائم الأخرى باستثناء القائمة الحالية
     document.querySelectorAll('.comment-options-dropdown').forEach((menu) => {
         if (menu !== targetMenu) {
             menu.style.display = 'none';
@@ -6203,7 +6128,6 @@ document.addEventListener('visibilitychange', () => {
         }
     });
 
-    // فتح أو إغلاق القائمة المستهدفة
     if (targetMenu) {
         const isOpening = targetMenu.style.display !== 'block';
         targetMenu.style.display = isOpening ? 'block' : 'none';
@@ -6377,7 +6301,7 @@ document.addEventListener('visibilitychange', () => {
                         <button type="button" onclick="window.toggleCommentMenu(event, '${menuId}')" 
         style="background:none; border:none; cursor:pointer; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center;"
         title="خيارات">
-    <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/68a50ef9904cec16cb31802f96a2a3467d7e2604/3-dots.svg" width="13" alt="" style="opacity: 0.7;">
+    <img src="3-dots.svg" width="13" alt="" style="opacity: 0.7;">
 </button>
 
                         
@@ -6391,7 +6315,7 @@ document.addEventListener('visibilitychange', () => {
 <button type="button" onclick="window.editUnifiedComment('${postId}', '${cId}', '${cCreated}')" 
         style="width:100%; text-align:right; padding:8px 12px; border:none; background:none; cursor:pointer; font-size:13px; color:#1c1e21; display:flex; align-items:center; gap:8px;">
     <img 
-        src="https://raw.githubusercontent.com/leb-tube/Leb-Book/a6bee2d6aa77d3d9164ea837ce6ffe6b7dfc80af/svg-bank/write-content-icon.svg" 
+        src="svg-bank/write-content-icon.svg" 
         alt="Edit" 
         style="width:16px; height:16px; flex-shrink:0; filter: invert(22%) sepia(87%) saturate(4756%) hue-rotate(341deg) brightness(93%) contrast(93%);"
     /> تعديل التعليق
@@ -6406,7 +6330,7 @@ ${
     <button type="button" onclick="window.deleteUnifiedComment('${postId}', '${cId}', '${cCreated}')" 
             style="width:100%; text-align:right; padding:8px 12px; border:none; border-top:1px solid #f0f2f5; background:none; cursor:pointer; font-size:13px; color:#e41e3f; display:flex; align-items:center; gap:8px;">
         <img 
-            src="https://raw.githubusercontent.com/leb-tube/Leb-Book/a6bee2d6aa77d3d9164ea837ce6ffe6b7dfc80af/trash-FABRICA.svg" 
+            src="trash-FABRICA.svg" 
             alt="Delete" 
             style="width:16px; height:16px; flex-shrink:0; filter: invert(22%) sepia(87%) saturate(4756%) hue-rotate(341deg) brightness(93%) contrast(93%);"
         /> حذف التعليق
@@ -6430,7 +6354,7 @@ ${
                         ? `<button type="button" class="toggle-comments-btn" data-toggle-comments="${postId}" onclick="window.toggleCommentsVisibility('${postId}')"
                    style="background:none; border:none; color:#65676b; font-size:13px; font-weight:600; cursor:pointer; padding:4px 0 8px; display:flex; align-items:center; gap:6px;">
                <img 
-  src="https://raw.githubusercontent.com/leb-tube/Leb-Book/b59ef3847652e0bda9375982795c2011fd30582e/svg-bank/comment-icon.svg" 
+  src="svg-bank/comment-icon.svg" 
   alt="Comments" 
   style="width: 16px; height: 16px; vertical-align: middle; flex-shrink: 0;"
 />
@@ -6439,7 +6363,7 @@ ${
                         : `<button type="button" class="toggle-comments-btn" data-toggle-comments="${postId}" onclick="window.toggleCommentsVisibility('${postId}')"
                    style="display:none; background:none; border:none; color:#65676b; font-size:13px; font-weight:600; cursor:pointer; padding:4px 0 8px; align-items:center; gap:6px;">
                <img 
-  src="https://raw.githubusercontent.com/leb-tube/Leb-Book/b59ef3847652e0bda9375982795c2011fd30582e/svg-bank/comment-icon.svg" 
+  src="svg-bank/comment-icon.svg" 
   alt="Comments" 
   style="width: 16px; height: 16px; vertical-align: middle; flex-shrink: 0;"
 />
@@ -6459,7 +6383,7 @@ ${
                        style="flex:1; padding:9px 15px; border:1px solid #ccd0d5; border-radius:20px; font-size:14px; background:#f0f2f5; outline:none;">
                 <button type="button" class="submit-comment-btn" onclick="window.submitUnifiedComment('${postId}')">
   <span></span>
-  <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/27efc13dd4c6bfa3dc115ae0e047dc8e98fd1a51/Fox-plane-icon.svg" width="16" alt="" style="filter: brightness(0) invert(1); vertical-align: middle;">
+  <img src="Fox-plane-icon.svg" width="16" alt="" style="filter: brightness(0) invert(1); vertical-align: middle;">
 </button>
 
             </div>
@@ -6552,7 +6476,7 @@ ${
                         <button type="button" onclick="window.toggleCommentMenu(event, '${menuId}')" 
         style="background:none; border:none; cursor:pointer; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center;"
         title="خيارات">
-    <img src="https://raw.githubusercontent.com/leb-tube/Leb-Book/68a50ef9904cec16cb31802f96a2a3467d7e2604/3-dots.svg" width="13" alt="" style="opacity: 0.7;">
+    <img src="3-dots.svg" width="13" alt="" style="opacity: 0.7;">
 </button>
 
                         <div id="${menuId}" class="comment-options-dropdown" 
@@ -6782,7 +6706,6 @@ window.executeShareAction = async function (platform) {
             }
         }
 
-        // تحديث عدّاد المشاركات في Firestore والواجهة
         await db.collection('posts').doc(postId).update({
             shares: firebase.firestore.FieldValue.increment(1),
         });
@@ -6813,7 +6736,7 @@ window.executeShareAction = async function (platform) {
             };
 window.shareUnifiedPost = async function (postId) {
     try {
-        // ✅ بدون شرطة مائلة في النهاية لمنع حدوث //?post=
+
         const workerDomain = "https://fragrant-limit-666c.lifenasser85.workers.dev";
         const shareUrl = `${workerDomain}/?post=${postId}`;
 
@@ -8078,7 +8001,6 @@ window.shareUnifiedPost = async function (postId) {
                 loadRandomStoreProducts,
             );
 
-            //------ دالة تمدد محتوى النص ------
             const postTextarea = document.getElementById('postContent');
 
             postTextarea.addEventListener('input', function () {
@@ -8086,7 +8008,6 @@ window.shareUnifiedPost = async function (postId) {
                 this.style.height = this.scrollHeight + 'px'; // تمديد الارتفاع ليطابق طول النص
             });
 
-            //--------------نعاية دالة تمدد النص ------
 
             const maktabtiConfig = {
                 apiKey: 'AIzaSyC923h6jFhkIglu3k19g4ooKKgxyDEro6o',
@@ -8113,7 +8034,6 @@ window.shareUnifiedPost = async function (postId) {
             const maktabtiDb = maktabtiApp.firestore();
 let autoSlideInterval;
 
-    // دالة التنقل المحسّنة (تقلب كتاباً كاملاً في كل مرة وتعود للبداية عند النهاية)
     function scrollBooksList(amount) {
         const list = document.getElementById('miniBooksContainer');
         if (!list) return;
@@ -8137,7 +8057,6 @@ let autoSlideInterval;
         }
     }
 
-    // دالة تشغيل التقليب التلقائي
     function startAutoBookFlip() {
         const list = document.getElementById('miniBooksContainer');
         if (!list) return;
@@ -8147,7 +8066,6 @@ let autoSlideInterval;
             scrollBooksList(-130); // الانتقال للكتاب التالي
         }, 3500); // يقلب كل 3.5 ثوانٍ
 
-        // إيقاف التقليب مؤقتاً عند تمرير الفأرة ليتمكن الزائر من النقر
         list.onmouseenter = () => clearInterval(autoSlideInterval);
         list.onmouseleave = () => {
             clearInterval(autoSlideInterval);
@@ -8214,7 +8132,6 @@ let autoSlideInterval;
                 })
                 .join('');
 
-            // بدء التقليب التلقائي مباشرة بعد رسم الكتب
             if (randomBooks.length > 1) {
                 startAutoBookFlip();
             }
@@ -8228,8 +8145,7 @@ let autoSlideInterval;
 
     document.addEventListener('DOMContentLoaded', loadRandomBooks);
 
-            //--------قسم الفيديو
-            // ===== معاينة فيديو صفحة المنشورات =====
+
             window.previewPostVideoFile = function (event) {
                 const file = event.target.files[0];
                 if (!file) return;
@@ -8273,7 +8189,6 @@ let autoSlideInterval;
                 if (input) input.value = '';
             };
 
-            // ===== معاينة فيديو الصفحة العامة =====
             window.previewPublicVideoFile = function (event) {
                 const file = event.target.files[0];
                 if (!file) return;
@@ -8340,21 +8255,18 @@ if (typeof AuthManager !== 'undefined') {
     const removeCoverBtn = document.getElementById('removeCoverBtn');
     const coverPhoto = document.getElementById('coverPhoto');
 
-    // إنشاء عنصر إدخال مخفي لاختيار الصور من الجهاز
     const fileInput = document.createElement('input');
     fileInput.type = 'file';
     fileInput.accept = 'image/*';
     fileInput.style.display = 'none';
     document.body.appendChild(fileInput);
 
-    // 1. فتح وإغلاق القائمة عند الضغط على زر الثلاث نقاط
     coverMenuBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         const isOpen = coverDropdown.classList.toggle('show');
         coverMenuBtn.setAttribute('aria-expanded', isOpen);
     });
 
-    // 2. إغلاق القائمة تلقائياً عند الضغط في أي مكان خارجها
     document.addEventListener('click', (e) => {
         if (!coverDropdown.contains(e.target) && e.target !== coverMenuBtn) {
             coverDropdown.classList.remove('show');
@@ -8362,13 +8274,11 @@ if (typeof AuthManager !== 'undefined') {
         }
     });
 
-    // 3. فتح نافذة اختيار الصورة عند الضغط على "تغيير الغلاف"
   document
     .getElementById('changeCoverBtnMain')
     .addEventListener('click', (e) => {
         e.stopPropagation();
-        
-        // إغلاق قائمة الثلاث نقاط إن وجدت
+
         const dropdown = document.getElementById('coverDropdown'); // أو اسم الكلاس الخاص بالقائمة
         if (dropdown) dropdown.classList.remove('show');
 
@@ -8377,8 +8287,6 @@ if (typeof AuthManager !== 'undefined') {
        
     });
 
-
-    // 4. عرض الصورة المختارة كخلفية للغلاف وإظهار زر الإزالة
     fileInput.addEventListener('change', (e) => {
         const file = e.target.files[0];
         if (file) {
@@ -8393,7 +8301,6 @@ if (typeof AuthManager !== 'undefined') {
         }
     });
 
-    // 5. إزالة صورة الغلاف وإخفاء زر الحذف
     removeCoverBtn.addEventListener('click', () => {
         coverPhoto.style.backgroundImage = '';
         removeCoverBtn.style.display = 'none';
@@ -8412,14 +8319,12 @@ if (typeof AuthManager !== 'undefined') {
 
   let tabOpened = false;
 
-  // 1. محاولة فتح تبويب "الصفحة العامة" بجميع الطرق الممكنة
   function openPublicTab() {
     if (tabOpened) return;
 
-    // البحث عن أي عنصر يحمل نص "عامة" أو "الصفحة العامة" في شريط التبويبات
     const candidates = document.querySelectorAll("button, a, div, span, li");
     for (const el of candidates) {
-      // تجاهل الحاويات الكبيرة
+
       if (el.children.length > 2) continue;
 
       const txt = (el.textContent || "").trim();
@@ -8438,14 +8343,12 @@ if (typeof AuthManager !== 'undefined') {
       }
     }
 
-    // إظهار قسم الصفحة العامة مباشرةً في حال كان مخفياً بـ CSS
     const publicSection = document.querySelector("#public-posts, #public-feed, .public-posts, [id*='public']");
     if (publicSection && publicSection.offsetParent === null) {
       publicSection.style.display = "block";
     }
   }
 
-  // 2. البحث عن المنشور والتمرير إليه وتمييزه
   function findAndHighlightPost() {
     const selectors = [
       `[data-post-id="${sharedPostId}"]`,
@@ -8459,7 +8362,7 @@ if (typeof AuthManager !== 'undefined') {
       const el = document.querySelector(sel);
       if (el) {
         const card = el.closest(".post-card, .post, .card, article") || el;
-        // التأكد أن العنصر مرئي وليس داخل تبويب مخفي
+
         if (card.offsetParent !== null) {
           card.scrollIntoView({ behavior: "smooth", block: "center" });
           card.style.transition = "box-shadow 0.4s ease, outline 0.4s ease";
@@ -8476,7 +8379,6 @@ if (typeof AuthManager !== 'undefined') {
     return false;
   }
 
-  // البدء فور اكتمال DOM وتكرار المحاولة حتى تحميل المنشورات من Firestore
   const startCheck = () => {
     openPublicTab();
     let attempts = 0;
@@ -8495,9 +8397,9 @@ if (typeof AuthManager !== 'undefined') {
     startCheck();
   }
 })();
-          // ============================================================
-// ربط أزرار الصور (الغلاف + الشخصية)
-// ============================================================
+
+
+
    
 function openPhotoPicker(targetType) {
     window.activePhotoTarget = targetType; // 'cover' أو 'profile'
@@ -8509,13 +8411,11 @@ function openPhotoPicker(targetType) {
     }
     modal.style.display = 'flex';
 
-    // حمّل الصور المحفوظة
     if (window.photoManager?.loadSavedPhotosForPicker) {
         window.photoManager.loadSavedPhotosForPicker(targetType);
     }
 }
 
-// زر تغيير الغلاف (داخل قائمة الغلاف)
 document.getElementById('changeCoverBtnMain')?.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -8523,32 +8423,27 @@ document.getElementById('changeCoverBtnMain')?.addEventListener('click', (e) => 
     openPhotoPicker('cover');
 });
 
-// زر تغيير الغلاف (في قائمة المستخدم بالهيدر)
 document.getElementById('changeCoverBtnDropdown')?.addEventListener('click', (e) => {
     e.preventDefault();
     openPhotoPicker('cover');
 });
 
-// زر تغيير الصورة الشخصية (من قائمة المستخدم)
 document.getElementById('changeProfileBtn')?.addEventListener('click', (e) => {
     e.preventDefault();
     openPhotoPicker('profile');
 });
 
-// زر تحميل صورة جديدة داخل المودال
 document.getElementById('uploadNewCoverBtn')?.addEventListener('click', () => {
     const target = window.activePhotoTarget || 'cover';
     const inputId = target === 'profile' ? 'profileUploadInput' : 'coverUploadInput';
     document.getElementById(inputId)?.click();
 });
 
-// زر إغلاق المودال
 document.getElementById('closeCoverModal')?.addEventListener('click', () => {
     const modal = document.getElementById('coverOptionsModal');
     if (modal) modal.style.display = 'none';
 });
 
-// النقر على خلفية المودال يغلقه
 document.getElementById('coverOptionsModal')?.addEventListener('click', (e) => {
     if (e.target.id === 'coverOptionsModal') {
         e.target.style.display = 'none';
@@ -8557,18 +8452,18 @@ document.getElementById('coverOptionsModal')?.addEventListener('click', (e) => {
          
         </script>
 
-      <!-- زر فتح المحادثات -->
+      
 <button type="button" class="floating-chat-btn" id="openChatBtn" title="افتح المحادثات" aria-label="افتح المحادثات">
   💬 <span>المحادثات</span>
 </button>
 
-<!-- نافذة المحادثة -->
+
 <div class="chat-modal-overlay" id="chatModalOverlay" role="dialog" aria-modal="true" hidden>
   <div class="chat-modal-box">
     <button type="button" class="close-chat-modal" id="closeChatBtn" title="إغلاق" aria-label="إغلاق المحادثة">
       ✕
     </button>
-    <!-- تقييد صلاحيات الإطار لحماية الصفحة الرئيسية -->
+    
     <iframe 
       class="chat-iframe" 
       id="chatIframe" 
@@ -8596,30 +8491,27 @@ document.getElementById('coverOptionsModal')?.addEventListener('click', (e) => {
       if (isOpening) {
         overlay.hidden = false;
         overlay.classList.add('open');
-        // تحميل الرابط بأمان دون إجبار المتصفح على تجاوز التخزين المؤقت بلا داعٍ
+
         if (iframe.getAttribute('src') !== CHAT_URL) {
           iframe.setAttribute('src', CHAT_URL);
         }
       } else {
         overlay.classList.remove('open');
         overlay.hidden = true;
-        // تفريغ الإطار لإيقاف أي عمليات في الخلفية
+
         iframe.removeAttribute('src');
       }
     }
 
-    // ربط الأحداث عبر JavaScript بدلاً من HTML
     openBtn.addEventListener('click', () => toggleChatModal());
     closeBtn.addEventListener('click', () => toggleChatModal(true));
 
-    // الإغلاق عند النقر خارج الصندوق
     overlay.addEventListener('click', (event) => {
       if (event.target === overlay) {
         toggleChatModal(true);
       }
     });
 
-    // الإغلاق عند الضغط على زر الهروب (Escape)
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && overlay.classList.contains('open')) {
         toggleChatModal(true);
@@ -8627,7 +8519,9 @@ document.getElementById('coverOptionsModal')?.addEventListener('click', (e) => {
     });
   });
 </script>
- <script>
+ 
+<body>
+  <script>
     const rtlLangs = ['ar', 'he', 'iw', 'fa', 'ur', 'ps', 'sd', 'ug', 'yi', 'ckb', 'dv'];
     let googleSelectElement = null;
 
@@ -8685,6 +8579,7 @@ document.getElementById('coverOptionsModal')?.addEventListener('click', (e) => {
       document.body.appendChild(s);
     })();
   </script>
-<div id="google_translate_element"></div>
+ <div id="google_translate_element"></div>
     </body>
 </html>
+
