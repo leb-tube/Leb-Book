@@ -1480,79 +1480,11 @@ async loadFriendProfile(friendUid) {
         // 7. جلب أصدقاء هذا الصديق
         loadFriendsDirectlyFromDB(friendUid);
 
-        // 8. جلب منشورات الصديق العامة (من posts و publicPosts) مع الصور والفيديوهات
-        const postsFeed = document.getElementById('postsFeed');
-        if (postsFeed) {
-            postsFeed.innerHTML = '<div class="loading-state"><div class="spinner"></div>جاري تحميل منشورات الصديق...</div>';
-
-            const queries = [
-                db.collection('posts').where('userId', '==', friendUid).get(),
-                db.collection('posts').where('uid', '==', friendUid).get(),
-                db.collection('publicPosts').where('userId', '==', friendUid).get(),
-                db.collection('publicPosts').where('uid', '==', friendUid).get()
-            ];
-
-            const snapshots = await Promise.allSettled(queries);
-            const postsMap = new Map();
-
-            snapshots.forEach(res => {
-                if (res.status === 'fulfilled') {
-                    res.value.forEach(doc => {
-                        const p = doc.data();
-                        if (p.privacy !== 'private') {
-                            postsMap.set(doc.id, { id: doc.id, ...p });
-                        }
-                    });
-                }
-            });
-
-            const friendPosts = Array.from(postsMap.values())
-                .sort((a, b) => (b.createdAt?.seconds || b.timestamp || 0) - (a.createdAt?.seconds || a.timestamp || 0));
-
-            if (friendPosts.length === 0) {
-                postsFeed.innerHTML = '<div class="empty-state">لا توجد منشورات عامة لهذا الصديق بعد</div>';
-            } else if (window.postManager && typeof window.postManager.displayPosts === 'function') {
-                window.postManager.displayPosts(friendPosts);
-            } else if (window.postManager && typeof window.postManager.renderPosts === 'function') {
-                window.postManager.renderPosts(friendPosts);
-            } else {
-                postsFeed.innerHTML = friendPosts.map(post => {
-                    const text = post.content || post.text || '';
-                    const img = post.imageUrl || post.image || post.mediaUrl || '';
-                    const video = post.videoUrl || post.video || '';
-                    const dateStr = post.createdAt?.toDate ? post.createdAt.toDate().toLocaleDateString('ar-LB') : '';
-                    let mediaHtml = '';
-
-                    if (img && !video) {
-                        mediaHtml = `<img src="${img}" class="post-image" alt="صورة" onerror="this.style.display='none'">`;
-                    }
-                    if (video) {
-                        if (video.includes('youtube.com') || video.includes('youtu.be')) {
-                            const vidId = video.split('v=')[1]?.split('&')[0] || video.split('/').pop();
-                            mediaHtml += `<div class="yt-box"><iframe src="https://youtube.com{vidId}" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allowfullscreen></iframe></div>`;
-                        } else {
-                            mediaHtml += `<div class="direct-video-box"><video src="${video}" controls preload="metadata"></video></div>`;
-                        }
-                    }
-
-                    return `
-                        <article class="post">
-                            <div class="post-header">
-                                <div class="post-user">
-                                    <img src="${friendPic}" alt="${friendName}" onerror="this.src='user.svg'">
-                                    <div>
-                                        <strong>${friendName}</strong>
-                                        <div class="post-meta">🌍 ${dateStr}</div>
-                                    </div>
-                                </div>
-                            </div>
-                            ${text ? `<div class="post-content">${text}</div>` : ''}
-                            ${mediaHtml}
-                        </article>
-                    `;
-                }).join('');
-            }
+              // 8. تحميل منشورات الصديق باستخدام PostManager الأصلي
+        if (window.postManager && typeof window.postManager.loadPosts === 'function') {
+            await window.postManager.loadPosts(friendUid);
         }
+
     } catch (error) {
         console.error('خطأ في تحميل ملف الصديق:', error);
     }
@@ -2504,47 +2436,54 @@ if (imageUrl) {
         if (typeof this.hideUploadProgress === 'function') this.hideUploadProgress();
     }
 }
-                async loadPosts() {
-                    try {
-                        const currentUserId =
-                            sessionStorage.getItem('currentUserId');
-                        if (!currentUserId) return;
+               async loadPosts(targetUid = null) {
+    try {
+        const urlUid = new URLSearchParams(window.location.search).get('uid');
+        const currentUserId = sessionStorage.getItem('currentUserId');
+        const uidToLoad = targetUid || urlUid || currentUserId;
 
-                        const postsFeed = document.getElementById('postsFeed');
-                        if (!postsFeed) return;
+        if (!uidToLoad) return;
 
-                        postsFeed.innerHTML = this.createLoadingHTML(
-                            'جاري تحميل المنشورات...',
-                        );
+        const isVisitingFriend = Boolean(urlUid && urlUid !== currentUserId);
+        const postsFeed = document.getElementById('postsFeed');
+        if (!postsFeed) return;
 
-                        const snapshot = await db
-                            .collection('posts')
-                            .where('userId', '==', currentUserId)
-                            .orderBy('timestamp', 'desc')
-                            .limit(20)
-                            .get();
+        postsFeed.innerHTML = this.createLoadingHTML('جاري تحميل المنشورات...');
 
-                        postsFeed.innerHTML = '';
+        const snapshot = await db
+            .collection('posts')
+            .where('userId', '==', uidToLoad)
+            .orderBy('timestamp', 'desc')
+            .limit(20)
+            .get();
 
-                        if (snapshot.empty) {
-                            postsFeed.innerHTML = this.createEmptyStateHTML(
-                                'لا توجد منشورات',
-                                'ابدأ بمشاركة أول منشور لك!',
-                            );
-                            return;
-                        }
+        postsFeed.innerHTML = '';
 
-                        const posts = [];
-                        snapshot.forEach((doc) => {
-                            posts.push({ id: doc.id, ...doc.data() });
-                        });
+        let posts = [];
+        snapshot.forEach((doc) => {
+            const data = doc.data();
+            // إذا كنت تزور صديقاً: أظهر المنشورات العامة والأصدقاء فقط (واستبعد private)
+            if (!isVisitingFriend || data.privacy !== 'private') {
+                posts.push({ id: doc.id, ...data });
+            }
+        });
 
-                        this.loadPostsBatch(posts, postsFeed);
-                    } catch (error) {
-                        console.error('Error loading posts:', error);
-                        this.showErrorMessage('حدث خطأ في تحميل المنشورات');
-                    }
-                }
+        if (posts.length === 0) {
+            postsFeed.innerHTML = this.createEmptyStateHTML(
+                'لا توجد منشورات',
+                isVisitingFriend ? 'لا توجد منشورات عامة لهذا الصديق بعد' : 'ابدأ بمشاركة أول منشور لك!'
+            );
+            return;
+        }
+
+        // استخدام محرك العرض الأصلي الذي يدعم videoData والصور الكبيرة والتعليقات
+        this.loadPostsBatch(posts, postsFeed);
+    } catch (error) {
+        console.error('Error loading posts:', error);
+        this.showErrorMessage('حدث خطأ في تحميل المنشورات');
+    }
+}
+
 
                 loadPostsBatch(posts, container, batchSize = 5) {
                     let index = 0;
