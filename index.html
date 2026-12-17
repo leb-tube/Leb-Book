@@ -8447,28 +8447,34 @@ document.getElementById('coverOptionsModal')?.addEventListener('click', (e) => {
         e.target.style.display = 'none';
     }
 }); 
-  async function loadFriendsDirectlyFromDB(targetUid) {
+async function loadFriendsDirectlyFromDB(targetUid) {
     const friendsGrid = document.getElementById("userFriendsGrid");
     const countElement = document.getElementById("friendsTotalCount");
     if (!friendsGrid || !countElement) return;
 
     try {
-        const friendsSnap = await db.collection("users").doc(targetUid).collection("friendsList").get();
+        // 1. جلب وثيقة المستخدم وقراءة مصفوفة friends[] بداخلها
+        const userDoc = await db.collection("users").doc(targetUid).get();
+        const userData = userDoc.exists ? userDoc.data() : {};
+        const friendsArray = Array.isArray(userData.friends) ? userData.friends : [];
 
-        // تحديث العدد الكلي الفعلي
-        countElement.textContent = `(${friendsSnap.size})`;
+        // 2. تحديث العداد الكلي الفعلي
+        countElement.textContent = `(${friendsArray.length})`;
 
-        if (friendsSnap.empty) {
+        if (friendsArray.length === 0) {
             friendsGrid.innerHTML = '<p style="grid-column: 1/-1; font-size: 13px; color: #65676b; text-align: center; padding: 12px 0;">لا يوجد أصدقاء حالياً</p>';
             return;
         }
 
-        // جلب بيانات وصور أول 9 أصدقاء فقط
-        const firstNineDocs = friendsSnap.docs.slice(0, 9);
-        const friendsData = await Promise.all(firstNineDocs.map(async (doc) => {
-            const friendId = doc.data().userId || doc.id;
-            const userDoc = await db.collection("users").doc(friendId).get();
-            const u = userDoc.exists ? userDoc.data() : {};
+        // 3. أخذ أول 9 أصدقاء وجلب بياناتهم وصورهم
+        const firstNine = friendsArray.slice(0, 9);
+        const friendsData = await Promise.all(firstNine.map(async (item) => {
+            // يدعم الحالتين: سواء كانت المصفوفة نصوصاً ["uid1", "uid2"] أو كائنات [{userId: "uid1"}]
+            const friendId = typeof item === "string" ? item : (item.userId || item.uid || item.id);
+            if (!friendId) return null;
+
+            const friendDoc = await db.collection("users").doc(friendId).get();
+            const u = friendDoc.exists ? friendDoc.data() : {};
 
             return {
                 userId: friendId,
@@ -8477,8 +8483,8 @@ document.getElementById('coverOptionsModal')?.addEventListener('click', (e) => {
             };
         }));
 
-        // رسم البطاقات في الشبكة
-        friendsGrid.innerHTML = friendsData.map(friend => `
+        // 4. رسم البطاقات في الشبكة
+        friendsGrid.innerHTML = friendsData.filter(Boolean).map(friend => `
             <a href="index.html?uid=${friend.userId}" class="friend-item">
                 <img src="${friend.photoURL}" alt="${friend.name}" onerror="this.src='user.svg'" />
                 <span class="friend-name">${friend.name}</span>
@@ -8489,6 +8495,7 @@ document.getElementById('coverOptionsModal')?.addEventListener('click', (e) => {
         console.error("خطأ في جلب الأصدقاء:", error);
     }
 }
+
 // احذف loadSidebarFriends تماماً واستخدم هذا فقط في الصفحة الرئيسية:
 firebase.auth().onAuthStateChanged(async (currentUser) => {
     const urlParams = new URLSearchParams(window.location.search);
