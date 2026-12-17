@@ -8505,7 +8505,7 @@ if (coverPhotoEl && data.coverPicture) {
     // 4. هام: استدعِ هنا دالة جلب المنشورات والصور الخاصة بـ targetUid
     // مثال: loadUserPosts(targetUid);
 });
-async function loadFriendsDirectlyFromDB(targetUid) {
+ async function loadFriendsDirectlyFromDB(targetUid) {
     const friendsGrid = document.getElementById("userFriendsGrid");
     const countElement = document.getElementById("friendsTotalCount");
     if (!friendsGrid || !countElement) return;
@@ -8513,28 +8513,9 @@ async function loadFriendsDirectlyFromDB(targetUid) {
     try {
         const userDoc = await db.collection("users").doc(targetUid).get();
         const userData = userDoc.exists ? userDoc.data() : {};
-        
-        // طباعة الحقول في الـ Console للتأكد من البيانات الفعلية
-        console.log("بيانات المستخدم من Firestore:", userData);
+        const friendsArray = Array.isArray(userData.friends) ? userData.friends : [];
 
-        let friendsArray = Array.isArray(userData.friends) ? userData.friends : [];
-
-        // إذا كانت مصفوفة friends فارغة في Firestore، جرب القراءة من localStorage كاحتياطي
-        if (friendsArray.length === 0) {
-            const cachedFriends = JSON.parse(localStorage.getItem("previewFriendsList") || "[]");
-            if (cachedFriends.length > 0) {
-                countElement.textContent = `(${localStorage.getItem("totalFriendsCount") || cachedFriends.length})`;
-                friendsGrid.innerHTML = cachedFriends.map(friend => `
-                    <a href="index.html?uid=${friend.userId}" class="friend-item">
-                        <img src="${friend.photoURL || 'user.svg'}" alt="${friend.name}" onerror="this.src='user.svg'" />
-                        <span class="friend-name">${friend.name}</span>
-                    </a>
-                `).join("");
-                return;
-            }
-        }
-
-        // تحديث العداد الفعلي
+        // تحديث العدد الفعلي (سيظهر 4)
         countElement.textContent = `(${friendsArray.length})`;
 
         if (friendsArray.length === 0) {
@@ -8551,8 +8532,8 @@ async function loadFriendsDirectlyFromDB(targetUid) {
             const friendDoc = await db.collection("users").doc(friendId).get();
             const u = friendDoc.exists ? friendDoc.data() : {};
 
-            // لاحظ إضافة profilePicture بناءً على تسمية coverPicture في قاعدتك
-            const img = u.profilePicture || u.photoURL || u.profilePic || u.avatar || u.image || "user.svg";
+            // فحص جميع الأسماء المحتملة لحقل صورة البروفايل (خاصة profilePicture)
+            const img = u.profilePicture || u.profilePic || u.photoURL || u.avatar || u.image || u.photo || "user.svg";
 
             return {
                 userId: friendId,
@@ -8572,6 +8553,7 @@ async function loadFriendsDirectlyFromDB(targetUid) {
         console.error("خطأ في جلب الأصدقاء:", error);
     }
 }
+
 
          
         </script>
