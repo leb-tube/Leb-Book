@@ -1453,7 +1453,7 @@ async loadFriendProfile(friendUid) {
             <a href="index.html" style="background:#1877f2; color:#fff; padding:7px 16px; border-radius:8px; font-size:13px; text-decoration:none; font-weight:700;">← العودة لحسابي الأصلي</a>
         `;
 
-        // 5. تحديث بطاقة التعريف والصور والأصدقاء
+        // 5. تحديث بطاقة التعريف
         const introSection = document.querySelector('.intro-section');
         if (introSection) {
             introSection.innerHTML = `
@@ -1464,44 +1464,77 @@ async loadFriendProfile(friendUid) {
             `;
         }
 
+        // 6. إصلاح عرض صور الصديق في الشريط الجانبي (دعم الروابط النصية والكائنات)
         const userPhotosGrid = document.getElementById('userPhotos');
         if (userPhotosGrid) {
-            const photos = Array.isArray(data.photos) ? data.photos : [];
-            userPhotosGrid.innerHTML = photos.length > 0
-                ? photos.slice(0, 9).map(url => `<img src="${url}" alt="صورة" />`).join('')
+            const rawPhotos = Array.isArray(data.photos) ? data.photos : [];
+            const cleanUrls = rawPhotos
+                .map(p => (typeof p === 'string' ? p : (p?.url || p?.imageUrl || p?.src || '')))
+                .filter(url => url && url.startsWith('http'));
+
+            userPhotosGrid.innerHTML = cleanUrls.length > 0
+                ? cleanUrls.slice(0, 9).map(url => `<div><img src="${url}" alt="صورة" onerror="this.parentElement.style.display='none'" /></div>`).join('')
                 : '<p style="grid-column: 1/-1; font-size: 13px; color: #65676b; text-align: center; padding: 10px 0;">لا توجد صور عامة</p>';
         }
 
+        // 7. جلب أصدقاء هذا الصديق
         loadFriendsDirectlyFromDB(friendUid);
 
-        // 6. إيقاف مستمع منشوراتك وإظهار منشورات الصديق العامة فقط
+        // 8. جلب منشورات الصديق العامة (من posts و publicPosts) مع الصور والفيديوهات
         const postsFeed = document.getElementById('postsFeed');
         if (postsFeed) {
             postsFeed.innerHTML = '<div class="loading-state"><div class="spinner"></div>جاري تحميل منشورات الصديق...</div>';
 
-            // جلب منشورات الصديق (ندعم userId أو authorId أو uid)
-            let postsSnap = await db.collection('posts').where('userId', '==', friendUid).get();
-            if (postsSnap.empty) {
-                postsSnap = await db.collection('posts').where('authorId', '==', friendUid).get();
-            }
-            if (postsSnap.empty) {
-                postsSnap = await db.collection('posts').where('uid', '==', friendUid).get();
-            }
+            const queries = [
+                db.collection('posts').where('userId', '==', friendUid).get(),
+                db.collection('posts').where('uid', '==', friendUid).get(),
+                db.collection('publicPosts').where('userId', '==', friendUid).get(),
+                db.collection('publicPosts').where('uid', '==', friendUid).get()
+            ];
 
-            // تصفية المنشورات لإظهار العامة والأصدقاء فقط (وإخفاء المنشورات الخاصة private)
-            const friendPosts = postsSnap.docs
-                .map(doc => ({ id: doc.id, ...doc.data() }))
-                .filter(p => p.privacy !== 'private')
+            const snapshots = await Promise.allSettled(queries);
+            const postsMap = new Map();
+
+            snapshots.forEach(res => {
+                if (res.status === 'fulfilled') {
+                    res.value.forEach(doc => {
+                        const p = doc.data();
+                        if (p.privacy !== 'private') {
+                            postsMap.set(doc.id, { id: doc.id, ...p });
+                        }
+                    });
+                }
+            });
+
+            const friendPosts = Array.from(postsMap.values())
                 .sort((a, b) => (b.createdAt?.seconds || b.timestamp || 0) - (a.createdAt?.seconds || a.timestamp || 0));
 
             if (friendPosts.length === 0) {
                 postsFeed.innerHTML = '<div class="empty-state">لا توجد منشورات عامة لهذا الصديق بعد</div>';
+            } else if (window.postManager && typeof window.postManager.displayPosts === 'function') {
+                window.postManager.displayPosts(friendPosts);
+            } else if (window.postManager && typeof window.postManager.renderPosts === 'function') {
+                window.postManager.renderPosts(friendPosts);
             } else {
-                // رسم منشورات الصديق مباشرة بصيغة نظيفة للقراءة فقط
                 postsFeed.innerHTML = friendPosts.map(post => {
                     const text = post.content || post.text || '';
-                    const img = post.imageUrl || post.image || '';
+                    const img = post.imageUrl || post.image || post.mediaUrl || '';
+                    const video = post.videoUrl || post.video || '';
                     const dateStr = post.createdAt?.toDate ? post.createdAt.toDate().toLocaleDateString('ar-LB') : '';
+                    let mediaHtml = '';
+
+                    if (img && !video) {
+                        mediaHtml = `<img src="${img}" class="post-image" alt="صورة" onerror="this.style.display='none'">`;
+                    }
+                    if (video) {
+                        if (video.includes('youtube.com') || video.includes('youtu.be')) {
+                            const vidId = video.split('v=')[1]?.split('&')[0] || video.split('/').pop();
+                            mediaHtml += `<div class="yt-box"><iframe src="https://youtube.com{vidId}" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allowfullscreen></iframe></div>`;
+                        } else {
+                            mediaHtml += `<div class="direct-video-box"><video src="${video}" controls preload="metadata"></video></div>`;
+                        }
+                    }
+
                     return `
                         <article class="post">
                             <div class="post-header">
@@ -1514,7 +1547,7 @@ async loadFriendProfile(friendUid) {
                                 </div>
                             </div>
                             ${text ? `<div class="post-content">${text}</div>` : ''}
-                            ${img ? `<img src="${img}" class="post-image" alt="صورة المنشور">` : ''}
+                            ${mediaHtml}
                         </article>
                     `;
                 }).join('');
@@ -1524,6 +1557,7 @@ async loadFriendProfile(friendUid) {
         console.error('خطأ في تحميل ملف الصديق:', error);
     }
 }
+
 
 
    async register() {
