@@ -8453,7 +8453,7 @@ document.getElementById('coverOptionsModal')?.addEventListener('click', (e) => {
     if (!friendsGrid || !countElement) return;
 
     try {
-        const friendsSnap = await db.collection("users").doc(targetUid).collection("users").get();
+        const friendsSnap = await db.collection("users").doc(targetUid).collection("friendsList").get();
 
         // تحديث العدد الكلي الفعلي
         countElement.textContent = `(${friendsSnap.size})`;
