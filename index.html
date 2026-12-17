@@ -4,7 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>LEB-BOOK| منصة التواصل العربية الرائدة</title>
-
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="LEB-BOOK" />
     <meta property="og:locale" content="ar_AR" />
@@ -8512,34 +8511,40 @@ document.getElementById('coverOptionsModal')?.addEventListener('click', (e) => {
         e.target.style.display = 'none';
     }
 }); 
+async function loadFriendsDirectlyFromDB(targetUid) {
+    console.log("1. بدء جلب الأصدقاء للمستخدم:", targetUid);
 
-
- async function loadFriendsDirectlyFromDB(targetUid) {
     const friendsGrid = document.getElementById("userFriendsGrid");
     const countElement = document.getElementById("friendsTotalCount");
-    if (!friendsGrid || !countElement) return;
+
+    if (!friendsGrid || !countElement) {
+        console.warn("⚠️ لم يتم العثور على عناصر HTML (#userFriendsGrid أو #friendsTotalCount) في الصفحة!");
+        return;
+    }
 
     try {
         let friendIds = [];
 
-        // 1. الجلب من المجموعة الفرعية: users/{targetUid}/friends
+        // المحاولة 1: المجموعة الفرعية users/{uid}/friends
         const subColSnap = await db.collection("users").doc(targetUid).collection("friends").get();
-        
+        console.log("2. عدد الوثائق في المجموعة الفرعية friends:", subColSnap.size);
+
         if (!subColSnap.empty) {
             friendIds = subColSnap.docs.map(doc => doc.data().userId || doc.data().friendId || doc.id);
         } else {
-            // 2. كاحتياطي: الجلب من مصفوفة friends داخل الوثيقة نفسها
+            // المحاولة 2: مصفوفة friends داخل وثيقة المستخدم
             const userDoc = await db.collection("users").doc(targetUid).get();
             const userData = userDoc.exists ? userDoc.data() : {};
+            console.log("3. بيانات وثيقة المستخدم:", userData);
+
             if (Array.isArray(userData.friends)) {
                 friendIds = userData.friends.map(item => typeof item === "string" ? item : (item.userId || item.uid || item.id));
             }
         }
 
-        // إزالة أي قيم فارغة
         friendIds = friendIds.filter(Boolean);
+        console.log("4. قائمة معرفات الأصدقاء المستخرجة:", friendIds);
 
-        // تحديث العدد الكلي الفعلي
         countElement.textContent = `(${friendIds.length})`;
 
         if (friendIds.length === 0) {
@@ -8547,13 +8552,13 @@ document.getElementById('coverOptionsModal')?.addEventListener('click', (e) => {
             return;
         }
 
-        // 3. جلب بيانات وصور أول 9 أصدقاء فقط
+        // جلب بيانات وصور أول 9 أصدقاء
         const firstNineIds = friendIds.slice(0, 9);
         const friendsData = await Promise.all(firstNineIds.map(async (friendId) => {
             const friendDoc = await db.collection("users").doc(friendId).get();
             const u = friendDoc.exists ? friendDoc.data() : {};
+            console.log(`بيانات الصديق (${friendId}):`, u);
 
-            // فحص جميع الأسماء المحتملة لحقل صورة البروفايل
             const img = u.profilePicture || u.profilePic || u.photoURL || u.avatar || u.image || u.photo || "user.svg";
 
             return {
@@ -8563,7 +8568,6 @@ document.getElementById('coverOptionsModal')?.addEventListener('click', (e) => {
             };
         }));
 
-        // 4. رسم البطاقات في الشبكة
         friendsGrid.innerHTML = friendsData.map(friend => `
             <a href="index.html?uid=${friend.userId}" class="friend-item">
                 <img src="${friend.photoURL}" alt="${friend.name}" onerror="this.src='user.svg'" />
@@ -8572,13 +8576,11 @@ document.getElementById('coverOptionsModal')?.addEventListener('click', (e) => {
         `).join("");
 
     } catch (error) {
-        console.error("خطأ في جلب الأصدقاء:", error);
+        console.error("❌ خطأ في جلب الأصدقاء:", error);
     }
 }
 
 
-
-         
         </script>
 
       
