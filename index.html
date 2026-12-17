@@ -8447,6 +8447,49 @@ document.getElementById('coverOptionsModal')?.addEventListener('click', (e) => {
         e.target.style.display = 'none';
     }
 }); 
+ async function loadFriendsDirectlyFromDB(targetUid) {
+    const friendsGrid = document.getElementById("userFriendsGrid");
+    const countElement = document.getElementById("friendsTotalCount");
+    if (!friendsGrid || !countElement) return;
+
+    try {
+        // ملاحظة: تأكد أن اسم المجموعة هنا يطابق اسم مجموعة الأصدقاء في كودك (مثل friends أو friendships)
+        const friendsSnap = await db.collection("users").doc(targetUid).collection("friends").get();
+
+        // تحديث العدد الكلي الفعلي
+        countElement.textContent = `(${friendsSnap.size})`;
+
+        if (friendsSnap.empty) {
+            friendsGrid.innerHTML = '<p style="grid-column: 1/-1; font-size: 13px; color: #65676b; text-align: center; padding: 12px 0;">لا يوجد أصدقاء حالياً</p>';
+            return;
+        }
+
+        // جلب بيانات وصور أول 9 أصدقاء فقط للعرض في الشبكة
+        const firstNineDocs = friendsSnap.docs.slice(0, 9);
+        const friendsData = await Promise.all(firstNineDocs.map(async (doc) => {
+            const friendId = doc.data().userId || doc.id;
+            const userDoc = await db.collection("users").doc(friendId).get();
+            const u = userDoc.exists ? userDoc.data() : {};
+
+            return {
+                userId: friendId,
+                name: u.name || u.fullName || u.username || "مستخدم",
+                photoURL: u.photoURL || u.profilePic || u.profileImage || u.avatar || u.image || u.photo || "user.svg"
+            };
+        }));
+
+        // رسم البطاقات في الشبكة
+        friendsGrid.innerHTML = friendsData.map(friend => `
+            <a href="index.html?uid=${friend.userId}" class="friend-item">
+                <img src="${friend.photoURL}" alt="${friend.name}" onerror="this.src='user.svg'" />
+                <span class="friend-name">${friend.name}</span>
+            </a>
+        `).join("");
+
+    } catch (error) {
+        console.error("خطأ في جلب الأصدقاء:", error);
+    }
+}
 // احذف loadSidebarFriends تماماً واستخدم هذا فقط في الصفحة الرئيسية:
 firebase.auth().onAuthStateChanged(async (currentUser) => {
     const urlParams = new URLSearchParams(window.location.search);
