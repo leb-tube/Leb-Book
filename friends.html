@@ -345,12 +345,7 @@
 
 
         function drawFriendsCards(t) {
-            const e = document.getElementById("friendsList");
-            0 !== t.length ? e.innerHTML = t.map(t => {
-                const e = t.user.name || "مستخدم";
-                return `\n            <div class="card">\n                <img src="${t.user.profilePicture||getAvatar(e)}" alt="${e}" onerror="this.onerror=null; this.src='${getAvatar(e)}';">\n                <h4>${e}</h4>\n                <p>${t.user.job||"صديق"}</p>\n                <div class="actions">\n                    <button type="button" class="btn btn-primary" onclick="openChat('${t.chatId}', '${t.userId}')">\n                        <i class="fas fa-comment"></i> مراسلة\n                    </button>\n                    <button type="button" class="btn btn-danger" onclick="deleteChatRelation('${t.chatId}', this, true)">\n                        إزالة\n                    </button>\n                </div>\n            </div>\n        `
-            }).join("") : e.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;">لا توجد نتائج مطابقة</div>'
-        }
+          const previewList = n.slice(0, 9).map(item => {
 
         function openChat(t, e) {
             window.location.href = `chat.html?chatId=${t}&userId=${e}`
