@@ -2468,7 +2468,7 @@ if (imageUrl) {
                
             }
         });
-
+         updateAccountActivity(posts);
         if (posts.length === 0) {
             postsFeed.innerHTML = this.createEmptyStateHTML(
                 'لا توجد منشورات',
