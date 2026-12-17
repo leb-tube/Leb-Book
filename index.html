@@ -1084,55 +1084,6 @@ document
         }
     });
 }
-async loadFriendProfile(friendUid) {
-    try {
-        // 1. إخفاء أدوات التعديل وصندوق كتابة منشور جديد
-        const elementsToHide = [
-            '.create-post',
-            '.cover-controls',
-            '.cover-menu-btn',
-            '.edit-info-btn'
-        ];
-        elementsToHide.forEach(selector => {
-            const el = document.querySelector(selector);
-            if (el) el.style.display = 'none';
-        });
-
-        // 2. جلب بيانات الصديق من Firestore
-        const friendDoc = await db.collection('users').doc(friendUid).get();
-        if (!friendDoc.exists) return;
-
-        const data = friendDoc.data();
-
-        // 3. تحديث الاسم وصورة البروفايل والغلاف ببيانات الصديق
-        const profileNameEl = document.querySelector('.profile-name');
-        const profilePicEl = document.querySelector('.profile-pic-large');
-        const coverPhotoEl = document.querySelector('.cover-photo');
-
-        if (profileNameEl) profileNameEl.textContent = data.name || data.fullName || 'مستخدم';
-        if (profilePicEl) {
-            profilePicEl.src = data.profilePicture || data.profilePic || data.photoURL || data.avatar || 'user.svg';
-        }
-        if (coverPhotoEl && (data.coverPicture || data.coverPhoto)) {
-            coverPhotoEl.style.backgroundImage = `url('${data.coverPicture || data.coverPhoto}')`;
-        }
-
-        // 4. جلب أصدقاء هذا الصديق في الشريط الجانبي
-        loadFriendsDirectlyFromDB(friendUid);
-
-        // 5. جلب منشورات الصديق (إذا كانت لديك دالة تجلب المنشورات، استدعها هنا)
-        if (typeof loadUserPosts === 'function') {
-            loadUserPosts(friendUid);
-        } else if (window.postManager && typeof window.postManager.loadPosts === 'function') {
-            window.postManager.loadPosts(friendUid);
-        }
-
-    } catch (error) {
-        console.error('خطأ في تحميل ملف الصديق:', error);
-    }
-}
-
-
                 async loadUserData() {
                     if (!this.currentUser) return;
 
@@ -1447,6 +1398,54 @@ async handleImageUpload(event, defaultTarget = 'profile') {
                         loginBtn.textContent = 'تسجيل الدخول';
                     }
                 }
+async loadFriendProfile(friendUid) {
+    try {
+        // 1. إخفاء أدوات التعديل وصندوق كتابة منشور جديد
+        const elementsToHide = [
+            '.create-post',
+            '.cover-controls',
+            '.cover-menu-btn',
+            '.edit-info-btn'
+        ];
+        elementsToHide.forEach(selector => {
+            const el = document.querySelector(selector);
+            if (el) el.style.display = 'none';
+        });
+
+        // 2. جلب بيانات الصديق من Firestore
+        const friendDoc = await db.collection('users').doc(friendUid).get();
+        if (!friendDoc.exists) return;
+
+        const data = friendDoc.data();
+
+        // 3. تحديث الاسم وصورة البروفايل والغلاف ببيانات الصديق
+        const profileNameEl = document.querySelector('.profile-name');
+        const profilePicEl = document.querySelector('.profile-pic-large');
+        const coverPhotoEl = document.querySelector('.cover-photo');
+
+        if (profileNameEl) profileNameEl.textContent = data.name || data.fullName || 'مستخدم';
+        if (profilePicEl) {
+            profilePicEl.src = data.profilePicture || data.profilePic || data.photoURL || data.avatar || 'user.svg';
+        }
+        if (coverPhotoEl && (data.coverPicture || data.coverPhoto)) {
+            coverPhotoEl.style.backgroundImage = `url('${data.coverPicture || data.coverPhoto}')`;
+        }
+
+        // 4. جلب أصدقاء هذا الصديق في الشريط الجانبي
+        loadFriendsDirectlyFromDB(friendUid);
+
+        // 5. جلب منشورات الصديق (إذا كانت لديك دالة تجلب المنشورات، استدعها هنا)
+        if (typeof loadUserPosts === 'function') {
+            loadUserPosts(friendUid);
+        } else if (window.postManager && typeof window.postManager.loadPosts === 'function') {
+            window.postManager.loadPosts(friendUid);
+        }
+
+    } catch (error) {
+        console.error('خطأ في تحميل ملف الصديق:', error);
+    }
+}
+
 
    async register() {
     const name = document.getElementById('registerName').value.trim();
