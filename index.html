@@ -8551,6 +8551,30 @@ firebase.auth().onAuthStateChanged(async (currentUser) => {
     // 4. هام: استدعِ هنا دالة جلب المنشورات والصور الخاصة بـ targetUid
     // مثال: loadUserPosts(targetUid);
 });
+function loadSidebarFriends() {
+    const friendsGrid = document.getElementById("userFriendsGrid");
+    const countElement = document.getElementById("friendsTotalCount");
+    if (!friendsGrid || !countElement) return;
+
+    const totalCount = Number(localStorage.getItem("totalFriendsCount")) || 0;
+    const previewFriends = JSON.parse(localStorage.getItem("previewFriendsList") || "[]");
+
+    countElement.textContent = `(${totalCount})`;
+
+    if (previewFriends.length === 0) {
+        friendsGrid.innerHTML = '<p style="grid-column: 1/-1; font-size: 13px; color: #65676b; text-align: center; padding: 12px 0;">لا يوجد أصدقاء حالياً</p>';
+        return;
+    }
+
+    friendsGrid.innerHTML = previewFriends.map(friend => `
+        <a href="index.html?uid=${friend.userId}" class="friend-item">
+            <img src="${friend.photoURL || 'user.svg'}" alt="${friend.name}" onerror="this.src='user.svg'" />
+            <span class="friend-name">${friend.name}</span>
+        </a>
+    `).join("");
+}
+
+document.addEventListener("DOMContentLoaded", loadSidebarFriends);
 
          
         </script>
