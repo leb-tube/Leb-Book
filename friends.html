@@ -310,7 +310,6 @@
     const e = document.getElementById("friendsList");
     document.getElementById("friendsCount").textContent = t.length > 0 ? t.length : "";
 
-    // 1. حفظ العدد الكلي في localStorage لمشاركته مع الصفحة الرئيسية
     localStorage.setItem("totalFriendsCount", t.length);
 
     if (0 === t.length) {
@@ -330,12 +329,15 @@
 
     allFriendsData = n;
 
-    // 2. حفظ أول 9 أصدقاء لعرضهم في شبكة (3x3) في الصفحة الرئيسية
-    const previewList = n.slice(0, 9).map(item => ({
-        userId: item.userId,
-        name: item.user.name || "مستخدم",
-        photoURL: item.user.photoURL || item.user.profilePic || "user.svg"
-    }));
+    const previewList = n.slice(0, 9).map(item => {
+        const u = item.user || {};
+        const userImg = u.photoURL || u.profilePic || u.profileImage || u.avatar || u.image || u.photo || "user.svg";
+        return {
+            userId: item.userId,
+            name: u.name || u.fullName || u.username || "مستخدم",
+            photoURL: userImg
+        };
+    });
     localStorage.setItem("previewFriendsList", JSON.stringify(previewList));
 
     drawFriendsCards(n);
