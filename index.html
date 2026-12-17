@@ -8447,66 +8447,35 @@ document.getElementById('coverOptionsModal')?.addEventListener('click', (e) => {
         e.target.style.display = 'none';
     }
 }); 
-function loadSidebarFriends() {
-    const friendsGrid = document.getElementById("userFriendsGrid");
-    const countElement = document.getElementById("friendsTotalCount");
-    if (!friendsGrid || !countElement) return;
-
-    const totalCount = Number(localStorage.getItem("totalFriendsCount")) || 0;
-    const previewFriends = JSON.parse(localStorage.getItem("previewFriendsList") || "[]");
-
-    countElement.textContent = `(${totalCount})`;
-
-    if (previewFriends.length === 0) {
-        friendsGrid.innerHTML = '<p style="grid-column: 1/-1; font-size: 13px; color: #65676b; text-align: center; padding: 12px 0;">لا يوجد أصدقاء حالياً</p>';
-        return;
-    }
-
-    friendsGrid.innerHTML = previewFriends.map(friend => `
-        <a href="index.html?uid=${friend.userId}" class="friend-item">
-            <img src="${friend.photoURL || 'user.svg'}" alt="${friend.name}" onerror="this.src='user.svg'" />
-            <span class="friend-name">${friend.name}</span>
-        </a>
-    `).join("");
-}
-
-document.addEventListener("DOMContentLoaded", loadSidebarFriends);
+// احذف loadSidebarFriends تماماً واستخدم هذا فقط في الصفحة الرئيسية:
 firebase.auth().onAuthStateChanged(async (currentUser) => {
-    // 1. استخراج uid من الرابط (إن وُجد)
     const urlParams = new URLSearchParams(window.location.search);
     const urlUid = urlParams.get("uid");
-
-    // تحديد صاحب الصفحة المعروضة: الصديق من الرابط، أو المستخدم المسجل حالياً
     const targetUid = urlUid || (currentUser ? currentUser.uid : null);
 
-    // إذا لم يكن هناك مستخدم مسجل ولا يوجد uid في الرابط -> أظهر واجهة الزائر
     if (!targetUid) {
         document.body.classList.add("user-logged-out");
         return;
     }
 
-    // إظهار واجهة الموقع وإخفاء شاشة الزائر
     document.body.classList.remove("user-logged-out");
     const loggedOutEl = document.querySelector(".logged-out-content");
     if (loggedOutEl) loggedOutEl.style.display = "none";
 
-    // هل هذه صفحتي الشخصية أم صفحة صديق؟
     const isMyProfile = currentUser && (targetUid === currentUser.uid);
 
-    // 2. إخفاء أزرار التعديل وصندوق النشر إذا كنت تتصفح صفحة صديق
-    if (!isMyProfile) {
-        const createPostBox = document.querySelector(".create-post");
-        const coverControls = document.querySelector(".cover-controls");
-        const coverMenuBtn = document.querySelector(".cover-menu-btn");
-        const editInfoBtn = document.querySelector(".edit-info-btn");
+    // 1. ضبط الصلاحيات (إخفاء أزرار التعديل والنشر عند زيارة صفحة صديق)
+    const createPostBox = document.querySelector(".create-post");
+    const coverControls = document.querySelector(".cover-controls");
+    const coverMenuBtn = document.querySelector(".cover-menu-btn");
+    const editInfoBtn = document.querySelector(".edit-info-btn");
 
-        if (createPostBox) createPostBox.style.display = "none";
-        if (coverControls) coverControls.style.display = "none";
-        if (coverMenuBtn) coverMenuBtn.style.display = "none";
-        if (editInfoBtn) editInfoBtn.style.display = "none";
-    }
+    if (createPostBox) createPostBox.style.display = isMyProfile ? "block" : "none";
+    if (coverControls) coverControls.style.display = isMyProfile ? "flex" : "none";
+    if (coverMenuBtn) coverMenuBtn.style.display = isMyProfile ? "flex" : "none";
+    if (editInfoBtn) editInfoBtn.style.display = isMyProfile ? "inline-flex" : "none";
 
-    // 3. جلب بيانات صاحب الصفحة (الاسم، الغلاف، الصورة الشخصية) من قاعدة البيانات
+    // 2. جلب بيانات صاحب الملف الشخصي (الاسم، الصورة، الغلاف، التعريف)
     try {
         const userDoc = await db.collection("users").doc(targetUid).get();
         if (userDoc.exists) {
@@ -8527,52 +8496,12 @@ firebase.auth().onAuthStateChanged(async (currentUser) => {
         console.error("خطأ في جلب بيانات الملف الشخصي:", err);
     }
 
-    // 4. جلب أصدقاء صاحب الصفحة وصورهم مباشرة من قاعدة البيانات
+    // 3. جلب أصدقاء صاحب الصفحة مباشرة من قاعدة البيانات
     loadFriendsDirectlyFromDB(targetUid);
+
+    // 4. هام: استدعِ هنا دالة جلب المنشورات والصور الخاصة بـ targetUid
+    // مثال: loadUserPosts(targetUid);
 });
-async function loadFriendsDirectlyFromDB(targetUid) {
-    const friendsGrid = document.getElementById("userFriendsGrid");
-    const countElement = document.getElementById("friendsTotalCount");
-    if (!friendsGrid || !countElement) return;
-
-    try {
-        // ملاحظة: تأكد أن اسم المجموعة هنا يطابق اسم مجموعة الأصدقاء في كودك (مثل friends أو friendships)
-        const friendsSnap = await db.collection("users").doc(targetUid).collection("friends").get();
-
-        // تحديث العدد الكلي الفعلي
-        countElement.textContent = `(${friendsSnap.size})`;
-
-        if (friendsSnap.empty) {
-            friendsGrid.innerHTML = '<p style="grid-column: 1/-1; font-size: 13px; color: #65676b; text-align: center; padding: 12px 0;">لا يوجد أصدقاء حالياً</p>';
-            return;
-        }
-
-        // جلب بيانات وصور أول 9 أصدقاء فقط للعرض في الشبكة
-        const firstNineDocs = friendsSnap.docs.slice(0, 9);
-        const friendsData = await Promise.all(firstNineDocs.map(async (doc) => {
-            const friendId = doc.data().userId || doc.id;
-            const userDoc = await db.collection("users").doc(friendId).get();
-            const u = userDoc.exists ? userDoc.data() : {};
-
-            return {
-                userId: friendId,
-                name: u.name || u.fullName || u.username || "مستخدم",
-                photoURL: u.photoURL || u.profilePic || u.profileImage || u.avatar || u.image || u.photo || "user.svg"
-            };
-        }));
-
-        // رسم البطاقات في الشبكة
-        friendsGrid.innerHTML = friendsData.map(friend => `
-            <a href="index.html?uid=${friend.userId}" class="friend-item">
-                <img src="${friend.photoURL}" alt="${friend.name}" onerror="this.src='user.svg'" />
-                <span class="friend-name">${friend.name}</span>
-            </a>
-        `).join("");
-
-    } catch (error) {
-        console.error("خطأ في جلب الأصدقاء:", error);
-    }
-}
 
          
         </script>
