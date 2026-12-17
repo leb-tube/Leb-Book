@@ -8512,39 +8512,34 @@ document.getElementById('coverOptionsModal')?.addEventListener('click', (e) => {
     }
 }); 
 async function loadFriendsDirectlyFromDB(targetUid) {
-    console.log("1. بدء جلب الأصدقاء للمستخدم:", targetUid);
-
     const friendsGrid = document.getElementById("userFriendsGrid");
     const countElement = document.getElementById("friendsTotalCount");
-
-    if (!friendsGrid || !countElement) {
-        console.warn("⚠️ لم يتم العثور على عناصر HTML (#userFriendsGrid أو #friendsTotalCount) في الصفحة!");
-        return;
-    }
+    if (!friendsGrid || !countElement) return;
 
     try {
-        let friendIds = [];
+        // جلب جميع وثائق friendRequests المقبولة (سواء كنت المرسل أو المستقبل)
+        const allRequestsSnap = await db.collection("friendRequests")
+            .where("status", "in", ["accepted", "approved"])
+            .get();
 
-        // المحاولة 1: المجموعة الفرعية users/{uid}/friends
-        const subColSnap = await db.collection("users").doc(targetUid).collection("friends").get();
-        console.log("2. عدد الوثائق في المجموعة الفرعية friends:", subColSnap.size);
+        const friendIdsSet = new Set();
 
-        if (!subColSnap.empty) {
-            friendIds = subColSnap.docs.map(doc => doc.data().userId || doc.data().friendId || doc.id);
-        } else {
-            // المحاولة 2: مصفوفة friends داخل وثيقة المستخدم
-            const userDoc = await db.collection("users").doc(targetUid).get();
-            const userData = userDoc.exists ? userDoc.data() : {};
-            console.log("3. بيانات وثيقة المستخدم:", userData);
+        allRequestsSnap.forEach(doc => {
+            const d = doc.data();
+            // دعم مختلف مسميات الحقول المحتملة للمرسل والمستقبل
+            const sender = d.from || d.senderId || d.fromUid || d.userId || d.requesterId;
+            const receiver = d.to || d.receiverId || d.toUid || d.friendId || d.recipientId;
 
-            if (Array.isArray(userData.friends)) {
-                friendIds = userData.friends.map(item => typeof item === "string" ? item : (item.userId || item.uid || item.id));
+            if (sender === targetUid && receiver) {
+                friendIdsSet.add(receiver);
+            } else if (receiver === targetUid && sender) {
+                friendIdsSet.add(sender);
             }
-        }
+        });
 
-        friendIds = friendIds.filter(Boolean);
-        console.log("4. قائمة معرفات الأصدقاء المستخرجة:", friendIds);
+        const friendIds = Array.from(friendIdsSet);
 
+        // تحديث العدد الكلي الفعلي (سيظهر 4)
         countElement.textContent = `(${friendIds.length})`;
 
         if (friendIds.length === 0) {
@@ -8552,14 +8547,14 @@ async function loadFriendsDirectlyFromDB(targetUid) {
             return;
         }
 
-        // جلب بيانات وصور أول 9 أصدقاء
+        // جلب بيانات وصور أول 9 أصدقاء للعرض في الشبكة
         const firstNineIds = friendIds.slice(0, 9);
         const friendsData = await Promise.all(firstNineIds.map(async (friendId) => {
             const friendDoc = await db.collection("users").doc(friendId).get();
             const u = friendDoc.exists ? friendDoc.data() : {};
-            console.log(`بيانات الصديق (${friendId}):`, u);
 
-            const img = u.profilePicture || u.profilePic || u.photoURL || u.avatar || u.image || u.photo || "user.svg";
+            // جلب رابط الصورة (بما أن coverPicture يستخدم Cloudinary، فالصورة غالباً في profilePicture أو photoURL)
+            const img = u.profilePicture || u.photoURL || u.profilePic || u.avatar || u.image || u.photo || "user.svg";
 
             return {
                 userId: friendId,
@@ -8568,6 +8563,7 @@ async function loadFriendsDirectlyFromDB(targetUid) {
             };
         }));
 
+        // رسم البطاقات في الشبكة
         friendsGrid.innerHTML = friendsData.map(friend => `
             <a href="index.html?uid=${friend.userId}" class="friend-item">
                 <img src="${friend.photoURL}" alt="${friend.name}" onerror="this.src='user.svg'" />
@@ -8576,10 +8572,9 @@ async function loadFriendsDirectlyFromDB(targetUid) {
         `).join("");
 
     } catch (error) {
-        console.error("❌ خطأ في جلب الأصدقاء:", error);
+        console.error("خطأ في جلب الأصدقاء من friendRequests:", error);
     }
 }
-
 
         </script>
 
