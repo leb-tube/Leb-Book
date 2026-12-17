@@ -1894,4 +1894,27 @@ body.user-logged-out .top-header {
     gap: 5px !important;
   }
 }
+/* وضع زيارة صفحة صديق: قراءة فقط 100% */
+body.visiting-friend .create-post,
+body.visiting-friend .cover-controls,
+body.visiting-friend .cover-menu-btn,
+body.visiting-friend .edit-info-btn,
+body.visiting-friend .post-menu-btn,
+body.visiting-friend .delete-photo-btn,
+body.visiting-friend .delete-video-btn {
+    display: none !important;
+}
+
+/* منع النقر على صورة البروفايل أو الغلاف لفتحهما للتعديل */
+body.visiting-friend .profile-pic-container,
+body.visiting-friend .cover-photo-container {
+    pointer-events: none !important;
+    cursor: default !important;
+}
+
+/* إبقاء زر العودة للحساب الأصلي قابلاً للنقر دائماً */
+#visitingFriendBanner,
+#visitingFriendBanner * {
+    pointer-events: auto !important;
+}
 
