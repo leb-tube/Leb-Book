@@ -8447,22 +8447,11 @@ document.getElementById('coverOptionsModal')?.addEventListener('click', (e) => {
         e.target.style.display = 'none';
     }
 });
-/**
- * دالة لحساب عدد الأصدقاء الفعليين وتحديث العداد تلقائياً
- * @param {number|null} totalFromDB - (اختياري) العدد الكلي من قاعدة البيانات إذا كانت الشبكة تعرض 9 أصدقاء فقط
- */
-function updateFriendsCount(totalFromDB = null) {
-    const friendsGrid = document.getElementById('userFriendsGrid');
-    const countElement = document.getElementById('friendsTotalCount');
-
-    if (!countElement) return;
-
-    // إذا تم تمرير العدد الكلي من قاعدة البيانات استخدمه، وإلا احسب العناصر الموجودة داخل الشبكة
-    const actualCount = (typeof totalFromDB === 'number')
-        ? totalFromDB
-        : (friendsGrid ? friendsGrid.querySelectorAll('.friend-item').length : 0);
-
-    countElement.textContent = `(${actualCount})`;
+const friendsGridObserver = new MutationObserver(() => updateFriendsCount());
+const gridEl = document.getElementById('userFriendsGrid');
+if (gridEl) {
+    friendsGridObserver.observe(gridEl, { childList: true });
+    updateFriendsCount(); // تحديث مبدئي عند تحميل الصفحة
 }
 
          
