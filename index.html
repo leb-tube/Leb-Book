@@ -372,16 +372,15 @@
             </div>
         </div>
 
-        <!-- بطاقة نشاط الحساب -->
-        <div class="intro-section">
-            <h4>
-                <img src="svg-bank/user-profile.svg" alt="نشاط الحساب" width="16" height="16" />
-                نشاط الحساب
-            </h4>
-            <p>📝 المنشورات: <strong>42 منشوراً</strong></p>
-            <p>⚡ الفلاشات: <strong>15 فلاشة</strong></p>
-            <p>⭐ التقييم: <strong>عضو نشط</strong></p>
-        </div>
+        <!-- بطاقة نشاط الحساب --><div class="intro-section">
+  <h4>
+    <img src="svg-bank/user-profile.svg" alt="نشاط الحساب" width="16" height="16"> نشاط الحساب
+  </h4>
+  <p>📝 المنشورات: <strong id="posts-count">0 منشور</strong></p>
+  <p>⚡ الفلاشات: <strong id="flashes-count">0 فلاشة</strong></p>
+  <p>⭐ التقييم: <strong id="user-rank">عضو جديد</strong></p>
+</div>
+
     </aside>
 
 
@@ -2463,9 +2462,10 @@ if (imageUrl) {
         let posts = [];
         snapshot.forEach((doc) => {
             const data = doc.data();
-            // إذا كنت تزور صديقاً: أظهر المنشورات العامة والأصدقاء فقط (واستبعد private)
+          
             if (!isVisitingFriend || data.privacy !== 'private') {
                 posts.push({ id: doc.id, ...data });
+               
             }
         });
 
@@ -2476,6 +2476,7 @@ if (imageUrl) {
             );
             return;
         }
+          
 
         // استخدام محرك العرض الأصلي الذي يدعم videoData والصور الكبيرة والتعليقات
         this.loadPostsBatch(posts, postsFeed);
@@ -7315,7 +7316,8 @@ window.shareUnifiedPost = async function (postId) {
                             if (!prepended) {
                                 try {
                                     if (window.postManager?.loadPosts)
-                                        await window.postManager.loadPosts();
+                                        await window.postManager.loadPosts();             
+
                                 } catch (e) {
                                     console.warn(e);
                                 }
@@ -8695,6 +8697,45 @@ async function loadFriendsDirectlyFromDB(targetUid) {
       }
     });
   });
+
+function updateAccountActivity(userPosts) {
+  const totalPosts = userPosts.length;
+
+  // فحص وجود فيديو مرفوع (videoData) أو رابط فيديو داخل النص
+  const videoRegex = /(youtube\.com|youtu\.be|vimeo\.com|\.mp4|\.webm|\.mov)/i;
+
+  const userFlashes = userPosts.filter(post => {
+    const hasVideoField = Boolean(post.videoData || post.video || post.videoUrl || post.type === 'video');
+    const contentText = (post.content || post.text || '') + ' ' + (post.link || '');
+    const hasVideoLink = videoRegex.test(contentText);
+
+    return hasVideoField || hasVideoLink;
+  });
+
+  const totalFlashes = userFlashes.length;
+
+  // تحديث الأرقام في الواجهة
+  const postsEl = document.getElementById('posts-count');
+  const flashesEl = document.getElementById('flashes-count');
+  const rankEl = document.getElementById('user-rank');
+
+  if (postsEl) {
+    postsEl.textContent = `${totalPosts} ${totalPosts >= 3 && totalPosts <= 10 ? 'منشورات' : 'منشوراً'}`;
+  }
+
+  if (flashesEl) {
+    flashesEl.textContent = `${totalFlashes} ${totalFlashes >= 3 && totalFlashes <= 10 ? 'فلاشات' : 'فلاشة'}`;
+  }
+
+  if (rankEl) {
+    const totalActivity = totalPosts + totalFlashes;
+    if (totalActivity >= 50) rankEl.textContent = 'عضو متفاعل جداً 🔥';
+    else if (totalActivity >= 15) rankEl.textContent = 'عضو نشط';
+    else rankEl.textContent = 'عضو جديد';
+  }
+}
+
+
 </script>
  
 <script>
@@ -8783,4 +8824,3 @@ async function loadFriendsDirectlyFromDB(targetUid) {
  <div id="google_translate_element"></div>
     </body>
 </html>
-
