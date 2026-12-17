@@ -8466,13 +8466,20 @@ function loadSidebarFriends() {
     }
 
     // رسم بطاقات الأصدقاء داخل شبكة (3x3)
-    friendsGrid.innerHTML = previewFriends.map(friend => `
-        <a href="profile.html?uid=${friend.userId}" class="friend-item">
-            <img src="${friend.photoURL}" alt="${friend.name}" onerror="this.src='user.svg'" />
-            <span class="friend-name">${friend.name}</span>
-        </a>
-    `).join("");
-}
+    // داخل دالة renderFriends(t) في صفحة الأصدقاء:
+const previewList = n.slice(0, 9).map(item => {
+    const u = item.user || {};
+    // البحث عن حقل الصورة أياً كان اسمه في قاعدة بياناتك
+    const userImg = u.photoURL || u.profilePic || u.profileImage || u.avatar || u.image || u.photo || "user.svg";
+    
+    return {
+        userId: item.userId,
+        name: u.name || u.fullName || u.username || "مستخدم",
+        photoURL: userImg
+    };
+});
+localStorage.setItem("previewFriendsList", JSON.stringify(previewList));
+
 
 // تشغيل الدالة عند تحميل الصفحة الرئيسية
 document.addEventListener("DOMContentLoaded", loadSidebarFriends);
