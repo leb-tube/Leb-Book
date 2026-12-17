@@ -8511,35 +8511,36 @@ document.getElementById('coverOptionsModal')?.addEventListener('click', (e) => {
         e.target.style.display = 'none';
     }
 }); 
+function getFriendAvatar(name) {
+    const firstLetter = (name || "م").trim().charAt(0);
+    return `https://ui-avatars.com{encodeURIComponent(firstLetter)}&background=1877f2&color=fff&size=128`;
+}
+
 async function loadFriendsDirectlyFromDB(targetUid) {
     const friendsGrid = document.getElementById("userFriendsGrid");
     const countElement = document.getElementById("friendsTotalCount");
     if (!friendsGrid || !countElement) return;
 
     try {
-        // جلب جميع وثائق friendRequests المقبولة (سواء كنت المرسل أو المستقبل)
-        const allRequestsSnap = await db.collection("friendsList")
-            .where("status", "in", ["accepted", "approved"])
+        // جلب العلاقات من مجموعة chats الخاصة بالمستخدم
+        const chatsSnap = await db.collection("chats")
+            .where("participants", "array-contains", targetUid)
             .get();
 
-        const friendIdsSet = new Set();
-
-        allRequestsSnap.forEach(doc => {
-            const d = doc.data();
-            // دعم مختلف مسميات الحقول المحتملة للمرسل والمستقبل
-            const sender = d.from || d.senderId || d.fromUid || d.userId || d.requesterId;
-            const receiver = d.to || d.receiverId || d.toUid || d.friendId || d.recipientId;
-
-            if (sender === targetUid && receiver) {
-                friendIdsSet.add(receiver);
-            } else if (receiver === targetUid && sender) {
-                friendIdsSet.add(sender);
+        const friendIds = [];
+        chatsSnap.forEach(doc => {
+            const data = doc.data();
+            // استبعاد الطلبات المعلقة (pending) وأخذ المقبولة فقط
+            if (data.status === "accepted" || data.accepted === true) {
+                const parts = data.participants || [];
+                const otherId = parts.find(id => id !== targetUid);
+                if (otherId && !friendIds.includes(otherId)) {
+                    friendIds.push(otherId);
+                }
             }
         });
 
-        const friendIds = Array.from(friendIdsSet);
-
-        // تحديث العدد الكلي الفعلي (سيظهر 4)
+        // تحديث العدد الفعلي في الصفحة الرئيسية
         countElement.textContent = `(${friendIds.length})`;
 
         if (friendIds.length === 0) {
@@ -8547,32 +8548,28 @@ async function loadFriendsDirectlyFromDB(targetUid) {
             return;
         }
 
-        // جلب بيانات وصور أول 9 أصدقاء للعرض في الشبكة
-        const firstNineIds = friendIds.slice(0, 9);
-        const friendsData = await Promise.all(firstNineIds.map(async (friendId) => {
-            const friendDoc = await db.collection("users").doc(friendId).get();
-            const u = friendDoc.exists ? friendDoc.data() : {};
-
-            // جلب رابط الصورة (بما أن coverPicture يستخدم Cloudinary، فالصورة غالباً في profilePicture أو photoURL)
-            const img = u.profilePicture || u.photoURL || u.profilePic || u.avatar || u.image || u.photo || "user.svg";
-
+        // جلب صور وأسماء أول 9 أصدقاء
+        const friendsData = await Promise.all(friendIds.slice(0, 9).map(async (id) => {
+            const uDoc = await db.collection("users").doc(id).get();
+            const u = uDoc.exists ? uDoc.data() : {};
+            const name = u.name || "مستخدم";
             return {
-                userId: friendId,
-                name: u.name || u.fullName || u.username || "مستخدم",
-                photoURL: img
+                userId: id,
+                name: name,
+                photoURL: u.profilePicture || getFriendAvatar(name)
             };
         }));
 
-        // رسم البطاقات في الشبكة
+        // رسم البطاقات داخل userFriendsGrid في الصفحة الرئيسية
         friendsGrid.innerHTML = friendsData.map(friend => `
             <a href="index.html?uid=${friend.userId}" class="friend-item">
-                <img src="${friend.photoURL}" alt="${friend.name}" onerror="this.src='user.svg'" />
+                <img src="${friend.photoURL}" alt="${friend.name}" onerror="this.src='${getFriendAvatar(friend.name)}'" />
                 <span class="friend-name">${friend.name}</span>
             </a>
         `).join("");
 
-    } catch (error) {
-        console.error("خطأ في جلب الأصدقاء من friendRequests:", error);
+    } catch (err) {
+        console.error("خطأ في جلب الأصدقاء:", err);
     }
 }
 
