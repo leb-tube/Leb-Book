@@ -1049,23 +1049,89 @@ document
                     return userData;
                 }
 
-                async checkAuthState() {
-                    auth.onAuthStateChanged(async (user) => {
-                        if (user) {
-                            this.currentUser = user;
-                            sessionStorage.setItem('currentUserId', user.uid);
+              async checkAuthState() {
+    // 1. التحقق فوراً من وجود جلسة محفوظة لمنع الوميض أو الخروج المؤقت لشاشة الزائر
+    if (sessionStorage.getItem('currentUserId')) {
+        document.body.classList.remove('user-logged-out');
+    }
 
-                            await this.loadUserData();
-                            this.updateUIAfterLogin();
-                            this.saveAuthState(true);
-                            this.setupSessionTimeout();
-                        } else {
-                            sessionStorage.removeItem('currentUserId');
-                            this.clearUserData();
-                            this.updateUIAfterLogout();
-                        }
-                    });
-                }
+    auth.onAuthStateChanged(async (user) => {
+        // استخراج معرف الصديق من الرابط إن وجد
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlUid = urlParams.get('uid');
+
+        if (user) {
+            this.currentUser = user;
+            sessionStorage.setItem('currentUserId', user.uid);
+
+            // تحميل بياناتك الأساسية وتحديث الشريط العلوي (صورة حسابك في الهيدر)
+            await this.loadUserData();
+            this.updateUIAfterLogin();
+            this.saveAuthState(true);
+            this.setupSessionTimeout();
+
+            // 2. إذا كان الرابط يحتوي على uid لصديق مختلف عنك -> اعرض ملف الصديق
+            if (urlUid && urlUid !== user.uid) {
+                await this.loadFriendProfile(urlUid);
+            } else {
+                // إذا كانت صفحتك أنت -> اجلب أصدقاءك مباشرة
+                loadFriendsDirectlyFromDB(user.uid);
+            }
+        } else {
+            sessionStorage.removeItem('currentUserId');
+            this.clearUserData();
+            this.updateUIAfterLogout();
+        }
+    });
+}
+async loadFriendProfile(friendUid) {
+    try {
+        // 1. إخفاء أدوات التعديل وصندوق كتابة منشور جديد
+        const elementsToHide = [
+            '.create-post',
+            '.cover-controls',
+            '.cover-menu-btn',
+            '.edit-info-btn'
+        ];
+        elementsToHide.forEach(selector => {
+            const el = document.querySelector(selector);
+            if (el) el.style.display = 'none';
+        });
+
+        // 2. جلب بيانات الصديق من Firestore
+        const friendDoc = await db.collection('users').doc(friendUid).get();
+        if (!friendDoc.exists) return;
+
+        const data = friendDoc.data();
+
+        // 3. تحديث الاسم وصورة البروفايل والغلاف ببيانات الصديق
+        const profileNameEl = document.querySelector('.profile-name');
+        const profilePicEl = document.querySelector('.profile-pic-large');
+        const coverPhotoEl = document.querySelector('.cover-photo');
+
+        if (profileNameEl) profileNameEl.textContent = data.name || data.fullName || 'مستخدم';
+        if (profilePicEl) {
+            profilePicEl.src = data.profilePicture || data.profilePic || data.photoURL || data.avatar || 'user.svg';
+        }
+        if (coverPhotoEl && (data.coverPicture || data.coverPhoto)) {
+            coverPhotoEl.style.backgroundImage = `url('${data.coverPicture || data.coverPhoto}')`;
+        }
+
+        // 4. جلب أصدقاء هذا الصديق في الشريط الجانبي
+        loadFriendsDirectlyFromDB(friendUid);
+
+        // 5. جلب منشورات الصديق (إذا كانت لديك دالة تجلب المنشورات، استدعها هنا)
+        if (typeof loadUserPosts === 'function') {
+            loadUserPosts(friendUid);
+        } else if (window.postManager && typeof window.postManager.loadPosts === 'function') {
+            window.postManager.loadPosts(friendUid);
+        }
+
+    } catch (error) {
+        console.error('خطأ في تحميل ملف الصديق:', error);
+    }
+}
+
 
                 async loadUserData() {
                     if (!this.currentUser) return;
@@ -8448,63 +8514,7 @@ document.getElementById('coverOptionsModal')?.addEventListener('click', (e) => {
     }
 }); 
 
-// احذف loadSidebarFriends تماماً واستخدم هذا فقط في الصفحة الرئيسية:
-firebase.auth().onAuthStateChanged(async (currentUser) => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const urlUid = urlParams.get("uid");
-    const targetUid = urlUid || (currentUser ? currentUser.uid : null);
 
-    if (!targetUid) {
-        document.body.classList.add("user-logged-out");
-        return;
-    }
-
-    document.body.classList.remove("user-logged-out");
-    const loggedOutEl = document.querySelector(".logged-out-content");
-    if (loggedOutEl) loggedOutEl.style.display = "none";
-
-    const isMyProfile = currentUser && (targetUid === currentUser.uid);
-
-    // 1. ضبط الصلاحيات (إخفاء أزرار التعديل والنشر عند زيارة صفحة صديق)
-    const createPostBox = document.querySelector(".create-post");
-    const coverControls = document.querySelector(".cover-controls");
-    const coverMenuBtn = document.querySelector(".cover-menu-btn");
-    const editInfoBtn = document.querySelector(".edit-info-btn");
-
-    if (createPostBox) createPostBox.style.display = isMyProfile ? "block" : "none";
-    if (coverControls) coverControls.style.display = isMyProfile ? "flex" : "none";
-    if (coverMenuBtn) coverMenuBtn.style.display = isMyProfile ? "flex" : "none";
-    if (editInfoBtn) editInfoBtn.style.display = isMyProfile ? "inline-flex" : "none";
-
-    // 2. جلب بيانات صاحب الملف الشخصي (الاسم، الصورة، الغلاف، التعريف)
-    try {
-        const userDoc = await db.collection("users").doc(targetUid).get();
-        if (userDoc.exists) {
-            const data = userDoc.data();
-            const profileNameEl = document.querySelector(".profile-name");
-            const profilePicEl = document.querySelector(".profile-pic-large");
-            const coverPhotoEl = document.querySelector(".cover-photo");
-
-         if (profilePicEl) {
-    profilePicEl.src = data.profilePicture || data.photoURL || data.profilePic || "user.svg";
-}
-if (coverPhotoEl && data.coverPicture) {
-    coverPhotoEl.style.backgroundImage = `url('${data.coverPicture}')`;
-}
-            if (coverPhotoEl && data.coverPhoto) {
-                coverPhotoEl.style.backgroundImage = `url('${data.coverPhoto}')`;
-            }
-        }
-    } catch (err) {
-        console.error("خطأ في جلب بيانات الملف الشخصي:", err);
-    }
-
-    // 3. جلب أصدقاء صاحب الصفحة مباشرة من قاعدة البيانات
-    loadFriendsDirectlyFromDB(targetUid);
-
-    // 4. هام: استدعِ هنا دالة جلب المنشورات والصور الخاصة بـ targetUid
-    // مثال: loadUserPosts(targetUid);
-});
  async function loadFriendsDirectlyFromDB(targetUid) {
     const friendsGrid = document.getElementById("userFriendsGrid");
     const countElement = document.getElementById("friendsTotalCount");
