@@ -306,7 +306,7 @@
                 console.error("❌ خطأ في جلب البيانات:", t)
             })
         }
-     async function renderFriends(t) {
+    async function renderFriends(t) {
     const e = document.getElementById("friendsList");
     document.getElementById("friendsCount").textContent = t.length > 0 ? t.length : "";
 
@@ -331,7 +331,7 @@
 
     const previewList = n.slice(0, 9).map(item => {
         const u = item.user || {};
-        const userImg = u.photoURL || u.profilePic || u.profileImage || u.avatar || u.image || u.photo || "user.svg";
+        const userImg = u.profilePicture || u.profilePic || u.photoURL || "user.svg";
         return {
             userId: item.userId,
             name: u.name || u.fullName || u.username || "مستخدم",
@@ -343,13 +343,27 @@
     drawFriendsCards(n);
 }
 
-
-        function drawFriendsCards(t) {
-          const previewList = n.slice(0, 9).map(item => {
-
-        function openChat(t, e) {
-            window.location.href = `chat.html?chatId=${t}&userId=${e}`
-        }
+function drawFriendsCards(t) {
+    const e = document.getElementById("friendsList");
+    0 !== t.length ? e.innerHTML = t.map(t => {
+        const e = t.user.name || "مستخدم";
+        return `
+            <div class="card">
+                <img src="${t.user.profilePicture || getAvatar(e)}" alt="${e}" onerror="this.onerror=null; this.src='${getAvatar(e)}';">
+                <h4>${e}</h4>
+                <p>${t.user.job || "صديق"}</p>
+                <div class="actions">
+                    <button type="button" class="btn btn-primary" onclick="openChat('${t.chatId}', '${t.userId}')">
+                        <i class="fas fa-comment"></i> مراسلة
+                    </button>
+                    <button type="button" class="btn btn-danger" onclick="deleteChatRelation('${t.chatId}', this, true)">
+                        إزالة
+                    </button>
+                </div>
+            </div>
+        `;
+    }).join("") : e.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;">لا توجد نتائج مطابقة</div>';
+}
 
         function filterFriends() {
             const t = document.getElementById("searchInput").value.toLowerCase();
