@@ -1048,32 +1048,47 @@ document
                     return userData;
                 }
 
-              async checkAuthState() {
-    // 1. التحقق فوراً من وجود جلسة محفوظة لمنع الوميض أو الخروج المؤقت لشاشة الزائر
+   async checkAuthState() {
     if (sessionStorage.getItem('currentUserId')) {
         document.body.classList.remove('user-logged-out');
     }
 
     auth.onAuthStateChanged(async (user) => {
-        // استخراج معرف الصديق من الرابط إن وجد
         const urlParams = new URLSearchParams(window.location.search);
         const urlUid = urlParams.get('uid');
 
         if (user) {
             this.currentUser = user;
             sessionStorage.setItem('currentUserId', user.uid);
-
-            // تحميل بياناتك الأساسية وتحديث الشريط العلوي (صورة حسابك في الهيدر)
-            await this.loadUserData();
-            this.updateUIAfterLogin();
             this.saveAuthState(true);
             this.setupSessionTimeout();
 
-            // 2. إذا كان الرابط يحتوي على uid لصديق مختلف عنك -> اعرض ملف الصديق
-            if (urlUid && urlUid !== user.uid) {
+            // هل الرابط يخص صديقاً مختلفاً عنك؟
+            const isVisitingFriend = urlUid && urlUid !== user.uid;
+
+            if (isVisitingFriend) {
+                // 1. تفعيل وضع القراءة فقط فوراً
+                document.body.classList.add('visiting-friend');
+
+                // 2. تحديث صورتك واسمك في الهيدر العلوي فقط (دون لمس البروفايل أو المنشورات)
+                try {
+                    const myDoc = await db.collection('users').doc(user.uid).get();
+                    if (myDoc.exists) {
+                        const myData = myDoc.data();
+                        const headerPic = document.querySelector('.profile-pic-small');
+                        const headerName = document.querySelector('.user-menu span');
+                        if (headerPic) headerPic.src = myData.profilePicture || myData.photoURL || 'user.svg';
+                        if (headerName) headerName.textContent = myData.name || 'حسابي';
+                    }
+                } catch (e) {}
+
+                // 3. تحميل ملف الصديق بالكامل (البروفايل، الصور، الأصدقاء، والمنشورات)
                 await this.loadFriendProfile(urlUid);
             } else {
-                // إذا كانت صفحتك أنت -> اجلب أصدقاءك مباشرة
+                // أنت في صفحتك الشخصية -> نفّذ الكود الأصلي بالكامل
+                document.body.classList.remove('visiting-friend');
+                await this.loadUserData();
+                this.updateUIAfterLogin();
                 loadFriendsDirectlyFromDB(user.uid);
             }
         } else {
@@ -1083,6 +1098,7 @@ document
         }
     });
 }
+
                 async loadUserData() {
                     if (!this.currentUser) return;
 
