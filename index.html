@@ -1397,9 +1397,9 @@ async handleImageUpload(event, defaultTarget = 'profile') {
                         loginBtn.textContent = 'تسجيل الدخول';
                     }
           }
-async loadFriendProfile(friendUid) {
+async function loadFriendProfile(friendUid) {
     try {
-        // 1. إخفاء أدوات التعديل وصندوق كتابة منشور جديد
+        // 1. إخفاء جميع أزرار التعديل والنشر الخاصة بك
         const elementsToHide = [
             '.create-post',
             '.cover-controls',
@@ -1416,34 +1416,78 @@ async loadFriendProfile(friendUid) {
         if (!friendDoc.exists) return;
 
         const data = friendDoc.data();
+        const friendName = data.name || data.fullName || 'مستخدم';
+        const friendPic = data.profilePicture || data.profilePic || data.photoURL || 'user.svg';
 
-        // 3. تحديث الاسم وصورة البروفايل والغلاف ببيانات الصديق
+        // 3. تحديث صورة واسم البروفايل الرئيسي والغلاف فقط (دون لمس الهيدر العلوي)
         const profileNameEl = document.querySelector('.profile-name');
         const profilePicEl = document.querySelector('.profile-pic-large');
         const coverPhotoEl = document.querySelector('.cover-photo');
 
-        if (profileNameEl) profileNameEl.textContent = data.name || data.fullName || 'مستخدم';
-        if (profilePicEl) {
-            profilePicEl.src = data.profilePicture || data.profilePic || data.photoURL || data.avatar || 'user.svg';
-        }
-        if (coverPhotoEl && (data.coverPicture || data.coverPhoto)) {
-            coverPhotoEl.style.backgroundImage = `url('${data.coverPicture || data.coverPhoto}')`;
+        if (profileNameEl) profileNameEl.textContent = friendName;
+        if (profilePicEl) profilePicEl.src = friendPic;
+        if (coverPhotoEl) {
+            coverPhotoEl.style.backgroundImage = (data.coverPicture || data.coverPhoto)
+                ? `url('${data.coverPicture || data.coverPhoto}')`
+                : 'none';
         }
 
-        // 4. جلب أصدقاء هذا الصديق في الشريط الجانبي
+        // 4. إضافة شريط "أنت تتصفح صفحة صديق" مع زر العودة لصفحتك
+        if (!document.getElementById('visitingFriendBanner')) {
+            const banner = document.createElement('div');
+            banner.id = 'visitingFriendBanner';
+            banner.style.cssText = 'background:#e7f3ff; color:#1877f2; padding:10px 16px; border-radius:10px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; font-weight:600; font-size:14px; border:1px solid #bcd9ff;';
+            banner.innerHTML = `
+                <span>👤 أنت تتصفح الملف الشخصي لـ <strong>${friendName}</strong></span>
+                <a href="index.html" style="background:#1877f2; color:#fff; padding:6px 14px; border-radius:6px; font-size:13px; text-decoration:none;">العودة لملفي الشخصي</a>
+            `;
+            const mainContent = document.querySelector('.main-content');
+            if (mainContent) mainContent.prepend(banner);
+        }
+
+        // 5. تحديث بطاقة "التعريف" في الشريط الجانبي ببيانات الصديق
+        const introSection = document.querySelector('.intro-section');
+        if (introSection) {
+            introSection.innerHTML = `
+                <h4><img src="svg-bank/user-profile.svg" alt="مستخدم" width="16" height="16"> التعريف</h4>
+                <p><img src="svg-bank/place-svgrepo-com.svg" alt="المكان" width="16" height="16"> ${data.location || data.city || 'لم يحدد المكان'}</p>
+                <p><img src="svg-bank/briefcase-svgrepo-com.svg" alt="المهنة" width="16" height="16"> ${data.job || data.work || 'لم يحدد المهنة'}</p>
+                <p><img src="svg-bank/graduation-svgrepo-com.svg" alt="التعليم" width="16" height="16"> ${data.education || 'لم يحدد التعليم'}</p>
+            `;
+        }
+
+        // 6. تحديث صور الصديق في بطاقة "صوري"
+        const userPhotosGrid = document.getElementById('userPhotos');
+        if (userPhotosGrid) {
+            const photos = Array.isArray(data.photos) ? data.photos : [];
+            userPhotosGrid.innerHTML = photos.length > 0
+                ? photos.slice(0, 9).map(url => `<img src="${url}" alt="صورة" />`).join('')
+                : '<p style="grid-column: 1/-1; font-size: 13px; color: #65676b; text-align: center; padding: 10px 0;">لا توجد صور عامة</p>';
+        }
+
+        // 7. جلب أصدقاء هذا الصديق
         loadFriendsDirectlyFromDB(friendUid);
 
-        // 5. جلب منشورات الصديق (إذا كانت لديك دالة تجلب المنشورات، استدعها هنا)
-        if (typeof loadUserPosts === 'function') {
-            loadUserPosts(friendUid);
-        } else if (window.postManager && typeof window.postManager.loadPosts === 'function') {
-            window.postManager.loadPosts(friendUid);
+        // 8. جلب منشورات الصديق فقط (بدلاً من منشوراتك)
+        const postsFeed = document.getElementById('postsFeed');
+        if (postsFeed) {
+            postsFeed.innerHTML = '<div class="loading-state"><div class="spinner"></div>جاري تحميل منشورات الصديق...</div>';
+            const postsSnap = await db.collection('posts')
+                .where('userId', '==', friendUid)
+                .get();
+
+            if (postsSnap.empty) {
+                postsFeed.innerHTML = '<div class="empty-state">لا توجد منشورات لهذا الصديق بعد</div>';
+            } else if (window.postManager && typeof window.postManager.renderPosts === 'function') {
+                window.postManager.renderPosts(postsSnap.docs.map(d => ({ id: d.id, ...d.data() })));
+            }
         }
 
     } catch (error) {
         console.error('خطأ في تحميل ملف الصديق:', error);
     }
 }
+
 
 
    async register() {
