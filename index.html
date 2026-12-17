@@ -8471,6 +8471,108 @@ function loadSidebarFriends() {
 }
 
 document.addEventListener("DOMContentLoaded", loadSidebarFriends);
+firebase.auth().onAuthStateChanged(async (currentUser) => {
+    // 1. استخراج uid من الرابط (إن وُجد)
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlUid = urlParams.get("uid");
+
+    // تحديد صاحب الصفحة المعروضة: الصديق من الرابط، أو المستخدم المسجل حالياً
+    const targetUid = urlUid || (currentUser ? currentUser.uid : null);
+
+    // إذا لم يكن هناك مستخدم مسجل ولا يوجد uid في الرابط -> أظهر واجهة الزائر
+    if (!targetUid) {
+        document.body.classList.add("user-logged-out");
+        return;
+    }
+
+    // إظهار واجهة الموقع وإخفاء شاشة الزائر
+    document.body.classList.remove("user-logged-out");
+    const loggedOutEl = document.querySelector(".logged-out-content");
+    if (loggedOutEl) loggedOutEl.style.display = "none";
+
+    // هل هذه صفحتي الشخصية أم صفحة صديق؟
+    const isMyProfile = currentUser && (targetUid === currentUser.uid);
+
+    // 2. إخفاء أزرار التعديل وصندوق النشر إذا كنت تتصفح صفحة صديق
+    if (!isMyProfile) {
+        const createPostBox = document.querySelector(".create-post");
+        const coverControls = document.querySelector(".cover-controls");
+        const coverMenuBtn = document.querySelector(".cover-menu-btn");
+        const editInfoBtn = document.querySelector(".edit-info-btn");
+
+        if (createPostBox) createPostBox.style.display = "none";
+        if (coverControls) coverControls.style.display = "none";
+        if (coverMenuBtn) coverMenuBtn.style.display = "none";
+        if (editInfoBtn) editInfoBtn.style.display = "none";
+    }
+
+    // 3. جلب بيانات صاحب الصفحة (الاسم، الغلاف، الصورة الشخصية) من قاعدة البيانات
+    try {
+        const userDoc = await db.collection("users").doc(targetUid).get();
+        if (userDoc.exists) {
+            const data = userDoc.data();
+            const profileNameEl = document.querySelector(".profile-name");
+            const profilePicEl = document.querySelector(".profile-pic-large");
+            const coverPhotoEl = document.querySelector(".cover-photo");
+
+            if (profileNameEl) profileNameEl.textContent = data.name || data.fullName || "مستخدم";
+            if (profilePicEl) {
+                profilePicEl.src = data.photoURL || data.profilePic || data.avatar || data.image || "user.svg";
+            }
+            if (coverPhotoEl && data.coverPhoto) {
+                coverPhotoEl.style.backgroundImage = `url('${data.coverPhoto}')`;
+            }
+        }
+    } catch (err) {
+        console.error("خطأ في جلب بيانات الملف الشخصي:", err);
+    }
+
+    // 4. جلب أصدقاء صاحب الصفحة وصورهم مباشرة من قاعدة البيانات
+    loadFriendsDirectlyFromDB(targetUid);
+});
+async function loadFriendsDirectlyFromDB(targetUid) {
+    const friendsGrid = document.getElementById("userFriendsGrid");
+    const countElement = document.getElementById("friendsTotalCount");
+    if (!friendsGrid || !countElement) return;
+
+    try {
+        // ملاحظة: تأكد أن اسم المجموعة هنا يطابق اسم مجموعة الأصدقاء في كودك (مثل friends أو friendships)
+        const friendsSnap = await db.collection("users").doc(targetUid).collection("friends").get();
+
+        // تحديث العدد الكلي الفعلي
+        countElement.textContent = `(${friendsSnap.size})`;
+
+        if (friendsSnap.empty) {
+            friendsGrid.innerHTML = '<p style="grid-column: 1/-1; font-size: 13px; color: #65676b; text-align: center; padding: 12px 0;">لا يوجد أصدقاء حالياً</p>';
+            return;
+        }
+
+        // جلب بيانات وصور أول 9 أصدقاء فقط للعرض في الشبكة
+        const firstNineDocs = friendsSnap.docs.slice(0, 9);
+        const friendsData = await Promise.all(firstNineDocs.map(async (doc) => {
+            const friendId = doc.data().userId || doc.id;
+            const userDoc = await db.collection("users").doc(friendId).get();
+            const u = userDoc.exists ? userDoc.data() : {};
+
+            return {
+                userId: friendId,
+                name: u.name || u.fullName || u.username || "مستخدم",
+                photoURL: u.photoURL || u.profilePic || u.profileImage || u.avatar || u.image || u.photo || "user.svg"
+            };
+        }));
+
+        // رسم البطاقات في الشبكة
+        friendsGrid.innerHTML = friendsData.map(friend => `
+            <a href="index.html?uid=${friend.userId}" class="friend-item">
+                <img src="${friend.photoURL}" alt="${friend.name}" onerror="this.src='user.svg'" />
+                <span class="friend-name">${friend.name}</span>
+            </a>
+        `).join("");
+
+    } catch (error) {
+        console.error("خطأ في جلب الأصدقاء:", error);
+    }
+}
 
          
         </script>
