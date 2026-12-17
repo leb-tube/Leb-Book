@@ -8518,7 +8518,7 @@ async function loadFriendsDirectlyFromDB(targetUid) {
 
     try {
         // جلب جميع وثائق friendRequests المقبولة (سواء كنت المرسل أو المستقبل)
-        const allRequestsSnap = await db.collection("friendRequests")
+        const allRequestsSnap = await db.collection("friendsList")
             .where("status", "in", ["accepted", "approved"])
             .get();
 
