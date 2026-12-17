@@ -1397,7 +1397,7 @@ async handleImageUpload(event, defaultTarget = 'profile') {
                         loginBtn.disabled = false;
                         loginBtn.textContent = 'تسجيل الدخول';
                     }
-                }
+               
 async loadFriendProfile(friendUid) {
     try {
         // 1. إخفاء أدوات التعديل وصندوق كتابة منشور جديد
@@ -1445,7 +1445,7 @@ async loadFriendProfile(friendUid) {
         console.error('خطأ في تحميل ملف الصديق:', error);
     }
 }
-
+ }
 
    async register() {
     const name = document.getElementById('registerName').value.trim();
