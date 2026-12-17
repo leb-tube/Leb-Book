@@ -1399,17 +1399,8 @@ async handleImageUpload(event, defaultTarget = 'profile') {
           }
 async loadFriendProfile(friendUid) {
     try {
-        // 1. إخفاء جميع أزرار التعديل والنشر الخاصة بك
-        const elementsToHide = [
-            '.create-post',
-            '.cover-controls',
-            '.cover-menu-btn',
-            '.edit-info-btn'
-        ];
-        elementsToHide.forEach(selector => {
-            const el = document.querySelector(selector);
-            if (el) el.style.display = 'none';
-        });
+        // 1. تفعيل وضع "قراءة فقط" على كامل الصفحة فوراً
+        document.body.classList.add('visiting-friend');
 
         // 2. جلب بيانات الصديق من Firestore
         const friendDoc = await db.collection('users').doc(friendUid).get();
@@ -1419,7 +1410,7 @@ async loadFriendProfile(friendUid) {
         const friendName = data.name || data.fullName || 'مستخدم';
         const friendPic = data.profilePicture || data.profilePic || data.photoURL || 'user.svg';
 
-        // 3. تحديث صورة واسم البروفايل الرئيسي والغلاف فقط (دون لمس الهيدر العلوي)
+        // 3. تحديث صورة واسم البروفايل والغلاف ببيانات الصديق (مع الحفاظ على صورتك في الهيدر)
         const profileNameEl = document.querySelector('.profile-name');
         const profilePicEl = document.querySelector('.profile-pic-large');
         const coverPhotoEl = document.querySelector('.cover-photo');
@@ -1432,20 +1423,21 @@ async loadFriendProfile(friendUid) {
                 : 'none';
         }
 
-        // 4. إضافة شريط "أنت تتصفح صفحة صديق" مع زر العودة لصفحتك
-        if (!document.getElementById('visitingFriendBanner')) {
-            const banner = document.createElement('div');
+        // 4. إضافة شريط واضح للرجوع إلى حسابك الأصلي
+        let banner = document.getElementById('visitingFriendBanner');
+        if (!banner) {
+            banner = document.createElement('div');
             banner.id = 'visitingFriendBanner';
-            banner.style.cssText = 'background:#e7f3ff; color:#1877f2; padding:10px 16px; border-radius:10px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; font-weight:600; font-size:14px; border:1px solid #bcd9ff;';
-            banner.innerHTML = `
-                <span>👤 أنت تتصفح الملف الشخصي لـ <strong>${friendName}</strong></span>
-                <a href="index.html" style="background:#1877f2; color:#fff; padding:6px 14px; border-radius:6px; font-size:13px; text-decoration:none;">العودة لملفي الشخصي</a>
-            `;
+            banner.style.cssText = 'background:#e7f3ff; color:#1877f2; padding:12px 16px; border-radius:12px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; font-weight:700; font-size:14px; border:1px solid #bcd9ff; box-shadow: 0 2px 6px rgba(0,0,0,0.05);';
             const mainContent = document.querySelector('.main-content');
             if (mainContent) mainContent.prepend(banner);
         }
+        banner.innerHTML = `
+            <span>👤 أنت تشاهد الملف الشخصي لـ <strong>${friendName}</strong> (للقراءة فقط)</span>
+            <a href="index.html" style="background:#1877f2; color:#fff; padding:7px 16px; border-radius:8px; font-size:13px; text-decoration:none; font-weight:700;">← العودة لحسابي الأصلي</a>
+        `;
 
-        // 5. تحديث بطاقة "التعريف" في الشريط الجانبي ببيانات الصديق
+        // 5. تحديث بطاقة التعريف والصور والأصدقاء
         const introSection = document.querySelector('.intro-section');
         if (introSection) {
             introSection.innerHTML = `
@@ -1456,7 +1448,6 @@ async loadFriendProfile(friendUid) {
             `;
         }
 
-        // 6. تحديث صور الصديق في بطاقة "صوري"
         const userPhotosGrid = document.getElementById('userPhotos');
         if (userPhotosGrid) {
             const photos = Array.isArray(data.photos) ? data.photos : [];
@@ -1465,29 +1456,58 @@ async loadFriendProfile(friendUid) {
                 : '<p style="grid-column: 1/-1; font-size: 13px; color: #65676b; text-align: center; padding: 10px 0;">لا توجد صور عامة</p>';
         }
 
-        // 7. جلب أصدقاء هذا الصديق
         loadFriendsDirectlyFromDB(friendUid);
 
-        // 8. جلب منشورات الصديق فقط (بدلاً من منشوراتك)
+        // 6. إيقاف مستمع منشوراتك وإظهار منشورات الصديق العامة فقط
         const postsFeed = document.getElementById('postsFeed');
         if (postsFeed) {
             postsFeed.innerHTML = '<div class="loading-state"><div class="spinner"></div>جاري تحميل منشورات الصديق...</div>';
-            const postsSnap = await db.collection('posts')
-                .where('userId', '==', friendUid)
-                .get();
 
+            // جلب منشورات الصديق (ندعم userId أو authorId أو uid)
+            let postsSnap = await db.collection('posts').where('userId', '==', friendUid).get();
             if (postsSnap.empty) {
-                postsFeed.innerHTML = '<div class="empty-state">لا توجد منشورات لهذا الصديق بعد</div>';
-            } else if (window.postManager && typeof window.postManager.renderPosts === 'function') {
-                window.postManager.renderPosts(postsSnap.docs.map(d => ({ id: d.id, ...d.data() })));
+                postsSnap = await db.collection('posts').where('authorId', '==', friendUid).get();
+            }
+            if (postsSnap.empty) {
+                postsSnap = await db.collection('posts').where('uid', '==', friendUid).get();
+            }
+
+            // تصفية المنشورات لإظهار العامة والأصدقاء فقط (وإخفاء المنشورات الخاصة private)
+            const friendPosts = postsSnap.docs
+                .map(doc => ({ id: doc.id, ...doc.data() }))
+                .filter(p => p.privacy !== 'private')
+                .sort((a, b) => (b.createdAt?.seconds || b.timestamp || 0) - (a.createdAt?.seconds || a.timestamp || 0));
+
+            if (friendPosts.length === 0) {
+                postsFeed.innerHTML = '<div class="empty-state">لا توجد منشورات عامة لهذا الصديق بعد</div>';
+            } else {
+                // رسم منشورات الصديق مباشرة بصيغة نظيفة للقراءة فقط
+                postsFeed.innerHTML = friendPosts.map(post => {
+                    const text = post.content || post.text || '';
+                    const img = post.imageUrl || post.image || '';
+                    const dateStr = post.createdAt?.toDate ? post.createdAt.toDate().toLocaleDateString('ar-LB') : '';
+                    return `
+                        <article class="post">
+                            <div class="post-header">
+                                <div class="post-user">
+                                    <img src="${friendPic}" alt="${friendName}" onerror="this.src='user.svg'">
+                                    <div>
+                                        <strong>${friendName}</strong>
+                                        <div class="post-meta">🌍 ${dateStr}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            ${text ? `<div class="post-content">${text}</div>` : ''}
+                            ${img ? `<img src="${img}" class="post-image" alt="صورة المنشور">` : ''}
+                        </article>
+                    `;
+                }).join('');
             }
         }
-
     } catch (error) {
         console.error('خطأ في تحميل ملف الصديق:', error);
     }
 }
-
 
 
    async register() {
