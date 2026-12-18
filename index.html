@@ -3506,50 +3506,63 @@
     </div>
     <script>
        /* ===================== عدّ المنشورات والفلاشات ===================== */
- function parseCount(value) {
+// يقبل: number | {count} | {data(): {count}}
+function parseCount(value) {
   if (typeof value === "number" && Number.isFinite(value) && value >= 0) return value;
+
   if (value && typeof value.count === "number" && Number.isFinite(value.count) && value.count >= 0) {
     return value.count;
+  }
+
+  if (value && typeof value.data === "function") {
+    const d = value.data();
+    if (d && typeof d.count === "number" && Number.isFinite(d.count) && d.count >= 0) {
+      return d.count;
+    }
   }
   return NaN;
 }
 
-function updateAccountActivity(posts = [], totalPostsCount = null, totalFlashesCount = null) {
-  const aggPosts = parseCount(totalPostsCount);
+const FORM = {
+  post:  { singular: "منشور", dual: "منشوران", plural: "منشورات", accusative: "منشوراً", oneWord: "واحد"  },
+  flash: { singular: "فلاشة", dual: "فلاشتان", plural: "فلاشات",  accusative: "فلاشة",  oneWord: "واحدة" },
+};
+
+function isFlashPost(post = {}) {
+  const videoRegex = /(youtube\.com|youtu\.be|vimeo\.com|\.mp4|\.webm|\.mov)/i;
+  const linkOf = p => (typeof p.link === "object" && p.link ? p.link.url ?? "" : p.link ?? "");
+  if (post.videoData || post.video || post.videoUrl || post.type === "video") return true;
+  return videoRegex.test(`${post.content || post.text || ""} ${linkOf(post)}`);
+}
+
+function updateAccountActivity(posts = [], totalPostsCount = null, totalFlashesCount = null, opts = {}) {
+  const { postsComplete = false } = opts;   // مرّرها true فقط عندما posts = كل المنشورات فعلاً
+
+  const aggPosts   = parseCount(totalPostsCount);
   const aggFlashes = parseCount(totalFlashesCount);
 
-  const postsCount = Number.isFinite(aggPosts) ? aggPosts : posts.length;
+  // لا تخترع رقماً من صفحة جزئية
+  const postsCount = Number.isFinite(aggPosts)
+    ? aggPosts
+    : (postsComplete ? posts.length : null);
 
-  let flashesCount;
-  if (Number.isFinite(aggFlashes)) {
-    flashesCount = aggFlashes;
-  } else {
-    const videoRegex = /(youtube\.com|youtu\.be|vimeo\.com|\.mp4|\.webm|\.mov)/i;
-    const linkOf = p => (typeof p.link === "object" && p.link ? p.link.url ?? "" : p.link ?? "");
-
-    flashesCount = posts.filter(post => {
-      const hasVideoField = Boolean(
-        post.videoData || post.video || post.videoUrl || post.type === "video"
-      );
-      if (hasVideoField) return true;
-      const textAndLink = `${post.content || post.text || ""} ${linkOf(post)}`;
-      return videoRegex.test(textAndLink);
-    }).length;
-  }
-
-  const flashesToShow = Number.isFinite(aggFlashes)
-    ? flashesCount
-    : Math.min(flashesCount, postsCount);
+  const flashesCount = Number.isFinite(aggFlashes)
+    ? aggFlashes
+    : (postsComplete ? posts.filter(isFlashPost).length : null);
 
   const postsCountEl   = document.getElementById("posts-count");
   const flashesCountEl = document.getElementById("flashes-count");
   const userRankEl     = document.getElementById("user-rank");
 
-  if (postsCountEl)   postsCountEl.textContent   = formatArabicCount(postsCount, FORM.post);
-  if (flashesCountEl) flashesCountEl.textContent = formatArabicCount(flashesToShow, FORM.flash);
+  if (postsCountEl && postsCount !== null) {
+    postsCountEl.textContent = formatArabicCount(postsCount, FORM.post);
+  }
+  if (flashesCountEl && flashesCount !== null) {
+    flashesCountEl.textContent = formatArabicCount(flashesCount, FORM.flash);
+  }
 
-  if (userRankEl) {
-    const activityScore = postsCount + flashesToShow;
+  if (userRankEl && postsCount !== null && flashesCount !== null) {
+    const activityScore = postsCount + flashesCount;
     userRankEl.textContent =
       activityScore >= 50 ? "عضو متفاعل جداً 🔥" :
       activityScore >= 15 ? "عضو نشط" :
