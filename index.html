@@ -8649,7 +8649,7 @@ async function loadFriendsDirectlyFromDB(targetUid) {
     el.style.setProperty('display', 'none', 'important');
   });
 }
-           showByClass(className) {
+        function  showByClass(className) {
     document.querySelectorAll(`.${className}`).forEach(el => {
         el.style.removeProperty('display');
     });
