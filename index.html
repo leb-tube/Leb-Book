@@ -1380,7 +1380,9 @@ async handleImageUpload(event, defaultTarget = 'profile') {
                                 password,
                             );
                         this.currentUser = userCredential.user;
-
+                         this.showByClass('top-header');
+                         this.showByClass('main-header');
+                         this.showByClass('main-container');
                         this.showSuccess(
                             document.getElementById('loginSuccess'),
                             'تم تسجيل الدخول بنجاح!',
@@ -8643,6 +8645,11 @@ async function loadFriendsDirectlyFromDB(targetUid) {
   elements.forEach(el => {
     el.style.setProperty('display', 'none', 'important');
   });
+}
+           showByClass(className) {
+    document.querySelectorAll(`.${className}`).forEach(el => {
+        el.style.removeProperty('display');
+    });
 }
 //************عد المنشورات******************
  let unsubscribeActivity = null;
