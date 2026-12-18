@@ -3506,94 +3506,57 @@
     </div>
     <script>
        /* ===================== عدّ المنشورات والفلاشات ===================== */
-
-const VIDEO_RE = /(youtube\.com|youtu\.be|vimeo\.com|\.mp4|\.webm|\.mov)/i;
-
-// كشف الفلاشة — استخدمه أيضاً عند إنشاء المنشور لتخزين الحقل isFlash
-function isFlashPost(post = {}) {
-  if (post.isFlash === true) return true;
-  if (post.videoData || post.video || post.videoUrl || post.type === "video") return true;
-  const link = typeof post.link === "object" && post.link ? (post.link.url ?? "") : (post.link ?? "");
-  return VIDEO_RE.test(`${post.content || post.text || ""} ${link}`);
-}
-
-const FORM = {
-  post:  { singular: "منشور", dual: "منشوران", plural: "منشورات", accusative: "منشوراً", oneWord: "واحد"  },
-  flash: { singular: "فلاشة", dual: "فلاشتان", plural: "فلاشات",  accusative: "فلاشة",  oneWord: "واحدة" },
-};
-
-function formatArabicCount(count, form) {
-  const n = Number(count);
-  if (!Number.isFinite(n)) return "";
-  if (n <= 0) return `لا ${form.plural}`;          // «لا منشورات» / «لا فلاشات»
-  if (n === 1) return `${form.singular} ${form.oneWord}`;   // «منشور واحد» / «فلاشة واحدة»
-  if (n === 2) return form.dual;                           // «منشوران» / «فلاشتان»
-  if (n >= 3 && n <= 10) return `${n} ${form.plural}`;     // «5 منشورات»
-  if (n >= 11 && n <= 99) return `${n} ${form.accusative}`;// «11 منشوراً»
-  return `${n} ${form.singular}`;                          // «120 منشور»
-}
-
-// يحوّل رقم / CountSnapshot / AggregateQuerySnapshot إلى number، ويعيد NaN لأي شيء آخر (وليس 0!)
-function toCount(v) {
-  if (typeof v === "number" && Number.isFinite(v)) return v;
-  if (v && typeof v.count === "number") return v.count;                 // CountSnapshot
-  if (v && typeof v.data === "function") {                             // AggregateQuerySnapshot
-    const d = v.data();
-    if (d && typeof d.count === "number") return d.count;
+ function parseCount(value) {
+  if (typeof value === "number" && Number.isFinite(value) && value >= 0) return value;
+  if (value && typeof value.count === "number" && Number.isFinite(value.count) && value.count >= 0) {
+    return value.count;
   }
   return NaN;
 }
 
-function updateAccountActivity(posts = [], secondArg = null) {
-  // التوافق:
-  //   updateAccountActivity(posts, 42)                 ← قديم
-  //   updateAccountActivity(posts, snapshot)           ← قديم
-  //   updateAccountActivity(posts, { totalPostsCount, totalFlashesCount, postsComplete }) ← جديد
-  let totalPostsCount = null, totalFlashesCount = null, postsComplete = false;
+function updateAccountActivity(posts = [], totalPostsCount = null, totalFlashesCount = null) {
+  const aggPosts = parseCount(totalPostsCount);
+  const aggFlashes = parseCount(totalFlashesCount);
 
-  const isOptions = secondArg && typeof secondArg === "object"
-    && ("totalPostsCount" in secondArg || "totalFlashesCount" in secondArg || "postsComplete" in secondArg);
+  const postsCount = Number.isFinite(aggPosts) ? aggPosts : posts.length;
 
-  if (isOptions) {
-    totalPostsCount   = secondArg.totalPostsCount   ?? null;
-    totalFlashesCount = secondArg.totalFlashesCount ?? null;
-    postsComplete     = Boolean(secondArg.postsComplete);
+  let flashesCount;
+  if (Number.isFinite(aggFlashes)) {
+    flashesCount = aggFlashes;
   } else {
-    totalPostsCount = secondArg;   // التوقيع القديم
+    const videoRegex = /(youtube\.com|youtu\.be|vimeo\.com|\.mp4|\.webm|\.mov)/i;
+    const linkOf = p => (typeof p.link === "object" && p.link ? p.link.url ?? "" : p.link ?? "");
+
+    flashesCount = posts.filter(post => {
+      const hasVideoField = Boolean(
+        post.videoData || post.video || post.videoUrl || post.type === "video"
+      );
+      if (hasVideoField) return true;
+      const textAndLink = `${post.content || post.text || ""} ${linkOf(post)}`;
+      return videoRegex.test(textAndLink);
+    }).length;
   }
 
-  const aggPosts   = toCount(totalPostsCount);
-  const aggFlashes = toCount(totalFlashesCount);
-
-  // إن وُجد التجميع فهو الحقيقة المطلقة (يتجاوز حدّ الصفحة).
-  // إن لم يوجد، نستخدم المصفوفة فقط إذا كانت كاملة فعلاً (postsComplete = true).
-  const postsCount = Number.isFinite(aggPosts)
-    ? aggPosts
-    : (postsComplete ? posts.length : null);
-
-  const flashesCount = Number.isFinite(aggFlashes)
-    ? aggFlashes
-    : (postsComplete ? posts.filter(isFlashPost).length : null);
+  const flashesToShow = Number.isFinite(aggFlashes)
+    ? flashesCount
+    : Math.min(flashesCount, postsCount);
 
   const postsCountEl   = document.getElementById("posts-count");
   const flashesCountEl = document.getElementById("flashes-count");
   const userRankEl     = document.getElementById("user-rank");
 
-  // لا تكتب فوق قيمة صحيحة بقيمة مجهولة
-  if (postsCountEl && postsCount !== null) {
-    postsCountEl.textContent = formatArabicCount(postsCount, FORM.post);
-  }
-  if (flashesCountEl && flashesCount !== null) {
-    flashesCountEl.textContent = formatArabicCount(flashesCount, FORM.flash);
-  }
-  if (userRankEl && postsCount !== null && flashesCount !== null) {
-    const activityScore = postsCount + flashesCount;
+  if (postsCountEl)   postsCountEl.textContent   = formatArabicCount(postsCount, FORM.post);
+  if (flashesCountEl) flashesCountEl.textContent = formatArabicCount(flashesToShow, FORM.flash);
+
+  if (userRankEl) {
+    const activityScore = postsCount + flashesToShow;
     userRankEl.textContent =
       activityScore >= 50 ? "عضو متفاعل جداً 🔥" :
       activityScore >= 15 ? "عضو نشط" :
                             "عضو جديد";
   }
 }
+
     </script>
     <script>
         const rtlLangs = ["ar", "he", "iw", "fa", "ur", "ps", "sd", "ug", "yi", "ckb", "dv"];
