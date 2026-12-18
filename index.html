@@ -1,4 +1,4 @@
-  <!doctype html>
+   <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8" />
@@ -1053,7 +1053,7 @@ document
         document.body.classList.remove('user-logged-out');
     }
 
-auth.onAuthStateChanged(async (user) => {
+    auth.onAuthStateChanged(async (user) => {
         const urlParams = new URLSearchParams(window.location.search);
         const urlUid = urlParams.get('uid');
 
@@ -1098,6 +1098,7 @@ auth.onAuthStateChanged(async (user) => {
         }
     });
 }
+
                 async loadUserData() {
                     if (!this.currentUser) return;
 
@@ -1247,9 +1248,9 @@ async handleImageUpload(event, defaultTarget = 'profile') {
                     document.getElementById('loggedOutContent').style.display =
                         'none';
                     document.getElementById('mainHeader').style.display =
-                        'none';
+                        'block';
                     document.getElementById('mainContainer').style.display =
-                        'none';
+                        'grid';
                 }
 
                updateUIAfterLogin() {
@@ -5604,7 +5605,7 @@ async createPublicPost() {
                     );
                 }
 
-createPublicPostElement(post, postId) {
+ createPublicPostElement(post, postId) {
     const el = document.createElement("div");
     el.className = "public-post-item";
     el.dataset.postId = postId;
@@ -5624,28 +5625,27 @@ createPublicPostElement(post, postId) {
     const liked = post.likes?.includes(window.authSystem?.currentUser?.uid);
     const content = this.processPostContent(post.content);
 
-    const viewsCount = post.views || 0;
     const likesCount = post.likes?.length || 0;
     const commentsCount = post.comments?.length || 0;
     const sharesCount = post.shares || 0;
 
     const menuHTML = isOwner
         ? `
-            <a class="public-post-options-item edit" onclick="editPublicPost('${postId}')">
-                <img src="svg-bank/write-content-icon.svg" width="15" alt="" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);">
-                <span>تعديل</span>
-            </a>
-            <a class="public-post-options-item delete" onclick="confirmDeletePublicPost('${postId}')">
-                <img src="trash-FABRICA.svg" alt="" width="15" height="15" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);">
-                <span>حذف</span>
-            </a>
-        `
+                            <a class="public-post-options-item edit" onclick="editPublicPost('${postId}')">
+                                <img src="svg-bank/write-content-icon.svg" width="15" alt="" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);">
+                                <span>تعديل</span>
+                            </a>
+                            <a class="public-post-options-item delete" onclick="confirmDeletePublicPost('${postId}')">
+                                <img src="trash-FABRICA.svg" alt="" width="15" height="15" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);">
+                                <span>حذف</span>
+                            </a>
+                        `
         : `
-            <a class="public-post-options-item" onclick="reportPublicPost('${postId}')">
-                <img src="svg-bank/flag-2-svgrepo-com.svg" alt="" width="15" height="15">
-                إبلاغ
-            </a>
-        `;
+                            <a class="public-post-options-item" onclick="reportPublicPost('${postId}')">
+                                <img src="svg-bank/flag-2-svgrepo-com.svg" alt="" width="15" height="15">
+                                إبلاغ
+                            </a>
+                        `;
 
     el.innerHTML = `
         <div class="public-post-user">
@@ -5655,7 +5655,8 @@ createPublicPostElement(post, postId) {
                 <div class="public-post-time" style="font-size:12px; color:#65676b;">${timeText}</div>
             </div>
             <div style="display:flex; align-items:center; gap:10px;">
-                <span>🌍 عام</span>
+                <span style="color:#65676b; font-size:12px; background:#f0f2f5; padding:4px 10px; border-radius:10px; display:flex; align-items:center; gap:4px;">
+                    <i class="fas fa-globe"></i> عام
                 </span>
                 <div class="post-options-wrapper" style="position:relative;">
                     <button class="public-post-options-btn" onclick="togglePublicPostMenu('${postId}', event)">
@@ -5685,10 +5686,6 @@ createPublicPostElement(post, postId) {
                 <img src="svg-bank/share-icon.svg" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
                 مشاركة (<span data-share-count="${postId}">${sharesCount}</span>)
             </button>
-            <span class="public-post-action-btn post-views" style="cursor:default;">
-                <img src="svg-bank/view-icon.svg" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
-                مشاهدة (<span data-view-count="${postId}">${viewsCount}</span>)
-            </span>
         </div>
 
         ${"function" == typeof renderPostCommentsSection ? renderPostCommentsSection(post, postId) : ""}
@@ -5696,7 +5693,6 @@ createPublicPostElement(post, postId) {
 
     return el;
 }
-
                 formatDate(date) {
                     const now = new Date();
                     const diffMins = Math.floor((now - date) / 60000);
@@ -8694,36 +8690,7 @@ async function loadFriendsDirectlyFromDB(targetUid) {
             rankEl.textContent = score >= 50 ? "عضو متفاعل جداً 🔥" : score >= 15 ? "عضو نشط" : "عضو جديد";
         }
     }
-// بعد تعريف db و firebase
-async function recordPostView(postId) {
-    const viewedKey = `viewed_${postId}`;
-    if (localStorage.getItem(viewedKey)) return;
 
-    try {
-        await db.collection("posts").doc(postId).update({
-            views: firebase.firestore.FieldValue.increment(1)
-        });
-
-        const counter = document.querySelector(`[data-view-count="${postId}"]`);
-        if (counter) {
-            counter.textContent = parseInt(counter.textContent || "0", 10) + 1;
-        }
-
-        localStorage.setItem(viewedKey, "1");
-    } catch (err) {
-        console.error("فشل تسجيل المشاهدة:", err);
-    }
-}
-
-const postViewObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            const postId = entry.target.dataset.postId;
-            if (postId) recordPostView(postId);
-            postViewObserver.unobserve(entry.target);
-        }
-    });
-}, { threshold: 0.5 });
 
         </script>
 
