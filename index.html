@@ -5696,23 +5696,23 @@ createPublicPostElement(post, postId) {
         ${mediaHTML}
 
         <div class="public-post-actions">
-            <button class="public-post-action-btn ${liked ? "liked" : ""}" data-like-btn="${postId}" onclick="window.toggleUnifiedLike('${postId}', this)">
-                <img src="svg-bank/like-icon.svg" width="14" height="14" alt="" style="${liked ? "filter: invert(39%) sepia(93%) saturate(1850%) hue-rotate(199deg) brightness(96%) contrast(94%); opacity: 1;" : "opacity: 0.7;"} vertical-align: middle; margin-left: 6px;">
-                أعجبني (<span data-like-count="${postId}">${likesCount}</span>)
-            </button>
-            <button class="public-post-action-btn" onclick="window.focusUnifiedComment('${postId}')">
-                <img src="svg-bank/comment-icon.svg" width="14" height="14" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
-                تعليق (<span data-comment-count="${postId}">${commentsCount}</span>)
-            </button>
-            <button class="public-post-action-btn" onclick="window.shareUnifiedPost('${postId}')">
-                <img src="svg-bank/share-icon.svg" width="14" height="14" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
-                مشاركة (<span data-share-count="${postId}">${sharesCount}</span>)
-            </button>
-            <span class="public-post-action-btn post-views" style="cursor:default;">
-                <img src="svg-bank/view-icon.svg" width="14" height="14" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
-                مشاهدة (<span data-view-count="${postId}">${viewsCount}</span>)
-            </span>
-        </div>
+    <button class="public-post-action-btn ${liked ? "liked" : ""}" data-like-btn="${postId}" onclick="window.toggleUnifiedLike('${postId}', this)">
+        <img src="svg-bank/like-icon.svg" width="14" height="14" alt="" style="${liked ? "filter: invert(39%) sepia(93%) saturate(1850%) hue-rotate(199deg) brightness(96%) contrast(94%); opacity: 1;" : "opacity: 0.7;"} vertical-align: middle; margin-left: 6px;">
+        <span>أعجبني (<bdi data-like-count="${postId}">${likesCount}</bdi>)</span>
+    </button>
+    <button class="public-post-action-btn" onclick="window.focusUnifiedComment('${postId}')">
+        <img src="svg-bank/comment-icon.svg" width="14" height="14" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
+        <span>تعليق (<bdi data-comment-count="${postId}">${commentsCount}</bdi>)</span>
+    </button>
+    <button class="public-post-action-btn" onclick="window.shareUnifiedPost('${postId}')">
+        <img src="svg-bank/share-icon.svg" width="14" height="14" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
+        <span>مشاركة (<bdi data-share-count="${postId}">${sharesCount}</bdi>)</span>
+    </button>
+    <span class="public-post-action-btn post-views" style="cursor:default;">
+        <img src="svg-bank/view-icon.svg" width="14" height="14" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
+        <span>مشاهدة (<bdi data-view-count="${postId}">${viewsCount}</bdi>)</span>
+    </span>
+</div>
 
         ${"function" == typeof renderPostCommentsSection ? renderPostCommentsSection(post, postId) : ""}
     `;
