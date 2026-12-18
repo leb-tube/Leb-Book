@@ -1065,7 +1065,7 @@
                 updateAccountActivity(posts);
 
             }
-            async loadPosts(targetUserId = null) {
+           async loadPosts(targetUserId = null) {
     try {
         const urlUid = new URLSearchParams(window.location.search).get("uid");
         const currentUserId = sessionStorage.getItem("currentUserId");
@@ -1077,7 +1077,6 @@
         const postsFeed = document.getElementById("postsFeed");
         if (!postsFeed) return;
 
-        // نمرر db مباشرة هنا في البداية
         if (typeof watchAccountActivity === "function") {
             watchAccountActivity(db, userId, isOtherUser);
         }
@@ -1115,6 +1114,32 @@
         this.showErrorMessage("حدث خطأ في تحميل المنشورات");
     }
 }
+
+loadPostsBatch(posts, container, batchSize = 5, renderId = null) {
+    let index = 0;
+
+    const renderNextBatch = () => {
+        if (renderId && container.dataset.renderId !== String(renderId)) return;
+
+        const fragment = document.createDocumentFragment();
+        const slice = posts.slice(index, index + batchSize);
+
+        slice.forEach(post => {
+            const postElement = this.createPostElement(post, post.id);
+            fragment.appendChild(postElement);
+        });
+
+        container.appendChild(fragment);
+        index += batchSize;
+
+        if (index < posts.length) {
+            requestAnimationFrame(renderNextBatch);
+        }
+    };
+
+    renderNextBatch();
+}
+
 
 
             createPostElement(e, t) {
