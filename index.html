@@ -1255,6 +1255,9 @@ async handleImageUpload(event, defaultTarget = 'profile') {
 
                updateUIAfterLogin() {
     this.showMainUI();
+    this.showByClass('top-header');
+   this.showByClass('main-header');
+   this.showByClass('main-container');              
     document.body.classList.add('user-logged-in');
 
     if (window.postManager) {
