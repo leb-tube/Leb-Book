@@ -3506,52 +3506,33 @@
     </div>
     <script>
        /* ===================== عدّ المنشورات والفلاشات ===================== */
-// متغيرات لحفظ آخر أعداد دقيقة معروضة في الصفحة
-let currentPostsCount = 0;
-let currentFlashesCount = 0;
+ function updateAccountActivity(posts, exactPostsCount = null, exactFlashesCount = null) {
+  const postsCount = exactPostsCount !== null ? exactPostsCount : posts.length;
+  
+  // إذا توفر العدد الدقيق من قاعدة البيانات نستخدمه مباشرة، وإلا نحسبه من المصفوفة
+  let flashesCount = exactFlashesCount;
+  if (flashesCount === null) {
+    const videoRegex = /(youtube\.com|youtu\.be|vimeo\.com|\.mp4|\.webm|\.mov)/i;
+    flashesCount = posts.filter(post => {
+      const hasVideo = Boolean(post.videoData || post.video || post.videoUrl || post.type === "video");
+      const content = `${post.content || post.text || ""} ${post.link || ""}`;
+      return hasVideo || videoRegex.test(content);
+    }).length;
+  }
 
-function formatArabicCount(count, form) {
-  if (count === 0) return `0 ${form.singular}`;
-  if (count === 1) return `${form.singular} ${form.oneWord}`;
-  if (count === 2) return form.dual;
-  if (count >= 3 && count <= 10) return `${count} ${form.plural}`;
-  return `${count} ${form.accusative}`;
-}
-
-function updateAccountActivity(posts = [], totalPostsCount = null, totalFlashesCount = null, opts = {}) {
-  const { postsComplete = false } = opts;
-
-  const aggPosts   = parseCount(totalPostsCount);
-  const aggFlashes = parseCount(totalFlashesCount);
-
-  const postsCount = Number.isFinite(aggPosts)
-    ? aggPosts
-    : (postsComplete ? posts.length : null);
-
-  const flashesCount = Number.isFinite(aggFlashes)
-    ? aggFlashes
-    : (postsComplete ? posts.filter(isFlashPost).length : null);
-
-  const postsCountEl   = document.getElementById("posts-count");
+  const postsCountEl = document.getElementById("posts-count");
   const flashesCountEl = document.getElementById("flashes-count");
-  const userRankEl     = document.getElementById("user-rank");
+  const userRankEl = document.getElementById("user-rank");
 
-  if (postsCount !== null) {
-    currentPostsCount = postsCount; // حفظ آخر عدد صحيح
-    if (postsCountEl) postsCountEl.textContent = formatArabicCount(postsCount, FORM.post);
+  if (postsCountEl) {
+    postsCountEl.textContent = `${postsCount} ${postsCount >= 3 && postsCount <= 10 ? "منشورات" : "منشوراً"}`;
   }
-
-  if (flashesCount !== null) {
-    currentFlashesCount = flashesCount; // حفظ آخر عدد صحيح
-    if (flashesCountEl) flashesCountEl.textContent = formatArabicCount(flashesCount, FORM.flash);
+  if (flashesCountEl) {
+    flashesCountEl.textContent = `${flashesCount} ${flashesCount >= 3 && flashesCount <= 10 ? "فلاشات" : "فلاشة"}`;
   }
-
-  if (userRankEl && postsCount !== null && flashesCount !== null) {
-    const activityScore = postsCount + flashesCount;
-    userRankEl.textContent =
-      activityScore >= 50 ? "عضو متفاعل جداً 🔥" :
-      activityScore >= 15 ? "عضو نشط" :
-                            "عضو جديد";
+  if (userRankEl) {
+    const total = postsCount + flashesCount;
+    userRankEl.textContent = total >= 50 ? "عضو متفاعل جداً 🔥" : total >= 15 ? "عضو نشط" : "عضو جديد";
   }
 }
 
