@@ -1062,10 +1062,14 @@
                 } finally {
                     this._publishController = null, t && (t.disabled = !1, t.textContent = o), "function" == typeof this.showLoading && this.showLoading(!1), "function" == typeof this.hideUploadProgress && this.hideUploadProgress()
                 }
-                updateAccountActivity(posts);
+                
 
             }
-            async loadPosts(targetUserId = null) {
+            
+                        requestAnimationFrame(renderNextBatch);
+                    }
+                };
+async loadPosts(targetUserId = null) {
                 try {
                     const urlUid = new URLSearchParams(window.location.search).get("uid");
                     const currentUserId = sessionStorage.getItem("currentUserId");
@@ -1098,7 +1102,30 @@
                         ...doc.data()
                     }));
 
-                    updateAccountActivity(posts);
+                   (async () => {
+  const db2 = window.db || firebase.firestore();
+  const uid = firebase.auth().currentUser?.uid;
+  if (!uid) return;
+
+  const snap = await db2.collection("posts")
+    .where("userId", "==", uid)
+    .get();
+
+  const allPosts = snap.docs.map(d => d.data());
+  const postsCount = snap.size;
+
+  function isFlashPost(p = {}) {
+    if (p.isFlash === true) return true;
+    if (p.contentType === "video" || p.type === "video") return true;
+    if (p.videoData && (p.videoData.url || p.videoData.src)) return true;
+    const link = typeof p.link === "object" && p.link ? (p.link.url || "") : (p.link || "");
+    return /(youtube\.com|youtu\.be|vimeo\.com|\.mp4|\.webm|\.mov)/i
+      .test(`${p.content || p.text || ""} ${link}`);
+  }
+
+  const flashesCount = allPosts.filter(isFlashPost).length;
+  updateAccountActivity(allPosts, postsCount, flashesCount);
+})();
 
                     if (posts.length === 0) {
                         const emptyMessage = isOtherUser ?
@@ -1134,10 +1161,6 @@
                     index += batchSize;
 
                     if (index < posts.length) {
-                        requestAnimationFrame(renderNextBatch);
-                    }
-                };
-
                 renderNextBatch();
             }
 
