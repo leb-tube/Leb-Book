@@ -1775,125 +1775,6 @@ body.user-logged-out .top-header {
   .search-bar {
     max-width: 160px;
   }
-  .leb-books-arrow {
-    display: none;
-  }
-}
-@media (max-width: 360px) {
-  .search-bar {
-    max-width: 120px;
-    padding: 0 12px;
-  }
-  .friends-grid,
-  .photos-grid {
-    gap: 6px;
-  }
-  #postsFeed {
-    max-width: 100%;
-    padding: 0 4px;
-    margin: 0 auto;
-  }
-}
-@media (max-width: 1024px) {
-  .main-container {
-    grid-template-columns: 280px minmax(0, 1fr) !important;
-    padding: 16px 16px 70px !important;
-    gap: 16px !important;
-  }
-  .left-sidebar {
-    position: sticky !important;
-    top: 76px !important;
-    height: auto !important;
-    max-height: calc(100vh - 90px) !important;
-  }
-  .right-sidebar {
-    grid-column: 1 / 2 !important;
-    position: static !important;
-    height: auto !important;
-    max-height: none !important;
-  }
-  .main-content {
-    grid-column: 2 / 3 !important;
-    grid-row: 1 / 3 !important;
-  }
-}
-@media (max-width: 768px) {
-  .main-container {
-    display: flex !important;
-    flex-direction: column !important;
-    padding: 12px 10px 70px !important;
-    gap: 14px !important;
-    width: 100% !important;
-  }
-  .left-sidebar,
-  .right-sidebar,
-  .main-content {
-    position: static !important;
-    width: 100% !important;
-    height: auto !important;
-    max-height: none !important;
-    overflow: visible !important;
-    top: auto !important;
-  }
-  .left-sidebar {
-    order: 1;
-  }
-  .main-content {
-    order: 2;
-  }
-  .right-sidebar {
-    order: 3;
-  }
-  .cover-photo-container {
-    height: 180px !important;
-    border-radius: 0 !important;
-  }
-  .profile-section {
-    flex-direction: column !important;
-    align-items: center !important;
-    text-align: center !important;
-    padding-bottom: 12px !important;
-  }
-  .profile-pic-container {
-    margin-top: -60px !important;
-  }
-  .profile-pic-large {
-    width: 120px !important;
-    height: 120px !important;
-  }
-  .profile-name {
-    font-size: 22px !important;
-  }
-  .top-header {
-    padding: 0 10px !important;
-    gap: 8px !important;
-  }
-  .search-bar {
-    max-width: 150px !important;
-    height: 36px !important;
-    font-size: 13px !important;
-  }
-  .post-options {
-    flex-wrap: wrap !important;
-  }
-  .post-btn {
-    width: 100% !important;
-    margin-top: 4px;
-  }
-}
-@media (max-width: 360px) {
-  .search-bar {
-    max-width: 110px !important;
-    padding: 0 10px !important;
-  }
-  .top-header .logo {
-    font-size: 18px !important;
-  }
-  .friends-grid,
-  .photos-grid {
-    gap: 5px !important;
-  }
-}
 /* وضع زيارة صفحة صديق: قراءة فقط 100% */
 body.visiting-friend .create-post,
 body.visiting-friend .cover-controls,
@@ -1917,4 +1798,92 @@ body.visiting-friend .cover-photo-container {
 #visitingFriendBanner * {
     pointer-events: auto !important;
 }
+/*كتلة الاصلاح
+ @media (max-width: 768px) {
+  /* ✅ المحتوى الرئيسي يظهر فقط للمسجل دخول */
+  body:not(.user-logged-out) .main-container {
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 12px 10px 70px !important;
+    gap: 14px !important;
+    width: 100% !important;
+  }
 
+  /* ✅ يختفي تماماً للمسجل خروج — specificity (0,2,1) أعلى من (0,1,0) */
+  body.user-logged-out .main-container {
+    display: none !important;
+  }
+
+  /* باقي القواعد كما هي (بدون تغيير) */
+  .left-sidebar,
+  .right-sidebar,
+  .main-content {
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    top: auto !important;
+  }
+  .left-sidebar { order: 1; }
+  .main-content { order: 2; }
+  .right-sidebar { order: 3; }
+  .cover-photo-container {
+    height: 180px !important;
+    border-radius: 0 !important;
+  }
+  .profile-section {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    padding-bottom: 12px !important;
+  }
+  .profile-pic-container { margin-top: -60px !important; }
+  .profile-pic-large { width: 120px !important; height: 120px !important; }
+  .profile-name { font-size: 22px !important; }
+  .top-header { padding: 0 10px !important; gap: 8px !important; }
+  .search-bar {
+    max-width: 150px !important;
+    height: 36px !important;
+    font-size: 13px !important;
+  }
+  .post-options { flex-wrap: wrap !important; }
+  .post-btn { width: 100% !important; margin-top: 4px; }
+}
+/* ============================================================
+   شبكة أمان لحالة تسجيل الدخول/الخروج
+   - تغلب أي inline style قديمة سايبها JS على .logged-out-content
+   - تضمن إن المحتوى الرئيسي يظهر فوراً بعد تسجيل الدخول
+   ============================================================ */
+
+/* 1) لما مسجل دخول: أخفِ شاشة الدخول بقوة (تغلب inline style) */
+body:not(.user-logged-out) .logged-out-content {
+  display: none !important;
+}
+
+/* 2) لما مسجل دخول: أظهر المحتوى الرئيسي */
+body:not(.user-logged-out) .main-container {
+  display: grid !important;
+}
+body:not(.user-logged-out) .main-header,
+body:not(.user-logged-out) .nav-bar {
+  display: block !important;
+}
+
+/* 3) على الموبايل: المحتوى الرئيسي flex مش grid */
+@media (max-width: 768px) {
+  body:not(.user-logged-out) .main-container {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+}
+
+/* 4) لما مسجل خروج: أظهر شاشة الدخول، وأخفِ المحتوى الرئيسي */
+body.user-logged-out .logged-out-content {
+  display: flex !important;
+}
+body.user-logged-out .main-container,
+body.user-logged-out .main-header,
+body.user-logged-out .nav-bar {
+  display: none !important;
+}
