@@ -1063,7 +1063,7 @@
                     this._publishController = null, t && (t.disabled = !1, t.textContent = o), "function" == typeof this.showLoading && this.showLoading(!1), "function" == typeof this.hideUploadProgress && this.hideUploadProgress()
                 }
             }
-   async loadPosts(targetUserId = null) {
+ async loadPosts(targetUserId = null) {
     try {
         const urlUid = new URLSearchParams(window.location.search).get("uid");
         const currentUserId = sessionStorage.getItem("currentUserId");
@@ -1085,7 +1085,7 @@
             query = query.where("privacy", "==", "public");
         }
 
-        // جلب جميع منشورات المستخدم لحساب الإحصائيات بدقة
+        // 1. جلب جميع المنشورات بدون .limit(20) لحساب العدد الكلي الحقيقي
         const snapshot = await query.orderBy("timestamp", "desc").get();
 
         // Abort if a newer loadPosts call started while waiting for Firestore
@@ -1097,7 +1097,7 @@
             ...doc.data()
         }));
 
-        // تمرير كل المنشورات مع postsComplete: true لحساب المنشورات والفلاشات بدقة 100%
+        // 2. تمرير كل المنشورات مع postsComplete: true لتحديث العدادات والرتبة بدقة
         updateAccountActivity(allPosts, null, null, { postsComplete: true });
 
         if (allPosts.length === 0) {
@@ -1108,7 +1108,7 @@
             return;
         }
 
-        // عرض أول 20 منشوراً فقط في الصفحة للحفاظ على سرعة الواجهة
+        // 3. عرض أحدث 20 منشوراً فقط في الواجهة للحفاظ على سرعة التصفح
         const visiblePosts = allPosts.slice(0, 20);
         this.loadPostsBatch(visiblePosts, postsFeed, 5, renderId);
     } catch (error) {
@@ -1117,7 +1117,6 @@
     }
 }
 
- 
 async handlePostCreated(newPost, postId) {
   // 1. تحديث العدادات المخزنة محلياً
   const nextPostsCount = currentPostsCount + 1;
