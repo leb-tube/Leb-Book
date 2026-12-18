@@ -3530,30 +3530,51 @@ function isFlash(post) {
 }
 
 function updateAccountActivity(posts = [], totalPostsCount = null) {
-  const aggregated = Number(totalPostsCount);
-  const postsCount = Number.isFinite(aggregated) && aggregated >= 0 ? aggregated : posts.length;
+  // 1) لا تستخدم Number() مباشرة: Number(null) === 0
+  let aggregated = NaN;
+  if (typeof totalPostsCount === "number") {
+    aggregated = totalPostsCount;
+  } else if (totalPostsCount && typeof totalPostsCount.count === "number") {
+    aggregated = totalPostsCount.count;          // CountSnapshot / AggregateQuerySnapshot
+  }
 
-  // Count flashes from the same dataset; clamp in case `posts` is a paginated slice
-  const flashesCount = Math.min(posts.filter(isFlash).length, postsCount);
+  const postsCount = Number.isFinite(aggregated) && aggregated >= 0
+    ? aggregated
+    : posts.length;
+
+  // 2) أعِد فحص النص + الرابط كما في الأصل، مع regex أكثر تسامحاً
+  const videoRegex = /(youtube\.com|youtu\.be|vimeo\.com|\.mp4|\.webm|\.mov)/i;
+
+  const linkOf = p =>
+    (typeof p.link === "object" && p.link ? p.link.url ?? "" : p.link ?? "");
+
+  const flashesCount = posts.filter(post => {
+    const hasVideoField = Boolean(
+      post.videoData || post.video || post.videoUrl || post.type === "video"
+    );
+    if (hasVideoField) return true;
+    const textAndLink = `${post.content || post.text || ""} ${linkOf(post)}`;
+    return videoRegex.test(textAndLink);
+  }).length;
+
+  // 3) لا تقصّ العدد؛ فقط احمِ من تجاوز المصدر الجزئي عند غياب التجميع
+  const flashesToShow = Number.isFinite(aggregated) ? flashesCount : Math.min(flashesCount, postsCount);
 
   const postsCountEl   = document.getElementById("posts-count");
   const flashesCountEl = document.getElementById("flashes-count");
   const userRankEl     = document.getElementById("user-rank");
 
-  if (postsCountEl)   postsCountEl.textContent   = formatArabicCount(postsCount,   FORM.post);
-  if (flashesCountEl) flashesCountEl.textContent = formatArabicCount(flashesCount, FORM.flash);
+  if (postsCountEl)   postsCountEl.textContent   = formatArabicCount(postsCount,    FORM.post);
+  if (flashesCountEl) flashesCountEl.textContent = formatArabicCount(flashesToShow, FORM.flash);
 
   if (userRankEl) {
-    // Note: flashes are a subset of posts — if double counting is not intended,
-    // use `postsCount` alone here.
-    const activityScore = postsCount + flashesCount;
+    const activityScore = postsCount + flashesToShow;
     userRankEl.textContent =
       activityScore >= 50 ? "عضو متفاعل جداً 🔥" :
       activityScore >= 15 ? "عضو نشط" :
                             "عضو جديد";
   }
 }
-
     </script>
     <script>
         const rtlLangs = ["ar", "he", "iw", "fa", "ur", "ps", "sd", "ug", "yi", "ckb", "dv"];
