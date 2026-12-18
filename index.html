@@ -5605,62 +5605,64 @@ async createPublicPost() {
                     );
                 }
 
-              createPublicPostElement(e, t) {
-    const o = document.createElement("div");
-    o.className = "public-post-item";
-    o.dataset.postId = t;
+ createPublicPostElement(post, postId) {
+    const el = document.createElement("div");
+    el.className = "public-post-item";
+    el.dataset.postId = postId;
 
-    const n = e.timestamp?.toDate ? this.formatDate(e.timestamp.toDate()) : "الآن";
+    const timeText = post.timestamp?.toDate
+        ? this.formatDate(post.timestamp.toDate())
+        : "الآن";
 
-    let i = "";
-    if (e.imageUrl) {
-        i = `<div class="public-post-media"><img src="${e.imageUrl}" alt="صورة" onclick="viewImage('${e.imageUrl}', '${e.userName}')" loading="lazy"></div>`;
-    } else if (e.videoData) {
-        i = `<div class="public-post-media">${window.createPublicVideoEmbed(e.videoData)}</div>`;
+    let mediaHTML = "";
+    if (post.imageUrl) {
+        mediaHTML = `<div class="public-post-media"><img src="${post.imageUrl}" alt="صورة" onclick="viewImage('${post.imageUrl}', '${post.userName}')" loading="lazy"></div>`;
+    } else if (post.videoData) {
+        mediaHTML = `<div class="public-post-media">${window.createPublicVideoEmbed(post.videoData)}</div>`;
     }
 
-    const isOwner = window.authSystem?.currentUser?.uid === e.userId;
-    const liked = e.likes?.includes(window.authSystem?.currentUser?.uid);
-    const content = this.processPostContent(e.content);
+    const isOwner = window.authSystem?.currentUser?.uid === post.userId;
+    const liked = post.likes?.includes(window.authSystem?.currentUser?.uid);
+    const content = this.processPostContent(post.content);
 
-    const likesCount = e.likes?.length || 0;
-    const commentsCount = e.comments?.length || 0;
-    const sharesCount = e.shares || 0;
+    const likesCount = post.likes?.length || 0;
+    const commentsCount = post.comments?.length || 0;
+    const sharesCount = post.shares || 0;
 
     const menuHTML = isOwner
         ? `
-                            <a class="public-post-options-item edit" onclick="editPublicPost('${t}')">
+                            <a class="public-post-options-item edit" onclick="editPublicPost('${postId}')">
                                 <img src="svg-bank/write-content-icon.svg" width="15" alt="" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);">
                                 <span>تعديل</span>
                             </a>
-                            <a class="public-post-options-item delete" onclick="confirmDeletePublicPost('${t}')">
+                            <a class="public-post-options-item delete" onclick="confirmDeletePublicPost('${postId}')">
                                 <img src="trash-FABRICA.svg" alt="" width="15" height="15" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);">
                                 <span>حذف</span>
                             </a>
                         `
         : `
-                            <a class="public-post-options-item" onclick="reportPublicPost('${t}')">
+                            <a class="public-post-options-item" onclick="reportPublicPost('${postId}')">
                                 <img src="svg-bank/flag-2-svgrepo-com.svg" alt="" width="15" height="15">
                                 إبلاغ
                             </a>
                         `;
 
-    o.innerHTML = `
+    el.innerHTML = `
         <div class="public-post-user">
-            <img src="${e.userPhoto || "user.svg"}" onclick="viewUserProfile('${e.userId}')" style="cursor:pointer; width:40px; height:40px; border-radius:50%; object-fit:cover;">
+            <img src="${post.userPhoto || "user.svg"}" onclick="viewUserProfile('${post.userId}')" style="cursor:pointer; width:40px; height:40px; border-radius:50%; object-fit:cover;">
             <div style="flex:1; display:flex; flex-direction:column;">
-                <div class="public-post-username" style="font-weight:bold; color:#050505;">${e.userName}</div>
-                <div class="public-post-time" style="font-size:12px; color:#65676b;">${n}</div>
+                <div class="public-post-username" style="font-weight:bold; color:#050505;">${post.userName}</div>
+                <div class="public-post-time" style="font-size:12px; color:#65676b;">${timeText}</div>
             </div>
             <div style="display:flex; align-items:center; gap:10px;">
                 <span style="color:#65676b; font-size:12px; background:#f0f2f5; padding:4px 10px; border-radius:10px; display:flex; align-items:center; gap:4px;">
                     <i class="fas fa-globe"></i> عام
                 </span>
                 <div class="post-options-wrapper" style="position:relative;">
-                    <button class="public-post-options-btn" onclick="togglePublicPostMenu('${t}', event)">
+                    <button class="public-post-options-btn" onclick="togglePublicPostMenu('${postId}', event)">
                         <img src="3-dots.svg" width="14" alt="" style="vertical-align: middle;">
                     </button>
-                    <div class="public-post-options-menu" id="publicPostMenu-${t}">
+                    <div class="public-post-options-menu" id="publicPostMenu-${postId}">
                         ${menuHTML}
                     </div>
                 </div>
@@ -5669,30 +5671,27 @@ async createPublicPost() {
 
         <div class="public-post-content" style="margin-bottom: 10px;">${content}</div>
 
-        ${i}
-
-        <div class="public-post-stats">
-            <span><img src="svg-bank/like-icon.svg" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;"> إعجاب <span data-like-count="${t}">${likesCount}</span></span>
-            <span><img src="svg-bank/comment-icon.svg" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;"> تعليق <span data-comment-count="${t}">${commentsCount}</span></span>
-            <span><img src="svg-bank/share-icon.svg" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;"> مشاركة <span data-share-count="${t}">${sharesCount}</span></span>
-        </div>
+        ${mediaHTML}
 
         <div class="public-post-actions">
-            <button class="public-post-action-btn ${liked ? "liked" : ""}" data-like-btn="${t}" onclick="window.toggleUnifiedLike('${t}', this)">
-                <img src="svg-bank/like-icon.svg" width="18" height="18" alt="" style="${liked ? "filter: invert(39%) sepia(93%) saturate(1850%) hue-rotate(199deg) brightness(96%) contrast(94%); opacity: 1;" : "opacity: 0.7;"} vertical-align: middle; margin-left: 6px;"> أعجبني
+            <button class="public-post-action-btn ${liked ? "liked" : ""}" data-like-btn="${postId}" onclick="window.toggleUnifiedLike('${postId}', this)">
+                <img src="svg-bank/like-icon.svg" width="18" height="18" alt="" style="${liked ? "filter: invert(39%) sepia(93%) saturate(1850%) hue-rotate(199deg) brightness(96%) contrast(94%); opacity: 1;" : "opacity: 0.7;"} vertical-align: middle; margin-left: 6px;">
+                أعجبني (<span data-like-count="${postId}">${likesCount}</span>)
             </button>
-            <button class="public-post-action-btn" onclick="window.focusUnifiedComment('${t}')">
-                <img src="svg-bank/comment-icon.svg" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;"> تعليق
+            <button class="public-post-action-btn" onclick="window.focusUnifiedComment('${postId}')">
+                <img src="svg-bank/comment-icon.svg" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
+                تعليق (<span data-comment-count="${postId}">${commentsCount}</span>)
             </button>
-            <button class="public-post-action-btn" onclick="window.shareUnifiedPost('${t}')">
-                <img src="svg-bank/share-icon.svg" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;"> مشاركة
+            <button class="public-post-action-btn" onclick="window.shareUnifiedPost('${postId}')">
+                <img src="svg-bank/share-icon.svg" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
+                مشاركة (<span data-share-count="${postId}">${sharesCount}</span>)
             </button>
         </div>
 
-        ${"function" == typeof renderPostCommentsSection ? renderPostCommentsSection(e, t) : ""}
+        ${"function" == typeof renderPostCommentsSection ? renderPostCommentsSection(post, postId) : ""}
     `;
 
-    return o;
+    return el;
 }
                 formatDate(date) {
                     const now = new Date();
