@@ -3524,7 +3524,45 @@ function formatArabicCount(count, form) {
   if (n >= 11 && n <= 99) return `${n} ${form.accusative}`;  // «11 منشوراً»
   return `${n} ${form.singular}`;                            // «120 منشور»
 }
+/* ===== تفعيل عدّادات نشاط الحساب ===== */
 
+(function initAccountActivityCounters() {
+  if (typeof firebase === "undefined" || !firebase.auth) return;
+
+  firebase.auth().onAuthStateChanged(async (user) => {
+    if (!user) return;
+
+    const uid = user.uid;
+    const db2 = window.db || firebase.firestore();
+
+    try {
+      // 1) اجلب كل منشورات المستخدم (وليس آخر 20 فقط)
+      const snap = await db2.collection("posts")
+        .where("userId", "==", uid)
+        .get();
+
+      const posts = snap.docs.map(d => d.data());
+      const postsCount = snap.size;
+
+      // 2) احسب الفلاشات من كل الوثائق
+      function isFlashPost(p = {}) {
+        if (p.isFlash === true) return true;
+        if (p.contentType === "video" || p.type === "video") return true;
+        if (p.videoData && (p.videoData.url || p.videoData.src)) return true;
+        const link = typeof p.link === "object" && p.link ? (p.link.url || "") : (p.link || "");
+        return /(youtube\.com|youtu\.be|vimeo\.com|\.mp4|\.webm|\.mov)/i
+          .test(`${p.content || p.text || ""} ${link}`);
+      }
+
+      const flashesCount = posts.filter(isFlashPost).length;
+
+      // 3) حدّث الواجهة
+      updateAccountActivity(posts, postsCount, flashesCount);
+    } catch (err) {
+      console.error("Account activity error:", err);
+    }
+  });
+})();
 /* ===================== كشف الفلاشة ===================== */
 
 const VIDEO_RE = /(youtube\.com|youtu\.be|vimeo\.com|\.mp4|\.webm|\.mov)/i;
