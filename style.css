@@ -1,4 +1,4 @@
-:root {
+ :root {
   --primary: #1877f2;
   --primary-hover: #166fe5;
   --primary-light: #e7f3ff;
@@ -300,10 +300,11 @@ body.user-logged-out .top-header {
   background: var(--secondary-hover);
 }
 .logged-out-content .main-content {
+ 
   max-width: 650px;
   margin-bottom: 40px;
 }
-.logged-out-content .main-content h1 {
+.logged-out-content .main-content h1    {
   display: none;
   font-size: 28px;
   margin-bottom: 10px;
@@ -631,6 +632,7 @@ body.user-logged-out .top-header {
   flex-shrink: 0;
 }
 .main-container {
+ 
   width: 100%;
   max-width: 100%;
   margin: 20px 0 0;
@@ -1927,15 +1929,4 @@ body.visiting-friend .cover-photo-container {
 #visitingFriendBanner,
 #visitingFriendBanner * {
   pointer-events: auto !important;
-}
-/* إخفاء كافة عناصر الصفحة الداخلية عند تسجيل الخروج في جميع الشاشات */
-body.user-logged-out .top-header,
-body.user-logged-out .main-header,
-body.user-logged-out .main-container {
-  display: none !important;
-}
-
-/* إظهار شاشة تسجيل الدخول فقط */
-body.user-logged-out .logged-out-content {
-  display: flex !important;
 }
