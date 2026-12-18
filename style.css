@@ -1,6 +1,3 @@
-/* ==========================================================================
-   1. المتغيرات العامة وإعادة الضبط (Variables & Reset)
-   ========================================================================== */
 :root {
   --primary: #1877f2;
   --primary-hover: #166fe5;
@@ -23,13 +20,11 @@
   --radius-md: 12px;
   --radius-lg: 16px;
 }
-
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
-
 html,
 body {
   margin: 0;
@@ -41,31 +36,26 @@ body {
   top: 0px !important;
   position: static !important;
 }
-
 header {
   width: 100%;
   padding: 15px 20px;
   box-sizing: border-box;
 }
-
 .container,
 main {
   width: 100%;
   margin: 0 auto;
 }
-
 a {
   text-decoration: none;
   color: inherit;
 }
-
 button,
 input,
 textarea,
 select {
   font-family: inherit;
 }
-
 .static-icon {
   width: 18px;
   height: 18px;
@@ -73,10 +63,6 @@ select {
   display: inline-block;
   flex-shrink: 0;
 }
-
-/* ==========================================================================
-   2. حالات التحميل والأخطاء والإشعارات (States & Toasts)
-   ========================================================================== */
 .loading-state,
 .empty-state,
 .error-state {
@@ -88,7 +74,6 @@ select {
   box-shadow: var(--shadow-sm);
   margin-bottom: 16px;
 }
-
 .spinner {
   width: 36px;
   height: 36px;
@@ -98,19 +83,16 @@ select {
   animation: spin 0.8s linear infinite;
   margin: 0 auto 12px;
 }
-
 @keyframes spin {
   to {
     transform: rotate(360deg);
   }
 }
-
 .empty-state-icon {
   font-size: 48px;
   color: #bcc0c4;
   margin-bottom: 12px;
 }
-
 .retry-btn {
   margin-top: 12px;
   padding: 8px 18px;
@@ -121,7 +103,6 @@ select {
   cursor: pointer;
   font-weight: 600;
 }
-
 .upload-status {
   position: fixed;
   bottom: 24px;
@@ -135,24 +116,19 @@ select {
   box-shadow: var(--shadow-lg);
   animation: slideUp 0.3s ease;
 }
-
 .upload-status.success {
   background: var(--secondary);
 }
-
 .upload-status.error {
   background: var(--danger);
 }
-
 .upload-status.info {
   background: var(--primary);
 }
-
 .upload-status.fade-out {
   opacity: 0;
   transition: opacity 0.3s ease;
 }
-
 @keyframes slideUp {
   from {
     transform: translateY(20px);
@@ -163,10 +139,6 @@ select {
     opacity: 1;
   }
 }
-
-/* ==========================================================================
-   3. الشريط العلوي وقائمة المستخدم (Top Header & User Menu)
-   ========================================================================== */
 .top-header {
   position: fixed;
   top: 0;
@@ -182,7 +154,9 @@ select {
   z-index: 1000;
   gap: 15px;
 }
-
+body.user-logged-out .top-header {
+  display: none;
+}
 .top-header .logo {
   display: flex;
   align-items: center;
@@ -192,11 +166,9 @@ select {
   color: var(--primary);
   white-space: nowrap;
 }
-
 .top-header .logo-icon {
   font-size: 26px;
 }
-
 .search-bar {
   flex: 1;
   min-width: 0;
@@ -209,16 +181,12 @@ select {
   font-size: 14px;
   color: var(--text-main);
   outline: none;
-  transition:
-    background 0.2s,
-    box-shadow 0.2s;
+  transition: background 0.2s, box-shadow 0.2s;
 }
-
 .search-bar:focus {
   background: #fff;
   box-shadow: 0 0 0 2px var(--primary);
 }
-
 .user-menu {
   position: relative;
   display: flex;
@@ -234,11 +202,9 @@ select {
   font-size: 14px;
   transition: background 0.2s;
 }
-
 .user-menu:hover {
   background: var(--border-color);
 }
-
 .profile-pic-small {
   width: 34px;
   height: 34px;
@@ -246,7 +212,6 @@ select {
   object-fit: cover;
   border: 1px solid var(--border-color);
 }
-
 .dropdown-menu {
   display: none;
   position: absolute;
@@ -260,11 +225,9 @@ select {
   padding: 8px;
   z-index: 1001;
 }
-
 .dropdown-menu.active {
   display: block;
 }
-
 .dropdown-item {
   display: flex;
   align-items: center;
@@ -276,20 +239,14 @@ select {
   text-align: start;
   transition: background 0.2s;
 }
-
 .dropdown-item:hover {
   background: var(--bg-input);
 }
-
 .dropdown-item i {
   width: 18px;
   text-align: center;
   color: var(--text-secondary);
 }
-
-/* ==========================================================================
-   4. صفحة تسجيل الخروج ونوافذ المصادقة (Logged Out & Auth Modals)
-   ========================================================================== */
 .logged-out-content {
   min-height: 100vh;
   display: none;
@@ -300,25 +257,21 @@ select {
   text-align: center;
   background: linear-gradient(135deg, #e7f3ff 0%, #f0f2f5 100%);
 }
-
 .logo-top h2 {
   font-size: 38px;
   color: var(--primary);
   margin-bottom: 6px;
 }
-
 .logo-top p {
   color: var(--text-secondary);
   font-size: 18px;
   margin-bottom: 24px;
 }
-
 .auth-buttons {
   display: flex;
   gap: 14px;
   margin-bottom: 36px;
 }
-
 .login-prompt-btn {
   padding: 12px 30px;
   border-radius: var(--radius-sm);
@@ -326,40 +279,31 @@ select {
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
-  transition:
-    transform 0.2s,
-    background 0.2s;
+  transition: transform 0.2s, background 0.2s;
 }
-
 #showLoginBtn {
   background: var(--primary);
   color: #fff;
 }
-
 #showLoginBtn:hover {
   background: var(--primary-hover);
 }
-
 #showRegisterBtn {
   background: var(--secondary);
   color: #fff;
 }
-
 #showRegisterBtn:hover {
   background: var(--secondary-hover);
 }
-
 .logged-out-content .main-content {
   max-width: 650px;
   margin-bottom: 40px;
 }
-
 .logged-out-content .main-content h1 {
   display: none;
   font-size: 28px;
   margin-bottom: 10px;
 }
-
 .features {
   display: none;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -367,30 +311,25 @@ select {
   max-width: 900px;
   width: 100%;
 }
-
 .feature-item {
   background: var(--bg-card);
   padding: 24px;
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
 }
-
 .feature-item i {
   font-size: 32px;
   color: var(--primary);
   margin-bottom: 12px;
 }
-
 .feature-item h3 {
   margin-bottom: 8px;
   font-size: 18px;
 }
-
 .feature-item p {
   color: var(--text-secondary);
   font-size: 14px;
 }
-
 .auth-modal {
   display: none;
   position: fixed;
@@ -401,11 +340,9 @@ select {
   justify-content: center;
   padding: 16px;
 }
-
 .auth-modal.active {
   display: flex;
 }
-
 .auth-content {
   position: relative;
   background: var(--bg-card);
@@ -417,7 +354,6 @@ select {
   padding: 24px;
   box-shadow: var(--shadow-lg);
 }
-
 .auth-content .close-btn {
   position: absolute;
   top: 14px;
@@ -431,13 +367,11 @@ select {
   cursor: pointer;
   color: var(--text-secondary);
 }
-
 .auth-tabs {
   display: flex;
   border-bottom: 2px solid var(--border-color);
   margin-bottom: 20px;
 }
-
 .auth-tab {
   flex: 1;
   text-align: center;
@@ -448,26 +382,21 @@ select {
   border-bottom: 3px solid transparent;
   margin-bottom: -2px;
 }
-
 .auth-tab.active {
   color: var(--primary);
   border-bottom-color: var(--primary);
 }
-
 .auth-form {
   display: none;
 }
-
 .auth-form.active {
   display: block;
 }
-
 .auth-form h2 {
   margin-bottom: 16px;
   font-size: 22px;
   text-align: center;
 }
-
 .auth-input {
   width: 100%;
   padding: 12px 14px;
@@ -477,11 +406,9 @@ select {
   font-size: 15px;
   outline: none;
 }
-
 .auth-input:focus {
   border-color: var(--primary);
 }
-
 .auth-btn {
   width: 100%;
   padding: 12px;
@@ -494,11 +421,9 @@ select {
   cursor: pointer;
   margin-top: 8px;
 }
-
 .auth-btn:hover {
   background: var(--primary-hover);
 }
-
 .auth-error,
 .auth-success {
   display: none;
@@ -508,28 +433,21 @@ select {
   margin-bottom: 12px;
   text-align: center;
 }
-
 .auth-error.active {
   display: block;
   background: var(--danger-light);
   color: var(--danger);
 }
-
 .auth-success.active {
   display: block;
   background: #e8f5e9;
   color: #2e7d32;
 }
-
-/* ==========================================================================
-   5. رأس الصفحة الشخصية والغلاف والتنقل (Profile Header & Nav)
-   ========================================================================== */
 .main-header {
   margin-top: 60px;
   background: var(--bg-card);
   box-shadow: var(--shadow-sm);
 }
-
 .cover-photo-container {
   position: relative;
   max-width: 1260px;
@@ -540,14 +458,12 @@ select {
   border-bottom-right-radius: var(--radius-md);
   overflow: hidden;
 }
-
 .cover-photo {
   width: 100%;
   height: 100%;
   background-size: cover;
   background-position: center;
 }
-
 .cover-controls {
   position: absolute;
   top: 10px;
@@ -556,7 +472,6 @@ select {
   gap: 8px;
   z-index: 20;
 }
-
 .cover-btn {
   padding: 8px 14px;
   border-radius: var(--radius-sm);
@@ -569,17 +484,14 @@ select {
   gap: 6px;
   box-shadow: var(--shadow-md);
 }
-
 .cover-btn.change {
   background: rgba(255, 255, 255, 0.92);
   color: var(--text-main);
 }
-
 .cover-btn.remove {
   background: rgba(228, 30, 63, 0.9);
   color: #fff;
 }
-
 .cover-menu-btn {
   position: absolute;
   top: 15px;
@@ -596,16 +508,13 @@ select {
   align-items: center;
   justify-content: center;
 }
-
 .cover-menu-btn img {
   filter: brightness(0) invert(1);
   width: 16px;
 }
-
 .cover-menu-btn:hover {
   background-color: rgba(0, 0, 0, 0.45);
 }
-
 .cover-dropdown {
   display: none;
   position: absolute;
@@ -618,11 +527,9 @@ select {
   min-width: 160px;
   overflow: hidden;
 }
-
 .cover-dropdown.show {
   display: block;
 }
-
 .cover-dropdown-item {
   width: 100%;
   padding: 10px 15px;
@@ -635,15 +542,12 @@ select {
   gap: 10px;
   font-size: 14px;
 }
-
 .cover-dropdown-item:hover {
   background-color: #f0f2f5;
 }
-
 .cover-dropdown-item.danger {
   color: #e41e3f;
 }
-
 .profile-section {
   position: relative;
   max-width: 1200px;
@@ -653,14 +557,12 @@ select {
   align-items: flex-end;
   gap: 20px;
 }
-
 .profile-pic-container {
   margin-top: -75px;
   position: relative;
   cursor: pointer;
   z-index: 2;
 }
-
 .profile-pic-large {
   width: 155px;
   height: 155px;
@@ -670,24 +572,20 @@ select {
   box-shadow: var(--shadow-md);
   background: #fff;
 }
-
 .profile-info {
   padding-bottom: 10px;
 }
-
 .profile-name {
   font-size: 28px;
   font-weight: 800;
   color: var(--text-main);
 }
-
 .nav-bar {
   max-width: 1200px;
   margin: 0 auto;
   border-top: 1px solid var(--border-color);
   padding: 0 16px;
 }
-
 .nav-container {
   display: flex;
   align-items: center;
@@ -695,11 +593,9 @@ select {
   overflow-x: auto;
   scrollbar-width: none;
 }
-
 .nav-container::-webkit-scrollbar {
   display: none;
 }
-
 .nav-item,
 .nav-store {
   display: flex;
@@ -711,32 +607,23 @@ select {
   color: var(--text-secondary);
   border-bottom: 3px solid transparent;
   white-space: nowrap;
-  transition:
-    background 0.2s,
-    color 0.2s;
+  transition: background 0.2s, color 0.2s;
 }
-
 .nav-item:hover,
 .nav-store:hover {
   background: var(--bg-input);
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
 }
-
 .nav-item.active {
   color: var(--primary);
   border-bottom-color: var(--primary);
 }
-
 .nav-item svg,
 .nav-store svg {
   width: 26px;
   height: 26px;
   flex-shrink: 0;
 }
-
-/* ==========================================================================
-   6. التخطيط الرئيسي والأشرطة الجانبية (Main Layout & Sidebars)
-   ========================================================================== */
 .main-container {
   width: 100%;
   max-width: 100%;
@@ -747,14 +634,12 @@ select {
   gap: 20px;
   align-items: start;
 }
-
 .main-content {
   width: 100%;
   max-width: 100%;
   min-width: 0;
   margin: 0 auto;
 }
-
 .left-sidebar,
 .right-sidebar {
   display: flex;
@@ -763,7 +648,6 @@ select {
   height: auto;
   width: 100%;
 }
-
 @media (min-width: 1025px) {
   .left-sidebar,
   .right-sidebar {
@@ -777,7 +661,6 @@ select {
     scrollbar-width: none !important;
     -ms-overflow-style: none !important;
   }
-
   .left-sidebar::-webkit-scrollbar,
   .right-sidebar::-webkit-scrollbar {
     display: none !important;
@@ -785,7 +668,6 @@ select {
     height: 0 !important;
   }
 }
-
 .intro-section,
 .photos-section,
 .friends-section,
@@ -797,11 +679,8 @@ select {
   padding: 16px;
   border: 1px solid rgba(0, 0, 0, 0.06);
   box-shadow: var(--shadow-sm);
-  transition:
-    box-shadow 0.2s ease,
-    transform 0.2s ease;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
-
 .intro-section:hover,
 .photos-section:hover,
 .friends-section:hover,
@@ -810,7 +689,6 @@ select {
 .mini-store-box:hover {
   box-shadow: var(--shadow-md);
 }
-
 .intro-section h4,
 .sidebar-title h4,
 .birthdays-section h4,
@@ -822,13 +700,11 @@ select {
   align-items: center;
   gap: 8px;
 }
-
 .intro-section h4 {
   margin-bottom: 12px;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--border-color);
 }
-
 .intro-section p {
   display: flex;
   align-items: center;
@@ -841,15 +717,12 @@ select {
   margin-bottom: 8px;
   font-weight: 500;
 }
-
 .intro-section p:last-child {
   margin-bottom: 0;
 }
-
 .intro-section p svg {
   color: var(--text-secondary);
 }
-
 .sidebar-title,
 .leb-books-header {
   display: flex;
@@ -859,7 +732,6 @@ select {
   padding-bottom: 8px;
   border-bottom: 1px solid var(--border-color);
 }
-
 .see-all,
 .leb-books-all {
   font-size: 13px;
@@ -869,12 +741,10 @@ select {
   border-radius: 6px;
   transition: background 0.2s;
 }
-
 .see-all:hover,
 .leb-books-all:hover {
   background: var(--primary-light);
 }
-
 .photos-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -882,12 +752,10 @@ select {
   border-radius: var(--radius-sm);
   overflow: hidden;
 }
-
 .photos-grid > div {
   aspect-ratio: 1 / 1;
   width: 100%;
 }
-
 .photos-grid img {
   width: 100%;
   height: 100%;
@@ -896,23 +764,19 @@ select {
   border-radius: 6px;
   transition: transform 0.2s;
 }
-
 .photos-grid img:hover {
   transform: scale(1.05);
 }
-
 .friends-count {
   font-size: 13px;
   color: var(--text-secondary);
   font-weight: 500;
 }
-
 .friends-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px 8px;
 }
-
 .friend-item {
   display: flex;
   flex-direction: column;
@@ -920,23 +784,18 @@ select {
   cursor: pointer;
   text-decoration: none;
 }
-
 .friend-item img {
   width: 100%;
   aspect-ratio: 1 / 1;
   object-fit: cover;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-color);
-  transition:
-    transform 0.2s,
-    box-shadow 0.2s;
+  transition: transform 0.2s, box-shadow 0.2s;
 }
-
 .friend-item:hover img {
   transform: scale(1.03);
   box-shadow: var(--shadow-sm);
 }
-
 .friend-name {
   font-size: 12px;
   font-weight: 600;
@@ -948,11 +807,9 @@ select {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
 .friend-item:hover .friend-name {
   color: var(--primary);
 }
-
 #birthdaysList p {
   background: var(--bg-input);
   border-radius: var(--radius-sm);
@@ -960,13 +817,11 @@ select {
   margin: 0;
   font-size: 13px;
 }
-
 .leb-books-slider-wrapper {
   position: relative;
   display: flex;
   align-items: center;
 }
-
 .leb-books-grid {
   display: flex;
   overflow-x: auto;
@@ -976,11 +831,9 @@ select {
   width: 100%;
   padding: 4px 0;
 }
-
 .leb-books-grid::-webkit-scrollbar {
   display: none;
 }
-
 .leb-book-card {
   flex: 0 0 130px;
   border: 1px solid var(--border-color);
@@ -989,22 +842,17 @@ select {
   background: #ffffff;
   display: flex;
   flex-direction: column;
-  transition:
-    transform 0.2s,
-    box-shadow 0.2s;
+  transition: transform 0.2s, box-shadow 0.2s;
 }
-
 .leb-book-card:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-md);
 }
-
 .leb-book-cover {
   width: 100%;
   height: 150px;
   object-fit: cover;
 }
-
 .leb-book-info {
   padding: 8px;
   text-align: center;
@@ -1012,13 +860,11 @@ select {
   flex-direction: column;
   gap: 5px;
 }
-
 .leb-book-price {
   font-weight: 700;
   color: var(--secondary);
   font-size: 13px;
 }
-
 .leb-book-cta {
   background: var(--primary);
   color: #fff;
@@ -1028,11 +874,9 @@ select {
   font-weight: 600;
   transition: background 0.2s;
 }
-
 .leb-book-cta:hover {
   background: var(--primary-hover);
 }
-
 .leb-books-arrow {
   position: absolute;
   top: 50%;
@@ -1050,21 +894,17 @@ select {
   justify-content: center;
   color: var(--text-main);
 }
-
 .leb-books-arrow.right {
   right: -8px;
 }
-
 .leb-books-arrow.left {
   left: -8px;
 }
-
 .mini-products-list {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-
 .mini-product-card {
   display: flex;
   flex-direction: row;
@@ -1076,11 +916,9 @@ select {
   align-items: center;
   transition: background 0.2s;
 }
-
 .mini-product-card:hover {
   background: var(--bg-input);
 }
-
 .mini-product-img {
   width: 64px;
   height: 64px;
@@ -1088,7 +926,6 @@ select {
   object-fit: cover;
   flex-shrink: 0;
 }
-
 .mini-product-info {
   flex: 1;
   min-width: 0;
@@ -1097,7 +934,6 @@ select {
   align-items: flex-start;
   gap: 4px;
 }
-
 .mini-product-title {
   font-size: 14px;
   font-weight: 700;
@@ -1106,14 +942,12 @@ select {
   text-overflow: ellipsis;
   width: 100%;
 }
-
 .mini-product-price {
   display: block;
   font-size: 13px;
   font-weight: 700;
   color: var(--secondary);
 }
-
 .mini-product-cta {
   display: inline-block;
   font-size: 12px;
@@ -1122,19 +956,12 @@ select {
   padding: 4px 10px;
   border-radius: 6px;
   font-weight: 600;
-  transition:
-    background 0.2s,
-    color 0.2s;
+  transition: background 0.2s, color 0.2s;
 }
-
 .mini-product-cta:hover {
   background: var(--primary);
   color: #fff;
 }
-
-/* ==========================================================================
-   7. إنشاء المنشورات وعرضها (Create Post & Feed Posts)
-   ========================================================================== */
 .create-post {
   background: var(--bg-card);
   border-radius: var(--radius-lg);
@@ -1143,27 +970,23 @@ select {
   border: 1px solid rgba(0, 0, 0, 0.06);
   box-shadow: var(--shadow-sm);
 }
-
 .post-user-info {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-bottom: 12px;
 }
-
 .post-user-info img {
   width: 42px;
   height: 42px;
   border-radius: 50%;
   object-fit: cover;
 }
-
 .post-user-info strong {
   display: block;
   font-size: 15px;
   color: var(--text-main);
 }
-
 #postContent,
 #publicPostContent {
   width: 100%;
@@ -1176,7 +999,6 @@ select {
   outline: none;
   margin-bottom: 10px;
 }
-
 .post-options {
   display: flex;
   align-items: center;
@@ -1184,7 +1006,6 @@ select {
   padding-top: 12px;
   border-top: 1px solid var(--border-color);
 }
-
 .upload-btn {
   flex: 1;
   padding: 9px 12px;
@@ -1201,19 +1022,15 @@ select {
   gap: 6px;
   transition: background 0.2s;
 }
-
 .upload-btn:hover {
   background: var(--border-color);
 }
-
 .upload-btn .fa-image {
   color: #45bd62;
 }
-
 .upload-btn .fa-video {
   color: #f3425f;
 }
-
 .post-btn {
   padding: 9px 24px;
   background: var(--primary);
@@ -1225,11 +1042,9 @@ select {
   cursor: pointer;
   transition: background 0.2s;
 }
-
 .post-btn:hover {
   background: var(--primary-hover);
 }
-
 .post {
   background: var(--bg-card);
   border-radius: var(--radius-lg);
@@ -1239,7 +1054,6 @@ select {
   box-shadow: var(--shadow-sm);
   position: relative;
 }
-
 .post-header {
   display: flex;
   justify-content: space-between;
@@ -1247,13 +1061,11 @@ select {
   margin-bottom: 12px;
   position: relative;
 }
-
 .post-user {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-
 .post-user img {
   width: 42px;
   height: 42px;
@@ -1261,13 +1073,11 @@ select {
   object-fit: cover;
   border: 1px solid var(--border-color);
 }
-
 .post-user strong {
   font-size: 15px;
   color: var(--text-main);
   display: block;
 }
-
 .post-meta {
   font-size: 12px;
   color: var(--text-secondary);
@@ -1275,7 +1085,6 @@ select {
   align-items: center;
   gap: 4px;
 }
-
 .post-menu-btn {
   background: transparent;
   border: none;
@@ -1289,11 +1098,9 @@ select {
   justify-content: center;
   transition: background 0.2s;
 }
-
 .post-menu-btn:hover {
   background: var(--bg-input);
 }
-
 .post-menu {
   display: none;
   position: absolute;
@@ -1307,11 +1114,9 @@ select {
   z-index: 50;
   overflow: hidden;
 }
-
 .post-menu.active {
   display: block;
 }
-
 .post-menu-item {
   display: flex;
   align-items: center;
@@ -1322,15 +1127,12 @@ select {
   cursor: pointer;
   transition: background 0.2s;
 }
-
 .post-menu-item:hover {
   background: var(--bg-input);
 }
-
 .post-menu-item.delete {
   color: var(--danger);
 }
-
 .post-content {
   font-size: 15px;
   color: var(--text-main);
@@ -1338,11 +1140,9 @@ select {
   margin-bottom: 12px;
   word-break: break-word;
 }
-
 .post-content:empty {
   display: none;
 }
-
 .post-link {
   color: var(--primary);
   font-weight: 600;
@@ -1350,11 +1150,9 @@ select {
   align-items: center;
   gap: 4px;
 }
-
 .post-link:hover {
   text-decoration: underline;
 }
-
 .post-image {
   width: 100%;
   max-height: 560px;
@@ -1365,12 +1163,10 @@ select {
   cursor: pointer;
   border: 1px solid var(--border-color);
 }
-
 .public-post-media {
   width: 100%;
   margin: 10px 0;
 }
-
 .yt-box {
   position: relative;
   width: 100%;
@@ -1383,24 +1179,20 @@ select {
   background-position: center;
   cursor: pointer;
 }
-
 .direct-video-box {
   width: 100%;
   border-radius: var(--radius-md);
   overflow: hidden;
   background: #000;
 }
-
 .direct-video-box video {
   width: 100%;
   max-height: 520px;
   display: block;
 }
-
 .post-og-container {
   margin: 10px 0;
 }
-
 .og-card {
   display: block;
   border: 1px solid var(--border-color);
@@ -1408,7 +1200,6 @@ select {
   overflow: hidden;
   background: #fff;
 }
-
 .post-actions {
   display: flex;
   align-items: center;
@@ -1418,7 +1209,6 @@ select {
   margin-top: 8px;
   border-top: 1px solid var(--border-color);
 }
-
 .action-btn {
   flex: 1;
   background: transparent;
@@ -1433,29 +1223,20 @@ select {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  transition:
-    background 0.2s,
-    color 0.2s;
+  transition: background 0.2s, color 0.2s;
 }
-
 .action-btn:hover {
   background: var(--bg-input);
 }
-
 .action-btn.liked {
   color: var(--primary);
   font-weight: 700;
 }
-
-/* ==========================================================================
-   8. التعليقات والصفحة العامة (Comments & Public Feed)
-   ========================================================================== */
 .unified-comments-wrapper {
   margin-top: 10px;
   padding-top: 10px;
   border-top: 1px solid var(--border-color);
 }
-
 .toggle-comments-btn {
   background: none;
   border: none;
@@ -1468,22 +1249,18 @@ select {
   align-items: center;
   gap: 6px;
 }
-
 .toggle-comments-btn:hover {
   text-decoration: underline;
 }
-
 .unified-comments-list {
   margin-bottom: 10px;
 }
-
 .unified-comment-item {
   display: flex;
   gap: 10px;
   align-items: flex-start;
   margin-bottom: 10px;
 }
-
 .submit-comment-btn {
   background: var(--primary);
   color: #fff;
@@ -1499,16 +1276,13 @@ select {
   white-space: nowrap;
   transition: background 0.2s;
 }
-
 .submit-comment-btn:hover {
   background: var(--primary-hover);
 }
-
 .comment-count {
   unicode-bidi: isolate;
   direction: inherit;
 }
-
 .public-page .page-header {
   background: var(--bg-card);
   padding: 18px 20px;
@@ -1516,7 +1290,6 @@ select {
   box-shadow: var(--shadow-sm);
   margin-bottom: 16px;
 }
-
 .public-post-item {
   background: var(--bg-card);
   border-radius: var(--radius-lg);
@@ -1525,14 +1298,12 @@ select {
   border: 1px solid rgba(0, 0, 0, 0.06);
   box-shadow: var(--shadow-sm);
 }
-
 .public-post-user {
   display: flex;
   align-items: center;
   gap: 10px;
   margin-bottom: 12px;
 }
-
 .public-post-options-btn {
   background: transparent;
   border: none;
@@ -1542,11 +1313,9 @@ select {
   cursor: pointer;
   color: var(--text-secondary);
 }
-
 .public-post-options-btn:hover {
   background: var(--bg-input);
 }
-
 .public-post-options-menu {
   display: none;
   position: absolute;
@@ -1559,11 +1328,9 @@ select {
   min-width: 140px;
   z-index: 60;
 }
-
 .public-post-options-menu.active {
   display: block;
 }
-
 .public-post-options-item {
   display: flex;
   align-items: center;
@@ -1572,22 +1339,18 @@ select {
   font-size: 14px;
   cursor: pointer;
 }
-
 .public-post-options-item:hover {
   background: var(--bg-input);
 }
-
 .public-post-options-item.delete {
   color: var(--danger);
 }
-
 .public-post-content {
   font-size: 15px;
   line-height: 1.6;
   color: var(--text-main);
   word-break: break-word;
 }
-
 .public-post-media img {
   width: 100%;
   max-height: 520px;
@@ -1595,7 +1358,6 @@ select {
   border-radius: var(--radius-md);
   cursor: pointer;
 }
-
 .public-post-stats {
   display: flex;
   justify-content: space-between;
@@ -1605,14 +1367,12 @@ select {
   font-size: 13px;
   color: var(--text-secondary);
 }
-
 .public-post-actions {
   display: flex;
   gap: 6px;
   padding-top: 8px;
   border-top: 1px solid var(--border-color);
 }
-
 .public-post-action-btn {
   flex: 1;
   background: transparent;
@@ -1628,15 +1388,12 @@ select {
   justify-content: center;
   gap: 6px;
 }
-
 .public-post-action-btn:hover {
   background: var(--bg-input);
 }
-
 .public-post-action-btn.liked {
   color: var(--primary);
 }
-
 .load-more-btn {
   width: 100%;
   padding: 12px;
@@ -1648,14 +1405,9 @@ select {
   cursor: pointer;
   margin-top: 8px;
 }
-
 .load-more-btn:hover {
   background: var(--primary-light);
 }
-
-/* ==========================================================================
-   9. التبويبات الفرعية (حول، الصور، الفيديوهات)
-   ========================================================================== */
 .about-page,
 .photos-page,
 .videos-page {
@@ -1665,7 +1417,6 @@ select {
   border: 1px solid rgba(0, 0, 0, 0.06);
   box-shadow: var(--shadow-sm);
 }
-
 .about-page h2,
 .photos-page h2,
 .videos-page h2 {
@@ -1674,7 +1425,6 @@ select {
   padding-bottom: 12px;
   border-bottom: 1px solid var(--border-color);
 }
-
 .info-item {
   display: flex;
   align-items: center;
@@ -1682,7 +1432,6 @@ select {
   padding: 14px 0;
   border-bottom: 1px solid #f0f2f5;
 }
-
 .info-item i {
   width: 38px;
   height: 38px;
@@ -1695,20 +1444,17 @@ select {
   font-size: 16px;
   flex-shrink: 0;
 }
-
 .info-item strong {
   display: inline-block;
   margin-left: 6px;
   color: var(--text-secondary);
   font-size: 14px;
 }
-
 .info-item span {
   font-size: 15px;
   font-weight: 600;
   color: var(--text-main);
 }
-
 .edit-info-btn {
   margin-top: 20px;
   padding: 10px 20px;
@@ -1722,17 +1468,14 @@ select {
   align-items: center;
   gap: 8px;
 }
-
 .edit-info-btn:hover {
   background: var(--primary-hover);
 }
-
 .photos-masonry {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 12px;
 }
-
 .photo-card {
   position: relative;
   border-radius: var(--radius-sm);
@@ -1740,7 +1483,6 @@ select {
   background: var(--bg-input);
   aspect-ratio: 1 / 1;
 }
-
 .photo-card img {
   width: 100%;
   height: 100% !important;
@@ -1748,21 +1490,17 @@ select {
   cursor: pointer;
   transition: transform 0.25s ease;
 }
-
 .photo-card:hover img {
   transform: scale(1.04);
 }
-
 .photo-card:hover .delete-photo-btn {
   opacity: 1 !important;
 }
-
 .video-grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: 20px;
 }
-
 .video-card {
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
@@ -1770,7 +1508,6 @@ select {
   background: #fff;
   box-shadow: var(--shadow-sm);
 }
-
 .delete-video-btn {
   position: absolute;
   top: 12px;
@@ -1790,25 +1527,21 @@ select {
   visibility: hidden;
   transition: all 0.2s ease-in-out;
 }
-
 .video-card:hover .delete-video-btn,
 .video-container:hover .delete-video-btn {
   opacity: 1;
   visibility: visible;
 }
-
 .delete-video-btn:hover {
   background-color: #e41e3f;
   transform: scale(1.1);
 }
-
 .video-actions {
   display: flex;
   gap: 10px;
   padding-top: 12px;
   border-top: 1px solid var(--border-color);
 }
-
 .video-like-btn,
 .video-share-btn {
   flex: 1;
@@ -1825,15 +1558,10 @@ select {
   justify-content: center;
   gap: 6px;
 }
-
 .video-like-btn:hover,
 .video-share-btn:hover {
   background: var(--border-color);
 }
-
-/* ==========================================================================
-   10. النوافذ المنبثقة والترجمة (Modals & Language Switcher)
-   ========================================================================== */
 .confirm-modal,
 .edit-modal,
 .photo-options-modal {
@@ -1846,13 +1574,11 @@ select {
   justify-content: center;
   padding: 16px;
 }
-
 .confirm-modal.active,
 .edit-modal.active,
-.photo-options-modal.active {
+.photo-options-modal {
   display: flex;
 }
-
 .confirm-content,
 .edit-content,
 .photo-options-content {
@@ -1864,7 +1590,6 @@ select {
   padding: 24px;
   box-shadow: var(--shadow-lg);
 }
-
 .confirm-content h3,
 .edit-content h3 {
   margin-bottom: 12px;
@@ -1873,23 +1598,19 @@ select {
   align-items: center;
   gap: 8px;
 }
-
 .confirm-content h3 i {
   color: var(--danger);
 }
-
 .confirm-content p {
   color: var(--text-secondary);
   margin-bottom: 20px;
 }
-
 .confirm-buttons,
 .edit-buttons {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
 }
-
 .confirm-btn {
   padding: 9px 18px;
   border-radius: var(--radius-sm);
@@ -1900,22 +1621,18 @@ select {
   align-items: center;
   gap: 6px;
 }
-
 .confirm-btn.cancel {
   background: var(--bg-input);
   color: var(--text-main);
 }
-
 .confirm-btn.delete {
   background: var(--danger);
   color: #fff;
 }
-
 .confirm-btn.save {
   background: var(--primary);
   color: #fff;
 }
-
 .edit-close-btn {
   position: absolute;
   top: 14px;
@@ -1927,7 +1644,6 @@ select {
   border-radius: 50%;
   cursor: pointer;
 }
-
 .edit-textarea {
   width: 100%;
   min-height: 120px;
@@ -1939,25 +1655,21 @@ select {
   outline: none;
   margin-bottom: 8px;
 }
-
 .char-counter {
   text-align: left;
   font-size: 12px;
   color: var(--text-secondary);
   margin-bottom: 14px;
 }
-
 .goog-te-banner-frame,
 .skiptranslate {
   display: none !important;
 }
-
 #google_translate_element {
   position: fixed;
   top: -9999px;
   left: -9999px;
 }
-
 .lang-icon-wrapper {
   position: relative;
   display: inline-flex;
@@ -1972,17 +1684,14 @@ select {
   flex-shrink: 0;
   transition: background 0.2s;
 }
-
 .lang-icon-wrapper:hover {
   background: var(--border-color);
 }
-
 .lang-icon {
   font-size: 18px;
   line-height: 1;
   pointer-events: none;
 }
-
 #custom-lang-select {
   position: absolute;
   inset: 0;
@@ -1993,31 +1702,22 @@ select {
   appearance: none;
   -webkit-appearance: none;
 }
-
 #custom-lang-select option {
   background: #1a1a1a;
   color: #fff;
   font-size: 14px;
   direction: rtl;
 }
-
-/* ==========================================================================
-   11. التجاوب مع الشاشات المتوسطة والصغيرة (Responsive Media Queries - موحدة)
-   ========================================================================== */
 @media (max-width: 1024px) {
   .main-container {
     grid-template-columns: 280px minmax(0, 1fr);
-    gap: 16px;
+    gap: 18px;
     padding: 16px 16px 70px;
   }
-
   .left-sidebar {
     position: sticky;
     top: 76px;
-    height: auto;
-    max-height: calc(100vh - 90px);
   }
-
   .right-sidebar {
     grid-column: 1 / 2;
     position: static;
@@ -2025,124 +1725,176 @@ select {
     max-height: none;
     overflow: visible;
   }
-
   .main-content {
     grid-column: 2 / 3;
     grid-row: 1 / 3;
   }
 }
-
 @media (max-width: 768px) {
-  /* ملاحظة: تم حذف !important من display هنا لمنع تسرب الحاوية عند تسجيل الخروج */
   .main-container {
-    display: flex;
-    flex-direction: column;
-    padding: 12px 10px 70px;
-    gap: 14px;
-    width: 100%;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 12px 12px 70px;
   }
-
   .left-sidebar,
   .right-sidebar,
   .main-content {
     grid-column: auto;
     grid-row: auto;
     position: static;
-    width: 100%;
     height: auto;
     max-height: none;
     overflow: visible;
     top: auto;
   }
-
   .left-sidebar {
     order: 1;
   }
-
   .main-content {
     order: 2;
   }
-
   .right-sidebar {
     order: 3;
     display: flex;
   }
-
   .cover-photo-container {
-    height: 180px;
-    border-radius: 0;
+    height: 200px;
   }
-
   .profile-section {
     flex-direction: column;
     align-items: center;
     text-align: center;
-    padding-bottom: 12px;
   }
-
   .profile-pic-container {
-    margin-top: -60px;
+    margin-top: -65px;
   }
-
   .profile-pic-large {
-    width: 120px;
-    height: 120px;
+    width: 130px;
+    height: 130px;
   }
-
-  .profile-name {
-    font-size: 22px;
-  }
-
-  .top-header {
-    padding: 0 10px;
-    gap: 8px;
-  }
-
   .search-bar {
-    max-width: 150px;
-    height: 36px;
-    font-size: 13px;
+    max-width: 160px;
   }
-
   .leb-books-arrow {
     display: none;
   }
-
-  .post-options {
-    flex-wrap: wrap;
-  }
-
-  .post-btn {
-    width: 100%;
-    margin-top: 4px;
-  }
 }
-
 @media (max-width: 360px) {
   .search-bar {
-    max-width: 110px;
-    padding: 0 10px;
+    max-width: 120px;
+    padding: 0 12px;
   }
-
-  .top-header .logo {
-    font-size: 18px;
-  }
-
   .friends-grid,
   .photos-grid {
-    gap: 5px;
+    gap: 6px;
   }
-
   #postsFeed {
     max-width: 100%;
     padding: 0 4px;
     margin: 0 auto;
   }
 }
-
-/* ==========================================================================
-   12. وضع زيارة صفحة صديق: قراءة فقط 100% (Visiting Friend Read-Only)
-   ========================================================================== */
+@media (max-width: 1024px) {
+  .main-container {
+    grid-template-columns: 280px minmax(0, 1fr) !important;
+    padding: 16px 16px 70px !important;
+    gap: 16px !important;
+  }
+  .left-sidebar {
+    position: sticky !important;
+    top: 76px !important;
+    height: auto !important;
+    max-height: calc(100vh - 90px) !important;
+  }
+  .right-sidebar {
+    grid-column: 1 / 2 !important;
+    position: static !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+  .main-content {
+    grid-column: 2 / 3 !important;
+    grid-row: 1 / 3 !important;
+  }
+}
+@media (max-width: 768px) {
+  .main-container {
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 12px 10px 70px !important;
+    gap: 14px !important;
+    width: 100% !important;
+  }
+  .left-sidebar,
+  .right-sidebar,
+  .main-content {
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    top: auto !important;
+  }
+  .left-sidebar {
+    order: 1;
+  }
+  .main-content {
+    order: 2;
+  }
+  .right-sidebar {
+    order: 3;
+  }
+  .cover-photo-container {
+    height: 180px !important;
+    border-radius: 0 !important;
+  }
+  .profile-section {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    padding-bottom: 12px !important;
+  }
+  .profile-pic-container {
+    margin-top: -60px !important;
+  }
+  .profile-pic-large {
+    width: 120px !important;
+    height: 120px !important;
+  }
+  .profile-name {
+    font-size: 22px !important;
+  }
+  .top-header {
+    padding: 0 10px !important;
+    gap: 8px !important;
+  }
+  .search-bar {
+    max-width: 150px !important;
+    height: 36px !important;
+    font-size: 13px !important;
+  }
+  .post-options {
+    flex-wrap: wrap !important;
+  }
+  .post-btn {
+    width: 100% !important;
+    margin-top: 4px;
+  }
+}
+@media (max-width: 360px) {
+  .search-bar {
+    max-width: 110px !important;
+    padding: 0 10px !important;
+  }
+  .top-header .logo {
+    font-size: 18px !important;
+  }
+  .friends-grid,
+  .photos-grid {
+    gap: 5px !important;
+  }
+}
+/* وضع زيارة صفحة صديق: قراءة فقط 100% */
 body.visiting-friend .create-post,
 body.visiting-friend .cover-controls,
 body.visiting-friend .cover-menu-btn,
@@ -2150,64 +1902,19 @@ body.visiting-friend .edit-info-btn,
 body.visiting-friend .post-menu-btn,
 body.visiting-friend .delete-photo-btn,
 body.visiting-friend .delete-video-btn {
-  display: none !important;
+    display: none !important;
 }
 
+/* منع النقر على صورة البروفايل أو الغلاف لفتحهما للتعديل */
 body.visiting-friend .profile-pic-container,
 body.visiting-friend .cover-photo-container {
-  pointer-events: none !important;
-  cursor: default !important;
+    pointer-events: none !important;
+    cursor: default !important;
 }
 
+/* إبقاء زر العودة للحساب الأصلي قابلاً للنقر دائماً */
 #visitingFriendBanner,
 #visitingFriendBanner * {
-  pointer-events: auto !important;
+    pointer-events: auto !important;
 }
 
-/* ==========================================================================
-   13. الإقفال المحكم عند تسجيل الخروج ومنع أي ثغرات (Strict Logged-Out Lock)
-   ========================================================================== */
-body.user-logged-out {
-  overflow-x: hidden !important;
-  background: linear-gradient(135deg, #e7f3ff 0%, #f0f2f5 100%) !important;
-}
-
-/* إخفاء كافة عناصر الواجهة الداخلية والقوائم والأشرطة الجانبية بشكل قاطع في كل الشاشات */
-body.user-logged-out .top-header,
-body.user-logged-out .main-header,
-body.user-logged-out .main-container,
-body.user-logged-out .left-sidebar,
-body.user-logged-out .right-sidebar,
-body.user-logged-out .nav-bar,
-body.user-logged-out .dropdown-menu,
-body.user-logged-out .cover-dropdown,
-body.user-logged-out .post-menu,
-body.user-logged-out .public-post-options-menu,
-body.user-logged-out .confirm-modal,
-body.user-logged-out .edit-modal,
-body.user-logged-out .photo-options-modal,
-body.user-logged-out #visitingFriendBanner {
-  display: none !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-  height: 0 !important;
-  overflow: hidden !important;
-}
-
-/* إظهار شاشة تسجيل الخروج فقط وبشكل سليم */
-body.user-logged-out .logged-out-content {
-  display: flex !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  pointer-events: auto !important;
-  min-height: 100vh !important;
-}
-
-/* السماح لنافذة تسجيل الدخول/التسجيل بالعمل فوق شاشة الخروج */
-body.user-logged-out .auth-modal.active {
-  display: flex !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  pointer-events: auto !important;
-}
