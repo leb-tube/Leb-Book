@@ -1118,7 +1118,7 @@
         this.showErrorMessage("حدث خطأ في تحميل المنشورات");
     }
 }
-async function handlePostCreated(newPost, postId) {
+async handlePostCreated(newPost, postId) {
   // 1. تحديث العدادات المخزنة محلياً
   const nextPostsCount = currentPostsCount + 1;
   const nextFlashesCount = isFlashPost(newPost)
