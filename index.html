@@ -1053,51 +1053,60 @@ document
         document.body.classList.remove('user-logged-out');
     }
 
-    auth.onAuthStateChanged(async (user) => {
-        const urlParams = new URLSearchParams(window.location.search);
-        const urlUid = urlParams.get('uid');
+   auth.onAuthStateChanged(async (user) => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlUid = urlParams.get('uid');
 
-        if (user) {
-            this.currentUser = user;
-            sessionStorage.setItem('currentUserId', user.uid);
-            this.saveAuthState(true);
-            this.setupSessionTimeout();
+    if (user) {
+        // ✅ 1. فك إقفال تسجيل الخروج فوراً في جميع الحالات (صفحتك أو صفحة صديق)
+        document.body.classList.remove('user-logged-out');
+        document.body.classList.add('user-logged-in');
 
-            // هل الرابط يخص صديقاً مختلفاً عنك؟
-            const isVisitingFriend = urlUid && urlUid !== user.uid;
+        this.currentUser = user;
+        sessionStorage.setItem('currentUserId', user.uid);
+        this.saveAuthState(true);
+        this.setupSessionTimeout();
 
-            if (isVisitingFriend) {
-                // 1. تفعيل وضع القراءة فقط فوراً
-                document.body.classList.add('visiting-friend');
+        // هل الرابط يخص صديقاً مختلفاً عنك؟
+        const isVisitingFriend = urlUid && urlUid !== user.uid;
 
-                // 2. تحديث صورتك واسمك في الهيدر العلوي فقط (دون لمس البروفايل أو المنشورات)
-                try {
-                    const myDoc = await db.collection('users').doc(user.uid).get();
-                    if (myDoc.exists) {
-                        const myData = myDoc.data();
-                        const headerPic = document.querySelector('.profile-pic-small');
-                        const headerName = document.querySelector('.user-menu span');
-                        if (headerPic) headerPic.src = myData.profilePicture || myData.photoURL || 'user.svg';
-                        if (headerName) headerName.textContent = myData.name || 'حسابي';
-                    }
-                } catch (e) {}
+        if (isVisitingFriend) {
+            // 1. تفعيل وضع القراءة فقط فوراً
+            document.body.classList.add('visiting-friend');
 
-                // 3. تحميل ملف الصديق بالكامل (البروفايل، الصور، الأصدقاء، والمنشورات)
-                await this.loadFriendProfile(urlUid);
-            } else {
-                // أنت في صفحتك الشخصية -> نفّذ الكود الأصلي بالكامل
-                document.body.classList.remove('visiting-friend');
-                await this.loadUserData();
-                this.updateUIAfterLogin();
-                loadFriendsDirectlyFromDB(user.uid);
-            }
+            // 2. تحديث صورتك واسمك في الهيدر العلوي فقط
+            try {
+                const myDoc = await db.collection('users').doc(user.uid).get();
+                if (myDoc.exists) {
+                    const myData = myDoc.data();
+                    const headerPic = document.querySelector('.profile-pic-small');
+                    const headerName = document.querySelector('.user-menu span');
+                    if (headerPic) headerPic.src = myData.profilePicture || myData.photoURL || 'user.svg';
+                    if (headerName) headerName.textContent = myData.name || 'حسابي';
+                }
+            } catch (e) {}
+
+            // 3. تحميل ملف الصديق بالكامل
+            await this.loadFriendProfile(urlUid);
         } else {
-            sessionStorage.removeItem('currentUserId');
-            this.clearUserData();
-            this.updateUIAfterLogout();
+            // أنت في صفحتك الشخصية
+            document.body.classList.remove('visiting-friend');
+            await this.loadUserData();
+            this.updateUIAfterLogin();
+            loadFriendsDirectlyFromDB(user.uid);
         }
-    });
-}
+    } else {
+        // 🔒 2. تفعيل الإقفال المحكم فوراً عند تسجيل الخروج
+        document.body.classList.add('user-logged-out');
+        document.body.classList.remove('user-logged-in', 'visiting-friend');
+
+        sessionStorage.removeItem('currentUserId');
+        this.clearUserData();
+        this.updateUIAfterLogout();
+    }
+});
+
+
 
                 async loadUserData() {
                     if (!this.currentUser) return;
