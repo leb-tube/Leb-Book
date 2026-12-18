@@ -3482,17 +3482,17 @@
     <div class="chat-modal-overlay" id="chatModalOverlay" role="dialog" aria-modal="true" hidden>
         <div class="chat-modal-box"><button type="button" class="close-chat-modal" id="closeChatBtn" title="إغلاق" aria-label="إغلاق المحادثة">✕</button><iframe class="chat-iframe" id="chatIframe" title="نافذة المحادثات" sandbox="allow-scripts allow-same-origin allow-forms" referrerpolicy="no-referrer" loading="lazy"></iframe></div>
     </div>
- <script>
+<script>
     let unsubscribeActivity = null;
 
-    function watchAccountActivity(userId, isOtherUser = false) {
-        if (!userId || typeof db === "undefined") return;
+    function watchAccountActivity(firestoreDb, userId, isOtherUser = false) {
+        if (!firestoreDb || !userId) return;
 
         if (unsubscribeActivity) {
             unsubscribeActivity();
         }
 
-        let query = db.collection("posts").where("userId", "==", userId);
+        let query = firestoreDb.collection("posts").where("userId", "==", userId);
         if (isOtherUser) {
             query = query.where("privacy", "==", "public");
         }
@@ -3505,39 +3505,39 @@
         });
     }
 
-    let unsubscribeActivity = null;
+    function updateAccountActivity(posts) {
+        if (!Array.isArray(posts)) return;
 
-function watchAccountActivity(firestoreDb, userId, isOtherUser = false) {
-    if (!firestoreDb || !userId) return;
+        const totalPosts = posts.length;
+        const videoRegex = /(youtube\.com|youtu\.be|vimeo\.com|\.mp4|\.webm|\.mov)/i;
 
-    if (unsubscribeActivity) {
-        unsubscribeActivity();
-    }
+        const totalFlashes = posts.filter(post => {
+            const hasVideoField = Boolean(post.videoData || post.video || post.videoUrl || post.type === "video");
+            const textContent = `${post.content || post.text || ""} ${post.link || ""}`;
+            return hasVideoField || videoRegex.test(textContent);
+        }).length;
 
-    let query = firestoreDb.collection("posts").where("userId", "==", userId);
-    if (isOtherUser) {
-        query = query.where("privacy", "==", "public");
-    }
+        const postsEl = document.getElementById("posts-count");
+        const flashesEl = document.getElementById("flashes-count");
+        const rankEl = document.getElementById("user-rank");
 
-    unsubscribeActivity = query.onSnapshot(snapshot => {
-        const posts = snapshot.docs.map(doc => doc.data());
-        updateAccountActivity(posts);
-    }, error => {
-        console.error("خطأ في جلب إحصائيات الحساب:", error);
-    });
-}
-    document.addEventListener("DOMContentLoaded", () => {
-        // تشغيل احتياطي في حال تأخرت دالة loadPosts
-        const urlUid = new URLSearchParams(window.location.search).get("uid");
-        const currentUserId = sessionStorage.getItem("currentUserId");
-        const userId = urlUid || currentUserId;
-        const isOtherUser = Boolean(userId && userId !== currentUserId);
-
-        if (userId && typeof db !== "undefined") {
-            watchAccountActivity(userId, isOtherUser);
+        if (postsEl) {
+            const label = totalPosts === 0 ? "منشور" : (totalPosts >= 3 && totalPosts <= 10 ? "منشورات" : "منشوراً");
+            postsEl.textContent = `${totalPosts} ${label}`;
         }
 
-        // كود نافذة المحادثة الأصلي
+        if (flashesEl) {
+            const label = totalFlashes === 0 ? "فلاشة" : (totalFlashes >= 3 && totalFlashes <= 10 ? "فلاشات" : "فلاشة");
+            flashesEl.textContent = `${totalFlashes} ${label}`;
+        }
+
+        if (rankEl) {
+            const score = totalPosts + totalFlashes;
+            rankEl.textContent = score >= 50 ? "عضو متفاعل جداً 🔥" : score >= 15 ? "عضو نشط" : "عضو جديد";
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
         const openBtn = document.getElementById("openChatBtn"),
               closeBtn = document.getElementById("closeChatBtn"),
               overlay = document.getElementById("chatModalOverlay"),
@@ -3564,6 +3564,7 @@ function watchAccountActivity(firestoreDb, userId, isOtherUser = false) {
         }
     });
 </script>
+
 
 
     <script>
