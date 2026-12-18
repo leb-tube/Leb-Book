@@ -1062,8 +1062,10 @@
                 } finally {
                     this._publishController = null, t && (t.disabled = !1, t.textContent = o), "function" == typeof this.showLoading && this.showLoading(!1), "function" == typeof this.hideUploadProgress && this.hideUploadProgress()
                 }
+                updateAccountActivity(posts);
+
             }
-   async loadPosts(targetUserId = null) {
+            async loadPosts(targetUserId = null) {
                 try {
                     const urlUid = new URLSearchParams(window.location.search).get("uid");
                     const currentUserId = sessionStorage.getItem("currentUserId");
@@ -1096,7 +1098,7 @@
                         ...doc.data()
                     }));
 
-                   updateAccountActivity();
+                    updateAccountActivity(posts);
 
                     if (posts.length === 0) {
                         const emptyMessage = isOtherUser ?
@@ -3505,38 +3507,39 @@
         <div class="chat-modal-box"><button type="button" class="close-chat-modal" id="closeChatBtn" title="إغلاق" aria-label="إغلاق المحادثة">✕</button><iframe class="chat-iframe" id="chatIframe" title="نافذة المحادثات" sandbox="allow-scripts allow-same-origin allow-forms" referrerpolicy="no-referrer" loading="lazy"></iframe></div>
     </div>
     <script>
-       /* ===================== عدّ المنشورات والفلاشات ===================== */
- function updateAccountActivity(posts, exactPostsCount = null, exactFlashesCount = null) {
-  const postsCount = exactPostsCount !== null ? exactPostsCount : posts.length;
-  
-  // إذا توفر العدد الدقيق من قاعدة البيانات نستخدمه مباشرة، وإلا نحسبه من المصفوفة
-  let flashesCount = exactFlashesCount;
-  if (flashesCount === null) {
-    const videoRegex = /(youtube\.com|youtu\.be|vimeo\.com|\.mp4|\.webm|\.mov)/i;
-    flashesCount = posts.filter(post => {
-      const hasVideo = Boolean(post.videoData || post.video || post.videoUrl || post.type === "video");
-      const content = `${post.content || post.text || ""} ${post.link || ""}`;
-      return hasVideo || videoRegex.test(content);
-    }).length;
-  }
+        function updateAccountActivity(t) {
+            const e = t.length,
+                n = /(youtube\.com|youtu\.be|vimeo\.com|\.mp4|\.webm|\.mov)/i,
+                o = t.filter(t => {
+                    const e = Boolean(t.videoData || t.video || t.videoUrl || "video" === t.type),
+                        o = (t.content || t.text || "") + " " + (t.link || ""),
+                        c = n.test(o);
+                    return e || c
+                }).length,
+                c = document.getElementById("posts-count"),
+                d = document.getElementById("flashes-count"),
+                s = document.getElementById("user-rank");
+            if (c && (c.textContent = `${e} ${e>=3&&e<=10?"منشورات":"منشوراً"}`), d && (d.textContent = `${o} ${o>=3&&o<=10?"فلاشات":"فلاشة"}`), s) {
+                const t = e + o;
+                s.textContent = t >= 50 ? "عضو متفاعل جداً 🔥" : t >= 15 ? "عضو نشط" : "عضو جديد"
+            }
+        }
+        document.addEventListener("DOMContentLoaded", () => {
+            const t = document.getElementById("openChatBtn"),
+                e = document.getElementById("closeChatBtn"),
+                n = document.getElementById("chatModalOverlay"),
+                o = document.getElementById("chatIframe"),
+                c = "chat.html";
 
-  const postsCountEl = document.getElementById("posts-count");
-  const flashesCountEl = document.getElementById("flashes-count");
-  const userRankEl = document.getElementById("user-rank");
-
-  if (postsCountEl) {
-    postsCountEl.textContent = `${postsCount} ${postsCount >= 3 && postsCount <= 10 ? "منشورات" : "منشوراً"}`;
-  }
-  if (flashesCountEl) {
-    flashesCountEl.textContent = `${flashesCount} ${flashesCount >= 3 && flashesCount <= 10 ? "فلاشات" : "فلاشة"}`;
-  }
-  if (userRankEl) {
-    const total = postsCount + flashesCount;
-    userRankEl.textContent = total >= 50 ? "عضو متفاعل جداً 🔥" : total >= 15 ? "عضو نشط" : "عضو جديد";
-  }
-}
-
-
+            function d(t = !1) {
+                !t && !n.classList.contains("open") ? (n.hidden = !1, n.classList.add("open"), o.getAttribute("src") !== c && o.setAttribute("src", c)) : (n.classList.remove("open"), n.hidden = !0, o.removeAttribute("src"))
+            }
+            t && e && n && o && (t.addEventListener("click", () => d()), e.addEventListener("click", () => d(!0)), n.addEventListener("click", t => {
+                t.target === n && d(!0)
+            }), document.addEventListener("keydown", t => {
+                "Escape" === t.key && n.classList.contains("open") && d(!0)
+            }))
+        })
     </script>
     <script>
         const rtlLangs = ["ar", "he", "iw", "fa", "ur", "ps", "sd", "ug", "yi", "ckb", "dv"];
