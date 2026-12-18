@@ -1102,31 +1102,7 @@ async loadPosts(targetUserId = null) {
                         ...doc.data()
                     }));
 
-                   (async () => {
-  const db2 = window.db || firebase.firestore();
-  const uid = firebase.auth().currentUser?.uid;
-  if (!uid) return;
-
-  const snap = await db2.collection("posts")
-    .where("userId", "==", uid)
-    .get();
-
-  const allPosts = snap.docs.map(d => d.data());
-  const postsCount = snap.size;
-
-  function isFlashPost(p = {}) {
-    if (p.isFlash === true) return true;
-    if (p.contentType === "video" || p.type === "video") return true;
-    if (p.videoData && (p.videoData.url || p.videoData.src)) return true;
-    const link = typeof p.link === "object" && p.link ? (p.link.url || "") : (p.link || "");
-    return /(youtube\.com|youtu\.be|vimeo\.com|\.mp4|\.webm|\.mov)/i
-      .test(`${p.content || p.text || ""} ${link}`);
-  }
-
-  const flashesCount = allPosts.filter(isFlashPost).length;
-  updateAccountActivity(allPosts, postsCount, flashesCount);
-})();
-
+           
                     if (posts.length === 0) {
                         const emptyMessage = isOtherUser ?
                             "لا توجد منشورات عامة لهذا الصديق بعد" :
@@ -3532,114 +3508,10 @@ async loadPosts(targetUserId = null) {
     <script>
       /* ===================== صياغة العدد بالعربية ===================== */
 
-const FORM = {
-  post:  { singular: "منشور", dual: "منشوران", plural: "منشورات", accusative: "منشوراً", oneWord: "واحد"  },
-  flash: { singular: "فلاشة", dual: "فلاشتان", plural: "فلاشات",  accusative: "فلاشة",  oneWord: "واحدة" },
-};
 
-function formatArabicCount(count, form) {
-  const n = Number(count);
-  if (!Number.isFinite(n)) return "";
-  if (n <= 0) return `لا ${form.plural}`;                    // «لا منشورات»
-  if (n === 1) return `${form.singular} ${form.oneWord}`;    // «منشور واحد» / «فلاشة واحدة»
-  if (n === 2) return form.dual;                             // «منشوران» / «فلاشتان»
-  if (n >= 3 && n <= 10) return `${n} ${form.plural}`;       // «5 منشورات»
-  if (n >= 11 && n <= 99) return `${n} ${form.accusative}`;  // «11 منشوراً»
-  return `${n} ${form.singular}`;                            // «120 منشور»
-}
-/* ===== تفعيل عدّادات نشاط الحساب ===== */
 
-(function initAccountActivityCounters() {
-  if (typeof firebase === "undefined" || !firebase.auth) return;
+ 
 
-  firebase.auth().onAuthStateChanged(async (user) => {
-    if (!user) return;
-
-    const uid = user.uid;
-    const db2 = window.db || firebase.firestore();
-
-    try {
-      // 1) اجلب كل منشورات المستخدم (وليس آخر 20 فقط)
-      const snap = await db2.collection("posts")
-        .where("userId", "==", uid)
-        .get();
-
-      const posts = snap.docs.map(d => d.data());
-      const postsCount = snap.size;
-
-      // 2) احسب الفلاشات من كل الوثائق
-      function isFlashPost(p = {}) {
-        if (p.isFlash === true) return true;
-        if (p.contentType === "video" || p.type === "video") return true;
-        if (p.videoData && (p.videoData.url || p.videoData.src)) return true;
-        const link = typeof p.link === "object" && p.link ? (p.link.url || "") : (p.link || "");
-        return /(youtube\.com|youtu\.be|vimeo\.com|\.mp4|\.webm|\.mov)/i
-          .test(`${p.content || p.text || ""} ${link}`);
-      }
-
-      const flashesCount = posts.filter(isFlashPost).length;
-
-      // 3) حدّث الواجهة
-      updateAccountActivity(posts, postsCount, flashesCount);
-    } catch (err) {
-      console.error("Account activity error:", err);
-    }
-  });
-})();
-/* ===================== كشف الفلاشة ===================== */
-
-const VIDEO_RE = /(youtube\.com|youtu\.be|vimeo\.com|\.mp4|\.webm|\.mov)/i;
-
-function isFlashPost(post = {}) {
-  if (post.isFlash === true) return true;                                    // عند تخزين الحقل
-  if (post.videoData || post.video || post.videoUrl || post.type === "video") return true;
-  const link = typeof post.link === "object" && post.link ? (post.link.url ?? "") : (post.link ?? "");
-  return VIDEO_RE.test(`${post.content || post.text || ""} ${link}`);
-}
-
-/* ===================== قراءة العدّادات من مصادرها ===================== */
-
-function parseCount(value) {
-  if (typeof value === "number" && Number.isFinite(value) && value >= 0) return value;
-  if (value && typeof value.count === "number" && Number.isFinite(value.count) && value.count >= 0) {
-    return value.count;                                                      // CountSnapshot
-  }
-  if (value && typeof value.data === "function") {
-    const d = value.data();                                                  // AggregateQuerySnapshot
-    if (d && typeof d.count === "number" && Number.isFinite(d.count) && d.count >= 0) return d.count;
-  }
-  return NaN;
-}
-
-/* ===================== تحديث الواجهة ===================== */
-
-function updateAccountActivity(posts = [], totalPostsCount = null, totalFlashesCount = null) {
-  const aggPosts   = parseCount(totalPostsCount);
-  const aggFlashes = parseCount(totalFlashesCount);
-
-  const postsCount   = Number.isFinite(aggPosts)   ? aggPosts   : null;
-  const flashesCount = Number.isFinite(aggFlashes) ? aggFlashes : null;
-
-  const postsCountEl   = document.getElementById("posts-count");
-  const flashesCountEl = document.getElementById("flashes-count");
-  const userRankEl     = document.getElementById("user-rank");
-
-  // لا تكتب فوق قيمة صحيحة بقيمة مجهولة
-  if (postsCountEl && postsCount !== null) {
-    postsCountEl.textContent = formatArabicCount(postsCount, FORM.post);
-  }
-  if (flashesCountEl && flashesCount !== null) {
-    flashesCountEl.textContent = formatArabicCount(flashesCount, FORM.flash);
-  }
-
-  if (userRankEl && postsCount !== null && flashesCount !== null) {
-    const activityScore = postsCount + flashesCount;
-    userRankEl.textContent =
-      activityScore >= 50 ? "عضو متفاعل جداً 🔥" :
-      activityScore >= 15 ? "عضو نشط" :
-                            "عضو جديد";
-  }
-}
 
 /* ===================== مودال الدردشة ===================== */
 
