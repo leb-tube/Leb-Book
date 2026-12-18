@@ -1063,81 +1063,81 @@
                     this._publishController = null, t && (t.disabled = !1, t.textContent = o), "function" == typeof this.showLoading && this.showLoading(!1), "function" == typeof this.hideUploadProgress && this.hideUploadProgress()
                 }
             }
-            async loadPosts(targetUserId = null) {
-                try {
-                    const urlUid = new URLSearchParams(window.location.search).get("uid");
-                    const currentUserId = sessionStorage.getItem("currentUserId");
-                    const userId = targetUserId || urlUid || currentUserId;
+           async loadPosts(targetUserId = null) {
+    try {
+        const urlUid = new URLSearchParams(window.location.search).get("uid");
+        const currentUserId = sessionStorage.getItem("currentUserId");
+        const userId = targetUserId || urlUid || currentUserId;
 
-                    if (!userId) return;
+        if (!userId) return;
 
-                    const isOtherUser = Boolean(userId && userId !== currentUserId);
-                    const postsFeed = document.getElementById("postsFeed");
-                    if (!postsFeed) return;
+        const isOtherUser = Boolean(userId && userId !== currentUserId);
+        const postsFeed = document.getElementById("postsFeed");
+        if (!postsFeed) return;
 
-                    // Track the active render cycle to prevent stale batches from overlapping
-                    const renderId = Date.now();
-                    postsFeed.dataset.renderId = renderId;
-                    postsFeed.innerHTML = this.createLoadingHTML("جاري تحميل المنشورات...");
+        // Track the active render cycle to prevent stale batches from overlapping
+        const renderId = Date.now();
+        postsFeed.dataset.renderId = renderId;
+        postsFeed.innerHTML = this.createLoadingHTML("جاري تحميل المنشورات...");
 
-                    let query = db.collection("posts").where("userId", "==", userId);
-                    if (isOtherUser) {
-                        query = query.where("privacy", "==", "public");
-                    }
+        let query = db.collection("posts").where("userId", "==", userId);
+        if (isOtherUser) {
+            query = query.where("privacy", "==", "public");
+        }
 
-                    const snapshot = await query.orderBy("timestamp", "desc").limit(20).get();
+        // جلب آخر 20 منشوراً + العدد الكلي للمنشورات + العدد الكلي للفلاشات بالتوازي
+        const [snapshot, totalPostsSnap, totalFlashesSnap] = await Promise.all([
+            query.orderBy("timestamp", "desc").limit(20).get(),
+            query.count().get(),
+            query.where("type", "==", "video").count().get()
+        ]);
 
-                    // Abort if a newer loadPosts call started while waiting for Firestore
-                    if (postsFeed.dataset.renderId !== String(renderId)) return;
+        // Abort if a newer loadPosts call started while waiting for Firestore
+        if (postsFeed.dataset.renderId !== String(renderId)) return;
 
-                    postsFeed.innerHTML = "";
-                    const posts = snapshot.docs.map(doc => ({
-                        id: doc.id,
-                        ...doc.data()
-                    }));
+        postsFeed.innerHTML = "";
+        const posts = snapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data()
+        }));
 
-                   updateAccountActivity();
+        // تمرير النتائج الحقيقية لدالة تحديث النشاط
+        updateAccountActivity(posts, totalPostsSnap, totalFlashesSnap);
 
-                    if (posts.length === 0) {
-                        const emptyMessage = isOtherUser ?
-                            "لا توجد منشورات عامة لهذا الصديق بعد" :
-                            "ابدأ بمشاركة أول منشور لك!";
-                        postsFeed.innerHTML = this.createEmptyStateHTML("لا توجد منشورات", emptyMessage);
-                        return;
-                    }
+        if (posts.length === 0) {
+            const emptyMessage = isOtherUser ?
+                "لا توجد منشورات عامة لهذا الصديق بعد" :
+                "ابدأ بمشاركة أول منشور لك!";
+            postsFeed.innerHTML = this.createEmptyStateHTML("لا توجد منشورات", emptyMessage);
+            return;
+        }
 
-                    this.loadPostsBatch(posts, postsFeed, 5, renderId);
-                } catch (error) {
-                    console.error("Error loading posts:", error);
-                    this.showErrorMessage("حدث خطأ في تحميل المنشورات");
-                }
-            }
+        this.loadPostsBatch(posts, postsFeed, 5, renderId);
+    } catch (error) {
+        console.error("Error loading posts:", error);
+        this.showErrorMessage("حدث خطأ في تحميل المنشورات");
+    }
+}
+async function handlePostCreated(newPost, postId) {
+  // 1. تحديث العدادات المخزنة محلياً
+  const nextPostsCount = currentPostsCount + 1;
+  const nextFlashesCount = isFlashPost(newPost)
+    ? currentFlashesCount + 1
+    : currentFlashesCount;
 
-            loadPostsBatch(posts, container, batchSize = 5, renderId = null) {
-                let index = 0;
+  // 2. تحديث أرقام الواجهة والرتبة فوراً
+  updateAccountActivity([], nextPostsCount, nextFlashesCount);
 
-                const renderNextBatch = () => {
-                    // Stop rendering if the container was cleared for a newer feed load
-                    if (renderId && container.dataset.renderId !== String(renderId)) return;
+  // 3. إضافة المنشور الجديد في أعلى القائمة مباشرة دون إعادة تحميل الصفحة
+  const postsFeed = document.getElementById("postsFeed");
+  if (postsFeed) {
+    // إذا كانت القائمة تعرض رسالة "لا توجد منشورات"، امسحها أولاً
+    if (currentPostsCount === 1) postsFeed.innerHTML = "";
+    const postEl = this.createPostElement({ id: postId, ...newPost }, postId);
+    postsFeed.prepend(postEl);
+  }
+}
 
-                    const fragment = document.createDocumentFragment();
-                    const slice = posts.slice(index, index + batchSize);
-
-                    slice.forEach(post => {
-                        const postElement = this.createPostElement(post, post.id);
-                        fragment.appendChild(postElement);
-                    });
-
-                    container.appendChild(fragment);
-                    index += batchSize;
-
-                    if (index < posts.length) {
-                        requestAnimationFrame(renderNextBatch);
-                    }
-                };
-
-                renderNextBatch();
-            }
 
             createPostElement(e, t) {
                 const o = document.createElement("div");
