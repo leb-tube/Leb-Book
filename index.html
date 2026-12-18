@@ -1062,8 +1062,6 @@
                 } finally {
                     this._publishController = null, t && (t.disabled = !1, t.textContent = o), "function" == typeof this.showLoading && this.showLoading(!1), "function" == typeof this.hideUploadProgress && this.hideUploadProgress()
                 }
-                updateAccountActivity(posts);
-
             }
             async loadPosts(targetUserId = null) {
                 try {
@@ -3507,103 +3505,54 @@
         <div class="chat-modal-box"><button type="button" class="close-chat-modal" id="closeChatBtn" title="إغلاق" aria-label="إغلاق المحادثة">✕</button><iframe class="chat-iframe" id="chatIframe" title="نافذة المحادثات" sandbox="allow-scripts allow-same-origin allow-forms" referrerpolicy="no-referrer" loading="lazy"></iframe></div>
     </div>
     <script>
-        function formatArabicCount(count, singular, dual, plural, accusativeSingular) {
-  if (count === 0) return `0 ${singular}`;
-  if (count === 1) return `${singular} واحد`;
-  if (count === 2) return dual;
-  if (count >= 3 && count <= 10) return `${count} ${plural}`;
-  return `${count} ${accusativeSingular}`;
+        function formatArabicCount(count, { singular, dual, plural, accusative, oneWord = "واحد" }) {
+  const n = Number(count);
+  if (!Number.isFinite(n)) return "";
+  if (n <= 0) return `لا ${plural}`;            // «لا منشورات»
+  if (n === 1) return `${singular} ${oneWord}`;  // «منشور واحد» / «فلاشة واحدة»
+  if (n === 2) return dual;                      // «منشوران» / «فلاشتان»
+  if (n >= 3 && n <= 10) return `${n} ${plural}`;        // «5 منشورات»
+  if (n >= 11 && n <= 99) return `${n} ${accusative}`;   // «11 منشوراً»
+  return `${n} ${singular}`;                     // «100 منشور» (مجرور لفظاً)
 }
 
-function updateAccountActivity(posts, totalPostsCount = null) {
-  // Use totalPostsCount from Firestore aggregation if available, otherwise fallback to loaded array length
-  const postsCount = totalPostsCount ?? posts.length;
-  const videoRegex = /(youtube\.com|youtu\.be|vimeo\.com|\.mp4|\.webm|\.mov)/i;
+const FORM = {
+  post:  { singular: "منشور",  dual: "منشوران", plural: "منشورات", accusative: "منشوراً", oneWord: "واحد"  },
+  flash: { singular: "فلاشة",  dual: "فلاشتان", plural: "فلاشات",  accusative: "فلاشة",  oneWord: "واحدة" },
+};
 
-  const flashesCount = posts.filter(post => {
-    const hasVideoField = Boolean(
-      post.videoData || post.video || post.videoUrl || post.type === "video"
-    );
-    const textAndLink = `${post.content || post.text || ""} ${post.link || ""}`;
-    return hasVideoField || videoRegex.test(textAndLink);
-  }).length;
+const VIDEO_RE = /(youtube\.com|youtu\.be|vimeo\.com|\.mp4|\.webm|\.mov)(\?|$)/i;
 
-  const postsCountEl = document.getElementById("posts-count");
+function isFlash(post) {
+  if (post.videoData || post.video || post.videoUrl || post.type === "video") return true;
+  const link = typeof post.link === "object" ? post.link?.url ?? "" : post.link ?? "";
+  return VIDEO_RE.test(link);
+}
+
+function updateAccountActivity(posts = [], totalPostsCount = null) {
+  const aggregated = Number(totalPostsCount);
+  const postsCount = Number.isFinite(aggregated) && aggregated >= 0 ? aggregated : posts.length;
+
+  // Count flashes from the same dataset; clamp in case `posts` is a paginated slice
+  const flashesCount = Math.min(posts.filter(isFlash).length, postsCount);
+
+  const postsCountEl   = document.getElementById("posts-count");
   const flashesCountEl = document.getElementById("flashes-count");
-  const userRankEl = document.getElementById("user-rank");
+  const userRankEl     = document.getElementById("user-rank");
 
-  if (postsCountEl) {
-    postsCountEl.textContent = formatArabicCount(
-      postsCount,
-      "منشور",
-      "منشوران",
-      "منشورات",
-      "منشوراً"
-    );
-  }
-
-  if (flashesCountEl) {
-    flashesCountEl.textContent = formatArabicCount(
-      flashesCount,
-      "فلاشة",
-      "فلاشتان",
-      "فلاشات",
-      "فلاشة"
-    );
-  }
+  if (postsCountEl)   postsCountEl.textContent   = formatArabicCount(postsCount,   FORM.post);
+  if (flashesCountEl) flashesCountEl.textContent = formatArabicCount(flashesCount, FORM.flash);
 
   if (userRankEl) {
+    // Note: flashes are a subset of posts — if double counting is not intended,
+    // use `postsCount` alone here.
     const activityScore = postsCount + flashesCount;
-    if (activityScore >= 50) {
-      userRankEl.textContent = "عضو متفاعل جداً 🔥";
-    } else if (activityScore >= 15) {
-      userRankEl.textContent = "عضو نشط";
-    } else {
-      userRankEl.textContent = "عضو جديد";
-    }
+    userRankEl.textContent =
+      activityScore >= 50 ? "عضو متفاعل جداً 🔥" :
+      activityScore >= 15 ? "عضو نشط" :
+                            "عضو جديد";
   }
 }
-
-document.addEventListener("DOMContentLoaded", () => {
-  const openChatBtn = document.getElementById("openChatBtn");
-  const closeChatBtn = document.getElementById("closeChatBtn");
-  const chatModalOverlay = document.getElementById("chatModalOverlay");
-  const chatIframe = document.getElementById("chatIframe");
-  const CHAT_URL = "chat.html";
-
-  if (!openChatBtn || !closeChatBtn || !chatModalOverlay || !chatIframe) return;
-
-  function toggleChatModal(forceClose = false) {
-    const isCurrentlyOpen = chatModalOverlay.classList.contains("open");
-
-    if (!forceClose && !isCurrentlyOpen) {
-      chatModalOverlay.hidden = false;
-      chatModalOverlay.classList.add("open");
-      if (chatIframe.getAttribute("src") !== CHAT_URL) {
-        chatIframe.setAttribute("src", CHAT_URL);
-      }
-    } else {
-      chatModalOverlay.classList.remove("open");
-      chatModalOverlay.hidden = true;
-      chatIframe.removeAttribute("src");
-    }
-  }
-
-  openChatBtn.addEventListener("click", () => toggleChatModal());
-  closeChatBtn.addEventListener("click", () => toggleChatModal(true));
-
-  chatModalOverlay.addEventListener("click", event => {
-    if (event.target === chatModalOverlay) {
-      toggleChatModal(true);
-    }
-  });
-
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && chatModalOverlay.classList.contains("open")) {
-      toggleChatModal(true);
-    }
-  });
-});
 
     </script>
     <script>
