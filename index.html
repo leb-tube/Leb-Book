@@ -1254,12 +1254,15 @@ async handleImageUpload(event, defaultTarget = 'profile') {
                 }
 
                updateUIAfterLogin() {
-    this.showMainUI();
-     showByClass('top-header');
-    showByClass('main-header');
-    showByClass('main-container');              
+    this.showMainUI();              
+    document.body.classList.remove('user-logged-out');
     document.body.classList.add('user-logged-in');
 
+    // 2. فك الإخفاء عن العناصر الرئيسية
+    this.showByClass('top-header');
+    this.showByClass('main-header');
+    this.showByClass('main-container');
+   
     if (window.postManager) {
         window.postManager.loadPosts();
     }
@@ -1309,10 +1312,10 @@ async handleImageUpload(event, defaultTarget = 'profile') {
                             }, 2);
                         }, 2);
                     }
-
+                     this.hideByClass('main-container');
                     document.body.classList.remove('user-logged-in');
                     document.body.classList.add('user-logged-out');
-                    hideByClass('main-container');
+                    
                     this.resetAllForms();
                 }
 
@@ -1357,6 +1360,12 @@ async handleImageUpload(event, defaultTarget = 'profile') {
                     this.intervals?.forEach((id) => clearInterval(id));
                     this.intervals = [];
                 }
+               
+               showByClass(className) {
+    document.querySelectorAll(`.${className}`).forEach(el => {
+        el.style.removeProperty('display');
+    });
+}
                 async login() {
                     this.clearUserData();
                     const email = document
@@ -1383,9 +1392,9 @@ async handleImageUpload(event, defaultTarget = 'profile') {
                                 password,
                             );
                         this.currentUser = userCredential.user;
-                          showByClass('top-header');
-                          showByClass('main-header');
-                          showByClass('main-container');
+                          this.showByClass('top-header');
+                          this.showByClass('main-header');
+                          this.showByClass('main-container');
                         this.showSuccess(
                             document.getElementById('loginSuccess'),
                             'تم تسجيل الدخول بنجاح!',
@@ -1810,35 +1819,42 @@ async loadFriendProfile(friendUid) {
     }
 }
     
-                async logout() {
-                    try {
-                        this.stopAllMedia();
+              // داخل الـ Class:
+hideByClass(className) {
+    document.querySelectorAll(`.${className}`).forEach(el => {
+        el.style.setProperty('display', 'none', 'important');
+    });
+}
 
-                        await auth.signOut();
+async logout() {
+    try {
+        this.stopAllMedia();
+        await auth.signOut();
 
-                        const sessionInfo = JSON.parse(
-                            sessionStorage.getItem('currentSession') || '{}',
-                        );
-                        if (sessionInfo.userId && sessionInfo.sessionId) {
-                            const dataKey = `lebBook_data_${sessionInfo.userId}_${sessionInfo.sessionId}`;
-                            localStorage.removeItem(dataKey);
-                        }
+        const sessionInfo = JSON.parse(
+            sessionStorage.getItem('currentSession') || '{}',
+        );
+        if (sessionInfo.userId && sessionInfo.sessionId) {
+            const dataKey = `lebBook_data_${sessionInfo.userId}_${sessionInfo.sessionId}`;
+            localStorage.removeItem(dataKey);
+        }
 
-                        sessionStorage.clear();
+        sessionStorage.clear();
+        this.currentUser = null;
+        this.userData = null;
 
-                        this.currentUser = null;
-                        this.userData = null;
-                         hideByClass('main-container');    
-                        this.updateUIAfterLogout();
-                        this.showMessage('تم تسجيل الخروج بنجاح', 'success');
-                        
-                        window.location.reload();
-                       
-                    } catch (error) {
-                        console.error('Error logging out:', error);
-                        this.showMessage('حدث خطأ أثناء تسجيل الخروج', 'error');
-                    }
-                }
+        this.hideByClass('main-container');
+        this.updateUIAfterLogout();
+        this.showMessage('تم تسجيل الخروج بنجاح', 'success');
+
+        window.location.reload();
+    } catch (error) {
+        console.error('Error logging out:', error);
+        this.showMessage('حدث خطأ أثناء تسجيل الخروج', 'error');
+    }
+}
+
+
                 stopAllMedia() {
                     document.querySelectorAll('video').forEach((video) => {
                         video.pause();
@@ -8643,17 +8659,7 @@ async function loadFriendsDirectlyFromDB(targetUid) {
         console.error("خطأ في جلب الأصدقاء:", err);
     }
 } 
- function hideByClass(className) {
-  const elements = document.querySelectorAll(`.${className}`);
-  elements.forEach(el => {
-    el.style.setProperty('display', 'none', 'important');
-  });
-}
-        function  showByClass(className) {
-    document.querySelectorAll(`.${className}`).forEach(el => {
-        el.style.removeProperty('display');
-    });
-}
+
 //************عد المنشورات******************
  let unsubscribeActivity = null;
 
