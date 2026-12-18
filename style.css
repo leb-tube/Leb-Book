@@ -1798,5 +1798,963 @@ body.visiting-friend .cover-photo-container {
 #visitingFriendBanner * {
     pointer-events: auto !important;
 }
-/*كتلة الاصلاح
+/* ============================================================
+   RESPONSIVE FIX — تصغير المنشورات والعناصر على الشاشات الصغيرة
+   ============================================================ */
+
+/* ---------- شاشة 1024px (تابلت / لابتوب صغير) ---------- */
+@media (max-width: 1024px) {
+  .main-container {
+    padding: 16px 14px 70px;
+    gap: 16px;
+  }
+
+  .post,
+  .public-post-item,
+  .create-post {
+    padding: 14px;
+    border-radius: var(--radius-md);
+  }
+
+  .post-content,
+  .public-post-content {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .post-image,
+  .public-post-media img {
+    max-height: 420px;
+    border-radius: var(--radius-sm);
+  }
+
+  .post-user img,
+  .public-post-user img,
+  .post-user-info img {
+    width: 38px;
+    height: 38px;
+  }
+
+  .post-user strong,
+  .post-user-info strong {
+    font-size: 14px;
+  }
+
+  .action-btn,
+  .public-post-action-btn {
+    font-size: 13px;
+    padding: 7px 4px;
+  }
+
+  .profile-pic-large {
+    width: 140px;
+    height: 140px;
+  }
+
+  .cover-photo-container {
+    height: 260px;
+  }
+
+  .profile-name {
+    font-size: 24px;
+  }
+}
+
+/* ---------- شاشة 768px (تابلت عمودي / هاتف كبير) ---------- */
+@media (max-width: 768px) {
+  html, body {
+    font-size: 15px;
+  }
+
+  header {
+    padding: 12px 12px;
+  }
+
+  .top-header {
+    height: 56px;
+    padding: 0 12px;
+    gap: 10px;
+  }
+
+  .top-header .logo {
+    font-size: 18px;
+  }
+
+  .top-header .logo-icon {
+    font-size: 22px;
+  }
+
+  .search-bar {
+    max-width: 140px;
+    height: 36px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
+  .user-menu {
+    padding-inline-start: 6px;
+    padding-inline-end: 10px;
+    font-size: 13px;
+  }
+
+  .profile-pic-small {
+    width: 30px;
+    height: 30px;
+  }
+
+  .main-container {
+    padding: 12px 10px 70px;
+    gap: 14px;
+  }
+
+  .post,
+  .public-post-item,
+  .create-post {
+    padding: 12px;
+    margin-bottom: 14px;
+    border-radius: var(--radius-md);
+  }
+
+  .post-header {
+    margin-bottom: 10px;
+  }
+
+  .post-user img,
+  .public-post-user img,
+  .post-user-info img {
+    width: 36px;
+    height: 36px;
+  }
+
+  .post-user strong,
+  .post-user-info strong {
+    font-size: 13.5px;
+  }
+
+  .post-meta {
+    font-size: 11.5px;
+  }
+
+  .post-content,
+  .public-post-content {
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+
+  .post-image,
+  .public-post-media img {
+    max-height: 320px;
+    border-radius: var(--radius-sm);
+    margin: 8px 0;
+  }
+
+  .post-actions {
+    padding-top: 8px;
+    gap: 4px;
+  }
+
+  .action-btn,
+  .public-post-action-btn {
+    font-size: 12.5px;
+    padding: 7px 4px;
+    gap: 4px;
+  }
+
+  #postContent,
+  #publicPostContent {
+    font-size: 14px;
+    min-height: 60px;
+  }
+
+  .upload-btn {
+    font-size: 12.5px;
+    padding: 8px 10px;
+  }
+
+  .post-btn {
+    padding: 8px 18px;
+    font-size: 13px;
+  }
+
+  .toggle-comments-btn {
+    font-size: 12.5px;
+  }
+
+  .submit-comment-btn {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .profile-name {
+    font-size: 22px;
+  }
+
+  .profile-pic-large {
+    width: 120px;
+    height: 120px;
+    border-width: 4px;
+  }
+
+  .profile-pic-container {
+    margin-top: -55px;
+  }
+
+  .cover-photo-container {
+    height: 180px;
+  }
+
+  .nav-item,
+  .nav-store {
+    padding: 12px 12px;
+    font-size: 13.5px;
+    gap: 6px;
+  }
+
+  .nav-item svg,
+  .nav-store svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .intro-section,
+  .photos-section,
+  .friends-section,
+  .birthdays-section,
+  .leb-books-widget,
+  .mini-store-box {
+    padding: 14px;
+    border-radius: var(--radius-md);
+  }
+
+  .about-page,
+  .photos-page,
+  .videos-page {
+    padding: 16px;
+  }
+
+  .about-page h2,
+  .photos-page h2,
+  .videos-page h2 {
+    font-size: 18px;
+  }
+
+  .info-item {
+    padding: 12px 0;
+    gap: 10px;
+  }
+
+  .info-item i {
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
+  }
+
+  .info-item span {
+    font-size: 14px;
+  }
+
+  .photos-masonry {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px;
+  }
+
+  .auth-content {
+    padding: 20px;
+  }
+
+  .auth-content .close-btn {
+    top: 10px;
+    left: 10px;
+  }
+
+  .auth-input {
+    padding: 10px 12px;
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+
+  .auth-btn {
+    padding: 10px;
+    font-size: 15px;
+  }
+}
+
+/* ---------- شاشة 425px (هواتف كبيرة) ---------- */
+@media (max-width: 425px) {
+  .top-header {
+    height: 52px;
+    padding: 0 10px;
+  }
+
+  .search-bar {
+    max-width: 110px;
+    height: 34px;
+    font-size: 12px;
+    padding: 0 10px;
+  }
+
+  .top-header .logo {
+    font-size: 16px;
+  }
+
+  .main-container {
+    padding: 10px 8px 70px;
+    gap: 12px;
+  }
+
+  .post,
+  .public-post-item,
+  .create-post {
+    padding: 10px;
+    margin-bottom: 12px;
+    border-radius: var(--radius-sm);
+  }
+
+  .post-user img,
+  .public-post-user img,
+  .post-user-info img {
+    width: 32px;
+    height: 32px;
+  }
+
+  .post-user strong,
+  .post-user-info strong {
+    font-size: 13px;
+  }
+
+  .post-meta {
+    font-size: 11px;
+  }
+
+  .post-content,
+  .public-post-content {
+    font-size: 13.5px;
+    line-height: 1.5;
+    margin-bottom: 8px;
+  }
+
+  .post-image,
+  .public-post-media img {
+    max-height: 260px;
+    border-radius: 6px;
+  }
+
+  .action-btn,
+  .public-post-action-btn {
+    font-size: 12px;
+    padding: 6px 2px;
+    gap: 3px;
+  }
+
+  .action-btn svg,
+  .public-post-action-btn svg,
+  .action-btn i,
+  .public-post-action-btn i {
+    font-size: 13px;
+  }
+
+  .post-menu-btn,
+  .public-post-options-btn {
+    width: 28px;
+    height: 28px;
+  }
+
+  #postContent,
+  #publicPostContent {
+    font-size: 13.5px;
+    min-height: 55px;
+  }
+
+  .upload-btn {
+    font-size: 12px;
+    padding: 7px 8px;
+  }
+
+  .post-btn {
+    padding: 7px 14px;
+    font-size: 12.5px;
+  }
+
+  .profile-name {
+    font-size: 20px;
+  }
+
+  .profile-pic-large {
+    width: 100px;
+    height: 100px;
+    border-width: 3px;
+  }
+
+  .profile-pic-container {
+    margin-top: -45px;
+  }
+
+  .cover-photo-container {
+    height: 150px;
+  }
+
+  .nav-item,
+  .nav-store {
+    padding: 10px 10px;
+    font-size: 12.5px;
+    gap: 5px;
+  }
+
+  .nav-item svg,
+  .nav-store svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .intro-section,
+  .photos-section,
+  .friends-section,
+  .birthdays-section,
+  .leb-books-widget,
+  .mini-store-box {
+    padding: 12px;
+    border-radius: var(--radius-sm);
+  }
+
+  .friends-grid {
+    gap: 8px 6px;
+  }
+
+  .friend-name {
+    font-size: 11px;
+  }
+
+  .photos-masonry {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+
+  .about-page,
+  .photos-page,
+  .videos-page {
+    padding: 14px;
+  }
+
+  .about-page h2,
+  .photos-page h2,
+  .videos-page h2 {
+    font-size: 17px;
+  }
+
+  .info-item i {
+    width: 30px;
+    height: 30px;
+    font-size: 13px;
+  }
+
+  .info-item strong {
+    font-size: 12.5px;
+  }
+
+  .info-item span {
+    font-size: 13px;
+  }
+
+  .edit-info-btn {
+    padding: 9px 16px;
+    font-size: 13px;
+  }
+
+  .confirm-content,
+  .edit-content,
+  .photo-options-content {
+    padding: 18px;
+  }
+
+  .confirm-btn {
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+
+  .dropdown-menu {
+    width: 200px;
+  }
+
+  .dropdown-item {
+    padding: 9px 10px;
+    font-size: 13px;
+  }
+
+  .auth-content {
+    padding: 18px;
+  }
+
+  .auth-tab {
+    padding: 10px;
+    font-size: 14px;
+  }
+
+  .auth-form h2 {
+    font-size: 19px;
+  }
+
+  .login-prompt-btn {
+    padding: 10px 22px;
+    font-size: 14px;
+  }
+
+  .logo-top h2 {
+    font-size: 30px;
+  }
+
+  .logo-top p {
+    font-size: 15px;
+  }
+}
+
+/* ---------- شاشة 375px (آيفون / هواتف متوسطة) ---------- */
+@media (max-width: 375px) {
+  .top-header {
+    height: 50px;
+    padding: 0 8px;
+    gap: 6px;
+  }
+
+  .search-bar {
+    max-width: 90px;
+    height: 32px;
+    font-size: 11.5px;
+    padding: 0 8px;
+  }
+
+  .top-header .logo {
+    font-size: 15px;
+  }
+
+  .user-menu {
+    padding-inline-start: 4px;
+    padding-inline-end: 8px;
+    font-size: 12px;
+    gap: 5px;
+  }
+
+  .profile-pic-small {
+    width: 26px;
+    height: 26px;
+  }
+
+  .main-container {
+    padding: 8px 6px 65px;
+    gap: 10px;
+  }
+
+  .post,
+  .public-post-item,
+  .create-post {
+    padding: 9px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+  }
+
+  .post-user img,
+  .public-post-user img,
+  .post-user-info img {
+    width: 30px;
+    height: 30px;
+  }
+
+  .post-user strong,
+  .post-user-info strong {
+    font-size: 12.5px;
+  }
+
+  .post-meta {
+    font-size: 10.5px;
+  }
+
+  .post-content,
+  .public-post-content {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .post-image,
+  .public-post-media img {
+    max-height: 230px;
+  }
+
+  .action-btn,
+  .public-post-action-btn {
+    font-size: 11.5px;
+    padding: 6px 2px;
+  }
+
+  #postContent,
+  #publicPostContent {
+    font-size: 13px;
+    min-height: 50px;
+  }
+
+  .upload-btn {
+    font-size: 11.5px;
+    padding: 6px 6px;
+  }
+
+  .post-btn {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .profile-name {
+    font-size: 18px;
+  }
+
+  .profile-pic-large {
+    width: 90px;
+    height: 90px;
+    border-width: 3px;
+  }
+
+  .profile-pic-container {
+    margin-top: -40px;
+  }
+
+  .cover-photo-container {
+    height: 130px;
+  }
+
+  .nav-item,
+  .nav-store {
+    padding: 9px 8px;
+    font-size: 12px;
+  }
+
+  .nav-item svg,
+  .nav-store svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .photos-masonry {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 5px;
+  }
+
+  .friend-name {
+    font-size: 10.5px;
+  }
+
+  .confirm-content,
+  .edit-content,
+  .photo-options-content {
+    padding: 16px;
+  }
+
+  .auth-content {
+    padding: 16px;
+  }
+
+  .login-prompt-btn {
+    padding: 9px 18px;
+    font-size: 13px;
+  }
+
+  .logo-top h2 {
+    font-size: 26px;
+  }
+
+  .logo-top p {
+    font-size: 14px;
+  }
+}
+
+/* ---------- شاشة 320px (أصغر الهواتف) ---------- */
+@media (max-width: 320px) {
+  html, body {
+    font-size: 13px;
+  }
+
+  .top-header {
+    height: 46px;
+    padding: 0 6px;
+    gap: 4px;
+  }
+
+  .search-bar {
+    max-width: 70px;
+    height: 30px;
+    font-size: 11px;
+    padding: 0 6px;
+  }
+
+  .top-header .logo {
+    font-size: 14px;
+  }
+
+  .top-header .logo-icon {
+    font-size: 18px;
+  }
+
+  .user-menu {
+    padding-inline-start: 4px;
+    padding-inline-end: 6px;
+    font-size: 11px;
+  }
+
+  .profile-pic-small {
+    width: 24px;
+    height: 24px;
+  }
+
+  .main-container {
+    padding: 6px 4px 60px;
+    gap: 8px;
+  }
+
+  .post,
+  .public-post-item,
+  .create-post {
+    padding: 8px;
+    margin-bottom: 8px;
+    border-radius: 6px;
+  }
+
+  .post-user img,
+  .public-post-user img,
+  .post-user-info img {
+    width: 26px;
+    height: 26px;
+  }
+
+  .post-user strong,
+  .post-user-info strong {
+    font-size: 12px;
+  }
+
+  .post-meta {
+    font-size: 10px;
+  }
+
+  .post-content,
+  .public-post-content {
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+
+  .post-image,
+  .public-post-media img {
+    max-height: 200px;
+    border-radius: 5px;
+  }
+
+  .action-btn,
+  .public-post-action-btn {
+    font-size: 11px;
+    padding: 5px 1px;
+    gap: 2px;
+  }
+
+  .action-btn svg,
+  .public-post-action-btn svg,
+  .action-btn i,
+  .public-post-action-btn i {
+    font-size: 12px;
+  }
+
+  .post-menu-btn,
+  .public-post-options-btn {
+    width: 24px;
+    height: 24px;
+  }
+
+  #postContent,
+  #publicPostContent {
+    font-size: 12.5px;
+    min-height: 45px;
+  }
+
+  .upload-btn {
+    font-size: 11px;
+    padding: 5px 5px;
+  }
+
+  .post-btn {
+    padding: 5px 10px;
+    font-size: 11.5px;
+  }
+
+  .profile-name {
+    font-size: 16px;
+  }
+
+  .profile-pic-large {
+    width: 80px;
+    height: 80px;
+    border-width: 2px;
+  }
+
+  .profile-pic-container {
+    margin-top: -35px;
+  }
+
+  .cover-photo-container {
+    height: 110px;
+  }
+
+  .nav-item,
+  .nav-store {
+    padding: 8px 6px;
+    font-size: 11px;
+    gap: 4px;
+  }
+
+  .nav-item svg,
+  .nav-store svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .intro-section,
+  .photos-section,
+  .friends-section,
+  .birthdays-section,
+  .leb-books-widget,
+  .mini-store-box {
+    padding: 10px;
+    border-radius: 6px;
+  }
+
+  .intro-section h4,
+  .sidebar-title h4,
+  .birthdays-section h4,
+  .leb-books-header h4 {
+    font-size: 14px;
+  }
+
+  .friends-grid {
+    gap: 6px 5px;
+  }
+
+  .friend-name {
+    font-size: 10px;
+  }
+
+  .photos-masonry {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px;
+  }
+
+  .about-page,
+  .photos-page,
+  .videos-page {
+    padding: 12px;
+  }
+
+  .about-page h2,
+  .photos-page h2,
+  .videos-page h2 {
+    font-size: 15px;
+  }
+
+  .info-item i {
+    width: 26px;
+    height: 26px;
+    font-size: 12px;
+  }
+
+  .info-item strong {
+    font-size: 11.5px;
+  }
+
+  .info-item span {
+    font-size: 12px;
+  }
+
+  .confirm-content,
+  .edit-content,
+  .photo-options-content {
+    padding: 14px;
+  }
+
+  .auth-content {
+    padding: 14px;
+  }
+
+  .login-prompt-btn {
+    padding: 8px 14px;
+    font-size: 12.5px;
+  }
+
+  .logo-top h2 {
+    font-size: 22px;
+  }
+
+  .logo-top p {
+    font-size: 12.5px;
+  }
+
+  .auth-tab {
+    padding: 8px;
+    font-size: 12.5px;
+  }
+
+  .auth-form h2 {
+    font-size: 17px;
+  }
+
+  .auth-input {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+
+  .auth-btn {
+    padding: 9px;
+    font-size: 13.5px;
+  }
+}
+
+/* ---------- تحسينات عامة للهواتف: منع التمدد الأفقي ---------- */
+@media (max-width: 768px) {
+  img,
+  video,
+  iframe {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .post-content,
+  .public-post-content {
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
+
+  /* جعل زرّي "صورة" و"فيديو" يظهران بشكل مضغوط */
+  .post-options {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .post-options .upload-btn {
+    flex: 1 1 calc(50% - 4px);
+    min-width: 0;
+  }
+
+  .post-options .post-btn {
+    flex: 1 1 100%;
+  }
+
+  /* ضبط زر القائمة داخل المنشور */
+  .post-menu {
+    left: auto;
+    right: 0;
+    min-width: 130px;
+  }
+
+  .public-post-options-menu {
+    left: auto;
+    right: 0;
+    min-width: 130px;
+  }
+
+  /* التعليقات على الهاتف */
+  .unified-comment-item {
+    gap: 8px;
+  }
+}
  
