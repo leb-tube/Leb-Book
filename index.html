@@ -1309,7 +1309,7 @@ async handleImageUpload(event, defaultTarget = 'profile') {
 
                     document.body.classList.remove('user-logged-in');
                     document.body.classList.add('user-logged-out');
-
+                    hideByClass('main-container');
                     this.resetAllForms();
                 }
 
