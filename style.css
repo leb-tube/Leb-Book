@@ -1796,6 +1796,10 @@ body.user-logged-out .top-header {
   .leb-books-arrow {
     display: none;
   }
+ @media (max-width: 768px) {
+  .main-container {
+    display: flex !important; /* <-- هذا السطر يكسر الإخفاء على الشاشات الصغيرة */
+
 }
 @media (max-width: 360px) {
   .search-bar {
