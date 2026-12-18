@@ -1062,14 +1062,10 @@
                 } finally {
                     this._publishController = null, t && (t.disabled = !1, t.textContent = o), "function" == typeof this.showLoading && this.showLoading(!1), "function" == typeof this.hideUploadProgress && this.hideUploadProgress()
                 }
-                
+                updateAccountActivity(posts);
 
             }
-            
-                        requestAnimationFrame(renderNextBatch);
-                    }
-                };
-async loadPosts(targetUserId = null) {
+            async loadPosts(targetUserId = null) {
                 try {
                     const urlUid = new URLSearchParams(window.location.search).get("uid");
                     const currentUserId = sessionStorage.getItem("currentUserId");
@@ -1102,7 +1098,8 @@ async loadPosts(targetUserId = null) {
                         ...doc.data()
                     }));
 
-           
+                    updateAccountActivity(posts);
+
                     if (posts.length === 0) {
                         const emptyMessage = isOtherUser ?
                             "لا توجد منشورات عامة لهذا الصديق بعد" :
@@ -1137,6 +1134,10 @@ async loadPosts(targetUserId = null) {
                     index += batchSize;
 
                     if (index < posts.length) {
+                        requestAnimationFrame(renderNextBatch);
+                    }
+                };
+
                 renderNextBatch();
             }
 
@@ -3506,50 +3507,39 @@ async loadPosts(targetUserId = null) {
         <div class="chat-modal-box"><button type="button" class="close-chat-modal" id="closeChatBtn" title="إغلاق" aria-label="إغلاق المحادثة">✕</button><iframe class="chat-iframe" id="chatIframe" title="نافذة المحادثات" sandbox="allow-scripts allow-same-origin allow-forms" referrerpolicy="no-referrer" loading="lazy"></iframe></div>
     </div>
     <script>
-      /* ===================== صياغة العدد بالعربية ===================== */
+        function updateAccountActivity(t) {
+            const e = t.length,
+                n = /(youtube\.com|youtu\.be|vimeo\.com|\.mp4|\.webm|\.mov)/i,
+                o = t.filter(t => {
+                    const e = Boolean(t.videoData || t.video || t.videoUrl || "video" === t.type),
+                        o = (t.content || t.text || "") + " " + (t.link || ""),
+                        c = n.test(o);
+                    return e || c
+                }).length,
+                c = document.getElementById("posts-count"),
+                d = document.getElementById("flashes-count"),
+                s = document.getElementById("user-rank");
+            if (c && (c.textContent = `${e} ${e>=3&&e<=10?"منشورات":"منشوراً"}`), d && (d.textContent = `${o} ${o>=3&&o<=10?"فلاشات":"فلاشة"}`), s) {
+                const t = e + o;
+                s.textContent = t >= 50 ? "عضو متفاعل جداً 🔥" : t >= 15 ? "عضو نشط" : "عضو جديد"
+            }
+        }
+        document.addEventListener("DOMContentLoaded", () => {
+            const t = document.getElementById("openChatBtn"),
+                e = document.getElementById("closeChatBtn"),
+                n = document.getElementById("chatModalOverlay"),
+                o = document.getElementById("chatIframe"),
+                c = "chat.html";
 
-
-
- 
-
-
-/* ===================== مودال الدردشة ===================== */
-
-document.addEventListener("DOMContentLoaded", () => {
-  const openChatBtn      = document.getElementById("openChatBtn");
-  const closeChatBtn     = document.getElementById("closeChatBtn");
-  const chatModalOverlay = document.getElementById("chatModalOverlay");
-  const chatIframe       = document.getElementById("chatIframe");
-  const CHAT_URL         = "chat.html";
-
-  if (!openChatBtn || !closeChatBtn || !chatModalOverlay || !chatIframe) return;
-
-  function toggleChatModal(forceClose = false) {
-    const isOpen = chatModalOverlay.classList.contains("open");
-    if (!forceClose && !isOpen) {
-      chatModalOverlay.hidden = false;
-      chatModalOverlay.classList.add("open");
-      if (chatIframe.getAttribute("src") !== CHAT_URL) chatIframe.setAttribute("src", CHAT_URL);
-    } else {
-      chatModalOverlay.classList.remove("open");
-      chatModalOverlay.hidden = true;
-      chatIframe.removeAttribute("src");
-    }
-  }
-
-  openChatBtn.addEventListener("click", () => toggleChatModal());
-  closeChatBtn.addEventListener("click", () => toggleChatModal(true));
-
-  chatModalOverlay.addEventListener("click", event => {
-    if (event.target === chatModalOverlay) toggleChatModal(true);
-  });
-
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && chatModalOverlay.classList.contains("open")) {
-      toggleChatModal(true);
-    }
-  });
-});
+            function d(t = !1) {
+                !t && !n.classList.contains("open") ? (n.hidden = !1, n.classList.add("open"), o.getAttribute("src") !== c && o.setAttribute("src", c)) : (n.classList.remove("open"), n.hidden = !0, o.removeAttribute("src"))
+            }
+            t && e && n && o && (t.addEventListener("click", () => d()), e.addEventListener("click", () => d(!0)), n.addEventListener("click", t => {
+                t.target === n && d(!0)
+            }), document.addEventListener("keydown", t => {
+                "Escape" === t.key && n.classList.contains("open") && d(!0)
+            }))
+        })
     </script>
     <script>
         const rtlLangs = ["ar", "he", "iw", "fa", "ur", "ps", "sd", "ug", "yi", "ckb", "dv"];
