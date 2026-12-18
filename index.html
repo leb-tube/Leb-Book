@@ -5697,19 +5697,19 @@ createPublicPostElement(post, postId) {
 
         <div class="public-post-actions">
             <button class="public-post-action-btn ${liked ? "liked" : ""}" data-like-btn="${postId}" onclick="window.toggleUnifiedLike('${postId}', this)">
-                <img src="svg-bank/like-icon.svg" width="18" height="18" alt="" style="${liked ? "filter: invert(39%) sepia(93%) saturate(1850%) hue-rotate(199deg) brightness(96%) contrast(94%); opacity: 1;" : "opacity: 0.7;"} vertical-align: middle; margin-left: 6px;">
+                <img src="svg-bank/like-icon.svg" width="14" height="14" alt="" style="${liked ? "filter: invert(39%) sepia(93%) saturate(1850%) hue-rotate(199deg) brightness(96%) contrast(94%); opacity: 1;" : "opacity: 0.7;"} vertical-align: middle; margin-left: 6px;">
                 أعجبني (<span data-like-count="${postId}">${likesCount}</span>)
             </button>
             <button class="public-post-action-btn" onclick="window.focusUnifiedComment('${postId}')">
-                <img src="svg-bank/comment-icon.svg" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
+                <img src="svg-bank/comment-icon.svg" width="14" height="14" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
                 تعليق (<span data-comment-count="${postId}">${commentsCount}</span>)
             </button>
             <button class="public-post-action-btn" onclick="window.shareUnifiedPost('${postId}')">
-                <img src="svg-bank/share-icon.svg" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
+                <img src="svg-bank/share-icon.svg" width="14" height="14" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
                 مشاركة (<span data-share-count="${postId}">${sharesCount}</span>)
             </button>
             <span class="public-post-action-btn post-views" style="cursor:default;">
-                <img src="svg-bank/view-icon.svg" width="18" height="18" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
+                <img src="svg-bank/view-icon.svg" width="14" height="14" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
                 مشاهدة (<span data-view-count="${postId}">${viewsCount}</span>)
             </span>
         </div>
