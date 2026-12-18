@@ -1063,7 +1063,7 @@
                     this._publishController = null, t && (t.disabled = !1, t.textContent = o), "function" == typeof this.showLoading && this.showLoading(!1), "function" == typeof this.hideUploadProgress && this.hideUploadProgress()
                 }
             }
-           async loadPosts(targetUserId = null) {
+   async loadPosts(targetUserId = null) {
     try {
         const urlUid = new URLSearchParams(window.location.search).get("uid");
         const currentUserId = sessionStorage.getItem("currentUserId");
@@ -1085,26 +1085,22 @@
             query = query.where("privacy", "==", "public");
         }
 
-        // جلب آخر 20 منشوراً + العدد الكلي للمنشورات + العدد الكلي للفلاشات بالتوازي
-        const [snapshot, totalPostsSnap, totalFlashesSnap] = await Promise.all([
-            query.orderBy("timestamp", "desc").limit(20).get(),
-            query.count().get(),
-            query.where("type", "==", "video").count().get()
-        ]);
+        // جلب جميع منشورات المستخدم لحساب الإحصائيات بدقة
+        const snapshot = await query.orderBy("timestamp", "desc").get();
 
         // Abort if a newer loadPosts call started while waiting for Firestore
         if (postsFeed.dataset.renderId !== String(renderId)) return;
 
         postsFeed.innerHTML = "";
-        const posts = snapshot.docs.map(doc => ({
+        const allPosts = snapshot.docs.map(doc => ({
             id: doc.id,
             ...doc.data()
         }));
 
-        // تمرير النتائج الحقيقية لدالة تحديث النشاط
-        updateAccountActivity(posts, totalPostsSnap, totalFlashesSnap);
+        // تمرير كل المنشورات مع postsComplete: true لحساب المنشورات والفلاشات بدقة 100%
+        updateAccountActivity(allPosts, null, null, { postsComplete: true });
 
-        if (posts.length === 0) {
+        if (allPosts.length === 0) {
             const emptyMessage = isOtherUser ?
                 "لا توجد منشورات عامة لهذا الصديق بعد" :
                 "ابدأ بمشاركة أول منشور لك!";
@@ -1112,12 +1108,16 @@
             return;
         }
 
-        this.loadPostsBatch(posts, postsFeed, 5, renderId);
+        // عرض أول 20 منشوراً فقط في الصفحة للحفاظ على سرعة الواجهة
+        const visiblePosts = allPosts.slice(0, 20);
+        this.loadPostsBatch(visiblePosts, postsFeed, 5, renderId);
     } catch (error) {
         console.error("Error loading posts:", error);
         this.showErrorMessage("حدث خطأ في تحميل المنشورات");
     }
 }
+
+ 
 async handlePostCreated(newPost, postId) {
   // 1. تحديث العدادات المخزنة محلياً
   const nextPostsCount = currentPostsCount + 1;
