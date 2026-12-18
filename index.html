@@ -3506,7 +3506,8 @@
     <div class="chat-modal-overlay" id="chatModalOverlay" role="dialog" aria-modal="true" hidden>
         <div class="chat-modal-box"><button type="button" class="close-chat-modal" id="closeChatBtn" title="إغلاق" aria-label="إغلاق المحادثة">✕</button><iframe class="chat-iframe" id="chatIframe" title="نافذة المحادثات" sandbox="allow-scripts allow-same-origin allow-forms" referrerpolicy="no-referrer" loading="lazy"></iframe></div>
     </div>
-  function formatArabicCount(count, singular, dual, plural, accusativeSingular) {
+    <script>
+        function formatArabicCount(count, singular, dual, plural, accusativeSingular) {
   if (count === 0) return `0 ${singular}`;
   if (count === 1) return `${singular} واحد`;
   if (count === 2) return dual;
@@ -3604,6 +3605,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 
+    </script>
     <script>
         const rtlLangs = ["ar", "he", "iw", "fa", "ur", "ps", "sd", "ug", "yi", "ckb", "dv"];
         let googleSelectElement = null;
