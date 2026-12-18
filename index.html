@@ -2569,7 +2569,7 @@ createPostElement(e, t) {
     const likesCount = e.likes?.length || 0;
     const commentsCount = e.comments?.length || 0;
     const sharesCount = e.shares || 0;
-
+    const viewsCount = post.views || 0;
     const privacyLabel =
         e.privacy === "public"
             ? "🌍 عام"
@@ -2637,6 +2637,10 @@ createPostElement(e, t) {
                      style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
                 <span>مشاركة (<span data-share-count="${t}">${sharesCount}</span>)</span>
             </button>
+             <span class="public-post-action-btn post-views" style="cursor:default;">
+        <img src="svg-bank/view-icon.svg" width="14" height="14" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
+        <span>مشاهدة (<bdi data-view-count="${postId}">${viewsCount}</bdi>)</span>
+    </span>
         </div>
         ${renderPostCommentsSection(e, t)}
     `;
