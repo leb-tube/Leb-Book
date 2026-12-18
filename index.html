@@ -5697,49 +5697,7 @@ createPublicPostElement(post, postId) {
 
     return el;
 }
-async function recordPostView(postId) {
-    // منع التكرار لنفس المستخدم لنفس البوست
-    const viewedKey = `viewed_${postId}`;
-    if (localStorage.getItem(viewedKey)) return;
 
-    try {
-        await db.collection("posts").doc(postId).update({
-            views: firebase.firestore.FieldValue.increment(1)
-        });
-
-        // تحديث العداد في الواجهة فورًا
-        const counter = document.querySelector(`[data-view-count="${postId}"]`);
-        if (counter) {
-            counter.textContent = parseInt(counter.textContent || "0", 10) + 1;
-        }
-
-        localStorage.setItem(viewedKey, "1");
-    } catch (err) {
-        console.error("فشل تسجيل المشاهدة:", err);
-    }
-}
-const postViewObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            const postId = entry.target.dataset.postId;
-            if (postId) recordPostView(postId);
-            postViewObserver.unobserve(entry.target); // مرة واحدة فقط
-        }
-    });
-}, { threshold: 0.5 }); // يظهر 50% من البوست
-
-posts.forEach(post => {
-    const el = this.createPublicPostElement(post, post.id);
-    feed.appendChild(el);
-    postViewObserver.observe(el); // ✅ ابدأ المراقبة
-});
-// بعد إضافة البوستات
-document.querySelectorAll(".public-post-item video").forEach(video => {
-    video.addEventListener("play", () => {
-        const postId = video.closest(".public-post-item")?.dataset.postId;
-        if (postId) recordPostView(postId);
-    }, { once: true });
-});
                 formatDate(date) {
                     const now = new Date();
                     const diffMins = Math.floor((now - date) / 60000);
@@ -8737,7 +8695,36 @@ async function loadFriendsDirectlyFromDB(targetUid) {
             rankEl.textContent = score >= 50 ? "عضو متفاعل جداً 🔥" : score >= 15 ? "عضو نشط" : "عضو جديد";
         }
     }
+// بعد تعريف db و firebase
+async function recordPostView(postId) {
+    const viewedKey = `viewed_${postId}`;
+    if (localStorage.getItem(viewedKey)) return;
 
+    try {
+        await db.collection("posts").doc(postId).update({
+            views: firebase.firestore.FieldValue.increment(1)
+        });
+
+        const counter = document.querySelector(`[data-view-count="${postId}"]`);
+        if (counter) {
+            counter.textContent = parseInt(counter.textContent || "0", 10) + 1;
+        }
+
+        localStorage.setItem(viewedKey, "1");
+    } catch (err) {
+        console.error("فشل تسجيل المشاهدة:", err);
+    }
+}
+
+const postViewObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            const postId = entry.target.dataset.postId;
+            if (postId) recordPostView(postId);
+            postViewObserver.unobserve(entry.target);
+        }
+    });
+}, { threshold: 0.5 });
 
         </script>
 
