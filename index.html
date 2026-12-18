@@ -1098,7 +1098,7 @@
                         ...doc.data()
                     }));
 
-                    updateAccountActivity(posts);
+                   watchAccountActivity(userId, isOtherUser);
 
                     if (posts.length === 0) {
                         const emptyMessage = isOtherUser ?
@@ -3506,41 +3506,65 @@
     <div class="chat-modal-overlay" id="chatModalOverlay" role="dialog" aria-modal="true" hidden>
         <div class="chat-modal-box"><button type="button" class="close-chat-modal" id="closeChatBtn" title="إغلاق" aria-label="إغلاق المحادثة">✕</button><iframe class="chat-iframe" id="chatIframe" title="نافذة المحادثات" sandbox="allow-scripts allow-same-origin allow-forms" referrerpolicy="no-referrer" loading="lazy"></iframe></div>
     </div>
-    <script>
-        function updateAccountActivity(t) {
-            const e = t.length,
-                n = /(youtube\.com|youtu\.be|vimeo\.com|\.mp4|\.webm|\.mov)/i,
-                o = t.filter(t => {
-                    const e = Boolean(t.videoData || t.video || t.videoUrl || "video" === t.type),
-                        o = (t.content || t.text || "") + " " + (t.link || ""),
-                        c = n.test(o);
-                    return e || c
-                }).length,
-                c = document.getElementById("posts-count"),
-                d = document.getElementById("flashes-count"),
-                s = document.getElementById("user-rank");
-            if (c && (c.textContent = `${e} ${e>=3&&e<=10?"منشورات":"منشوراً"}`), d && (d.textContent = `${o} ${o>=3&&o<=10?"فلاشات":"فلاشة"}`), s) {
-                const t = e + o;
-                s.textContent = t >= 50 ? "عضو متفاعل جداً 🔥" : t >= 15 ? "عضو نشط" : "عضو جديد"
+   <script>
+    // متغير لإلغاء المراقبة القديمة عند تغيير الملف الشخصي
+    let unsubscribeActivity = null;
+
+    function watchAccountActivity(userId, isOtherUser = false) {
+        // إيقاف أي مراقبة سابقة
+        if (unsubscribeActivity) unsubscribeActivity();
+
+        let query = db.collection("posts").where("userId", "==", userId);
+        if (isOtherUser) {
+            query = query.where("privacy", "==", "public");
+        }
+
+        // onSnapshot تراقب أي إضافة أو حذف أو تعديل فوراً وبدون حد 20 منشور
+        unsubscribeActivity = query.onSnapshot(snapshot => {
+            const posts = snapshot.docs.map(doc => doc.data());
+            
+        }, error => {
+            console.error("خطأ في تحديث نشاط الحساب:", error);
+        });
+    }
+
+    function updateAccountActivity(posts) {
+        const totalPosts = posts.length;
+        const videoRegex = /(youtube\.com|youtu\.be|vimeo\.com|\.mp4|\.webm|\.mov)/i;
+
+        const totalFlashes = posts.filter(post => {
+            const hasVideoField = Boolean(post.videoData || post.video || post.videoUrl || post.type === "video");
+            const textContent = `${post.content || post.text || ""} ${post.link || ""}`;
+            return hasVideoField || videoRegex.test(textContent);
+        }).length;
+
+        const postsEl = document.getElementById("posts-count");
+        const flashesEl = document.getElementById("flashes-count");
+        const rankEl = document.getElementById("user-rank");
+
+        if (postsEl) {
+            const label = totalPosts === 0 ? "منشور" : (totalPosts >= 3 && totalPosts <= 10 ? "منشورات" : "منشوراً");
+            postsEl.textContent = `${totalPosts} ${label}`;
+        }
+
+        if (flashesEl) {
+            const label = totalFlashes === 0 ? "فلاشة" : (totalFlashes >= 3 && totalFlashes <= 10 ? "فلاشات" : "فلاشة");
+            flashesEl.textContent = `${totalFlashes} ${label}`;
+        }
+
+        if (rankEl) {
+            const score = totalPosts + totalFlashes;
+            if (score >= 50) {
+                rankEl.textContent = "عضو متفاعل جداً 🔥";
+            } else if (score >= 15) {
+                rankEl.textContent = "عضو نشط";
+            } else {
+                rankEl.textContent = "عضو جديد";
             }
         }
-        document.addEventListener("DOMContentLoaded", () => {
-            const t = document.getElementById("openChatBtn"),
-                e = document.getElementById("closeChatBtn"),
-                n = document.getElementById("chatModalOverlay"),
-                o = document.getElementById("chatIframe"),
-                c = "chat.html";
+    }
+</script>
 
-            function d(t = !1) {
-                !t && !n.classList.contains("open") ? (n.hidden = !1, n.classList.add("open"), o.getAttribute("src") !== c && o.setAttribute("src", c)) : (n.classList.remove("open"), n.hidden = !0, o.removeAttribute("src"))
-            }
-            t && e && n && o && (t.addEventListener("click", () => d()), e.addEventListener("click", () => d(!0)), n.addEventListener("click", t => {
-                t.target === n && d(!0)
-            }), document.addEventListener("keydown", t => {
-                "Escape" === t.key && n.classList.contains("open") && d(!0)
-            }))
-        })
-    </script>
     <script>
         const rtlLangs = ["ar", "he", "iw", "fa", "ur", "ps", "sd", "ug", "yi", "ckb", "dv"];
         let googleSelectElement = null;
