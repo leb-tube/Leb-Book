@@ -3506,42 +3506,24 @@
     </div>
     <script>
        /* ===================== عدّ المنشورات والفلاشات ===================== */
-// يقبل: number | {count} | {data(): {count}}
-function parseCount(value) {
-  if (typeof value === "number" && Number.isFinite(value) && value >= 0) return value;
+// متغيرات لحفظ آخر أعداد دقيقة معروضة في الصفحة
+let currentPostsCount = 0;
+let currentFlashesCount = 0;
 
-  if (value && typeof value.count === "number" && Number.isFinite(value.count) && value.count >= 0) {
-    return value.count;
-  }
-
-  if (value && typeof value.data === "function") {
-    const d = value.data();
-    if (d && typeof d.count === "number" && Number.isFinite(d.count) && d.count >= 0) {
-      return d.count;
-    }
-  }
-  return NaN;
-}
-
-const FORM = {
-  post:  { singular: "منشور", dual: "منشوران", plural: "منشورات", accusative: "منشوراً", oneWord: "واحد"  },
-  flash: { singular: "فلاشة", dual: "فلاشتان", plural: "فلاشات",  accusative: "فلاشة",  oneWord: "واحدة" },
-};
-
-function isFlashPost(post = {}) {
-  const videoRegex = /(youtube\.com|youtu\.be|vimeo\.com|\.mp4|\.webm|\.mov)/i;
-  const linkOf = p => (typeof p.link === "object" && p.link ? p.link.url ?? "" : p.link ?? "");
-  if (post.videoData || post.video || post.videoUrl || post.type === "video") return true;
-  return videoRegex.test(`${post.content || post.text || ""} ${linkOf(post)}`);
+function formatArabicCount(count, form) {
+  if (count === 0) return `0 ${form.singular}`;
+  if (count === 1) return `${form.singular} ${form.oneWord}`;
+  if (count === 2) return form.dual;
+  if (count >= 3 && count <= 10) return `${count} ${form.plural}`;
+  return `${count} ${form.accusative}`;
 }
 
 function updateAccountActivity(posts = [], totalPostsCount = null, totalFlashesCount = null, opts = {}) {
-  const { postsComplete = false } = opts;   // مرّرها true فقط عندما posts = كل المنشورات فعلاً
+  const { postsComplete = false } = opts;
 
   const aggPosts   = parseCount(totalPostsCount);
   const aggFlashes = parseCount(totalFlashesCount);
 
-  // لا تخترع رقماً من صفحة جزئية
   const postsCount = Number.isFinite(aggPosts)
     ? aggPosts
     : (postsComplete ? posts.length : null);
@@ -3554,11 +3536,14 @@ function updateAccountActivity(posts = [], totalPostsCount = null, totalFlashesC
   const flashesCountEl = document.getElementById("flashes-count");
   const userRankEl     = document.getElementById("user-rank");
 
-  if (postsCountEl && postsCount !== null) {
-    postsCountEl.textContent = formatArabicCount(postsCount, FORM.post);
+  if (postsCount !== null) {
+    currentPostsCount = postsCount; // حفظ آخر عدد صحيح
+    if (postsCountEl) postsCountEl.textContent = formatArabicCount(postsCount, FORM.post);
   }
-  if (flashesCountEl && flashesCount !== null) {
-    flashesCountEl.textContent = formatArabicCount(flashesCount, FORM.flash);
+
+  if (flashesCount !== null) {
+    currentFlashesCount = flashesCount; // حفظ آخر عدد صحيح
+    if (flashesCountEl) flashesCountEl.textContent = formatArabicCount(flashesCount, FORM.flash);
   }
 
   if (userRankEl && postsCount !== null && flashesCount !== null) {
@@ -3569,6 +3554,7 @@ function updateAccountActivity(posts = [], totalPostsCount = null, totalFlashesC
                             "عضو جديد";
   }
 }
+
 
     </script>
     <script>
