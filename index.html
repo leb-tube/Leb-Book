@@ -1804,12 +1804,7 @@ async loadFriendProfile(friendUid) {
         );
     }
 }
-      hideByClass(className) {
-  const elements = document.querySelectorAll(`.${className}`);
-  elements.forEach(el => {
-    el.style.setProperty('display', 'none', 'important');
-  });
-}
+    
                 async logout() {
                     try {
                         this.stopAllMedia();
@@ -1828,10 +1823,10 @@ async loadFriendProfile(friendUid) {
 
                         this.currentUser = null;
                         this.userData = null;
-
+                         hideByClass('main-container');    
                         this.updateUIAfterLogout();
                         this.showMessage('تم تسجيل الخروج بنجاح', 'success');
-                       this.hideByClass('main-container');
+                        
                         window.location.reload();
                        
                     } catch (error) {
@@ -8643,7 +8638,12 @@ async function loadFriendsDirectlyFromDB(targetUid) {
         console.error("خطأ في جلب الأصدقاء:", err);
     }
 } 
- 
+ function hideByClass(className) {
+  const elements = document.querySelectorAll(`.${className}`);
+  elements.forEach(el => {
+    el.style.setProperty('display', 'none', 'important');
+  });
+}
 //************عد المنشورات******************
  let unsubscribeActivity = null;
 
