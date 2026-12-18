@@ -1066,80 +1066,56 @@
 
             }
             async loadPosts(targetUserId = null) {
-                try {
-                    const urlUid = new URLSearchParams(window.location.search).get("uid");
-                    const currentUserId = sessionStorage.getItem("currentUserId");
-                    const userId = targetUserId || urlUid || currentUserId;
+    try {
+        const urlUid = new URLSearchParams(window.location.search).get("uid");
+        const currentUserId = sessionStorage.getItem("currentUserId");
+        const userId = targetUserId || urlUid || currentUserId;
 
-                    if (!userId) return;
+        if (!userId) return;
 
-                    const isOtherUser = Boolean(userId && userId !== currentUserId);
-                    const postsFeed = document.getElementById("postsFeed");
-                    if (!postsFeed) return;
+        const isOtherUser = Boolean(userId && userId !== currentUserId);
+        const postsFeed = document.getElementById("postsFeed");
+        if (!postsFeed) return;
 
-                    // Track the active render cycle to prevent stale batches from overlapping
-                    const renderId = Date.now();
-                    postsFeed.dataset.renderId = renderId;
-                    postsFeed.innerHTML = this.createLoadingHTML("جاري تحميل المنشورات...");
+        // نمرر db مباشرة هنا في البداية
+        if (typeof watchAccountActivity === "function") {
+            watchAccountActivity(db, userId, isOtherUser);
+        }
 
-                    let query = db.collection("posts").where("userId", "==", userId);
-                    if (isOtherUser) {
-                        query = query.where("privacy", "==", "public");
-                    }
+        const renderId = Date.now();
+        postsFeed.dataset.renderId = renderId;
+        postsFeed.innerHTML = this.createLoadingHTML("جاري تحميل المنشورات...");
 
-                    const snapshot = await query.orderBy("timestamp", "desc").limit(20).get();
+        let query = db.collection("posts").where("userId", "==", userId);
+        if (isOtherUser) {
+            query = query.where("privacy", "==", "public");
+        }
 
-                    // Abort if a newer loadPosts call started while waiting for Firestore
-                    if (postsFeed.dataset.renderId !== String(renderId)) return;
+        const snapshot = await query.orderBy("timestamp", "desc").limit(20).get();
 
-                    postsFeed.innerHTML = "";
-                    const posts = snapshot.docs.map(doc => ({
-                        id: doc.id,
-                        ...doc.data()
-                    }));
+        if (postsFeed.dataset.renderId !== String(renderId)) return;
 
-                   watchAccountActivity(userId, isOtherUser);
+        postsFeed.innerHTML = "";
+        const posts = snapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data()
+        }));
 
-                    if (posts.length === 0) {
-                        const emptyMessage = isOtherUser ?
-                            "لا توجد منشورات عامة لهذا الصديق بعد" :
-                            "ابدأ بمشاركة أول منشور لك!";
-                        postsFeed.innerHTML = this.createEmptyStateHTML("لا توجد منشورات", emptyMessage);
-                        return;
-                    }
+        if (posts.length === 0) {
+            const emptyMessage = isOtherUser ?
+                "لا توجد منشورات عامة لهذا الصديق بعد" :
+                "ابدأ بمشاركة أول منشور لك!";
+            postsFeed.innerHTML = this.createEmptyStateHTML("لا توجد منشورات", emptyMessage);
+            return;
+        }
 
-                    this.loadPostsBatch(posts, postsFeed, 5, renderId);
-                } catch (error) {
-                    console.error("Error loading posts:", error);
-                    this.showErrorMessage("حدث خطأ في تحميل المنشورات");
-                }
-            }
+        this.loadPostsBatch(posts, postsFeed, 5, renderId);
+    } catch (error) {
+        console.error("Error loading posts:", error);
+        this.showErrorMessage("حدث خطأ في تحميل المنشورات");
+    }
+}
 
-            loadPostsBatch(posts, container, batchSize = 5, renderId = null) {
-                let index = 0;
-
-                const renderNextBatch = () => {
-                    // Stop rendering if the container was cleared for a newer feed load
-                    if (renderId && container.dataset.renderId !== String(renderId)) return;
-
-                    const fragment = document.createDocumentFragment();
-                    const slice = posts.slice(index, index + batchSize);
-
-                    slice.forEach(post => {
-                        const postElement = this.createPostElement(post, post.id);
-                        fragment.appendChild(postElement);
-                    });
-
-                    container.appendChild(fragment);
-                    index += batchSize;
-
-                    if (index < posts.length) {
-                        requestAnimationFrame(renderNextBatch);
-                    }
-                };
-
-                renderNextBatch();
-            }
 
             createPostElement(e, t) {
                 const o = document.createElement("div");
@@ -3506,64 +3482,89 @@
     <div class="chat-modal-overlay" id="chatModalOverlay" role="dialog" aria-modal="true" hidden>
         <div class="chat-modal-box"><button type="button" class="close-chat-modal" id="closeChatBtn" title="إغلاق" aria-label="إغلاق المحادثة">✕</button><iframe class="chat-iframe" id="chatIframe" title="نافذة المحادثات" sandbox="allow-scripts allow-same-origin allow-forms" referrerpolicy="no-referrer" loading="lazy"></iframe></div>
     </div>
-   <script>
-    // متغير لإلغاء المراقبة القديمة عند تغيير الملف الشخصي
+ <script>
     let unsubscribeActivity = null;
 
     function watchAccountActivity(userId, isOtherUser = false) {
-        // إيقاف أي مراقبة سابقة
-        if (unsubscribeActivity) unsubscribeActivity();
+        if (!userId || typeof db === "undefined") return;
+
+        if (unsubscribeActivity) {
+            unsubscribeActivity();
+        }
 
         let query = db.collection("posts").where("userId", "==", userId);
         if (isOtherUser) {
             query = query.where("privacy", "==", "public");
         }
 
-        // onSnapshot تراقب أي إضافة أو حذف أو تعديل فوراً وبدون حد 20 منشور
         unsubscribeActivity = query.onSnapshot(snapshot => {
             const posts = snapshot.docs.map(doc => doc.data());
-            
+            updateAccountActivity(posts);
         }, error => {
-            console.error("خطأ في تحديث نشاط الحساب:", error);
+            console.error("خطأ في جلب إحصائيات الحساب:", error);
         });
     }
 
-    function updateAccountActivity(posts) {
-        const totalPosts = posts.length;
-        const videoRegex = /(youtube\.com|youtu\.be|vimeo\.com|\.mp4|\.webm|\.mov)/i;
+    let unsubscribeActivity = null;
 
-        const totalFlashes = posts.filter(post => {
-            const hasVideoField = Boolean(post.videoData || post.video || post.videoUrl || post.type === "video");
-            const textContent = `${post.content || post.text || ""} ${post.link || ""}`;
-            return hasVideoField || videoRegex.test(textContent);
-        }).length;
+function watchAccountActivity(firestoreDb, userId, isOtherUser = false) {
+    if (!firestoreDb || !userId) return;
 
-        const postsEl = document.getElementById("posts-count");
-        const flashesEl = document.getElementById("flashes-count");
-        const rankEl = document.getElementById("user-rank");
+    if (unsubscribeActivity) {
+        unsubscribeActivity();
+    }
 
-        if (postsEl) {
-            const label = totalPosts === 0 ? "منشور" : (totalPosts >= 3 && totalPosts <= 10 ? "منشورات" : "منشوراً");
-            postsEl.textContent = `${totalPosts} ${label}`;
+    let query = firestoreDb.collection("posts").where("userId", "==", userId);
+    if (isOtherUser) {
+        query = query.where("privacy", "==", "public");
+    }
+
+    unsubscribeActivity = query.onSnapshot(snapshot => {
+        const posts = snapshot.docs.map(doc => doc.data());
+        updateAccountActivity(posts);
+    }, error => {
+        console.error("خطأ في جلب إحصائيات الحساب:", error);
+    });
+}
+    document.addEventListener("DOMContentLoaded", () => {
+        // تشغيل احتياطي في حال تأخرت دالة loadPosts
+        const urlUid = new URLSearchParams(window.location.search).get("uid");
+        const currentUserId = sessionStorage.getItem("currentUserId");
+        const userId = urlUid || currentUserId;
+        const isOtherUser = Boolean(userId && userId !== currentUserId);
+
+        if (userId && typeof db !== "undefined") {
+            watchAccountActivity(userId, isOtherUser);
         }
 
-        if (flashesEl) {
-            const label = totalFlashes === 0 ? "فلاشة" : (totalFlashes >= 3 && totalFlashes <= 10 ? "فلاشات" : "فلاشة");
-            flashesEl.textContent = `${totalFlashes} ${label}`;
-        }
+        // كود نافذة المحادثة الأصلي
+        const openBtn = document.getElementById("openChatBtn"),
+              closeBtn = document.getElementById("closeChatBtn"),
+              overlay = document.getElementById("chatModalOverlay"),
+              iframe = document.getElementById("chatIframe"),
+              chatSrc = "chat.html";
 
-        if (rankEl) {
-            const score = totalPosts + totalFlashes;
-            if (score >= 50) {
-                rankEl.textContent = "عضو متفاعل جداً 🔥";
-            } else if (score >= 15) {
-                rankEl.textContent = "عضو نشط";
+        function toggleChat(forceClose = false) {
+            if (!forceClose && !overlay.classList.contains("open")) {
+                overlay.hidden = false;
+                overlay.classList.add("open");
+                if (iframe.getAttribute("src") !== chatSrc) iframe.setAttribute("src", chatSrc);
             } else {
-                rankEl.textContent = "عضو جديد";
+                overlay.classList.remove("open");
+                overlay.hidden = true;
+                iframe.removeAttribute("src");
             }
         }
-    }
+
+        if (openBtn && closeBtn && overlay && iframe) {
+            openBtn.addEventListener("click", () => toggleChat());
+            closeBtn.addEventListener("click", () => toggleChat(true));
+            overlay.addEventListener("click", e => { if (e.target === overlay) toggleChat(true); });
+            document.addEventListener("keydown", e => { if (e.key === "Escape" && overlay.classList.contains("open")) toggleChat(true); });
+        }
+    });
 </script>
+
 
     <script>
         const rtlLangs = ["ar", "he", "iw", "fa", "ur", "ps", "sd", "ug", "yi", "ckb", "dv"];
