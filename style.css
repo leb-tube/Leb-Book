@@ -196,7 +196,7 @@ body.user-logged-out .top-header { display: none; }
 
 /* ✅ إصلاح 1: إظهار شاشة تسجيل الدخول عند الخروج */
 body.user-logged-out .logged-out-content {
-  display: flex !important;
+  display: flex ;
 }
 
 /* ✅ إصلاح 2: إخفاء كل المحتوى الرئيسي عند تسجيل الخروج
