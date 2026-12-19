@@ -1123,48 +1123,7 @@ document
                         console.error('Error loading user data:', error);
                     }
                 }
-               // ============ نظام تسجيل المشاهدات الموحّد ============
 
-window.recordPostView = async function(postId, collectionName = "posts") {
-    const uid = window.authSystem?.currentUser?.uid;
-    if (!uid) return;
-
-    // منع التكرار في نفس الجلسة
-    const key = `viewed_${collectionName}_${postId}`;
-    if (sessionStorage.getItem(key)) return;
-
-    try {
-        await firebase.firestore()
-            .collection(collectionName).doc(postId)
-            .update({
-                viewedBy: firebase.firestore.FieldValue.arrayUnion(uid)
-            });
-        sessionStorage.setItem(key, "1");
-    } catch (err) {
-        // إذا كان المستخدم موجوداً مسبقاً، القاعدة الأكثر تسامحاً تقبله
-        console.warn("recordPostView:", err.code, err.message);
-    }
-};
-
-window.postViewObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        const el = entry.target;
-
-        if (entry.isIntersecting) {
-            // انتظر ثانية للتأكد أن المستخدم فعلاً يتصفح
-            el._viewTimer = setTimeout(() => {
-                const postId = el.dataset.postId;
-                if (postId) {
-                    window.recordPostView(postId, el.dataset.collection || "posts");
-                }
-                window.postViewObserver.unobserve(el);
-            }, 1000);
-        } else if (el._viewTimer) {
-            clearTimeout(el._viewTimer);
-            el._viewTimer = null;
-        }
-    });
-}, { threshold: 0.5 });
 async updateAllPostsProfile(newProfileUrl) {
     // ✅ (1) انتظر جهوزية Firebase Auth (يحل مشكلة التوقيت)
     if (!firebase.auth().currentUser) {
@@ -8823,8 +8782,48 @@ async function loadFriendsDirectlyFromDB(targetUid) {
 
     window.incrementUnifiedViews(postId, collectionName);
 };
-// ✅ دالة موحّدة: تُسجّل المشاهدة مرة واحدة لكل مستخدم
-  
+               // ============ نظام تسجيل المشاهدات الموحّد ============
+
+window.recordPostView = async function(postId, collectionName = "posts") {
+    const uid = window.authSystem?.currentUser?.uid;
+    if (!uid) return;
+
+    // منع التكرار في نفس الجلسة
+    const key = `viewed_${collectionName}_${postId}`;
+    if (sessionStorage.getItem(key)) return;
+
+    try {
+        await firebase.firestore()
+            .collection(collectionName).doc(postId)
+            .update({
+                viewedBy: firebase.firestore.FieldValue.arrayUnion(uid)
+            });
+        sessionStorage.setItem(key, "1");
+    } catch (err) {
+        // إذا كان المستخدم موجوداً مسبقاً، القاعدة الأكثر تسامحاً تقبله
+        console.warn("recordPostView:", err.code, err.message);
+    }
+};
+
+window.postViewObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        const el = entry.target;
+
+        if (entry.isIntersecting) {
+            // انتظر ثانية للتأكد أن المستخدم فعلاً يتصفح
+            el._viewTimer = setTimeout(() => {
+                const postId = el.dataset.postId;
+                if (postId) {
+                    window.recordPostView(postId, el.dataset.collection || "posts");
+                }
+                window.postViewObserver.unobserve(el);
+            }, 1000);
+        } else if (el._viewTimer) {
+            clearTimeout(el._viewTimer);
+            el._viewTimer = null;
+        }
+    });
+}, { threshold: 0.5 });  
            
         </script>
 
