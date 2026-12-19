@@ -2652,17 +2652,17 @@ createPostElement(e, t) {
                              ? "filter: invert(39%) sepia(93%) saturate(1850%) hue-rotate(199deg) brightness(96%) contrast(94%); opacity: 1;"
                              : "opacity: 0.7;"
                      } vertical-align: middle; margin-left: 6px;">
-                <span>أعجبني (<span data-like-count="${t}">${likesCount}</span>)</span>
+                <span>(<span data-like-count="${t}">${likesCount}</span>)</span>
             </button>
             <button class="action-btn" onclick="window.focusUnifiedComment('${t}')">
                 <img src="svg-bank/comment-icon.svg" width="18" height="18" alt=""
                      style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
-                <span>تعليق (<span data-comment-count="${t}">${commentsCount}</span>)</span>
+                <span>(<span data-comment-count="${t}">${commentsCount}</span>)</span>
             </button>
             <button class="action-btn" onclick="window.shareUnifiedPost('${t}')">
                 <img src="svg-bank/share-icon.svg" width="18" height="18" alt=""
                      style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
-                <span>مشاركة (<span data-share-count="${t}">${sharesCount}</span>)</span>
+                <span>(<span data-share-count="${t}">${sharesCount}</span>)</span>
             </button>
             <!-- ✅ عين المشاهدة (نفس النمط تماماً للعام) -->
             <span class="action-btn post-views" style="cursor:default;">
