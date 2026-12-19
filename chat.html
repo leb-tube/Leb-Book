@@ -714,63 +714,74 @@ function formatContent(text) {
     });
 
     async function loadFriendsList() {
-        const listEl = document.getElementById('friendsList');
-        try {
-            let friendIds = [];
-            const friendsSnap = await db.collection('users').doc(currentUser.uid).collection('friends').get();
-            if (!friendsSnap.empty) {
-                friendIds = friendsSnap.docs.map(d => d.id);
-            } else {
-                const usersSnap = await db.collection('users').limit(30).get();
-                friendIds = usersSnap.docs.map(d => d.id).filter(id => id !== currentUser.uid);
-            }
-
-            if (friendIds.length === 0) {
-                listEl.innerHTML = '<div class="empty-state"><p>لا يوجد أصدقاء حالياً</p></div>';
-                return;
-            }
-
-            listEl.innerHTML = '';
-            for (const fid of friendIds) {
-                const doc = await db.collection('users').doc(fid).get();
-                if (!doc.exists) continue;
-                const u = doc.data();
-                const name = u.name || u.displayName || 'مستخدم';
-                const pic = u.profilePicture || u.photoURL || getAvatar(name);
-
-                const item = document.createElement('div');
-                item.className = 'friend-item';
-                item.id = 'friend-item-' + fid;
-                item.onclick = () => openChatWithFriend(fid);
-
-                item.innerHTML = `
-                    <div class="avatar-wrap">
-                        <img src="${pic}" onerror="this.onerror=null; this.src='${getAvatar(name)}'" alt="${name}">
-                        <span class="status-dot" id="dot-${fid}"></span>
-                    </div>
-                    <div class="friend-info">
-                        <h4>${name}</h4>
-                        <small id="status-text-${fid}">غير متصل</small>
-                    </div>
-                `;
-                listEl.appendChild(item);
-
-                rtdb.ref('/status/' + fid).on('value', (snap) => {
-                    const isOnline = snap.val() && snap.val().state === 'online';
-                    const d = document.getElementById('dot-' + fid);
-                    const t = document.getElementById('status-text-' + fid);
-                    if (d) d.classList.toggle('online', isOnline);
-                    if (t) {
-                        t.textContent = isOnline ? 'متصل الآن' : 'غير متصل';
-                        t.classList.toggle('online-text', isOnline);
-                    }
-                });
-            }
-        } catch (err) {
-            console.error('فشل تحميل الأصدقاء:', err);
-            listEl.innerHTML = '<div class="empty-state"><p>تعذر تحميل الأصدقاء</p></div>';
+    const listEl = document.getElementById('friendsList');
+    try {
+        const friendsSnap = await db.collection('users').doc(currentUser.uid).collection('friends').get();
+        
+        // 1. إذا لم يكن لديك أصدقاء، أظهر الرسالة مباشرة ولا تجلب مستخدمين عشوائيين
+        if (friendsSnap.empty) {
+            listEl.innerHTML = '<div class="empty-state"><p>لا يوجد أصدقاء حالياً</p></div>';
+            return;
         }
+
+        const friendIds = friendsSnap.docs.map(d => d.id);
+        listEl.innerHTML = '';
+        let validFriendsCount = 0;
+
+        for (const fid of friendIds) {
+            const doc = await db.collection('users').doc(fid).get();
+            if (!doc.exists) continue;
+            
+            const u = doc.data();
+            const rawName = (u.name || u.displayName || '').trim();
+            
+            // 2. تجاهل أي حساب محذوف أو لا يملك اسماً حقيقياً
+            if (!rawName) continue;
+
+            validFriendsCount++;
+            const fallbackAvatar = getAvatar(rawName);
+            const rawPic = (u.profilePicture || u.photoURL || '').trim();
+            const pic = rawPic !== '' ? rawPic : fallbackAvatar;
+
+            const item = document.createElement('div');
+            item.className = 'friend-item';
+            item.id = 'friend-item-' + fid;
+            item.onclick = () => openChatWithFriend(fid);
+
+            item.innerHTML = `
+                <div class="avatar-wrap">
+                    <img src="${pic}" onerror="this.onerror=null; this.src='${fallbackAvatar}'" alt="${rawName}">
+                    <span class="status-dot" id="dot-${fid}"></span>
+                </div>
+                <div class="friend-info">
+                    <h4>${rawName}</h4>
+                    <small id="status-text-${fid}">غير متصل</small>
+                </div>
+            `;
+            listEl.appendChild(item);
+
+            rtdb.ref('/status/' + fid).on('value', (snap) => {
+                const isOnline = snap.val() && snap.val().state === 'online';
+                const d = document.getElementById('dot-' + fid);
+                const t = document.getElementById('status-text-' + fid);
+                if (d) d.classList.toggle('online', isOnline);
+                if (t) {
+                    t.textContent = isOnline ? 'متصل الآن' : 'غير متصل';
+                    t.classList.toggle('online-text', isOnline);
+                }
+            });
+        }
+
+        // 3. في حال كانت كل الحسابات المضافة محذوفة من قاعدة البيانات
+        if (validFriendsCount === 0) {
+            listEl.innerHTML = '<div class="empty-state"><p>لا يوجد أصدقاء حالياً</p></div>';
+        }
+    } catch (err) {
+        console.error('فشل تحميل الأصدقاء:', err);
+        listEl.innerHTML = '<div class="empty-state"><p>تعذر تحميل الأصدقاء</p></div>';
     }
+}
+
 
     async function openChatWithFriend(friendId, forcedChatId = null) {
         currentFriendId = friendId;
