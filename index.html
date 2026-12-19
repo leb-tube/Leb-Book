@@ -8827,82 +8827,7 @@ window.postViewObserver = new IntersectionObserver((entries) => {
         }
     });
 }, { threshold: 0.5 });  
-           
-        </script>
-
-      
-<button type="button" class="floating-chat-btn" id="openChatBtn" title="افتح المحادثات" aria-label="افتح المحادثات">
-  💬 <span>المحادثات</span>
-</button>
-
-
-<div class="chat-modal-overlay" id="chatModalOverlay" role="dialog" aria-modal="true" hidden>
-  <div class="chat-modal-box">
-    <button type="button" class="close-chat-modal" id="closeChatBtn" title="إغلاق" aria-label="إغلاق المحادثة">
-      ✕
-    </button>
-    
-    <iframe 
-      class="chat-iframe" 
-      id="chatIframe" 
-      title="نافذة المحادثات"
-      sandbox="allow-scripts allow-same-origin allow-forms"
-      referrerpolicy="no-referrer"
-      loading="lazy">
-    </iframe>
-  </div>
-</div>
-
-<script>
-  document.addEventListener('DOMContentLoaded', () => {
-    const openBtn = document.getElementById('openChatBtn');
-    const closeBtn = document.getElementById('closeChatBtn');
-    const overlay = document.getElementById('chatModalOverlay');
-    const iframe = document.getElementById('chatIframe');
-    const CHAT_URL = 'chat.html';
-
-    if (!openBtn || !closeBtn || !overlay || !iframe) return;
-
-    function toggleChatModal(forceClose = false) {
-      const isOpening = forceClose ? false : !overlay.classList.contains('open');
-
-      if (isOpening) {
-        overlay.hidden = false;
-        overlay.classList.add('open');
-
-        if (iframe.getAttribute('src') !== CHAT_URL) {
-          iframe.setAttribute('src', CHAT_URL);
-        }
-      } else {
-        overlay.classList.remove('open');
-        overlay.hidden = true;
-
-        iframe.removeAttribute('src');
-      }
-    }
-
-    openBtn.addEventListener('click', () => toggleChatModal());
-    closeBtn.addEventListener('click', () => toggleChatModal(true));
-
-    overlay.addEventListener('click', (event) => {
-      if (event.target === overlay) {
-        toggleChatModal(true);
-      }
-    });
-
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && overlay.classList.contains('open')) {
-        toggleChatModal(true);
-      }
-    });
-  });
-
- 
-
-</script>
- 
-<script>
-  const rtlLangs = ['ar', 'he', 'iw', 'fa', 'ur', 'ps', 'sd', 'ug', 'yi', 'ckb', 'dv'];
+       const rtlLangs = ['ar', 'he', 'iw', 'fa', 'ur', 'ps', 'sd', 'ug', 'yi', 'ckb', 'dv'];
   let googleSelectElement = null;
 
   // 1. دالة قراءة اللغة الحالية من كوكي Google Translate
@@ -8977,13 +8902,80 @@ window.postViewObserver = new IntersectionObserver((entries) => {
 
   // تحميل سكربت جوجل بالرابط الكامل
   (function() {
-    const s = document.createElement('script');
-    s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElmentInit';
+     const s = document.createElement('script');
+    s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
     s.async = true;
     document.body.appendChild(s);
-  })();
+  })();    
+        </script>  
+
+   
+<button type="button" class="floating-chat-btn" id="openChatBtn" title="افتح المحادثات" aria-label="افتح المحادثات">
+  💬 <span>المحادثات</span>
+</button>
+
+
+<div class="chat-modal-overlay" id="chatModalOverlay" role="dialog" aria-modal="true" hidden>
+  <div class="chat-modal-box">
+    <button type="button" class="close-chat-modal" id="closeChatBtn" title="إغلاق" aria-label="إغلاق المحادثة">
+      ✕
+    </button>
+    
+    <iframe 
+      class="chat-iframe" 
+      id="chatIframe" 
+      title="نافذة المحادثات"
+      sandbox="allow-scripts allow-same-origin allow-forms"
+      referrerpolicy="no-referrer"
+      loading="lazy">
+    </iframe>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const openBtn = document.getElementById('openChatBtn');
+    const closeBtn = document.getElementById('closeChatBtn');
+    const overlay = document.getElementById('chatModalOverlay');
+    const iframe = document.getElementById('chatIframe');
+    const CHAT_URL = 'chat.html';
+
+    if (!openBtn || !closeBtn || !overlay || !iframe) return;
+
+    function toggleChatModal(forceClose = false) {
+      const isOpening = forceClose ? false : !overlay.classList.contains('open');
+
+      if (isOpening) {
+        overlay.hidden = false;
+        overlay.classList.add('open');
+
+        if (iframe.getAttribute('src') !== CHAT_URL) {
+          iframe.setAttribute('src', CHAT_URL);
+        }
+      } else {
+        overlay.classList.remove('open');
+        overlay.hidden = true;
+
+        iframe.removeAttribute('src');
+      }
+    }
+
+    openBtn.addEventListener('click', () => toggleChatModal());
+    closeBtn.addEventListener('click', () => toggleChatModal(true));
+
+    overlay.addEventListener('click', (event) => {
+      if (event.target === overlay) {
+        toggleChatModal(true);
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && overlay.classList.contains('open')) {
+        toggleChatModal(true);
+      }
+    });
+  });
 </script>
 
- 
     </body>
 </html>
