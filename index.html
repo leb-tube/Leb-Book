@@ -1123,25 +1123,40 @@ document
                         console.error('Error loading user data:', error);
                     }
                 }
+async updateAllPostsProfile(newProfileUrl) {
+    // ✅ (1) انتظر جهوزية Firebase Auth (يحل مشكلة التوقيت)
+    if (!firebase.auth().currentUser) {
+        console.warn("⏳ Firebase Auth غير جاهز — في انتظار الاستعادة...");
+        await new Promise((resolve) => {
+            const unsub = firebase.auth().onAuthStateChanged((user) => {
+                unsub();
+                resolve(user);
+            });
+        });
+    }
 
-                async updateAllPostsProfile(newProfileUrl) {
-    // ✅ افحص القيمة قبل أي شيء
-    console.log("🔍 [updateAllPostsProfile] newProfileUrl =", newProfileUrl, "| نوع:", typeof newProfileUrl);
-    console.log("🔍 [updateAllPostsProfile] this.currentUser =", this.currentUser);
-
-    // ✅ حماية صارمة
-    if (!newProfileUrl || typeof newProfileUrl !== 'string' || newProfileUrl.trim() === '') {
-        console.warn("⚠️ newProfileUrl غير صالح — تم تجاهل تحديث المنشورات");
+    // ✅ (2) تحقق مزدوج
+    const firebaseUid = firebase.auth().currentUser?.uid;
+    const appUid = this.currentUser?.uid;
+    if (!firebaseUid || !appUid) {
+        console.warn("⚠️ لا يوجد مستخدم مسجل:", { firebaseUid, appUid });
+        return;
+    }
+    if (firebaseUid !== appUid) {
+        console.warn("⚠️ UID mismatch:", { firebaseUid, appUid });
         return;
     }
 
-    const currentUserId = this.currentUser?.uid;
-    if (!currentUserId) return;
+    // ✅ (3) تحقق من القيمة (كما في السابق)
+    if (!newProfileUrl || typeof newProfileUrl !== 'string' || !newProfileUrl.trim()) {
+        console.warn("⚠️ newProfileUrl غير صالح:", newProfileUrl);
+        return;
+    }
 
     try {
         const postsSnapshot = await db
             .collection('posts')
-            .where('userId', '==', currentUserId)
+            .where('userId', '==', appUid)
             .get();
 
         if (postsSnapshot.empty) return;
@@ -1149,20 +1164,21 @@ document
         const batch = db.batch();
         let count = 0;
         postsSnapshot.forEach((doc) => {
-            if (doc.data().userId === currentUserId) {
+            if (doc.data().userId === appUid) {
                 batch.update(doc.ref, { userPhoto: newProfileUrl });
                 count++;
             }
         });
 
         if (count > 0) {
-            await batch.commit();
+            await batch.commit();   // ✅ (4) تأكد من وجود await
             console.log(`✅ تم تحديث صورة ${count} منشور`);
         }
     } catch (error) {
-        console.error('Error updating posts profile:', error.code, error.message);
+        console.error('❌ Error updating posts profile:', error.code, error.message);
     }
 }
+          
 async handleImageUpload(event, defaultTarget = 'profile') {
     const file = event.target.files[0];
     if (!file) return;
