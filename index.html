@@ -616,7 +616,48 @@
         <div id="savedCoversGallery" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;"></div>
     </div>
 </div>
+// ============ نظام تسجيل المشاهدات الموحّد ============
 
+window.recordPostView = async function(postId, collectionName = "posts") {
+    const uid = window.authSystem?.currentUser?.uid;
+    if (!uid) return;
+
+    // منع التكرار في نفس الجلسة
+    const key = `viewed_${collectionName}_${postId}`;
+    if (sessionStorage.getItem(key)) return;
+
+    try {
+        await firebase.firestore()
+            .collection(collectionName).doc(postId)
+            .update({
+                viewedBy: firebase.firestore.FieldValue.arrayUnion(uid)
+            });
+        sessionStorage.setItem(key, "1");
+    } catch (err) {
+        // إذا كان المستخدم موجوداً مسبقاً، القاعدة الأكثر تسامحاً تقبله
+        console.warn("recordPostView:", err.code, err.message);
+    }
+};
+
+window.postViewObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        const el = entry.target;
+
+        if (entry.isIntersecting) {
+            // انتظر ثانية للتأكد أن المستخدم فعلاً يتصفح
+            el._viewTimer = setTimeout(() => {
+                const postId = el.dataset.postId;
+                if (postId) {
+                    window.recordPostView(postId, el.dataset.collection || "posts");
+                }
+                window.postViewObserver.unobserve(el);
+            }, 1000);
+        } else if (el._viewTimer) {
+            clearTimeout(el._viewTimer);
+            el._viewTimer = null;
+        }
+    });
+}, { threshold: 0.5 });
 
    <input type="file" id="profileUploadInput" accept="image/*" style="display: none"
        onchange="window.authSystem.handleImageUpload(event, 'profile')" />
@@ -8782,51 +8823,7 @@ async function loadFriendsDirectlyFromDB(targetUid) {
     window.incrementUnifiedViews(postId, collectionName);
 };
 // ✅ دالة موحّدة: تُسجّل المشاهدة مرة واحدة لكل مستخدم
-window.recordPostView = async function(postId, collectionName = "posts") {
-    const uid = window.authSystem?.currentUser?.uid;
-    if (!uid) return; // الزوار غير المسجّلين لا يُحتسبون (أو احتسبهم بـ IP)
-
-    // منع التكرار في نفس الجلسة (طبقة أولى سريعة)
-    const key = `viewed_${collectionName}_${postId}`;
-    if (sessionStorage.getItem(key)) return;
-
-    try {
-        const ref = firebase.firestore()
-            .collection(collectionName).doc(postId);
-
-        // استخدام arrayUnion: يضيف المستخدم فقط إن لم يكن موجوداً
-        await ref.update({
-            viewedBy: firebase.firestore.FieldValue.arrayUnion(uid),
-            views: firebase.firestore.FieldValue.increment(1) // اختياري
-        });
-
-        sessionStorage.setItem(key, "1");
-    } catch (err) {
-        console.warn("recordPostView:", err);
-    }
-};
-           // ✅ مراقب ظهور موحّد لكل المنشورات في الصفحة
-window.postViewObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-
-        const el = entry.target;
-        const postId = el.dataset.postId;
-        if (!postId) return;
-
-        // انتظر ثانية واحدة للتأكد أن المستخدم فعلاً يتصفح (ليس تمرير سريع)
-        const timer = setTimeout(() => {
-            window.recordPostView(postId, el.dataset.collection || "posts");
-            window.postViewObserver.unobserve(el); // أوقف المراقبة بعد الاحتساب
-        }, 1000);
-
-        // إذا خرج قبل الثانية، ألغِ
-        el._viewTimer && clearTimeout(el._viewTimer);
-        el._viewTimer = timer;
-    });
-}, { threshold: 0.5 }); // 50% من المنشور مرئي
-
-           
+  
            
         </script>
 
