@@ -2649,7 +2649,7 @@ createPostElement(e, t) {
                     data-like-btn="${t}"
                     onclick="window.toggleUnifiedLike('${t}', this)"
                     style="${liked ? "color:#1877f2;" : ""}">
-                <img src="svg-bank/like-icon.svg" width="18" height="18" alt=""
+                <img src="svg-bank/like-icon.svg" width="14" height="14" alt=""
                      style="${
                          liked
                              ? "filter: invert(39%) sepia(93%) saturate(1850%) hue-rotate(199deg) brightness(96%) contrast(94%); opacity: 1;"
@@ -2658,18 +2658,18 @@ createPostElement(e, t) {
                 <span>(<span data-like-count="${t}">${likesCount}</span>)</span>
             </button>
             <button class="action-btn" onclick="window.focusUnifiedComment('${t}')">
-                <img src="svg-bank/comment-icon.svg" width="18" height="18" alt=""
+                <img src="svg-bank/comment-icon.svg" width="14" height="14" alt=""
                      style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
                 <span>(<span data-comment-count="${t}">${commentsCount}</span>)</span>
             </button>
             <button class="action-btn" onclick="window.shareUnifiedPost('${t}')">
-                <img src="svg-bank/share-icon.svg" width="18" height="18" alt=""
+                <img src="svg-bank/share-icon.svg" width="14" height="14" alt=""
                      style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
                 <span>(<span data-share-count="${t}">${sharesCount}</span>)</span>
             </button>
             <!-- ✅ عين المشاهدة (نفس النمط تماماً للعام) -->
             <span class="action-btn post-views" style="cursor:default;">
-                <img src="svg-bank/view-icon.svg" width="18" height="18" alt=""
+                <img src="svg-bank/view-icon.svg" width="14" height="14" alt=""
                      style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
                 <span>(<bdi data-view-count="${t}">${viewsCount}</bdi>)</span>
             </span>
