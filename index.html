@@ -2598,7 +2598,7 @@ createPostElement(e, t) {
     const likesCount = e.likes?.length || 0;
     const commentsCount = e.comments?.length || 0;
     const sharesCount = e.shares || 0;
-   const viewsCount = e.viewedBy?.length || e.views || 0;
+   const viewsCount = Array.isArray(e.viewedBy) ? e.viewedBy.length : (e.views || 0);
 
 
     const privacyLabel =
@@ -2673,10 +2673,10 @@ createPostElement(e, t) {
         </div>
         ${renderPostCommentsSection(e, t)}
     `;
-
-    return o;
-   window.postViewObserver?.observe(o);
+    window.postViewObserver?.observe(o);
 return o;
+    return o;
+ 
 }
 createVideoEmbed(e) {
     if (!e) return "";
@@ -5683,7 +5683,7 @@ createPublicPostElement(post, postId) {
     const content = this.processPostContent(post.content);
 
    
-const viewsCount = post.viewedBy?.length || post.views || 0;
+const viewsCount = Array.isArray(post.viewedBy) ? post.viewedBy.length : (post.views || 0);
     const likesCount = post.likes?.length || 0;
     const commentsCount = post.comments?.length || 0;
     const sharesCount = post.shares || 0;
@@ -5752,10 +5752,10 @@ const viewsCount = post.viewedBy?.length || post.views || 0;
 
         ${"function" == typeof renderPostCommentsSection ? renderPostCommentsSection(post, postId) : ""}
     `;
-
-    return el;
    window.postViewObserver?.observe(el);
 return el;
+    return el;
+
 }
 
                 formatDate(date) {
