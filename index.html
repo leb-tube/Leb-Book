@@ -2562,8 +2562,8 @@ createPostElement(e, t) {
     const likesCount = e.likes?.length || 0;
     const commentsCount = e.comments?.length || 0;
     const sharesCount = e.shares || 0;
-   
-const viewsCount = post.viewedBy?.length || post.views || 0;
+   const viewsCount = e.viewedBy?.length || e.views || 0;
+
 
     const privacyLabel =
         e.privacy === "public" ? "🌍 عام"
