@@ -2638,6 +2638,8 @@ createPostElement(e, t) {
     `;
 
     return o;
+   window.postViewObserver?.observe(o);
+return o;
 }
 createVideoEmbed(e) {
     if (!e) return "";
@@ -5713,6 +5715,8 @@ createPublicPostElement(post, postId) {
     `;
 
     return el;
+   window.postViewObserver?.observe(el);
+return el;
 }
 
                 formatDate(date) {
@@ -8714,8 +8718,7 @@ async function loadFriendsDirectlyFromDB(targetUid) {
         }
     }
 
-// ✅ دالة موحّدة لزيادة المشاهدات وتحديث كل العناصر في الصفحة
-window.incrementUnifiedViews = async function(postId, collectionName = "posts") {
+ window.incrementUnifiedViews = async function(postId, collectionName = "posts") {
     try {
         // 1) زيادة العداد في Firestore
         const postRef = firebase.firestore().collection(collectionName).doc(postId);
@@ -8732,8 +8735,7 @@ window.incrementUnifiedViews = async function(postId, collectionName = "posts") 
         console.warn("incrementUnifiedViews error:", err);
     }
 };
-           // مثال: داخل مراقب الظهور (IntersectionObserver) أو عند فتح المنشور
-window.recordPostView = function(postId, collectionName) {
+ window.recordPostView = function(postId, collectionName) {
     // منع احتساب المشاهدة أكثر من مرة لنفس الجلسة
     const seenKey = `viewed_${collectionName}_${postId}`;
     if (sessionStorage.getItem(seenKey)) return;
@@ -8741,6 +8743,53 @@ window.recordPostView = function(postId, collectionName) {
 
     window.incrementUnifiedViews(postId, collectionName);
 };
+// ✅ دالة موحّدة: تُسجّل المشاهدة مرة واحدة لكل مستخدم
+window.recordPostView = async function(postId, collectionName = "posts") {
+    const uid = window.authSystem?.currentUser?.uid;
+    if (!uid) return; // الزوار غير المسجّلين لا يُحتسبون (أو احتسبهم بـ IP)
+
+    // منع التكرار في نفس الجلسة (طبقة أولى سريعة)
+    const key = `viewed_${collectionName}_${postId}`;
+    if (sessionStorage.getItem(key)) return;
+
+    try {
+        const ref = firebase.firestore()
+            .collection(collectionName).doc(postId);
+
+        // استخدام arrayUnion: يضيف المستخدم فقط إن لم يكن موجوداً
+        await ref.update({
+            viewedBy: firebase.firestore.FieldValue.arrayUnion(uid),
+            views: firebase.firestore.FieldValue.increment(1) // اختياري
+        });
+
+        sessionStorage.setItem(key, "1");
+    } catch (err) {
+        console.warn("recordPostView:", err);
+    }
+};
+           // ✅ مراقب ظهور موحّد لكل المنشورات في الصفحة
+window.postViewObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+
+        const el = entry.target;
+        const postId = el.dataset.postId;
+        if (!postId) return;
+
+        // انتظر ثانية واحدة للتأكد أن المستخدم فعلاً يتصفح (ليس تمرير سريع)
+        const timer = setTimeout(() => {
+            window.recordPostView(postId, el.dataset.collection || "posts");
+            window.postViewObserver.unobserve(el); // أوقف المراقبة بعد الاحتساب
+        }, 1000);
+
+        // إذا خرج قبل الثانية، ألغِ
+        el._viewTimer && clearTimeout(el._viewTimer);
+        el._viewTimer = timer;
+    });
+}, { threshold: 0.5 }); // 50% من المنشور مرئي
+
+           
+           
         </script>
 
       
