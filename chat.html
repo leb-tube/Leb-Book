@@ -713,35 +713,49 @@ function formatContent(text) {
         }
     });
 
-    async function loadFriendsList() {
+  async function loadFriendsList() {
     const listEl = document.getElementById('friendsList');
     try {
-        const friendsSnap = await db.collection('users').doc(currentUser.uid).collection('friends').get();
-        
-        // 1. إذا لم يكن لديك أصدقاء، أظهر الرسالة مباشرة ولا تجلب مستخدمين عشوائيين
-        if (friendsSnap.empty) {
+        // 1. جلب المحادثات/الصداقات المقبولة التي يشارك فيها المستخدم الحالي
+        const chatsSnap = await db.collection('chats')
+            .where('participants', 'array-contains', currentUser.uid)
+            .get();
+
+        let friendIds = [];
+        chatsSnap.forEach(doc => {
+            const data = doc.data();
+            // استبعاد طلبات الصداقة المعلقة (غير المقبولة بعد) إن وُجد حقل status
+            if (data.status && data.status !== 'accepted' && data.status !== 'friends') return;
+
+            // استخراج معرّف الطرف الآخر (الصديق)
+            const otherId = (data.participants || []).find(id => id !== currentUser.uid);
+            if (otherId) friendIds.push(otherId);
+        });
+
+        // إزالة التكرار إن وُجد
+        friendIds = [...new Set(friendIds)];
+
+        if (friendIds.length === 0) {
             listEl.innerHTML = '<div class="empty-state"><p>لا يوجد أصدقاء حالياً</p></div>';
             return;
         }
 
-        const friendIds = friendsSnap.docs.map(d => d.id);
         listEl.innerHTML = '';
-        let validFriendsCount = 0;
+        let validCount = 0;
 
         for (const fid of friendIds) {
             const doc = await db.collection('users').doc(fid).get();
+            // تجاهل الحسابات المحذوفة تماماً
             if (!doc.exists) continue;
-            
-            const u = doc.data();
-            const rawName = (u.name || u.displayName || '').trim();
-            
-            // 2. تجاهل أي حساب محذوف أو لا يملك اسماً حقيقياً
-            if (!rawName) continue;
 
-            validFriendsCount++;
-            const fallbackAvatar = getAvatar(rawName);
-            const rawPic = (u.profilePicture || u.photoURL || '').trim();
-            const pic = rawPic !== '' ? rawPic : fallbackAvatar;
+            const u = doc.data() || {};
+            const name = u.name || u.displayName || u.fullName || u.username || u.firstName;
+            // تجاهل الوثائق الفارغة التي ليس لها اسم
+            if (!name) continue;
+
+            validCount++;
+            const fallbackAvatar = getAvatar(name);
+            const pic = u.profilePicture || u.profilePic || u.photoURL || fallbackAvatar;
 
             const item = document.createElement('div');
             item.className = 'friend-item';
@@ -750,11 +764,11 @@ function formatContent(text) {
 
             item.innerHTML = `
                 <div class="avatar-wrap">
-                    <img src="${pic}" onerror="this.onerror=null; this.src='${fallbackAvatar}'" alt="${rawName}">
+                    <img src="${pic}" onerror="this.onerror=null; this.src='${fallbackAvatar}'" alt="${name}">
                     <span class="status-dot" id="dot-${fid}"></span>
                 </div>
                 <div class="friend-info">
-                    <h4>${rawName}</h4>
+                    <h4>${name}</h4>
                     <small id="status-text-${fid}">غير متصل</small>
                 </div>
             `;
@@ -772,8 +786,7 @@ function formatContent(text) {
             });
         }
 
-        // 3. في حال كانت كل الحسابات المضافة محذوفة من قاعدة البيانات
-        if (validFriendsCount === 0) {
+        if (validCount === 0) {
             listEl.innerHTML = '<div class="empty-state"><p>لا يوجد أصدقاء حالياً</p></div>';
         }
     } catch (err) {
@@ -781,6 +794,7 @@ function formatContent(text) {
         listEl.innerHTML = '<div class="empty-state"><p>تعذر تحميل الأصدقاء</p></div>';
     }
 }
+
 
 
     async function openChatWithFriend(friendId, forcedChatId = null) {
