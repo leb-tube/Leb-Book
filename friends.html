@@ -347,67 +347,25 @@ function drawFriendsCards(friends) {
                  console.error("❌ خطأ في جلب البيانات:", e)
              })
          }
-      async function renderFriends(e) {
-    const t = document.getElementById("friendsList");
-    const countEl = document.getElementById("friendsCount");
+      async function renderFriends(friendsList) {
+            const container = document.getElementById('friendsList');
+            const badge = document.getElementById('friendsCount');
+            badge.textContent = friendsList.length > 0 ? friendsList.length : '';
 
-    if (!e || e.length === 0) {
-        allFriendsData = [];
-        countEl.textContent = "";
-        localStorage.setItem("totalFriendsCount", 0);
-        localStorage.setItem("previewFriendsList", JSON.stringify([]));
-        t.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;">لا يوجد أصدقاء حالياً</div>';
-        return;
-    }
-
-    // 1. جلب بيانات الأصدقاء واستبعاد الوثائق المحذوفة فعلياً فقط (!doc.exists)
-    const fetched = await Promise.all(e.map(async item => {
-        if (!item || !item.userId) return null;
-        const doc = await db.collection("users").doc(item.userId).get();
-        
-        // إذا كان الحساب محذوفاً من قاعدة البيانات، تجاهله
-        if (!doc.exists) return null;
-
-        const userData = doc.data() || {};
-        // توحيد حقل الاسم ليشمل جميع الاحتمالات الشائعة في قاعدة بياناتك
-        const resolvedName = userData.name || userData.displayName || userData.fullName || userData.username || userData.firstName || "مستخدم";
-
-        return {
-            ...item,
-            user: {
-                ...userData,
-                name: resolvedName
+            if (friendsList.length === 0) {
+                allFriendsData = [];
+                container.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;">لا يوجد أصدقاء حالياً</div>';
+                return;
             }
-        };
-    }));
 
-    // 2. الاحتفاظ بالحسابات الموجودة فقط
-    const validFriends = fetched.filter(item => item !== null);
-    allFriendsData = validFriends;
+            const cardsData = await Promise.all(friendsList.map(async item => {
+                const userDoc = await db.collection('users').doc(item.userId).get();
+                return { ...item, user: userDoc.exists ? userDoc.data() : { name: 'مستخدم' } };
+            }));
 
-    // 3. تحديث العداد بالعدد الحقيقي للأصدقاء الموجودين
-    countEl.textContent = validFriends.length > 0 ? validFriends.length : "";
-    localStorage.setItem("totalFriendsCount", validFriends.length);
-
-    if (validFriends.length === 0) {
-        localStorage.setItem("previewFriendsList", JSON.stringify([]));
-        t.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;">لا يوجد أصدقاء حالياً</div>';
-        return;
-    }
-
-    const previewList = validFriends.slice(0, 9).map(item => {
-        const u = item.user;
-        const pic = u.profilePicture || u.profilePic || u.photoURL || getAvatar(u.name);
-        return {
-            userId: item.userId,
-            name: u.name,
-            photoURL: pic
-        };
-    });
-
-    localStorage.setItem("previewFriendsList", JSON.stringify(previewList));
-    drawFriendsCards(validFriends);
-}
+            allFriendsData = cardsData;
+            drawFriendsCards(cardsData);
+        }
 
 
 // دالة مساعدة لحماية النصوص من الأكواد الضارة أو كسر HTML
