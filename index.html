@@ -33,7 +33,10 @@
         }
     </script>
 </head>
- 
+ <style>.post-actions .action-btn { display: inline-flex;align-items: center;justify-content: center;gap: 6px;white-space: nowrap;} 
+.post-actions .action-btn span {display: inline-flex;align-items: center;white-space: nowrap;}
+html[dir="ltr"] .post-actions .action-btn img {margin-left: 0 !important;margin-right: 6px !important;} 
+.post-actions span {direction: ltr;unicode-bidi: isolate;}</style>
 
 <body>
     <div class="auth-modal" id="authModal">
