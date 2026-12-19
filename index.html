@@ -2350,24 +2350,25 @@ async createPost() {
         const hasLinks = links.length > 0;
 
         const postData = {
-            userId: authUser.uid,
-            userName: userData?.name || authUser.displayName || 'مستخدم',
-            userPhoto: userData?.profilePicture || authUser.photoURL || 'user.svg',
-            content: content,
-            imageUrl: imageUrl,
-            videoData: videoData,
-            privacy: privacy,
-            timestamp: firebase.firestore.FieldValue.serverTimestamp(),
-            likes: [],
-            comments: [],
-            shares: 0,
-            views: 0,
-            hasLinks: hasLinks,
-            links: links,
-            contentType: typeof this.getContentType === 'function'
-                ? this.getContentType(content, imageUrl, videoData)
-                : 'text',
-        };
+    userId: authUser.uid,
+    userName: userData?.name || authUser.displayName || 'مستخدم',
+    userPhoto: userData?.profilePicture || authUser.photoURL || 'user.svg',
+    content: content,
+    imageUrl: imageUrl,
+    videoData: videoData,
+    privacy: privacy,
+    timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+    likes: [],
+    comments: [],
+    shares: 0,
+    views: 0,
+    viewedBy: [],          // ✅ مصفوفة فارغة + فاصلة صحيحة
+    hasLinks: hasLinks,
+    links: links,
+    contentType: typeof this.getContentType === 'function'
+        ? this.getContentType(content, imageUrl, videoData)
+        : 'text',
+};
 
         let postRef;
         try {
@@ -5493,25 +5494,26 @@ async createPublicPost() {
             ? this.extractLinksFromContent(content)
             : [];
 
-        const postData = {
-            userId: currentUser.uid,
-            userName: userData?.name || currentUser.displayName || 'مستخدم',
-            userPhoto: userData?.profilePicture || currentUser.photoURL || 'user.svg',
-            content: content,
-            imageUrl: imageUrl,
-            videoData: videoData,
-            privacy: privacy,
-            timestamp: firebase.firestore.FieldValue.serverTimestamp(),
-            likes: [],
-            comments: [],
-            shares: 0,
-            views: 0,
-            hasLinks: links.length > 0,
-            links: links,
-            contentType: typeof this.getContentType === 'function'
-                ? this.getContentType(content, imageUrl, videoData)
-                : 'text',
-        };
+      const postData = {
+    userId: currentUser.uid,
+    userName: userData?.name || currentUser.displayName || 'مستخدم',
+    userPhoto: userData?.profilePicture || currentUser.photoURL || 'user.svg',
+    content: content,
+    imageUrl: imageUrl,
+    videoData: videoData,
+    privacy: privacy,
+    timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+    likes: [],
+    comments: [],
+    shares: 0,
+    views: 0,
+    viewedBy: [],                    // ✅ فاصلة هنا مهمة جداً
+    hasLinks: links.length > 0,
+    links: links,
+    contentType: typeof this.getContentType === 'function'
+        ? this.getContentType(content, imageUrl, videoData)
+        : 'text',
+};
 
         let postRef;
         try {
