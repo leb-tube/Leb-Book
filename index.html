@@ -2562,7 +2562,8 @@ createPostElement(e, t) {
     const likesCount = e.likes?.length || 0;
     const commentsCount = e.comments?.length || 0;
     const sharesCount = e.shares || 0;
-    const viewsCount = e.views || 0;   // ✅ أضفنا هذا السطر
+   
+const viewsCount = post.viewedBy?.length || post.views || 0;
 
     const privacyLabel =
         e.privacy === "public" ? "🌍 عام"
@@ -5644,7 +5645,8 @@ createPublicPostElement(post, postId) {
     const liked = post.likes?.includes(window.authSystem?.currentUser?.uid);
     const content = this.processPostContent(post.content);
 
-    const viewsCount = post.views || 0;
+   
+const viewsCount = post.viewedBy?.length || post.views || 0;
     const likesCount = post.likes?.length || 0;
     const commentsCount = post.comments?.length || 0;
     const sharesCount = post.shares || 0;
