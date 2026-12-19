@@ -1125,26 +1125,44 @@ document
                 }
 
                 async updateAllPostsProfile(newProfileUrl) {
-                    const currentUserId = this.currentUser.uid;
-                    if (!currentUserId) return;
+    // ✅ افحص القيمة قبل أي شيء
+    console.log("🔍 [updateAllPostsProfile] newProfileUrl =", newProfileUrl, "| نوع:", typeof newProfileUrl);
+    console.log("🔍 [updateAllPostsProfile] this.currentUser =", this.currentUser);
 
-                    try {
-                        const postsSnapshot = await db
-                            .collection('posts')
-                            .where('userId', '==', currentUserId)
-                            .get();
+    // ✅ حماية صارمة
+    if (!newProfileUrl || typeof newProfileUrl !== 'string' || newProfileUrl.trim() === '') {
+        console.warn("⚠️ newProfileUrl غير صالح — تم تجاهل تحديث المنشورات");
+        return;
+    }
 
-                        const batch = db.batch();
-                        postsSnapshot.forEach((doc) => {
-                            batch.update(doc.ref, { userPhoto: newProfileUrl });
-                        });
+    const currentUserId = this.currentUser?.uid;
+    if (!currentUserId) return;
 
-                        await batch.commit();
-                    
-                    } catch (error) {
-                        console.error('Error updating posts profile:', error);
-                    }
-                }
+    try {
+        const postsSnapshot = await db
+            .collection('posts')
+            .where('userId', '==', currentUserId)
+            .get();
+
+        if (postsSnapshot.empty) return;
+
+        const batch = db.batch();
+        let count = 0;
+        postsSnapshot.forEach((doc) => {
+            if (doc.data().userId === currentUserId) {
+                batch.update(doc.ref, { userPhoto: newProfileUrl });
+                count++;
+            }
+        });
+
+        if (count > 0) {
+            await batch.commit();
+            console.log(`✅ تم تحديث صورة ${count} منشور`);
+        }
+    } catch (error) {
+        console.error('Error updating posts profile:', error.code, error.message);
+    }
+}
 async handleImageUpload(event, defaultTarget = 'profile') {
     const file = event.target.files[0];
     if (!file) return;
