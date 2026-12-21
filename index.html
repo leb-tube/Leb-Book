@@ -2478,252 +2478,406 @@
                         o && (o.style.display = "none"),
                         (this.videoLink = null));
                 }
-                async createPost() {
-                    if (this._publishController) return;
-                    this._publishController = new AbortController();
-                    const e = this._publishController.signal,
-                        t = document.querySelector(".post-btn"),
-                        o = t?.textContent || "نشر";
-                    let n = !1;
-                    (t && ((t.disabled = !0), (t.textContent = "جاري النشر...")),
-                        "function" == typeof this.showLoading && this.showLoading(!0));
-                    try {
-                        if (!sessionStorage.getItem("currentUserId"))
-                            return (
-                                this.showMessage?.("يجب تسجيل الدخول أولاً", "error"),
-                                void window.authSystem?.openAuthModal?.("login")
-                            );
-                        const t = window.authSystem?.currentUser;
-                        if (!t)
-                            return (
-                                this.showMessage?.(
-                                    "انتهت الجلسة، يرجى إعادة تسجيل الدخول",
-                                    "error",
-                                ),
-                                void window.authSystem?.openAuthModal?.("login")
-                            );
-                        const o = this.postContent ? this.postContent.value.trim() : "";
-                        let i = document.getElementById("postPrivacy")?.value || "friends";
-                        ["public", "friends", "private"].includes(i) || (i = "friends");
-                        const s = document.getElementById("videoFileInput"),
-                            r = s && s.files.length > 0 ? s.files[0] : null;
-                        if (!(o || this.currentPostImage || this.videoLink || r))
-                            return void this.showMessage?.(
-                                "يرجى كتابة محتوى أو إضافة صورة أو فيديو",
-                                "error",
-                            );
-                        if (r && r.size > 104857600)
-                            return void this.showMessage?.(
-                                "حجم الفيديو يتجاوز 100 ميغابايت. يرجى اختيار فيديو أصغر.",
-                                "error",
-                            );
-                        let a = null,
-                            l = null;
-                        if (this.currentPostImage) {
-                            if (e.aborted) return;
-                            try {
-                                if ("function" == typeof this.uploadToCloudinaryGlobal)
-                                    a = await this.uploadToCloudinaryGlobal(this.currentPostImage);
-                                else {
-                                    if ("function" != typeof uploadToCloudinaryGlobal)
-                                        throw new Error("دالة رفع الصور غير متوفرة");
-                                    a = await uploadToCloudinaryGlobal(this.currentPostImage);
-                                }
-                            } catch (e) {
-                                return (
-                                    console.error("فشل رفع الصورة:", e),
-                                    void this.showMessage?.(
-                                        "فشل رفع صورة المنشور، يرجى المحاولة مرة أخرى",
-                                        "error",
-                                    )
-                                );
+              async createPost() {
+    // ===== 0. منع النشر المزدوج =====
+    if (this._publishController) return;
+    this._publishController = new AbortController();
+    const signal = this._publishController.signal;
+
+    const postBtn = document.querySelector(".post-btn");
+    const originalBtnText = postBtn?.textContent || "نشر";
+    let postSaved = false;
+    let postSavedLocally = false;
+
+    if (postBtn) {
+        postBtn.disabled = true;
+        postBtn.textContent = "جاري النشر...";
+    }
+    if (typeof this.showLoading === "function") this.showLoading(true);
+
+    // متغيرات مصرَّحة خارج try حتى نستخدمها في التنظيف
+    let imageUrl = null;
+    let videoData = null;
+    let videoFile = null;
+    let videoInput = null;
+    let content = "";
+    let privacy = "friends";
+
+    try {
+        // ===== 1. التحقق من المصادقة =====
+        if (!sessionStorage.getItem("currentUserId")) {
+            this.showMessage?.("يجب تسجيل الدخول أولاً", "error");
+            window.authSystem?.openAuthModal?.("login");
+            return;
+        }
+        const currentUser = window.authSystem?.currentUser;
+        if (!currentUser) {
+            this.showMessage?.("انتهت الجلسة، يرجى إعادة تسجيل الدخول", "error");
+            window.authSystem?.openAuthModal?.("login");
+            return;
+        }
+
+        // ===== 2. قراءة بيانات النموذج =====
+        content = this.postContent ? this.postContent.value.trim() : "";
+        privacy = document.getElementById("postPrivacy")?.value || "friends";
+        if (!["public", "friends", "private"].includes(privacy)) privacy = "friends";
+
+        videoInput = document.getElementById("videoFileInput");
+        videoFile = videoInput && videoInput.files.length > 0 ? videoInput.files[0] : null;
+
+        if (!(content || this.currentPostImage || this.videoLink || videoFile)) {
+            this.showMessage?.("يرجى كتابة محتوى أو إضافة صورة أو فيديو", "error");
+            return;
+        }
+        if (videoFile && videoFile.size > 104857600) {
+            this.showMessage?.("حجم الفيديو يتجاوز 100 ميغابايت. يرجى اختيار فيديو أصغر.", "error");
+            return;
+        }
+
+        // ===== 3. رفع الصورة (إن وُجدت) =====
+        if (this.currentPostImage) {
+            if (signal.aborted) return;
+            try {
+                const uploader =
+                    typeof this.uploadToCloudinaryGlobal === "function"
+                        ? this.uploadToCloudinaryGlobal.bind(this)
+                        : typeof uploadToCloudinaryGlobal === "function"
+                            ? uploadToCloudinaryGlobal
+                            : null;
+                if (!uploader) throw new Error("دالة رفع الصور غير متوفرة");
+
+                imageUrl = await Promise.race([
+                    uploader(this.currentPostImage),
+                    new Promise((_, reject) =>
+                        setTimeout(() => reject(new Error("IMAGE_UPLOAD_TIMEOUT")), 60000)
+                    )
+                ]);
+            } catch (e) {
+                console.error("فشل رفع الصورة:", e);
+                this.showMessage?.(
+                    e.message === "IMAGE_UPLOAD_TIMEOUT"
+                        ? "انتهت مهلة رفع الصورة. تحقق من اتصالك وحاول مجددًا."
+                        : "فشل رفع صورة المنشور، يرجى المحاولة مرة أخرى",
+                    "error"
+                );
+                return;
+            }
+        }
+
+        // ===== 4. رفع الفيديو (إن وُجد) =====
+        if (videoFile) {
+            try {
+                if (typeof this.showUploadProgress === "function") this.showUploadProgress(0);
+                const onProgress = (p) => {
+                    if (typeof this.showUploadProgress === "function") this.showUploadProgress(p);
+                };
+
+                const uploader =
+                    typeof this.uploadToCloudinaryGlobal === "function"
+                        ? this.uploadToCloudinaryGlobal.bind(this)
+                        : typeof uploadToCloudinaryGlobal === "function"
+                            ? uploadToCloudinaryGlobal
+                            : null;
+                if (!uploader) throw new Error("دالة رفع الفيديو غير متوفرة");
+
+                // مهلة 10 دقائق للفيديو (قابل للتعديل)
+                const uploadResult = await Promise.race([
+                    uploader(videoFile, onProgress),
+                    new Promise((_, reject) =>
+                        setTimeout(() => reject(new Error("VIDEO_UPLOAD_TIMEOUT")), 600000)
+                    )
+                ]);
+
+                // تطبيع النتيجة (نص أو كائن)
+                if (typeof uploadResult === "string") {
+                    videoData = { type: "direct_video", url: uploadResult, publicId: null };
+                } else if (uploadResult && typeof uploadResult === "object") {
+                    const url = uploadResult.url || uploadResult.secure_url;
+                    if (!url) throw new Error("لم يتم استلام رابط الفيديو من الخادم");
+                    videoData = {
+                        type: "direct_video",
+                        url: url,
+                        // ✅ مهم جدًا: حفظ public_id ليُستخدم عند الحذف
+                        publicId: uploadResult.public_id || uploadResult.publicId || null
+                    };
+                } else {
+                    throw new Error("استجابة رفع الفيديو غير صالحة");
+                }
+            } catch (e) {
+                console.error("Error uploading video:", e);
+                const msg =
+                    e.message === "VIDEO_UPLOAD_TIMEOUT"
+                        ? "انتهت مهلة رفع الفيديو. تحقق من اتصالك وحاول مرة أخرى."
+                        : "حدث خطأ في رفع الفيديو: " + (e.message || "غير معروف");
+                this.showMessage?.(msg, "error");
+                return;
+            } finally {
+                if (typeof this.hideUploadProgress === "function") this.hideUploadProgress();
+            }
+        } else if (this.videoLink) {
+            // رابط فيديو خارجي
+            const linkUrl =
+                typeof this.videoLink === "string" ? this.videoLink : this.videoLink?.url;
+            if (linkUrl) {
+                videoData =
+                    typeof this.videoLink === "string"
+                        ? { type: "external_link", url: linkUrl }
+                        : { ...this.videoLink, type: this.videoLink.type || "external_link" };
+            }
+        }
+
+        if (signal.aborted) return;
+
+        // ===== 5. بناء وثيقة المنشور =====
+        const userData =
+            typeof window.authSystem?.getUserData === "function"
+                ? window.authSystem.getUserData()
+                : null;
+        const links =
+            typeof this.extractLinksFromContent === "function"
+                ? this.extractLinksFromContent(content)
+                : [];
+        const hasLinks = links.length > 0;
+
+        const postData = {
+            userId: currentUser.uid,
+            userName: userData?.name || currentUser.displayName || "مستخدم",
+            userPhoto: userData?.profilePicture || currentUser.photoURL || "user.svg",
+            content,
+            imageUrl,
+            videoData,
+            privacy,
+            timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+            likes: [],
+            comments: [],
+            shares: 0,
+            views: 0,
+            viewedBy: [],
+            hasLinks,
+            links,
+            contentType:
+                typeof this.getContentType === "function"
+                    ? this.getContentType(content, imageUrl, videoData)
+                    : "text"
+        };
+
+        // ===== 6. حفظ المنشور في Firestore مع مهلة =====
+        // ملاحظة: إذا كانت الكتابة تُخزَّن محليًا فقط (offline)،
+        // فإن Promise من add() ينتظر تأكيد الخادم وقد يعلق لدقائق.
+        // نضع مهلة 10 ثوانٍ لضمان عدم تعليق الواجهة.
+        const addPromise = db.collection("posts").add(postData);
+        let postRef = null;
+
+        // نلتقط الرفض فورًا لتفادي تحذيرات unhandled rejection
+        const addPromiseSettled = addPromise.then(
+            (ref) => ({ ok: true, ref }),
+            (err) => ({ ok: false, err })
+        );
+
+        try {
+            const result = await Promise.race([
+                addPromiseSettled,
+                new Promise((resolve) => setTimeout(() => resolve({ timeout: true }), 10000))
+            ]);
+
+            if (result.timeout) {
+                // الكتابة على الأرجح مخزنة محليًا وستُزامن لاحقًا
+                console.warn("Firestore add timed out — continuing with local state.");
+                postSavedLocally = true;
+
+                // نسجّل الصورة في photoManager عند اكتمال الحفظ فعليًا
+                if (imageUrl) {
+                    addPromise
+                        .then((ref) => {
+                            if (window.photoManager?.registerPhoto) {
+                                window.photoManager
+                                    .registerPhoto(imageUrl, "post", ref.id)
+                                    .catch(() => {});
                             }
-                        }
-                        if (r)
-                            try {
-                                "function" == typeof this.showUploadProgress &&
-                                    this.showUploadProgress(0);
-                                const e = (e) => {
-                                    "function" == typeof this.showUploadProgress &&
-                                        this.showUploadProgress(e);
-                                };
-                                l = {
-                                    type: "direct_video",
-                                    url:
-                                        "function" == typeof this.uploadToCloudinaryGlobal
-                                            ? await this.uploadToCloudinaryGlobal(r, e)
-                                            : await uploadToCloudinaryGlobal(r, e),
-                                };
-                            } catch (e) {
-                                return (
-                                    console.error("Error uploading video:", e),
-                                    void this.showMessage?.(
-                                        "حدث خطأ في رفع الفيديو: " + (e.message || "غير معروف"),
-                                        "error",
-                                    )
-                                );
-                            } finally {
-                                "function" == typeof this.hideUploadProgress &&
-                                    this.hideUploadProgress();
-                            }
-                        else if (this.videoLink) {
-                            const e =
-                                "string" == typeof this.videoLink
-                                    ? this.videoLink
-                                    : this.videoLink?.url;
-                            e &&
-                                (l =
-                                    "string" == typeof this.videoLink
-                                        ? {
-                                              type: "external_link",
-                                              url: e,
-                                          }
-                                        : this.videoLink);
-                        }
-                        if (e.aborted) return;
-                        const d =
-                                "function" == typeof window.authSystem?.getUserData
-                                    ? window.authSystem.getUserData()
-                                    : null,
-                            c =
-                                "function" == typeof this.extractLinksFromContent
-                                    ? this.extractLinksFromContent(o)
-                                    : [],
-                            u = c.length > 0,
-                            p = {
-                                userId: t.uid,
-                                userName: d?.name || t.displayName || "مستخدم",
-                                userPhoto: d?.profilePicture || t.photoURL || "user.svg",
-                                content: o,
-                                imageUrl: a,
-                                videoData: l,
-                                privacy: i,
-                                timestamp: firebase.firestore.FieldValue.serverTimestamp(),
-                                likes: [],
-                                comments: [],
-                                shares: 0,
-                                views: 0,
-                                viewedBy: [],
-                                hasLinks: u,
-                                links: c,
-                                contentType:
-                                    "function" == typeof this.getContentType
-                                        ? this.getContentType(o, a, l)
-                                        : "text",
-                            };
-                        let m;
-                        try {
-                            ((m = await db.collection("posts").add(p)), (n = !0));
-                        } catch (e) {
-                            return (
-                                console.error("فشل حفظ المنشور في قاعدة البيانات:", e),
-                                void this.showMessage?.(
-                                    "فشل نشر المنشور، تحقق من اتصالك وحاول مرة أخرى",
-                                    "error",
-                                )
-                            );
-                        }
-                        if (a) {
-                            if (window.photoManager?.registerPhoto)
-                                try {
-                                    (await window.photoManager.registerPhoto(a, "post", m.id),
-                                        await Promise.all([
-                                            window.photoManager.loadAllPhotos?.(),
-                                            window.photoManager.loadUserPhotos?.(),
-                                        ]));
-                                } catch (e) {
-                                    console.warn("تم النشر لكن فشل تسجيل الصورة في المعرض:", e);
-                                }
-                            try {
-                                const e = window.authSystem?.userData;
-                                if (e) {
-                                    Array.isArray(e.photos) || (e.photos = []);
-                                    const t = (e) =>
-                                            "string" == typeof e
-                                                ? e
-                                                      .replace(/([?&])t=\d+(?=&|$)/g, "$1")
-                                                      .replace(/[?&]$/, "")
-                                                : e,
-                                        o = t(a);
-                                    (e.photos.some((e) => t(e) === o) || e.photos.unshift(a),
-                                        "function" == typeof window.authSystem.saveUserData &&
-                                            (await window.authSystem.saveUserData(e)));
-                                }
-                            } catch (e) {
-                                console.warn("تم النشر لكن فشل تحديث الكاش المحلي:", e);
-                            }
-                        }
-                        const g = document.getElementById("postContent");
-                        if (
-                            (g && ((g.value = ""), (g.style.height = "")),
-                            this.postContent &&
-                                ((this.postContent.value = ""),
-                                (this.postContent.style.height = "")),
-                            "function" == typeof this.removePostImage
-                                ? this.removePostImage()
-                                : ((this.currentPostImage = null),
-                                  this.postImagePreview && (this.postImagePreview.src = ""),
-                                  this.imagePreviewContainer &&
-                                      (this.imagePreviewContainer.style.display = "none"),
-                                  this.postImageUpload && (this.postImageUpload.value = "")),
-                            "function" == typeof window.removePublicVideoPreview &&
-                                window.removePublicVideoPreview(),
-                            "function" == typeof this.removeVideoLink
-                                ? this.removeVideoLink()
-                                : (this.videoLink = null),
-                            s && (s.value = ""),
-                            "function" == typeof window.removePostVideoPreview)
-                        )
-                            window.removePostVideoPreview();
-                        else if ("function" == typeof this.removeVideoFile) this.removeVideoFile();
-                        else {
-                            const e = document.getElementById("videoPreview"),
-                                t = document.getElementById("videoContainer");
-                            (e && (e.innerHTML = ""), t && (t.style.display = "none"));
-                        }
-                        if (
-                            (this.showMessage?.("تم نشر المنشور بنجاح ✅", "success"),
-                            "function" == typeof this.loadPosts)
-                        )
-                            try {
-                                await this.loadPosts();
-                            } catch (e) {
-                                console.warn("تم النشر لكن فشل تحميل المنشورات:", e);
-                            }
-                        if ("function" == typeof this.updateRelatedComponents)
-                            try {
-                                this.updateRelatedComponents(a, l, i);
-                            } catch (e) {
-                                console.warn("تم النشر لكن فشل تحديث المكونات:", e);
-                            }
-                        if ("function" == typeof this.closePostModal)
-                            try {
-                                this.closePostModal();
-                            } catch (e) {
-                                console.warn("فشل إغلاق نافذة النشر:", e);
-                            }
-                    } catch (e) {
-                        if ("AbortError" === e.name)
-                            return void console.log("تم إلغاء النشر بواسطة المستخدم");
-                        (console.error("Error creating post:", e),
-                            n
-                                ? this.showMessage?.(
-                                      "تم نشر المنشور، لكن حدث خطأ أثناء تحديث الواجهة. حدّث الصفحة إن لزم.",
-                                      "warning",
-                                  )
-                                : this.showMessage?.(
-                                      "حدث خطأ أثناء النشر: " +
-                                          (e.message || "يرجى المحاولة مرة أخرى"),
-                                      "error",
-                                  ));
-                    } finally {
-                        ((this._publishController = null),
-                            t && ((t.disabled = !1), (t.textContent = o)),
-                            "function" == typeof this.showLoading && this.showLoading(!1),
-                            "function" == typeof this.hideUploadProgress &&
-                                this.hideUploadProgress());
+                        })
+                        .catch(() => {});
+                }
+            } else if (result.ok) {
+                postRef = result.ref;
+                postSaved = true;
+            } else {
+                // فشل حقيقي في Firestore
+                throw result.err;
+            }
+        } catch (e) {
+            console.error("فشل حفظ المنشور في قاعدة البيانات:", e);
+            this.showMessage?.(
+                "فشل نشر المنشور، تحقق من اتصالك وحاول مرة أخرى",
+                "error"
+            );
+
+            // 🧹 تنظيف الفيديو اليتيم على Cloudinary
+            if (videoData?.type === "direct_video" && videoData?.publicId) {
+                try {
+                    if (typeof window.deleteFromCloudinary === "function") {
+                        await window.deleteFromCloudinary(videoData.publicId, "video");
+                    }
+                } catch (cleanupErr) {
+                    console.warn("فشل حذف الفيديو المعلق:", cleanupErr);
+                }
+            }
+            return;
+        }
+
+        // ===== 7. تسجيل الصورة في المعرض (إن كان لدينا مرجع حقيقي) =====
+        if (imageUrl && postRef && window.photoManager?.registerPhoto) {
+            try {
+                await window.photoManager.registerPhoto(imageUrl, "post", postRef.id);
+                await Promise.all([
+                    window.photoManager.loadAllPhotos?.(),
+                    window.photoManager.loadUserPhotos?.()
+                ]);
+            } catch (e) {
+                console.warn("تم النشر لكن فشل تسجيل الصورة في المعرض:", e);
+            }
+        }
+
+        // ===== 8. تحديث كاش بيانات المستخدم المحلي =====
+        if (imageUrl) {
+            try {
+                const userDataObj = window.authSystem?.userData;
+                if (userDataObj) {
+                    if (!Array.isArray(userDataObj.photos)) userDataObj.photos = [];
+                    const normalizeUrl = (u) =>
+                        typeof u === "string"
+                            ? u.replace(/([?&])t=\d+(?=&|$)/g, "$1").replace(/[?&]$/, "")
+                            : u;
+                    const normalizedNew = normalizeUrl(imageUrl);
+                    if (!userDataObj.photos.some((p) => normalizeUrl(p) === normalizedNew)) {
+                        userDataObj.photos.unshift(imageUrl);
+                    }
+                    if (typeof window.authSystem.saveUserData === "function") {
+                        await window.authSystem.saveUserData(userDataObj);
                     }
                 }
+            } catch (e) {
+                console.warn("تم النشر لكن فشل تحديث الكاش المحلي:", e);
+            }
+        }
+
+        // ===== 9. تفريغ النموذج =====
+        try {
+            const contentEl = document.getElementById("postContent");
+            if (contentEl) {
+                contentEl.value = "";
+                contentEl.style.height = "";
+            }
+            if (this.postContent) {
+                this.postContent.value = "";
+                this.postContent.style.height = "";
+            }
+
+            if (typeof this.removePostImage === "function") {
+                this.removePostImage();
+            } else {
+                this.currentPostImage = null;
+                if (this.postImagePreview) this.postImagePreview.src = "";
+                if (this.imagePreviewContainer) this.imagePreviewContainer.style.display = "none";
+                if (this.postImageUpload) this.postImageUpload.value = "";
+            }
+
+            if (typeof window.removePublicVideoPreview === "function") {
+                window.removePublicVideoPreview();
+            }
+            if (typeof this.removeVideoLink === "function") {
+                this.removeVideoLink();
+            } else {
+                this.videoLink = null;
+            }
+            if (videoInput) videoInput.value = "";
+
+            if (typeof window.removePostVideoPreview === "function") {
+                window.removePostVideoPreview();
+            } else if (typeof this.removeVideoFile === "function") {
+                this.removeVideoFile();
+            } else {
+                const videoPreview = document.getElementById("videoPreview");
+                const videoContainer = document.getElementById("videoContainer");
+                if (videoPreview) videoPreview.innerHTML = "";
+                if (videoContainer) videoContainer.style.display = "none";
+            }
+        } catch (e) {
+            console.warn("فشل تفريغ النموذج:", e);
+        }
+
+        // ===== 10. إعلام المستخدم =====
+        if (postSavedLocally) {
+            this.showMessage?.(
+                "تم حفظ المنشور محليًا وسيُزامن مع الخادم تلقائيًا ✅",
+                "warning"
+            );
+        } else {
+            this.showMessage?.("تم نشر المنشور بنجاح ✅", "success");
+        }
+
+        // ===== 11. تحديث قائمة المنشورات (مع مهلة أيضًا) =====
+        if (typeof this.loadPosts === "function") {
+            try {
+                const loadPromise = this.loadPosts();
+                // التقاط أي رفض متأخر
+                loadPromise.catch((err) => {
+                    console.warn("loadPosts eventually failed:", err);
+                });
+                await Promise.race([
+                    loadPromise,
+                    new Promise((resolve) => setTimeout(resolve, 5000))
+                ]);
+            } catch (e) {
+                console.warn("تم النشر لكن فشل تحميل المنشورات:", e);
+            }
+        }
+
+        // ===== 12. تحديث المكونات المرتبطة =====
+        if (typeof this.updateRelatedComponents === "function") {
+            try {
+                this.updateRelatedComponents(imageUrl, videoData, privacy);
+            } catch (e) {
+                console.warn("تم النشر لكن فشل تحديث المكونات:", e);
+            }
+        }
+
+        // ===== 13. إغلاق النافذة =====
+        if (typeof this.closePostModal === "function") {
+            try {
+                this.closePostModal();
+            } catch (e) {
+                console.warn("فشل إغلاق نافذة النشر:", e);
+            }
+        }
+
+    } catch (e) {
+        if (e.name === "AbortError") {
+            console.log("تم إلغاء النشر بواسطة المستخدم");
+            return;
+        }
+        console.error("Error creating post:", e);
+        if (postSaved || postSavedLocally) {
+            this.showMessage?.(
+                "تم نشر المنشور، لكن حدث خطأ أثناء تحديث الواجهة. حدّث الصفحة إن لزم.",
+                "warning"
+            );
+        } else {
+            this.showMessage?.(
+                "حدث خطأ أثناء النشر: " + (e.message || "يرجى المحاولة مرة أخرى"),
+                "error"
+            );
+        }
+    } finally {
+        // ⭐ مضمون التنفيذ دائمًا — لا يعلق الزر بعد الآن
+        this._publishController = null;
+        if (postBtn) {
+            postBtn.disabled = false;
+            postBtn.textContent = originalBtnText;
+        }
+        if (typeof this.showLoading === "function") this.showLoading(false);
+        if (typeof this.hideUploadProgress === "function") this.hideUploadProgress();
+    }
+}
                 async loadPosts(e = null) {
                     try {
                         const t = new URLSearchParams(window.location.search).get("uid"),
@@ -2976,17 +3130,98 @@ return (
                             return "شخصي";
                     }
                 }
-                async deletePost(e) {
-                    if (confirm("هل أنت متأكد من حذف هذا المنشور؟"))
-                        try {
-                            (await db.collection("posts").doc(e).delete(),
-                                this.showMessage("تم حذف المنشور بنجاح", "success"),
-                                await this.loadPosts());
-                        } catch (e) {
-                            (console.error("Error deleting post:", e),
-                                this.showMessage("حدث خطأ أثناء حذف المنشور", "error"));
-                        }
+               async deletePost(postId) {
+    if (!postId) return;
+    if (!confirm("هل أنت متأكد من حذف هذا المنشور؟")) return;
+
+    try {
+        const postRef = db.collection("posts").doc(postId);
+
+        // ===== 1. قراءة بيانات المنشور أولًا (للحصول على publicIds) =====
+        let postData = null;
+        try {
+            const docSnap = await Promise.race([
+                postRef.get(),
+                new Promise((_, reject) =>
+                    setTimeout(() => reject(new Error("GET_TIMEOUT")), 8000)
+                )
+            ]);
+            if (docSnap.exists) postData = docSnap.data();
+        } catch (e) {
+            console.warn("فشل قراءة بيانات المنشور قبل الحذف:", e);
+        }
+
+        // ===== 2. حذف الفيديو من Cloudinary (resource_type: video) =====
+        if (
+            postData?.videoData?.type === "direct_video" &&
+            postData?.videoData?.publicId
+        ) {
+            try {
+                if (typeof window.deleteFromCloudinary === "function") {
+                    await window.deleteFromCloudinary(
+                        postData.videoData.publicId,
+                        "video"
+                    );
+                } else {
+                    console.warn(
+                        "⚠️ window.deleteFromCloudinary غير متوفرة — الفيديو لن يُحذف من Cloudinary"
+                    );
                 }
+            } catch (e) {
+                console.warn("فشل حذف الفيديو من Cloudinary:", e);
+            }
+        }
+
+        // ===== 3. حذف الصورة من Cloudinary (resource_type: image) =====
+        if (postData?.imageUrl) {
+            try {
+                // استخدم publicId المحفوظ، أو استخرجه من الرابط
+                const publicId =
+                    postData.imagePublicId ||
+                    (typeof this._extractCloudinaryPublicId === "function"
+                        ? this._extractCloudinaryPublicId(postData.imageUrl)
+                        : null);
+                if (publicId && typeof window.deleteFromCloudinary === "function") {
+                    await window.deleteFromCloudinary(publicId, "image");
+                }
+            } catch (e) {
+                console.warn("فشل حذف الصورة من Cloudinary:", e);
+            }
+        }
+
+        // ===== 4. حذف وثيقة المنشور من Firestore =====
+        await postRef.delete();
+
+        this.showMessage?.("تم حذف المنشور بنجاح", "success");
+
+        // ===== 5. إعادة تحميل المنشورات =====
+        if (typeof this.loadPosts === "function") {
+            try {
+                const loadPromise = this.loadPosts();
+                loadPromise.catch(() => {});
+                await Promise.race([
+                    loadPromise,
+                    new Promise((resolve) => setTimeout(resolve, 5000))
+                ]);
+            } catch (e) {
+                console.warn("فشل تحميل المنشورات بعد الحذف:", e);
+            }
+        }
+    } catch (e) {
+        console.error("Error deleting post:", e);
+        this.showMessage?.("حدث خطأ أثناء حذف المنشور", "error");
+    }
+}
+
+// دالة مساعدة لاستخراج publicId من رابط Cloudinary
+_extractCloudinaryPublicId(url) {
+    if (!url || typeof url !== "string") return null;
+    // مثال: https://res.cloudinary.com/<cloud>/image/upload/v123456/folder/name.jpg
+    const match = url.match(
+        /\/upload\/(?:v\d+\/)?(.+?)(?:\.[a-z0-9]+)?(?:\?|$)/i
+    );
+    return match ? match[1] : null;
+}
                 deleteConfirmedPost() {
                     (this.postToDelete &&
                         (this.deletePost(this.postToDelete), (this.postToDelete = null)),
@@ -3052,6 +3287,62 @@ return (
                         (t.innerHTML = `\n                <div class="error-state">\n                    <i class="fas fa-exclamation-triangle"></i>\n                    <p>${e}</p>\n                    <button onclick="window.postManager.loadPosts()" class="retry-btn">\n                        <i class="fas fa-redo"></i> إعادة المحاولة\n                    </button>\n                </div>\n            `);
                 }
             }
+            window.deleteFromCloudinary = async function (publicId, resourceType = "image") {
+    if (!publicId) return { ok: false, error: "missing publicId" };
+
+    try {
+        const response = await fetch("/api/cloudinary/delete", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include", // إذا كان لديك مصادقة للخادم
+            body: JSON.stringify({ publicId, resourceType })
+        });
+
+        if (!response.ok) {
+            const text = await response.text().catch(() => "");
+            throw new Error(`HTTP ${response.status}: ${text}`);
+        }
+        return await response.json();
+    } catch (e) {
+        console.error("فشل حذف المورد من Cloudinary:", e);
+        return { ok: false, error: e.message };
+    }
+};
+const express = require("express");
+const cloudinary = require("cloudinary").v2;
+
+cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET
+});
+
+app.post("/api/cloudinary/delete", async (req, res) => {
+    const { publicId, resourceType = "image" } = req.body || {};
+
+    if (!publicId) {
+        return res.status(400).json({ ok: false, error: "publicId required" });
+    }
+
+    // قائمة بيضاء للأنواع المسموحة
+    const allowed = ["image", "video", "raw"];
+    const type = allowed.includes(resourceType) ? resourceType : "image";
+
+    try {
+        const result = await cloudinary.uploader.destroy(publicId, {
+            resource_type: type,
+            invalidate: true // يجبر CDN على تحديث الكاش
+        });
+
+        if (result.result === "ok" || result.result === "not found") {
+            return res.json({ ok: true, result: result.result });
+        }
+        return res.status(500).json({ ok: false, error: result.result });
+    } catch (e) {
+        console.error("Cloudinary destroy error:", e);
+        return res.status(500).json({ ok: false, error: e.message });
+    }
+});
             class PhotoManager {
                 constructor() {
                     this.init();
@@ -4816,197 +5107,419 @@ previewPublicVideoLink(e) {
                     const e = document.getElementById("publicVideoLinkWrapper");
                     e && ((e.style.display = "none"), (e.innerHTML = ""));
                 }
-                async createPublicPost() {
-                    if (this._publicPublishController) return;
-                    this._publicPublishController = new AbortController();
-                    const e = this._publicPublishController.signal,
-                        t = document.querySelector(".post-btn"),
-                        o = t?.textContent || "نشر للعامة";
-                    let n = !1;
-                    (t && ((t.disabled = !0), (t.textContent = "جاري النشر...")),
-                        "function" == typeof this.showLoading && this.showLoading(!0));
-                    try {
-                        const t = window.authSystem?.currentUser;
-                        if (!t)
-                            return (
-                                "function" == typeof this.showMessage
-                                    ? this.showMessage("يجب تسجيل الدخول أولاً", "error")
-                                    : alert("يجب تسجيل الدخول أولاً"),
-                                void window.authSystem?.openAuthModal?.("login")
-                            );
-                        const o = document.getElementById("publicPostContent"),
-                            i = o?.value.trim() || "";
-                        let s = document.getElementById("publicPostPrivacy")?.value || "public";
-                        if (
-                            (["public", "friends", "private"].includes(s) || (s = "public"),
-                            !(
-                                i ||
-                                this.publicPostImage ||
-                                this.publicVideoFile ||
-                                this.publicVideoLink
-                            ))
+               async createPublicPost() {
+    // ===== 0. منع النشر المزدوج =====
+    if (this._publicPublishController) return;
+    this._publicPublishController = new AbortController();
+    const signal = this._publicPublishController.signal;
+
+    // الزر الحقيقي للنشر العام — لا تستخدم .post-btn فقط لأن هناك أزرارًا متعددة
+    const postBtn =
+        document.querySelector(".public-post-btn") ||
+        document.querySelector("#createPublicPostModal button[type='submit']") ||
+        document.querySelector(".post-btn");
+    const originalBtnText = postBtn?.textContent || "نشر للعامة";
+
+    let postSaved = false;
+    let postSavedLocally = false;
+
+    // متغيرات للاستخدام في التنظيف والـ finally
+    let imageUrl = null;
+    let videoData = null;
+    let videoFile = this.publicVideoFile || null;
+    let contentEl = null;
+    let content = "";
+    let privacy = "public";
+
+    if (postBtn) {
+        postBtn.disabled = true;
+        postBtn.textContent = "جاري النشر...";
+    }
+
+    try {
+        // ===== 1. التحقق من المصادقة =====
+        const currentUser = window.authSystem?.currentUser;
+        if (!currentUser) {
+            if (typeof this.showMessage === "function") {
+                this.showMessage("يجب تسجيل الدخول أولاً", "error");
+            } else {
+                alert("يجب تسجيل الدخول أولاً");
+            }
+            window.authSystem?.openAuthModal?.("login");
+            return;
+        }
+
+        // ===== 2. قراءة النموذج =====
+        contentEl = document.getElementById("publicPostContent");
+        content = contentEl?.value.trim() || "";
+        privacy = document.getElementById("publicPostPrivacy")?.value || "public";
+        if (!["public", "friends", "private"].includes(privacy)) privacy = "public";
+
+        videoFile = this.publicVideoFile || null;
+
+        if (!(content || this.publicPostImage || videoFile || this.publicVideoLink)) {
+            if (typeof this.showMessage === "function") {
+                this.showMessage("يرجى كتابة محتوى أو إضافة صورة أو فيديو", "error");
+            } else {
+                alert("يرجى كتابة محتوى أو إضافة صورة أو فيديو");
+            }
+            return;
+        }
+        if (videoFile && videoFile.size > 104857600) {
+            this.showMessage?.(
+                "حجم الفيديو يتجاوز 100 ميغابايت. يرجى اختيار فيديو أصغر.",
+                "error"
+            );
+            return;
+        }
+
+        // ===== 3. رفع الصورة =====
+        if (this.publicPostImage) {
+            if (signal.aborted) return;
+            try {
+                const uploader =
+                    typeof this.uploadToCloudinary === "function"
+                        ? this.uploadToCloudinary.bind(this)
+                        : typeof uploadToCloudinaryGlobal === "function"
+                            ? uploadToCloudinaryGlobal
+                            : null;
+                if (!uploader) throw new Error("دالة رفع الصور غير متوفرة");
+
+                const result = await Promise.race([
+                    uploader(this.publicPostImage),
+                    new Promise((_, reject) =>
+                        setTimeout(() => reject(new Error("IMAGE_UPLOAD_TIMEOUT")), 60000)
+                    )
+                ]);
+
+                // تطبيع النتيجة
+                imageUrl = typeof result === "string"
+                    ? result
+                    : result?.url || result?.secure_url || null;
+                if (!imageUrl) throw new Error("لم يتم استلام رابط الصورة");
+            } catch (e) {
+                console.error("فشل رفع الصورة:", e);
+                this.showMessage?.(
+                    e.message === "IMAGE_UPLOAD_TIMEOUT"
+                        ? "انتهت مهلة رفع الصورة. تحقق من اتصالك وحاول مجددًا."
+                        : "فشل رفع الصورة، حاول مرة أخرى",
+                    "error"
+                );
+                return;
+            }
+        }
+
+        // ===== 4. رفع الفيديو =====
+        if (videoFile) {
+            try {
+                if (typeof this.showUploadProgress === "function") this.showUploadProgress(0);
+                const onProgress = (p) => {
+                    if (typeof this.showUploadProgress === "function") {
+                        this.showUploadProgress(p);
+                    }
+                };
+
+                const uploader =
+                    typeof this.uploadToCloudinary === "function"
+                        ? this.uploadToCloudinary.bind(this)
+                        : typeof uploadToCloudinaryGlobal === "function"
+                            ? uploadToCloudinaryGlobal
+                            : null;
+                if (!uploader) throw new Error("دالة رفع الفيديو غير متوفرة");
+
+                // مهلة 10 دقائق لرفع الفيديو
+                const uploadResult = await Promise.race([
+                    uploader(videoFile, onProgress),
+                    new Promise((_, reject) =>
+                        setTimeout(() => reject(new Error("VIDEO_UPLOAD_TIMEOUT")), 600000)
+                    )
+                ]);
+
+                // تطبيع النتيجة مع حفظ publicId (حاسم للحذف لاحقًا)
+                if (typeof uploadResult === "string") {
+                    videoData = {
+                        type: "direct_video",
+                        url: uploadResult,
+                        publicId: null
+                    };
+                } else if (uploadResult && typeof uploadResult === "object") {
+                    const url = uploadResult.url || uploadResult.secure_url;
+                    if (!url) throw new Error("لم يتم استلام رابط الفيديو من الخادم");
+                    videoData = {
+                        type: "direct_video",
+                        url,
+                        publicId:
+                            uploadResult.public_id ||
+                            uploadResult.publicId ||
+                            null
+                    };
+                } else {
+                    throw new Error("استجابة رفع الفيديو غير صالحة");
+                }
+            } catch (e) {
+                console.error("فشل رفع الفيديو:", e);
+                const msg =
+                    e.message === "VIDEO_UPLOAD_TIMEOUT"
+                        ? "انتهت مهلة رفع الفيديو. تحقق من اتصالك وحاول مرة أخرى."
+                        : "فشل رفع الفيديو، حاول مرة أخرى";
+                this.showMessage?.(msg, "error");
+                return;
+            } finally {
+                if (typeof this.hideUploadProgress === "function") {
+                    this.hideUploadProgress();
+                }
+            }
+        } else if (this.publicVideoLink) {
+            // رابط فيديو خارجي
+            const linkUrl =
+                typeof this.publicVideoLink === "string"
+                    ? this.publicVideoLink
+                    : this.publicVideoLink?.url;
+            if (linkUrl) {
+                videoData =
+                    typeof this.publicVideoLink === "string"
+                        ? { type: "external_link", url: linkUrl }
+                        : {
+                              ...this.publicVideoLink,
+                              type: this.publicVideoLink.type || "external_link"
+                          };
+            }
+        }
+
+        if (signal.aborted) return;
+
+        // ===== 5. بناء وثيقة المنشور =====
+        const userData =
+            typeof window.authSystem?.getUserData === "function"
+                ? window.authSystem.getUserData()
+                : null;
+        const links =
+            typeof this.extractLinksFromContent === "function"
+                ? this.extractLinksFromContent(content)
+                : [];
+
+        const postData = {
+            userId: currentUser.uid,
+            userName: userData?.name || currentUser.displayName || "مستخدم",
+            userPhoto: userData?.profilePicture || currentUser.photoURL || "user.svg",
+            content,
+            imageUrl,
+            videoData,
+            privacy,
+            timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+            likes: [],
+            comments: [],
+            shares: 0,
+            views: 0,
+            viewedBy: [],
+            hasLinks: links.length > 0,
+            links,
+            contentType:
+                typeof this.getContentType === "function"
+                    ? this.getContentType(content, imageUrl, videoData)
+                    : "text"
+        };
+
+        // ===== 6. حفظ المنشور في Firestore مع مهلة =====
+        const addPromise = db.collection("posts").add(postData);
+        let postRef = null;
+
+        // التقاط النتيجة فورًا لتفادي unhandled rejection
+        const addPromiseSettled = addPromise.then(
+            (ref) => ({ ok: true, ref }),
+            (err) => ({ ok: false, err })
+        );
+
+        try {
+            const result = await Promise.race([
+                addPromiseSettled,
+                new Promise((resolve) =>
+                    setTimeout(() => resolve({ timeout: true }), 10000)
+                )
+            ]);
+
+            if (result.timeout) {
+                console.warn("Firestore add timed out — continuing with local state.");
+                postSavedLocally = true;
+
+                // سجّل الصورة عند اكتمال الحفظ الفعلي
+                if (imageUrl) {
+                    addPromise
+                        .then((ref) => {
+                            if (window.photoManager?.registerPhoto) {
+                                window.photoManager
+                                    .registerPhoto(imageUrl, "post", ref.id)
+                                    .catch(() => {});
+                            }
+                        })
+                        .catch(() => {});
+                }
+            } else if (result.ok) {
+                postRef = result.ref;
+                postSaved = true;
+            } else {
+                throw result.err;
+            }
+        } catch (e) {
+            console.error("فشل حفظ المنشور في قاعدة البيانات:", e);
+            this.showMessage?.(
+                "فشل نشر المنشور، تحقق من اتصالك وحاول مرة أخرى",
+                "error"
+            );
+
+            // 🧹 تنظيف الفيديو اليتيم على Cloudinary
+            if (videoData?.type === "direct_video" && videoData?.publicId) {
+                try {
+                    if (typeof window.deleteFromCloudinary === "function") {
+                        await window.deleteFromCloudinary(videoData.publicId, "video");
+                    }
+                } catch (cleanupErr) {
+                    console.warn("فشل حذف الفيديو المعلق:", cleanupErr);
+                }
+            }
+            return;
+        }
+
+        // ===== 7. تسجيل الصورة في المعرض =====
+        if (imageUrl && postRef && window.photoManager?.registerPhoto) {
+            try {
+                await window.photoManager.registerPhoto(imageUrl, "post", postRef.id);
+                await Promise.all([
+                    window.photoManager.loadAllPhotos?.(),
+                    window.photoManager.loadUserPhotos?.()
+                ]);
+            } catch (e) {
+                console.warn("تم النشر لكن فشل تسجيل الصورة في المعرض:", e);
+            }
+        }
+
+        // ===== 8. تحديث كاش المستخدم المحلي =====
+        if (imageUrl) {
+            try {
+                const userDataObj = window.authSystem?.userData;
+                if (userDataObj) {
+                    if (!Array.isArray(userDataObj.photos)) userDataObj.photos = [];
+                    const normalizeUrl = (u) =>
+                        typeof u === "string"
+                            ? u.replace(/([?&])t=\d+(?=&|$)/g, "$1").replace(/[?&]$/, "")
+                            : u;
+                    const normalizedNew = normalizeUrl(imageUrl);
+                    if (
+                        !userDataObj.photos.some(
+                            (p) => normalizeUrl(p) === normalizedNew
                         )
-                            return void ("function" == typeof this.showMessage
-                                ? this.showMessage(
-                                      "يرجى كتابة محتوى أو إضافة صورة أو فيديو",
-                                      "error",
-                                  )
-                                : alert("يرجى كتابة محتوى أو إضافة صورة أو فيديو"));
-                        if (this.publicVideoFile && this.publicVideoFile.size > 104857600)
-                            return void this.showMessage?.(
-                                "حجم الفيديو يتجاوز 100 ميغابايت. يرجى اختيار فيديو أصغر.",
-                                "error",
-                            );
-                        let r = null;
-                        if (this.publicPostImage) {
-                            if (e.aborted) return;
-                            try {
-                                r =
-                                    "function" == typeof this.uploadToCloudinary
-                                        ? await this.uploadToCloudinary(this.publicPostImage)
-                                        : await uploadToCloudinaryGlobal(this.publicPostImage);
-                            } catch (e) {
-                                return (
-                                    console.error("فشل رفع الصورة:", e),
-                                    void this.showMessage?.(
-                                        "فشل رفع الصورة، حاول مرة أخرى",
-                                        "error",
-                                    )
-                                );
-                            }
-                        }
-                        let a = null;
-                        if (this.publicVideoFile) {
-                            "function" == typeof this.showUploadProgress &&
-                                this.showUploadProgress(0);
-                            const e = (e) => {
-                                "function" == typeof this.showUploadProgress &&
-                                    this.showUploadProgress(e);
-                            };
-                            try {
-                                a = {
-                                    type: "direct_video",
-                                    url:
-                                        "function" == typeof this.uploadToCloudinary
-                                            ? await this.uploadToCloudinary(this.publicVideoFile, e)
-                                            : await uploadToCloudinaryGlobal(
-                                                  this.publicVideoFile,
-                                                  e,
-                                              ),
-                                };
-                            } catch (e) {
-                                return (
-                                    console.error("فشل رفع الفيديو:", e),
-                                    void this.showMessage?.(
-                                        "فشل رفع الفيديو، حاول مرة أخرى",
-                                        "error",
-                                    )
-                                );
-                            } finally {
-                                "function" == typeof this.hideUploadProgress &&
-                                    this.hideUploadProgress();
-                            }
-                        } else if (this.publicVideoLink) {
-                            const e =
-                                "string" == typeof this.publicVideoLink
-                                    ? this.publicVideoLink
-                                    : this.publicVideoLink?.url;
-                            e &&
-                                (a =
-                                    "string" == typeof this.publicVideoLink
-                                        ? {
-                                              type: "external_link",
-                                              url: e,
-                                          }
-                                        : this.publicVideoLink);
-                        }
-                        if (e.aborted) return;
-                        const l =
-                                "function" == typeof window.authSystem?.getUserData
-                                    ? window.authSystem.getUserData()
-                                    : null,
-                            d =
-                                "function" == typeof this.extractLinksFromContent
-                                    ? this.extractLinksFromContent(i)
-                                    : [],
-                            c = {
-                                userId: t.uid,
-                                userName: l?.name || t.displayName || "مستخدم",
-                                userPhoto: l?.profilePicture || t.photoURL || "user.svg",
-                                content: i,
-                                imageUrl: r,
-                                videoData: a,
-                                privacy: s,
-                                timestamp: firebase.firestore.FieldValue.serverTimestamp(),
-                                likes: [],
-                                comments: [],
-                                shares: 0,
-                                views: 0,
-                                viewedBy: [],
-                                hasLinks: d.length > 0,
-                                links: d,
-                                contentType:
-                                    "function" == typeof this.getContentType
-                                        ? this.getContentType(i, r, a)
-                                        : "text",
-                            };
-                        let u;
-                        try {
-                            ((u = await db.collection("posts").add(c)), (n = !0));
-                        } catch (e) {
-                            return (
-                                console.error("فشل حفظ المنشور في قاعدة البيانات:", e),
-                                void this.showMessage?.(
-                                    "فشل نشر المنشور، تحقق من اتصالك وحاول مرة أخرى",
-                                    "error",
-                                )
-                            );
-                        }
-                        if (r && window.photoManager?.registerPhoto)
-                            try {
-                                (await window.photoManager.registerPhoto(r, "post", u.id),
-                                    await Promise.all([
-                                        window.photoManager.loadAllPhotos?.(),
-                                        window.photoManager.loadUserPhotos?.(),
-                                    ]));
-                            } catch (e) {
-                                console.warn("تم النشر لكن فشل تسجيل الصورة في المعرض:", e);
-                            }
-                        (this.showMessage?.("تم نشر المنشور بنجاح!", "success"),
-                            o && ((o.value = ""), (o.style.height = "")),
-                            "function" == typeof this.removePublicPostImage &&
-                                this.removePublicPostImage(),
-                            "function" == typeof this.removePublicVideoLink &&
-                                this.removePublicVideoLink(),
-                            (this.publicVideoFile = null));
-                        const p = document.getElementById("publicVideoFileInput");
-                        (p && (p.value = ""),
-                            "function" == typeof this.removePublicVideoFile &&
-                                this.removePublicVideoFile(),
-                            "function" == typeof this.loadPublicPosts &&
-                                (await this.loadPublicPosts(!0)));
-                    } catch (e) {
-                        if ("AbortError" === e.name)
-                            return void console.log("تم إلغاء نشر المنشور العام");
-                        (console.error("Error creating public post:", e),
-                            n
-                                ? this.showMessage?.(
-                                      "تم نشر المنشور، لكن حدث خطأ أثناء تحديث الواجهة. حدّث الصفحة إن لزم.",
-                                      "warning",
-                                  )
-                                : this.showMessage?.(
-                                      "حدث خطأ أثناء النشر: " +
-                                          (e.message || "يرجى المحاولة مرة أخرى"),
-                                      "error",
-                                  ));
-                    } finally {
-                        ((this._publicPublishController = null),
-                            t && ((t.disabled = !1), (t.textContent = o)),
-                            "function" == typeof this.showLoading && this.showLoading(!1),
-                            "function" == typeof this.hideUploadProgress &&
-                                this.hideUploadProgress());
+                    ) {
+                        userDataObj.photos.unshift(imageUrl);
+                    }
+                    if (typeof window.authSystem.saveUserData === "function") {
+                        await window.authSystem.saveUserData(userDataObj);
                     }
                 }
+            } catch (e) {
+                console.warn("تم النشر لكن فشل تحديث الكاش المحلي:", e);
+            }
+        }
+
+        // ===== 9. تفريغ النموذج =====
+        try {
+            if (contentEl) {
+                contentEl.value = "";
+                contentEl.style.height = "";
+            }
+            if (typeof this.removePublicPostImage === "function") {
+                this.removePublicPostImage();
+            } else {
+                this.publicPostImage = null;
+            }
+            if (typeof this.removePublicVideoLink === "function") {
+                this.removePublicVideoLink();
+            } else {
+                this.publicVideoLink = null;
+            }
+            this.publicVideoFile = null;
+            const videoInput = document.getElementById("publicVideoFileInput");
+            if (videoInput) videoInput.value = "";
+            if (typeof this.removePublicVideoFile === "function") {
+                this.removePublicVideoFile();
+            }
+        } catch (e) {
+            console.warn("فشل تفريغ النموذج:", e);
+        }
+
+        // ===== 10. إعلام المستخدم =====
+        if (postSavedLocally) {
+            this.showMessage?.(
+                "تم حفظ المنشور محليًا وسيُزامن مع الخادم تلقائيًا ✅",
+                "warning"
+            );
+        } else {
+            this.showMessage?.("تم نشر المنشور بنجاح!", "success");
+        }
+
+        // ===== 11. إعادة تحميل المنشورات (مع مهلة) =====
+        if (typeof this.loadPublicPosts === "function") {
+            try {
+                const loadPromise = this.loadPublicPosts(true);
+                loadPromise.catch((err) =>
+                    console.warn("loadPublicPosts eventually failed:", err)
+                );
+                await Promise.race([
+                    loadPromise,
+                    new Promise((resolve) => setTimeout(resolve, 5000))
+                ]);
+            } catch (e) {
+                console.warn("تم النشر لكن فشل تحميل المنشورات:", e);
+            }
+        }
+
+        // ===== 12. تحديث المكونات المرتبطة =====
+        if (videoData && window.pageManager?.currentPage === "videos") {
+            try {
+                window.pageManager.loadVideosPage?.();
+            } catch (e) {
+                console.warn("فشل تحديث صفحة الفيديوهات:", e);
+            }
+        }
+        if (privacy === "public" && window.publicPostsManager) {
+            setTimeout(() => {
+                try {
+                    window.publicPostsManager.loadPublicPosts?.(true);
+                } catch (e) {
+                    console.warn("فشل تحديث المنشورات العامة:", e);
+                }
+            }, 1000);
+        }
+
+    } catch (e) {
+        if (e.name === "AbortError") {
+            console.log("تم إلغاء نشر المنشور العام");
+            return;
+        }
+        console.error("Error creating public post:", e);
+        if (postSaved || postSavedLocally) {
+            this.showMessage?.(
+                "تم نشر المنشور، لكن حدث خطأ أثناء تحديث الواجهة. حدّث الصفحة إن لزم.",
+                "warning"
+            );
+        } else {
+            this.showMessage?.(
+                "حدث خطأ أثناء النشر: " +
+                    (e.message || "يرجى المحاولة مرة أخرى"),
+                "error"
+            );
+        }
+    } finally {
+        // ⭐ مضمون التنفيذ دائمًا
+        this._publicPublishController = null;
+        if (postBtn) {
+            postBtn.disabled = false;
+            postBtn.textContent = originalBtnText;
+        }
+        if (typeof this.hideUploadProgress === "function") {
+            this.hideUploadProgress();
+        }
+    }
+}
                 async loadPublicPosts(e = !1) {
                     try {
                         const t = document.getElementById("publicPostsFeed");
