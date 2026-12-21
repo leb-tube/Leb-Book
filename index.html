@@ -1328,45 +1328,7 @@
             });
             const db = firebase.firestore(),
                 storage = firebase.storage();
-            const functions = require("firebase-functions");
-const cloudinary = require("cloudinary").v2;
-
-cloudinary.config({
-    cloud_name: process.env.CLOUDINARY_CLOUD_NAME || "xjw59rex",
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET
-});
-
-exports.deleteFromCloudinary = functions.https.onRequest(async (req, res) => {
-    // ✅ CORS — ضروري لأن المتصفح على نطاق مختلف
-    res.set("Access-Control-Allow-Origin", "*");
-    res.set("Access-Control-Allow-Methods", "POST, OPTIONS");
-    res.set("Access-Control-Allow-Headers", "Content-Type");
-
-    if (req.method === "OPTIONS") return res.status(204).send("");
-    if (req.method !== "POST") {
-        return res.status(405).json({ ok: false, error: "method not allowed" });
-    }
-
-    const { publicId, resourceType = "image" } = req.body || {};
-    if (!publicId) {
-        return res.status(400).json({ ok: false, error: "publicId required" });
-    }
-
-    const allowed = ["image", "video", "raw"];
-    const type = allowed.includes(resourceType) ? resourceType : "image";
-
-    try {
-        const result = await cloudinary.uploader.destroy(publicId, {
-            resource_type: type,
-            invalidate: true
-        });
-        return res.json({ ok: true, result: result.result });
-    } catch (e) {
-        console.error("Cloudinary destroy error:", e);
-        return res.status(500).json({ ok: false, error: e.message });
-    }
-});
+           
            async function uploadToCloudinaryGlobal(fileOrList, onProgress, options = {}) {
     const file = fileOrList instanceof FileList ? fileOrList[0] : fileOrList;
     if (!file) throw new Error("لم يتم اختيار أي ملف");
