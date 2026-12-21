@@ -3308,41 +3308,7 @@ _extractCloudinaryPublicId(url) {
         return { ok: false, error: e.message };
     }
 };
-const express = require("express");
-const cloudinary = require("cloudinary").v2;
-
-cloudinary.config({
-    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET
-});
-
-app.post("/api/cloudinary/delete", async (req, res) => {
-    const { publicId, resourceType = "image" } = req.body || {};
-
-    if (!publicId) {
-        return res.status(400).json({ ok: false, error: "publicId required" });
-    }
-
-    // قائمة بيضاء للأنواع المسموحة
-    const allowed = ["image", "video", "raw"];
-    const type = allowed.includes(resourceType) ? resourceType : "image";
-
-    try {
-        const result = await cloudinary.uploader.destroy(publicId, {
-            resource_type: type,
-            invalidate: true // يجبر CDN على تحديث الكاش
-        });
-
-        if (result.result === "ok" || result.result === "not found") {
-            return res.json({ ok: true, result: result.result });
-        }
-        return res.status(500).json({ ok: false, error: result.result });
-    } catch (e) {
-        console.error("Cloudinary destroy error:", e);
-        return res.status(500).json({ ok: false, error: e.message });
-    }
-});
+ 
             class PhotoManager {
                 constructor() {
                     this.init();
