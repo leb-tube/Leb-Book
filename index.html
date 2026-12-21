@@ -3158,7 +3158,7 @@ _extractCloudinaryPublicId(url) {
 window.deleteFromCloudinary = async function (publicId, resourceType = "image") {
     if (!publicId) return { ok: false, error: "missing publicId" };
     try {
-        // ✅ v8: firebase.functions() وليس firebase.app().functions()
+        // ✅ v8: firebase.functions() مباشرة (بدون .app())
         const functions = firebase.functions();
         const callable = functions.httpsCallable("deleteFromCloudinary");
         const result = await callable({ publicId, resourceType });
