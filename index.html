@@ -1307,6 +1307,12 @@
         <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/linkifyjs@4.1.1/dist/linkify.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/linkify-html@4.1.1/dist/linkify-html.min.js"></script>
+        <!-- يجب أن تكون كل الإصدارات متطابقة -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<!-- ✅ أضف هذا السطر -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-functions.js"></script>
         <script>
             const firebaseConfig = {
                 apiKey: "AIzaSyBpYsm2OBNGSP7KfLBVP1AA-2eb4wItpH0",
@@ -3152,20 +3158,19 @@ _extractCloudinaryPublicId(url) {
                         (t.innerHTML = `\n                <div class="error-state">\n                    <i class="fas fa-exclamation-triangle"></i>\n                    <p>${e}</p>\n                    <button onclick="window.postManager.loadPosts()" class="retry-btn">\n                        <i class="fas fa-redo"></i> إعادة المحاولة\n                    </button>\n                </div>\n            `);
                 }
             }
-  window.deleteFromCloudinary = async function (publicId, resourceType = "image") {
+window.deleteFromCloudinary = async function (publicId, resourceType = "image") {
     if (!publicId) return { ok: false, error: "missing publicId" };
     try {
-        // ⚠️ استخدم callable بدلًا من fetch
-        const fn = firebase.app().functions("us-central1")
-            .httpsCallable("deleteFromCloudinary");
-        const result = await fn({ publicId, resourceType });
+        // ✅ v8: firebase.functions() وليس firebase.app().functions()
+        const functions = firebase.functions();
+        const callable = functions.httpsCallable("deleteFromCloudinary");
+        const result = await callable({ publicId, resourceType });
         return result.data || { ok: true };
     } catch (e) {
         console.error("deleteFromCloudinary failed:", e);
         return { ok: false, error: e.message || String(e) };
     }
 };
- 
             class PhotoManager {
                 constructor() {
                     this.init();
