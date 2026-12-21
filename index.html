@@ -1326,43 +1326,104 @@
             });
             const db = firebase.firestore(),
                 storage = firebase.storage();
-            async function uploadToCloudinaryGlobal(e, t) {
-                const o = e instanceof FileList ? e[0] : e;
-                if (!o) throw new Error("لم يتم اختيار أي ملف");
-                const n = o.type.startsWith("video/"),
-                    i = n ? "video" : "image",
-                    s = n ? "upload-to-cloudy" : "UP-IMG-tocloudy";
-                if (!s) throw new Error(`Upload preset مفقود للنوع ${i}`);
-                const r = new FormData();
-                (r.append("file", o), r.append("upload_preset", s));
-                const a = `https://api.cloudinary.com/v1_1/xjw59rex/${i}/upload`;
-                return new Promise((e, o) => {
-                    const n = new XMLHttpRequest();
-                    (n.open("POST", a),
-                        (n.upload.onprogress = (e) => {
-                            e.lengthComputable &&
-                                "function" == typeof t &&
-                                t(Math.round((e.loaded / e.total) * 100));
-                        }),
-                        (n.onload = () => {
-                            if (n.status >= 200 && n.status < 300)
-                                try {
-                                    e(JSON.parse(n.responseText).secure_url);
-                                } catch {
-                                    o(new Error("استجابة غير صالحة"));
-                                }
-                            else {
-                                let e = `فشل الرفع (${n.status})`;
-                                try {
-                                    e = JSON.parse(n.responseText)?.error?.message || e;
-                                } catch {}
-                                o(new Error(e));
-                            }
-                        }),
-                        (n.onerror = () => o(new Error("فشل الاتصال بالخادم"))),
-                        n.send(r));
-                });
+           async function uploadToCloudinaryGlobal(fileOrList, onProgress, options = {}) {
+    const file = fileOrList instanceof FileList ? fileOrList[0] : fileOrList;
+    if (!file) throw new Error("لم يتم اختيار أي ملف");
+
+    const isVideo = file.type.startsWith("video/");
+    const resourceType = options.resourceType || (isVideo ? "video" : "image");
+    const preset = isVideo ? "upload-to-cloudy" : "UP-IMG-tocloudy";
+    const cloudName = options.cloudName || "xjw59rex";
+
+    if (!preset) {
+        throw new Error(`Upload preset مفقود للنوع ${resourceType}`);
+    }
+
+    const endpoint = `https://api.cloudinary.com/v1_1/${cloudName}/${resourceType}/upload`;
+
+    // مهلة افتراضية: 10 دقائق للفيديو، دقيقة للصورة
+    const timeout = options.timeout ?? (isVideo ? 600000 : 60000);
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", preset);
+
+    return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        let settled = false;
+
+        const settle = (fn, arg) => {
+            if (settled) return;
+            settled = true;
+            fn(arg);
+        };
+
+        xhr.open("POST", endpoint);
+        xhr.timeout = timeout;
+
+        // ===== دعم الإلغاء =====
+        const signal = options.signal;
+        const handleAbort = () => {
+            try { xhr.abort(); } catch {}
+            settle(reject, Object.assign(new Error("تم إلغاء الرفع"), { name: "AbortError" }));
+        };
+        if (signal) {
+            if (signal.aborted) return handleAbort();
+            signal.addEventListener("abort", handleAbort, { once: true });
+        }
+
+        // ===== تقدم الرفع =====
+        xhr.upload.onprogress = (e) => {
+            if (e.lengthComputable && typeof onProgress === "function") {
+                onProgress(Math.min(100, Math.round((e.loaded / e.total) * 100)));
             }
+        };
+
+        // ===== نجاح / خطأ =====
+        xhr.onload = () => {
+            if (xhr.status >= 200 && xhr.status < 300) {
+                try {
+                    const data = JSON.parse(xhr.responseText);
+                    if (!data.secure_url) {
+                        throw new Error("لم يتم استلام رابط من Cloudinary");
+                    }
+                    // ✅ الآن نُعيد كائنًا كاملًا يحتوي public_id
+                    settle(resolve, {
+                        url: data.secure_url,
+                        publicId: data.public_id || null,
+                        secure_url: data.secure_url,
+                        public_id: data.public_id || null,
+                        resourceType: data.resource_type || resourceType,
+                        width: data.width,
+                        height: data.height,
+                        format: data.format,
+                        bytes: data.bytes,
+                        raw: data
+                    });
+                } catch (err) {
+                    settle(reject, new Error("استجابة غير صالحة من Cloudinary"));
+                }
+            } else {
+                let msg = `فشل الرفع (${xhr.status})`;
+                try {
+                    msg = JSON.parse(xhr.responseText)?.error?.message || msg;
+                } catch {}
+                settle(reject, new Error(msg));
+            }
+        };
+
+        xhr.onerror = () => settle(reject, new Error("فشل الاتصال بالخادم"));
+        xhr.ontimeout = () =>
+            settle(
+                reject,
+                new Error(isVideo ? "VIDEO_UPLOAD_TIMEOUT" : "IMAGE_UPLOAD_TIMEOUT")
+            );
+        xhr.onabort = () =>
+            settle(reject, Object.assign(new Error("تم إلغاء الرفع"), { name: "AbortError" }));
+
+        xhr.send(formData);
+    });
+}
             class LazyLoader {
                 constructor() {
                     ((this.observer = null), this.init());
