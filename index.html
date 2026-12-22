@@ -8325,5 +8325,82 @@ window.clearPostForm = function(manager, context) {
     }
 };
 </script>
+       <script>
+  // دالة موحدة لتفعيل معاينة الروابط لأي صندوق نشر
+  function setupLinkPreview(textareaId, previewBoxId) {
+    const textarea = document.getElementById(textareaId);
+    if (!textarea) return;
+
+    // إنشاء صندوق المعاينة تلقائياً أسفل مربع الكتابة إذا لم يكن موجوداً
+    let previewBox = document.getElementById(previewBoxId);
+    if (!previewBox) {
+      previewBox = document.createElement('div');
+      previewBox.id = previewBoxId;
+      previewBox.style.cssText = 'display: none; border: 1px solid #ddd; border-radius: 10px; overflow: hidden; margin: 10px 0; background: #f8f9fa; direction: rtl; text-align: right;';
+      textarea.parentNode.insertBefore(previewBox, textarea.nextSibling);
+    }
+
+    let lastUrl = '';
+    let typingTimer;
+
+    textarea.addEventListener('input', function () {
+      clearTimeout(typingTimer);
+      const text = this.value;
+      const urlMatch = text.match(/(https?:\/\/[^\s]+)/g);
+
+      if (!urlMatch) {
+        previewBox.style.display = 'none';
+        previewBox.innerHTML = '';
+        lastUrl = '';
+        return;
+      }
+
+      const currentUrl = urlMatch[0];
+      if (currentUrl === lastUrl) return;
+
+      // الانتظار نصف ثانية بعد توقف الكتابة أو اللصق قبل جلب الرابط
+      typingTimer = setTimeout(async () => {
+        lastUrl = currentUrl;
+        previewBox.style.display = 'block';
+        previewBox.innerHTML = '<div style="padding: 12px; color: #666; font-size: 13px;">⏳ جاري جلب معاينة الرابط...</div>';
+
+        try {
+          const response = await fetch(`https://microlink.io{encodeURIComponent(currentUrl)}`);
+          const result = await response.json();
+
+          if (result.status === 'success' && result.data) {
+            const { title, description, image, url } = result.data;
+            const imgHtml = (image && image.url)
+              ? `<img src="${image.url.replace(/^http:\/\//i, 'https://')}" alt="معاينة" style="width: 100%; max-height: 240px; object-fit: cover; display: block;" />`
+              : '';
+
+            previewBox.innerHTML = `
+              <div style="position: relative;">
+                <button type="button" onclick="this.closest('#${previewBoxId}').style.display='none'" style="position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.6); color: #fff; border: none; border-radius: 50%; width: 26px; height: 26px; cursor: pointer;">✕</button>
+                ${imgHtml}
+                <div style="padding: 10px 12px;">
+                  <div style="font-size: 11px; color: #888; margin-bottom: 3px;">${new URL(url || currentUrl).hostname}</div>
+                  <div style="font-weight: bold; font-size: 15px; color: #111; margin-bottom: 4px;">${title || currentUrl}</div>
+                  <div style="font-size: 13px; color: #555; line-height: 1.4;">${description || ''}</div>
+                </div>
+              </div>
+            `;
+          } else {
+            previewBox.style.display = 'none';
+          }
+        } catch (err) {
+          previewBox.style.display = 'none';
+        }
+      }, 500);
+    });
+  }
+
+  // تفعيل المعاينة لكلا الصندوقين في موقعك
+  document.addEventListener('DOMContentLoaded', () => {
+    setupLinkPreview('postContent', 'personalLinkPreview');
+    setupLinkPreview('publicPostContent', 'publicLinkPreview');
+  });
+</script>
+ 
     </body>
 </html>
