@@ -3169,77 +3169,98 @@ async function generateCloudinarySignature(stringToSign) {
 }
 
 window.deleteFromCloudinary = async function (options) {
-    const payload = typeof options === "string"
-        ? { publicId: options }
-        : {
-            publicId: options?.publicId,
-            mediaUrl: options?.url || options?.mediaUrl,
-            resourceType: options?.resourceType
-        };
+  const payload = typeof options === "string"
+    ? { publicId: options }
+    : {
+        publicId:     options?.publicId,
+        mediaUrl:     options?.url || options?.mediaUrl,
+        resourceType: options?.resourceType
+      };
 
-    // استخراج publicId ونوع الملف من الرابط تلقائياً
-    if (payload.mediaUrl && (!payload.publicId || !payload.resourceType)) {
-        const cleanUrl = payload.mediaUrl.split("?")[0];
-        const typeMatch = cleanUrl.match(/\/(image|video|raw)\/upload\//);
-        if (typeMatch && !payload.resourceType) {
-            payload.resourceType = typeMatch[1];
-        }
-        const uploadSplit = cleanUrl.split("/upload/");
-        if (uploadSplit.length >= 2 && !payload.publicId) {
-            let afterUpload = uploadSplit[1];
-            const versionMatch = afterUpload.match(/(?:^|\/)v\d+\/(.+)$/);
-            afterUpload = versionMatch ? versionMatch[1] : afterUpload.replace(/^[^/]+,[^/]+\//, "");
-            payload.publicId = afterUpload.replace(/\.[^/.]+$/, "");
-        }
-    }
+  // استخراج publicId/resourceType من الرابط عند الحاجة
+  if (payload.mediaUrl && (!payload.publicId || !payload.resourceType)) {
+    const parsed = parseCloudinaryUrl(payload.mediaUrl);
+    payload.publicId     = payload.publicId     || parsed.publicId;
+    payload.resourceType = payload.resourceType || parsed.resourceType;
+  }
 
-    if (!payload.publicId) {
-        return { ok: false, error: "publicId مطلوب" };
-    }
+  if (!payload.publicId) {
+    return { ok: false, error: "publicId مطلوب" };
+  }
 
-    try {
-        const response = await fetch("https://fragrant-limit-666c.lifenasser85.workers.dev/", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-        });
-        return await response.json();
-    } catch (error) {
-        return { ok: false, error: error.message || String(error) };
+  // توكن Firebase
+  const user = (typeof firebase !== "undefined" && firebase.auth)
+    ? firebase.auth().currentUser
+    : null;
+
+  let token = null;
+  if (user) {
+    try { token = await user.getIdToken(); } catch (_) { /* نكمل */ }
+  }
+  if (!token) {
+    return { ok: false, error: "غير مسجل الدخول — يجب تسجيل الدخول أولاً" };
+  }
+
+  const endpoint = "https://fragrant-limit-666c.lifenasser85.workers.dev/delete-media";
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
+
+  try {
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify(payload),
+      signal: controller.signal
+    });
+
+    // بعض الحالات (401/403/500) قد لا تُرجع JSON
+    const ct = res.headers.get("content-type") || "";
+    if (ct.includes("application/json")) {
+      return await res.json();
     }
+    return { ok: false, error: "استجابة غير متوقعة (" + res.status + ")" };
+  } catch (e) {
+    if (e && e.name === "AbortError") {
+      return { ok: false, error: "انتهت المهلة — حاول مجدداً" };
+    }
+    return { ok: false, error: e?.message || String(e) };
+  } finally {
+    clearTimeout(timer);
+  }
 };
 
 function parseCloudinaryUrl(url) {
   if (!url || typeof url !== "string") return { publicId: null, resourceType: null };
 
-  // إزالة أي بارامترات بعد علامة الاستفهام ?
-  const cleanUrl = url.split("?")[0];
+  const clean = url.split("?")[0].split("#")[0];
 
-  // تحديد نوع الملف (image أو video)
-  const typeMatch = cleanUrl.match(/\/(image|video|raw)\/upload\//);
-  const resourceType = typeMatch ? typeMatch[1] : null;
+  // نوع المورد
+  const typeMatch = clean.match(/\/(image|video|raw|auto)\/upload\//);
+  let resourceType = typeMatch ? typeMatch[1] : null;
+  if (resourceType === "auto") resourceType = "image"; // Cloudinary يتطلب نوعاً محدداً للحذف
 
-  // استخراج الجزء بعد /upload/
-  const uploadSplit = cleanUrl.split("/upload/");
-  if (uploadSplit.length < 2) return { publicId: null, resourceType };
+  const parts = clean.split("/upload/");
+  if (parts.length < 2) return { publicId: null, resourceType };
 
-  let afterUpload = uploadSplit[1];
+  // 1) احذف الإصدار إن وُجد مباشرة بعد /upload/
+  let rest = parts[1].replace(/^v\d+\//, "");
 
-  // تخطي أي تحويلات (مثل w_500,q_auto/) والوصول لما بعد رقم الإصدار v1234567/
-  const versionMatch = afterUpload.match(/(?:^|\/)v\d+\/(.+)$/);
-  if (versionMatch) {
-    afterUpload = versionMatch[1];
-  } else {
-    // إذا لم يوجد رقم إصدار، احذف أول جزء إذا كان يحتوي على فواصل أو شرطة سفلية للتحويلات
-    afterUpload = afterUpload.replace(/^[^/]+,[^/]+\//, "");
-  }
+  // 2) احذف مقاطع التحويلات من البداية فقط
+  //    نستخدم قائمة مفاتيح Cloudinary المعروفة لتجنب حذف مجلد اسمه "my_folder"
+  const TX_KEY = /^(?:w|h|c|q|f|ar|dpr|g|e|t|o|z|a|b|bo|co|du|fl|fn|ki|pg|r|u|vc|vs|x|y|ac|af|br|cs|dl|dn|eo|fps|so|sp|k)_/i;
+  const segs = rest.split("/");
+  while (segs.length > 1 && TX_KEY.test(segs[0])) segs.shift();
+  rest = segs.join("/");
 
-  // حذف امتداد الملف النهائي (.jpg, .png, .mp4, .webp)
-  const publicId = afterUpload.replace(/\.[^/.]+$/, "");
+  // 3) احذف الامتداد النهائي (.jpg, .png, .mp4, .webp, ...)
+  const publicId = rest.replace(/\.[^/.]+$/, "") || null;
 
   return { publicId, resourceType };
 }
-
             class PhotoManager {
                 constructor() {
                     this.init();
