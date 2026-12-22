@@ -7130,64 +7130,92 @@ const a = document.createElement("div");
                         });
                 } else e.dataset.ogDone = "true";
             }
-            ((window.fetchOgFromUrl = async function (e) {
-                const t = String(e || "").trim();
-                if (!t || !/^https?:\/\//i.test(t)) return null;
-                const o = window.__ogFailedUrls.get(t);
-                if (o && Date.now() - o < 3e5) return null;
-                if (window.ogCache[t]) return window.ogCache[t];
-                try {
-                    const e = localStorage.getItem("og_cache_" + t);
-                    if (e) {
-                        const o = JSON.parse(e);
-                        if (o.ts && Date.now() - o.ts < 36e5)
-                            return ((window.ogCache[t] = o.data), o.data);
-                    }
-                } catch (e) {}
-                let n = t;
-                try {
-                    n = new URL(t).hostname.replace(/^www\./, "");
-                } catch (e) {}
-                const i = {
-                    url: t,
-                    domain: n,
-                    title: n,
-                    description: "",
-                    image: "",
-                };
-                try {
-                    const e = await fetch(`${OG_PROXY_URL}/?url=${encodeURIComponent(t)}`);
-                    if (!e.ok) throw new Error("Proxy HTTP " + e.status);
-                    const o = await e.json();
-                    if (!o || "success" !== o.status || !o.data)
-                        return (window.__ogFailedUrls.set(t, Date.now()), null);
-                    {
-                        ((i.title = o.data.title || n), (i.description = o.data.description || ""));
-                        const e = o.data.image;
-                        i.image =
-                            (e && (e.url || ("string" == typeof e ? e : ""))) ||
-                            (o.data.logo && o.data.logo.url) ||
-                            "";
-                    }
-                } catch (e) {
-                    return (
-                        console.warn("OG proxy fail:", e.message),
-                        window.__ogFailedUrls.set(t, Date.now()),
-                        null
-                    );
-                }
-                window.ogCache[t] = i;
-                try {
-                    localStorage.setItem(
-                        "og_cache_" + t,
-                        JSON.stringify({
-                            ts: Date.now(),
-                            data: i,
-                        }),
-                    );
-                } catch (e) {}
-                return i;
-            }),
+            ((window.fetchOgFromUrl = async function (rawUrl) {
+  const url = String(rawUrl || "").trim();
+  if (!url || !/^https?:\/\//i.test(url)) return null;
+
+  // فحص الفشل السابق (5 دقائق)
+  const failedAt = window.__ogFailedUrls.get(url);
+  if (failedAt && Date.now() - failedAt < 5 * 60 * 1000) return null;
+
+  // كاش الذاكرة
+  if (window.ogCache[url]) return window.ogCache[url];
+
+  // كاش localStorage (ساعة)
+  try {
+    const cached = localStorage.getItem("og_cache_" + url);
+    if (cached) {
+      const obj = JSON.parse(cached);
+      if (obj.ts && Date.now() - obj.ts < 3600000) {
+        window.ogCache[url] = obj.data;
+        return obj.data;
+      }
+    }
+  } catch {}
+
+  // hostname احتياطي
+  let domain = url;
+  try {
+    domain = new URL(url).hostname.replace(/^www\./, "");
+  } catch {}
+
+  const meta = {
+    url,
+    domain,
+    title: domain,
+    description: "",
+    image: "",
+  };
+
+  // ✅ المصدر الأساسي: Microlink مباشرة (بدون OG_PROXY_URL)
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    let res;
+    try {
+      res = await fetch(
+        `https://api.microlink.io/?url=${encodeURIComponent(url)}&meta=true&image=true&logo=true`,
+        { signal: controller.signal }
+      );
+    } finally {
+      clearTimeout(timer);
+    }
+
+    if (!res.ok) throw new Error("Microlink HTTP " + res.status);
+    const json = await res.json();
+
+    if (json && json.status === "success" && json.data) {
+      const d = json.data;
+      meta.title = d.title || domain;
+      meta.description = d.description || "";
+      const img = d.image;
+      meta.image =
+        (img && (img.url || (typeof img === "string" ? img : ""))) ||
+        (d.logo && d.logo.url) ||
+        "";
+      meta.image = meta.image.replace(/^http:\/\//i, "https://");
+    } else {
+      throw new Error("Microlink response not success");
+    }
+  } catch (err) {
+    console.warn("[OG] Microlink fail:", err.message);
+    // ✅ لا نعتبره فاشلاً نهائياً — نعيد البطاقة الاحتياطية بالـ hostname
+    // (فقط نسجّل الفشل إن أردت منع إعادة المحاولة)
+    window.__ogFailedUrls.set(url, Date.now());
+    return meta; // بدل null — حتى تظهر بطاقة فيها العنوان/النطاق
+  }
+
+  // حفظ في الكاش
+  window.ogCache[url] = meta;
+  try {
+    localStorage.setItem(
+      "og_cache_" + url,
+      JSON.stringify({ ts: Date.now(), data: meta })
+    );
+  } catch {}
+
+  return meta;
+};
                 (window.buildOgContainerHTML = function (e) {
                     if (!e) return "";
                     const t = (e) =>
