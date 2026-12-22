@@ -2659,18 +2659,27 @@ async createPost() {
             ? window.authSystem.getUserData() : null;
         const links = typeof this.extractLinksFromContent === 'function'
             ? this.extractLinksFromContent(content) : [];
-
-        const postData = {
-            userId: currentUser.uid,
-            userName: userData?.name || currentUser.displayName || 'مستخدم',
-            userPhoto: userData?.profilePicture || currentUser.photoURL || 'user.svg',
-            content, imageUrl, videoData, privacy,
-            timestamp: firebase.firestore.FieldValue.serverTimestamp(),
-            likes: [], comments: [], shares: 0, views: 0, viewedBy: [],
-            hasLinks: links.length > 0, links,
-            contentType: typeof this.getContentType === 'function'
-                ? this.getContentType(content, imageUrl, videoData) : 'text'
-        };
+// ✅ قراءة بيانات معاينة الرابط المحفوظة
+// ✅ قراءة بيانات معاينة الرابط المحفوظة
+const previewData = window.activeLinkPreviewData?.postContent || null;
+const linkPreview = previewData && previewData.url ? {
+    url: previewData.url,
+    title: previewData.title || '',
+    description: previewData.description || '',
+    image: previewData.image || ''
+} : null;
+      const postData = {
+    userId: currentUser.uid,
+    userName: userData?.name || currentUser.displayName || 'مستخدم',
+    userPhoto: userData?.profilePicture || currentUser.photoURL || 'user.svg',
+    content, imageUrl, videoData, privacy,
+    timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+    likes: [], comments: [], shares: 0, views: 0, viewedBy: [],
+    hasLinks: links.length > 0, links,
+    linkPreview,   // ✅ الحقل الجديد
+    contentType: typeof this.getContentType === 'function'
+        ? this.getContentType(content, imageUrl, videoData) : 'text'
+};
 
         const addPromise = db.collection('posts').add(postData);
         const addSettled = addPromise.then(ref => ({ ok: true, ref }), err => ({ ok: false, err }));
