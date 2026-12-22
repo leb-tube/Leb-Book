@@ -2659,15 +2659,22 @@ async createPost() {
             ? window.authSystem.getUserData() : null;
         const links = typeof this.extractLinksFromContent === 'function'
             ? this.extractLinksFromContent(content) : [];
-// ✅ قراءة بيانات معاينة الرابط المحفوظة
-// ✅ قراءة بيانات معاينة الرابط المحفوظة
-const previewData = window.activeLinkPreviewData?.postContent || null;
-const linkPreview = previewData && previewData.url ? {
-    url: previewData.url,
-    title: previewData.title || '',
-    description: previewData.description || '',
-    image: previewData.image || ''
-} : null;
+// بعد: const links = ...
+let linkPreview = null;
+try {
+  const raw = window.activeLinkPreviewData?.postContent;  // أو publicPostContent
+  if (raw && raw.url) {
+    let img = raw.image || '';
+    if (/^blob:/i.test(img)) img = '';
+    linkPreview = {
+      url: raw.url,
+      domain: (() => { try { return new URL(raw.url).hostname.replace(/^www\./,''); } catch { return ''; } })(),
+      title: raw.title || '',
+      description: raw.description || '',
+      image: img
+    };
+  }
+} catch (e) {}
       const postData = {
     userId: currentUser.uid,
     userName: userData?.name || currentUser.displayName || 'مستخدم',
@@ -2808,6 +2815,11 @@ const linkPreview = previewData && previewData.url ? {
                 }
                 createPostElement(e, t) {
                     const o = document.createElement("div");
+                    o.className = "post";
+    o.dataset.postId = t;
+
+    // ✅ 1) مرّر بيانات المنشور كاملة إلى العنصر
+    o._postData = e;
                     ((o.className = "post"), (o.dataset.postId = t));
                     const n = e.timestamp?.toDate
                             ? e.timestamp.toDate().toLocaleDateString("ar-LB", {
@@ -2858,54 +2870,25 @@ const linkPreview = previewData && previewData.url ? {
     `
     : "";
 return (
-    (o.innerHTML = /* html */ `
-        <div class="post-header">
-            <div class="post-user">
-                <img src="${e.userPhoto}" alt="صورة الملف الشخصي">
-                <div>
-                    <strong>${e.userName}</strong>
-                    <div class="post-meta">
-                        <span>${n}</span>
-                        <span> • </span>
-                        <span>${p}</span>
-                    </div>
-                </div>
-            </div>
-            ${m}
-        </div>
+    ( o.innerHTML = /* html */ `
+        <div class="post-header">...</div>
         <div class="post-content" id="postContent-${t}">${r}</div>
         ${s}
-        <div class="post-actions">
-            <button class="action-btn ${a ? "liked" : ""}"
-                    data-like-btn="${t}"
-                    onclick="window.toggleUnifiedLike('${t}', this)"
-                    style="${a ? "color:#1877f2;" : ""}">
-                <img src="svg-bank/like-icon.svg" width="14" height="14" alt=""
-                     style="${a ? "filter: invert(39%) sepia(93%) saturate(1850%) hue-rotate(199deg) brightness(96%) contrast(94%); opacity: 1;" : "opacity: 0.7;"} vertical-align: middle; margin-left: 6px;">
-                <span>(<span data-like-count="${t}">${l}</span>)</span>
-            </button>
-            <button class="action-btn" onclick="window.focusUnifiedComment('${t}')">
-                <img src="svg-bank/comment-icon.svg" width="14" height="14" alt=""
-                     style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
-                <span>(<span data-comment-count="${t}">${d}</span>)</span>
-            </button>
-            <button class="action-btn" onclick="window.shareUnifiedPost('${t}')">
-                <img src="svg-bank/share-icon.svg" width="14" height="14" alt=""
-                     style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
-                <span>(<span data-share-count="${t}">${c}</span>)</span>
-            </button>
-            <!-- ✅ عين المشاهدة (نفس النمط تماماً للعام) -->
-            <span class="action-btn post-views" style="cursor:default;">
-                <img src="svg-bank/view-icon.svg" width="14" height="14" alt=""
-                     style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
-                <span>(<bdi data-view-count="${t}">${u}</bdi>)</span>
-            </span>
-        </div>
+        <!-- ✅ 2) أضف حاوية OG هنا (قبل post-actions) -->
+        ${e.linkPreview && e.linkPreview.url
+            ? `<div class="post-og-container" style="margin:10px 0;">
+                 ${window.buildOgContainerHTML({
+                     ...e.linkPreview,
+                     domain: e.linkPreview.domain || (() => { try { return new URL(e.linkPreview.url).hostname.replace(/^www\./,''); } catch { return ''; } })()
+                 })}
+               </div>`
+            : '<div class="post-og-container" style="margin:10px 0;"></div>'}
+        <div class="post-actions">...</div>
         ${renderPostCommentsSection(e, t)}
-    `),
-    window.postViewObserver?.observe(o),
-    o
-);
+    `;
+
+    window.postViewObserver?.observe(o);
+    return o;
 }
 
                 createVideoEmbed(e) {
@@ -5186,7 +5169,22 @@ previewPublicVideoLink(e) {
             ? window.authSystem.getUserData() : null;
         const links = typeof this.extractLinksFromContent === 'function'
             ? this.extractLinksFromContent(content) : [];
-
+// بعد: const links = ...
+let linkPreview = null;
+try {
+  const raw = window.activeLinkPreviewData?.postContent;  // أو publicPostContent
+  if (raw && raw.url) {
+    let img = raw.image || '';
+    if (/^blob:/i.test(img)) img = '';
+    linkPreview = {
+      url: raw.url,
+      domain: (() => { try { return new URL(raw.url).hostname.replace(/^www\./,''); } catch { return ''; } })(),
+      title: raw.title || '',
+      description: raw.description || '',
+      image: img
+    };
+  }
+} catch (e) {}
         const postData = {
             userId: currentUser.uid,
             userName: userData?.name || currentUser.displayName || 'مستخدم',
@@ -5195,6 +5193,7 @@ previewPublicVideoLink(e) {
             timestamp: firebase.firestore.FieldValue.serverTimestamp(),
             likes: [], comments: [], shares: 0, views: 0, viewedBy: [],
             hasLinks: links.length > 0, links,
+            linkPreview,   // ✅ الحقل الجديد
             contentType: typeof this.getContentType === 'function'
                 ? this.getContentType(content, imageUrl, videoData) : 'text'
         };
