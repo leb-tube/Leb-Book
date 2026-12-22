@@ -2813,64 +2813,66 @@ try {
                     };
                     s();
                 }
-                createPostElement(e, t) {
-                    const o = document.createElement("div");
-                    o.className = "post";
+              createPostElement(e, t) {
+    const o = document.createElement("div");
+    o.className = "post";
     o.dataset.postId = t;
 
     // ✅ 1) مرّر بيانات المنشور كاملة إلى العنصر
     o._postData = e;
-                    ((o.className = "post"), (o.dataset.postId = t));
-                    const n = e.timestamp?.toDate
-                            ? e.timestamp.toDate().toLocaleDateString("ar-LB", {
-                                  year: "numeric",
-                                  month: "long",
-                                  day: "numeric",
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                              })
-                            : "الآن",
-                        i =
-                            window.authSystem.currentUser &&
-                            window.authSystem.currentUser.uid === e.userId;
-                    let s = "";
-                    e.imageUrl
-                        ? (s = /* html */ `<img src="${e.imageUrl}" alt="صورة المنشور" class="post-image" onclick="viewImage('${e.imageUrl}', '${e.userName}')">`)
-                        : e.videoData &&
-                          (s = /* html */ `<div class="public-post-media">${this.createVideoEmbed(e.videoData)}</div>`);
-                    const r = this.processPostContent(e.content || ""),
-                        a =
-                            Array.isArray(e.likes) &&
-                            e.likes.includes(window.authSystem?.currentUser?.uid),
-                        l = e.likes?.length || 0,
-                        d = e.comments?.length || 0,
-                        c = e.shares || 0,
-                        u = Array.isArray(e.viewedBy) ? e.viewedBy.length : e.views || 0,
-                        p =
-                            "public" === e.privacy
-                                ? "🌍 عام"
-                                : "friends" === e.privacy
-                                  ? "👥 الأصدقاء"
-                                  : "🔒 خاص",
-   m = i
-    ? /* html */ `
-        <button class="post-menu-btn" onclick="togglePostMenu('${t}')">
-            <img src="3-dots.svg" width="14" alt="" style="vertical-align: middle;">
-        </button>
-        <div class="post-menu" id="postMenu-${t}">
-            <a class="post-menu-item" onclick="editPost('${t}')">
-                <img src="svg-bank/write-content-icon.svg" width="15" alt="" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);">
-                <span>تعديل</span>
-            </a>
-             <div class="post-header">...</div>
-                <img src="trash-FABRICA.svg" width="15" alt="" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);">
-                <span>حذف</span>
-            </a>
-        </div>
-    `
-    : "";
-return (
-       o.innerHTML = /* html */ `
+
+    const n = e.timestamp?.toDate
+            ? e.timestamp.toDate().toLocaleDateString("ar-LB", {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+              })
+            : "الآن",
+        i =
+            window.authSystem.currentUser &&
+            window.authSystem.currentUser.uid === e.userId;
+
+    let s = "";
+    e.imageUrl
+        ? (s = /* html */ `<img src="${e.imageUrl}" alt="صورة المنشور" class="post-image" onclick="viewImage('${e.imageUrl}', '${e.userName}')">`)
+        : e.videoData &&
+          (s = /* html */ `<div class="public-post-media">${this.createVideoEmbed(e.videoData)}</div>`);
+
+    const r = this.processPostContent(e.content || ""),
+        a =
+            Array.isArray(e.likes) &&
+            e.likes.includes(window.authSystem?.currentUser?.uid),
+        l = e.likes?.length || 0,
+        d = e.comments?.length || 0,
+        c = e.shares || 0,
+        u = Array.isArray(e.viewedBy) ? e.viewedBy.length : e.views || 0,
+        p =
+            "public" === e.privacy
+                ? "🌍 عام"
+                : "friends" === e.privacy
+                  ? "👥 الأصدقاء"
+                  : "🔒 خاص",
+        m = i
+            ? /* html */ `
+                <button class="post-menu-btn" onclick="togglePostMenu('${t}')">
+                    <img src="3-dots.svg" width="14" alt="" style="vertical-align: middle;">
+                </button>
+                <div class="post-menu" id="postMenu-${t}">
+                    <a class="post-menu-item" onclick="editPost('${t}')">
+                        <img src="svg-bank/write-content-icon.svg" width="15" alt="" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);">
+                        <span>تعديل</span>
+                    </a>
+                    <a class="post-menu-item" onclick="deletePost('${t}')">
+                        <img src="trash-FABRICA.svg" width="15" alt="" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);">
+                        <span>حذف</span>
+                    </a>
+                </div>
+            `
+            : "";
+
+    o.innerHTML = /* html */ `
         <div class="post-header">...</div>
         <div class="post-content" id="postContent-${t}">${r}</div>
         ${s}
