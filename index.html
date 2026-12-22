@@ -1335,8 +1335,8 @@
 
     const isVideo = file.type.startsWith("video/");
     const resourceType = options.resourceType || (isVideo ? "video" : "image");
-    const preset = isVideo ? "upload-to-cloudy" : "UP-IMG-tocloudy";
-    const cloudName = options.cloudName || "xjw59rex";
+    const preset = isVideo ? "upload-to-cloudy" : "vedio-Upload";
+    const cloudName = options.cloudName || "CLOUDINARY_CLOUD_NAME";
 
     if (!preset) {
         throw new Error(`Upload preset مفقود للنوع ${resourceType}`);
@@ -6827,60 +6827,83 @@ const a = document.createElement("div");
                             c();
                         }));
                 }),
-                (window.executeInstantDelete = async function (e) {
-                    if (e && confirm("هل أنت متأكد من حذف هذا المنشور نهائياً؟"))
-                        try {
-                            const t = document.getElementById("confirmModal");
-                            (t && t.classList.remove("active"),
-                                document
-                                    .querySelectorAll(
-                                        ".post-options-menu, .public-post-menu, .dropdown-menu",
-                                    )
-                                    .forEach((e) => {
-                                        ((e.style.display = "none"),
-                                            e.classList.remove("show", "active"));
-                                    }),
-                                await db.collection("posts").doc(e).delete());
-                            try {
-                                const t = await db
-                                    .collection("publicPosts")
-                                    .where("originalPostId", "==", e)
-                                    .limit(1)
-                                    .get();
-                                t.empty || (await t.docs[0].ref.delete());
-                            } catch (e) {}
-                            (document
-                                .querySelectorAll(
-                                    `[data-post-id="${e}"], #post-${e}, #public-post-${e}`,
-                                )
-                                .forEach((e) => {
-                                    ((e.style.transition =
-                                        "opacity 0.25s ease, transform 0.25s ease"),
-                                        (e.style.opacity = "0"),
-                                        (e.style.transform = "scale(0.95)"),
-                                        setTimeout(() => e.remove(), 250));
-                                }),
-                                window.authSystem &&
-                                    "function" == typeof window.authSystem.showMessage &&
-                                    window.authSystem.showMessage(
-                                        "تم حذف المنشور بنجاح",
-                                        "success",
-                                    ));
-                        } catch (e) {
-                            (console.error("❌ خطأ في حذف المنشور:", e),
-                                alert("تعذر حذف المنشور: " + e.message));
-                        }
-                }),
-                (window.confirmDeletePost = window.executeInstantDelete),
-                (window.confirmDeletePublicPost = window.executeInstantDelete),
-                (window.deletePost = window.executeInstantDelete),
-                (window.deletePublicPost = window.executeInstantDelete));
-            const OG_PROXY_URL = "https://fragrant-limit-666c.lifenasser85.workers.dev";
-            ((window.ogCache = window.ogCache || {}),
-                (window.__ogFailedUrls = window.__ogFailedUrls || new Map()));
-            const OG_FAIL_TTL = 3e5,
-                OG_CACHE_TTL = 36e5;
+                window.executeInstantDelete = async function (e) {
+    if (e && confirm("هل أنت متأكد من حذف هذا المنشور نهائياً؟")) {
+        try {
+            const t = document.getElementById("confirmModal");
+            if (t) t.classList.remove("active");
 
+            document
+                .querySelectorAll(".post-options-menu, .public-post-menu, .dropdown-menu")
+                .forEach((menu) => {
+                    menu.style.display = "none";
+                    menu.classList.remove("show", "active");
+                });
+
+            // 1. جلب بيانات المنشور قبل الحذف لاستخراج رابط Cloudinary أو المعرّف
+            const postRef = db.collection("posts").doc(e);
+            const postSnap = await postRef.get();
+
+            if (postSnap.exists && typeof window.deleteFromCloudinary === "function") {
+                const postData = postSnap.data();
+
+                const mediaUrl = postData.videoUrl || postData.imageUrl || postData.mediaUrl || postData.media || postData.url || "";
+                const publicId = postData.publicId || postData.cloudinaryPublicId || "";
+                const deleteToken = postData.deleteToken || "";
+
+                if (deleteToken) {
+                    await window.deleteFromCloudinary(deleteToken);
+                } else if (publicId || (typeof mediaUrl === "string" && mediaUrl.includes("cloudinary.com"))) {
+                    await window.deleteFromCloudinary({
+                        url: mediaUrl,
+                        publicId: publicId,
+                        apiKey: "CLOUDINARY_API_KEY",      
+                        apiSecret: "CLOUTDINARY_API_SECRE"   
+                    });
+                }
+            }
+
+            // 2. حذف المنشور من مجموعة posts
+            await postRef.delete();
+
+            // 3. حذف النسخة العامة من مجموعة publicPosts إن وجدت
+            try {
+                const publicSnap = await db
+                    .collection("publicPosts")
+                    .where("originalPostId", "==", e)
+                    .limit(1)
+                    .get();
+                if (!publicSnap.empty) {
+                    await publicSnap.docs[0].ref.delete();
+                }
+            } catch (err) {}
+
+            // 4. إزالة بطاقة المنشور من الواجهة مع تأثير الاختفاء
+            document
+                .querySelectorAll(`[data-post-id="${e}"], #post-${e}, #public-post-${e}`)
+                .forEach((el) => {
+                    el.style.transition = "opacity 0.25s ease, transform 0.25s ease";
+                    el.style.opacity = "0";
+                    el.style.transform = "scale(0.95)";
+                    setTimeout(() => el.remove(), 250);
+                });
+
+            if (window.authSystem && typeof window.authSystem.showMessage === "function") {
+                window.authSystem.showMessage("تم حذف المنشور بنجاح", "success");
+            }
+        } catch (err) {
+            console.error("❌ خطأ في حذف المنشور:", err);
+            alert("تعذر حذف المنشور: " + err.message);
+        }
+    }
+};
+
+window.confirmDeletePost = window.executeInstantDelete;
+window.confirmDeletePublicPost = window.executeInstantDelete;
+window.deletePost = window.executeInstantDelete;
+window.deletePublicPost = window.executeInstantDelete;
+
+                    
             function buildOgImageSrc(e) {
                 const t = String(e || "").trim();
                 if (!t)
