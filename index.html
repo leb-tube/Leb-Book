@@ -1329,14 +1329,16 @@
             const db = firebase.firestore(),
                 storage = firebase.storage();
            
-           async function uploadToCloudinaryGlobal(fileOrList, onProgress, options = {}) {
+          async function uploadToCloudinaryGlobal(fileOrList, onProgress, options = {}) {
     const file = fileOrList instanceof FileList ? fileOrList[0] : fileOrList;
     if (!file) throw new Error("لم يتم اختيار أي ملف");
 
     const isVideo = file.type.startsWith("video/");
     const resourceType = options.resourceType || (isVideo ? "video" : "image");
-    const preset = isVideo ? "upload-to-cloudy" : "vedio-Upload";
-    const cloudName = options.cloudName || "CLOUDINARY_CLOUD_NAME";
+
+    // ✅ تصحيح اختيار الـ Preset: للفيديو vedio-Upload وللصور upload-to-cloudy
+    const preset = options.uploadPreset || (isVideo ? "vedio-Upload" : "upload-to-cloudy");
+    const cloudName = options.cloudName || "CLOUDINARY_CLOUD_NAME"; // تأكد من وضع اسم السحابة الحقيقي هنا
 
     if (!preset) {
         throw new Error(`Upload preset مفقود للنوع ${resourceType}`);
@@ -1390,10 +1392,11 @@
                     if (!data.secure_url) {
                         throw new Error("لم يتم استلام رابط من Cloudinary");
                     }
-                    // ✅ الآن نُعيد كائنًا كاملًا يحتوي public_id
+                    // ✅ إعادة كائن كامل يحتوي على url و publicId و deleteToken
                     settle(resolve, {
                         url: data.secure_url,
                         publicId: data.public_id || null,
+                        deleteToken: data.delete_token || null,
                         secure_url: data.secure_url,
                         public_id: data.public_id || null,
                         resourceType: data.resource_type || resourceType,
@@ -1427,6 +1430,7 @@
         xhr.send(formData);
     });
 }
+
             class LazyLoader {
                 constructor() {
                     ((this.observer = null), this.init());
