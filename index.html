@@ -8325,18 +8325,22 @@ window.clearPostForm = function(manager, context) {
     }
 };
 </script>
-       <script>
-  // دالة موحدة لتفعيل معاينة الروابط لأي صندوق نشر
+     <script>
+  // متغير عام لحفظ بيانات آخر رابط تم جلبه لإرفاقه عند النشر
+  window.activeLinkPreviewData = {
+    postContent: null,
+    publicPostContent: null
+  };
+
   function setupLinkPreview(textareaId, previewBoxId) {
     const textarea = document.getElementById(textareaId);
     if (!textarea) return;
 
-    // إنشاء صندوق المعاينة تلقائياً أسفل مربع الكتابة إذا لم يكن موجوداً
     let previewBox = document.getElementById(previewBoxId);
     if (!previewBox) {
       previewBox = document.createElement('div');
       previewBox.id = previewBoxId;
-      previewBox.style.cssText = 'display: none; border: 1px solid #ddd; border-radius: 10px; overflow: hidden; margin: 10px 0; background: #f8f9fa; direction: rtl; text-align: right;';
+      previewBox.style.cssText = 'display: none; border: 1px solid #d0d7de; border-radius: 10px; overflow: hidden; margin: 10px 0; background: #fff; direction: rtl; text-align: right; box-shadow: 0 2px 6px rgba(0,0,0,0.06);';
       textarea.parentNode.insertBefore(previewBox, textarea.nextSibling);
     }
 
@@ -8352,55 +8356,74 @@ window.clearPostForm = function(manager, context) {
         previewBox.style.display = 'none';
         previewBox.innerHTML = '';
         lastUrl = '';
+        window.activeLinkPreviewData[textareaId] = null;
         return;
       }
 
       const currentUrl = urlMatch[0];
       if (currentUrl === lastUrl) return;
 
-      // الانتظار نصف ثانية بعد توقف الكتابة أو اللصق قبل جلب الرابط
       typingTimer = setTimeout(async () => {
         lastUrl = currentUrl;
         previewBox.style.display = 'block';
-        previewBox.innerHTML = '<div style="padding: 12px; color: #666; font-size: 13px;">⏳ جاري جلب معاينة الرابط...</div>';
+        previewBox.innerHTML = '<div style="padding: 12px; color: #555; font-size: 13px;">⏳ جاري تحميل معاينة الرابط...</div>';
+
+        let meta = {
+          url: currentUrl,
+          title: new URL(currentUrl).hostname,
+          description: currentUrl,
+          image: ''
+        };
 
         try {
-          const response = await fetch(`https://microlink.io{encodeURIComponent(currentUrl)}`);
-          const result = await response.json();
-
-          if (result.status === 'success' && result.data) {
-            const { title, description, image, url } = result.data;
-            const imgHtml = (image && image.url)
-              ? `<img src="${image.url.replace(/^http:\/\//i, 'https://')}" alt="معاينة" style="width: 100%; max-height: 240px; object-fit: cover; display: block;" />`
-              : '';
-
-            previewBox.innerHTML = `
-              <div style="position: relative;">
-                <button type="button" onclick="this.closest('#${previewBoxId}').style.display='none'" style="position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.6); color: #fff; border: none; border-radius: 50%; width: 26px; height: 26px; cursor: pointer;">✕</button>
-                ${imgHtml}
-                <div style="padding: 10px 12px;">
-                  <div style="font-size: 11px; color: #888; margin-bottom: 3px;">${new URL(url || currentUrl).hostname}</div>
-                  <div style="font-weight: bold; font-size: 15px; color: #111; margin-bottom: 4px;">${title || currentUrl}</div>
-                  <div style="font-size: 13px; color: #555; line-height: 1.4;">${description || ''}</div>
-                </div>
-              </div>
-            `;
-          } else {
-            previewBox.style.display = 'none';
+          // المحاولة الأولى: Microlink API
+          const res = await fetch(`https://microlink.io{encodeURIComponent(currentUrl)}`);
+          const json = await res.json();
+          if (json.status === 'success' && json.data) {
+            meta.title = json.data.title || meta.title;
+            meta.description = json.data.description || '';
+            if (json.data.image && json.data.image.url) {
+              meta.image = json.data.image.url.replace(/^http:\/\//i, 'https://');
+            }
           }
-        } catch (err) {
-          previewBox.style.display = 'none';
+        } catch (e) {
+          console.warn('فشل Microlink، جاري استخدام البطاقة الاحتياطية:', e);
         }
-      }, 500);
+
+        // حفظ البيانات لإرفاقها عند الضغط على زر النشر
+        window.activeLinkPreviewData[textareaId] = meta;
+
+        const imgHtml = meta.image
+          ? `<img src="${meta.image}" alt="معاينة" onerror="this.style.display='none'" style="width: 100%; max-height: 240px; object-fit: cover; display: block;" />`
+          : '';
+
+        previewBox.innerHTML = `
+          <div style="position: relative;">
+            <button type="button" onclick="window.activeLinkPreviewData['${textareaId}']=null; this.closest('#${previewBoxId}').style.display='none';" style="position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.65); color: #fff; border: none; border-radius: 50%; width: 26px; height: 26px; cursor: pointer; z-index: 2;">✕</button>
+            ${imgHtml}
+            <div style="padding: 10px 12px;">
+              <div style="font-size: 11px; color: #666; margin-bottom: 3px;">${new URL(currentUrl).hostname}</div>
+              <div style="font-weight: bold; font-size: 15px; color: #111; margin-bottom: 4px;">${meta.title}</div>
+              <div style="font-size: 13px; color: #555; line-height: 1.4;">${meta.description}</div>
+            </div>
+          </div>
+        `;
+      }, 600);
     });
   }
 
-  // تفعيل المعاينة لكلا الصندوقين في موقعك
-  document.addEventListener('DOMContentLoaded', () => {
+  // تشغيل التهيئة فوراً سواء اكتمل تحميل الصفحة أم لا
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      setupLinkPreview('postContent', 'personalLinkPreview');
+      setupLinkPreview('publicPostContent', 'publicLinkPreview');
+    });
+  } else {
     setupLinkPreview('postContent', 'personalLinkPreview');
     setupLinkPreview('publicPostContent', 'publicLinkPreview');
-  });
+  }
 </script>
+
  
     </body>
 </html>
