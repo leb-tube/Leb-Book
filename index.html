@@ -7106,28 +7106,50 @@ const a = document.createElement("div");
                 return "";
             }
 
-            function processPostCard(e) {
-                if (!e || "true" === e.dataset.ogDone) return;
-                if ("true" === e.dataset.ogProcessing) return;
-                let t = e.querySelector(":scope > .post-og-container");
-                if (t && "success" === t.dataset.ogState) return void (e.dataset.ogDone = "true");
-                const o = findPostUrl(e);
-                if (o) {
-                    if (((e.dataset.ogProcessing = "true"), !t)) {
-                        ((t = document.createElement("div")),
-                            (t.className = "post-og-container"),
-                            (t.style.margin = "10px 0"));
-                        const o = e.querySelector(".post-actions, .public-post-actions");
-                        o ? o.insertAdjacentElement("beforebegin", t) : e.appendChild(t);
-                    }
-                    renderOgInto(t, o, () => e.isConnected)
-                        .then((t) => {
-                            ((e.dataset.ogProcessing = "false"), t && (e.dataset.ogDone = "true"));
-                        })
-                        .catch(() => {
-                            e.dataset.ogProcessing = "false";
-                        });
-                } else e.dataset.ogDone = "true";
+         function processPostCard(e) {
+    if (!e || "true" === e.dataset.ogDone) return;
+    if ("true" === e.dataset.ogProcessing) return;
+
+    let t = e.querySelector(":scope > .post-og-container");
+    if (t && "success" === t.dataset.ogState) return void (e.dataset.ogDone = "true");
+
+    // ✅ أولاً: linkPreview من بيانات المنشور
+    const postData = e._postData;
+    if (postData && postData.linkPreview && postData.linkPreview.url) {
+        if (!t) {
+            t = document.createElement("div");
+            t.className = "post-og-container";
+            t.style.margin = "10px 0";
+            const actions = e.querySelector(".post-actions, .public-post-actions");
+            actions ? actions.insertAdjacentElement("beforebegin", t) : e.appendChild(t);
+        }
+        t.innerHTML = window.buildOgContainerHTML(postData.linkPreview);
+        t.dataset.ogState = "success";
+        window.bindOgImageErrors(t);
+        e.dataset.ogDone = "true";
+        return;
+    }
+
+    // ثانياً: fallback — ابحث عن رابط في النص
+    const o = findPostUrl(e);
+    if (o) {
+        if ((e.dataset.ogProcessing = "true"), !t) {
+            t = document.createElement("div");
+            t.className = "post-og-container";
+            t.style.margin = "10px 0";
+            const actions = e.querySelector(".post-actions, .public-post-actions");
+            actions ? actions.insertAdjacentElement("beforebegin", t) : e.appendChild(t);
+        }
+        renderOgInto(t, o, () => e.isConnected)
+            .then((ok) => {
+                e.dataset.ogProcessing = "false";
+                if (ok) e.dataset.ogDone = "true";
+            })
+            .catch(() => { e.dataset.ogProcessing = "false"; });
+    } else {
+        e.dataset.ogDone = "true";
+    }
+}
             }((window.fetchOgFromUrl = async function (rawUrl) {
   const url = String(rawUrl || "").trim();
   if (!url || !/^https?:\/\//i.test(url)) return null;
