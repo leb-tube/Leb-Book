@@ -8325,7 +8325,7 @@ window.clearPostForm = function(manager, context) {
     }
 };
 </script>
-     <script>
+ <script>
   // متغير عام لحفظ بيانات آخر رابط تم جلبه لإرفاقه عند النشر
   window.activeLinkPreviewData = {
     postContent: null,
@@ -8368,16 +8368,24 @@ window.clearPostForm = function(manager, context) {
         previewBox.style.display = 'block';
         previewBox.innerHTML = '<div style="padding: 12px; color: #555; font-size: 13px;">⏳ جاري تحميل معاينة الرابط...</div>';
 
+        let hostname = '';
+        try {
+          hostname = new URL(currentUrl).hostname;
+        } catch (e) {
+          hostname = currentUrl;
+        }
+
         let meta = {
           url: currentUrl,
-          title: new URL(currentUrl).hostname,
+          title: hostname,
           description: currentUrl,
           image: ''
         };
 
         try {
-          // المحاولة الأولى: Microlink API
-          const res = await fetch(`https://microlink.io{encodeURIComponent(currentUrl)}`);
+          // ✅ الرابط الصحيح لـ Microlink API
+          const apiUrl = `https://api.microlink.io/?url=${encodeURIComponent(currentUrl)}`;
+          const res = await fetch(apiUrl);
           const json = await res.json();
           if (json.status === 'success' && json.data) {
             meta.title = json.data.title || meta.title;
@@ -8397,19 +8405,35 @@ window.clearPostForm = function(manager, context) {
           ? `<img src="${meta.image}" alt="معاينة" onerror="this.style.display='none'" style="width: 100%; max-height: 240px; object-fit: cover; display: block;" />`
           : '';
 
+        // ✅ استخدام textContent / escaping لتجنب XSS
+        const safeTitle = escapeHtml(meta.title);
+        const safeDesc = escapeHtml(meta.description);
+        const safeHost = escapeHtml(hostname);
+
         previewBox.innerHTML = `
           <div style="position: relative;">
             <button type="button" onclick="window.activeLinkPreviewData['${textareaId}']=null; this.closest('#${previewBoxId}').style.display='none';" style="position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.65); color: #fff; border: none; border-radius: 50%; width: 26px; height: 26px; cursor: pointer; z-index: 2;">✕</button>
             ${imgHtml}
             <div style="padding: 10px 12px;">
-              <div style="font-size: 11px; color: #666; margin-bottom: 3px;">${new URL(currentUrl).hostname}</div>
-              <div style="font-weight: bold; font-size: 15px; color: #111; margin-bottom: 4px;">${meta.title}</div>
-              <div style="font-size: 13px; color: #555; line-height: 1.4;">${meta.description}</div>
+              <div style="font-size: 11px; color: #666; margin-bottom: 3px;">${safeHost}</div>
+              <div style="font-weight: bold; font-size: 15px; color: #111; margin-bottom: 4px;">${safeTitle}</div>
+              <div style="font-size: 13px; color: #555; line-height: 1.4;">${safeDesc}</div>
             </div>
           </div>
         `;
       }, 600);
     });
+  }
+
+  // ✅ دالة مساعدة لمنع XSS
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   // تشغيل التهيئة فوراً سواء اكتمل تحميل الصفحة أم لا
@@ -8423,7 +8447,5 @@ window.clearPostForm = function(manager, context) {
     setupLinkPreview('publicPostContent', 'publicLinkPreview');
   }
 </script>
-
- 
     </body>
 </html>
