@@ -2862,7 +2862,7 @@ try {
                 <img src="svg-bank/write-content-icon.svg" width="15" alt="" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);">
                 <span>تعديل</span>
             </a>
-            <a class="post-menu-item delete" onclick="confirmDeletePost('${t}')">
+             <div class="post-header">...</div>
                 <img src="trash-FABRICA.svg" width="15" alt="" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);">
                 <span>حذف</span>
             </a>
@@ -2888,7 +2888,8 @@ return (
     `;
 
     window.postViewObserver?.observe(o);
-    return o;
+    return o
+   );                 
 }
 
                 createVideoEmbed(e) {
