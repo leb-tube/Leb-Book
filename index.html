@@ -8325,7 +8325,7 @@ window.clearPostForm = function(manager, context) {
     }
 };
 </script>
- <script>
+<script>
   // متغير عام لحفظ بيانات آخر رابط تم جلبه لإرفاقه عند النشر
   window.activeLinkPreviewData = {
     postContent: null,
@@ -8383,7 +8383,6 @@ window.clearPostForm = function(manager, context) {
         };
 
         try {
-          // ✅ الرابط الصحيح لـ Microlink API
           const apiUrl = `https://api.microlink.io/?url=${encodeURIComponent(currentUrl)}`;
           const res = await fetch(apiUrl);
           const json = await res.json();
@@ -8402,10 +8401,9 @@ window.clearPostForm = function(manager, context) {
         window.activeLinkPreviewData[textareaId] = meta;
 
         const imgHtml = meta.image
-          ? `<img src="${meta.image}" alt="معاينة" onerror="this.style.display='none'" style="width: 100%; max-height: 240px; object-fit: cover; display: block;" />`
+          ? `<img src="${escapeHtml(meta.image)}" alt="معاينة" onerror="this.style.display='none'" style="width: 100%; max-height: 240px; object-fit: cover; display: block;" />`
           : '';
 
-        // ✅ استخدام textContent / escaping لتجنب XSS
         const safeTitle = escapeHtml(meta.title);
         const safeDesc = escapeHtml(meta.description);
         const safeHost = escapeHtml(hostname);
@@ -8425,7 +8423,7 @@ window.clearPostForm = function(manager, context) {
     });
   }
 
-  // ✅ دالة مساعدة لمنع XSS
+  // دالة مساعدة لمنع XSS (تم تصحيح علامات التنصيص)
   function escapeHtml(str) {
     if (!str) return '';
     return String(str)
@@ -8433,7 +8431,7 @@ window.clearPostForm = function(manager, context) {
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+      .replace(/'/g, '&#039;');
   }
 
   // تشغيل التهيئة فوراً سواء اكتمل تحميل الصفحة أم لا
@@ -8447,5 +8445,6 @@ window.clearPostForm = function(manager, context) {
     setupLinkPreview('publicPostContent', 'publicLinkPreview');
   }
 </script>
+
     </body>
 </html>
