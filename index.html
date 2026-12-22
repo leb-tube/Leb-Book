@@ -7130,7 +7130,7 @@ const a = document.createElement("div");
                         });
                 } else e.dataset.ogDone = "true";
             }
-            (window.fetchOgFromUrl = async function (rawUrl) {
+             window.fetchOgFromUrl = async function (rawUrl) {
   const url = String(rawUrl || "").trim();
   if (!url || !/^https?:\/\//i.test(url)) return null;
 
