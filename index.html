@@ -3155,24 +3155,78 @@ _extractCloudinaryPublicId(url) {
                         (t.innerHTML = `\n                <div class="error-state">\n                    <i class="fas fa-exclamation-triangle"></i>\n                    <p>${e}</p>\n                    <button onclick="window.postManager.loadPosts()" class="retry-btn">\n                        <i class="fas fa-redo"></i> إعادة المحاولة\n                    </button>\n                </div>\n            `);
                 }
             }
- window.deleteFromCloudinary = async function (deleteTokenOrOptions) {
-    const publicId =
-        typeof deleteTokenOrOptions === "string"
-            ? deleteTokenOrOptions
-            : deleteTokenOrOptions?.publicId;
+
+ 
+async function generateCloudinarySignature(stringToSign) {
+    const msgBuffer = new TextEncoder().encode(stringToSign);
+    const hashBuffer = await crypto.subtle.digest("SHA-1", msgBuffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+window.deleteFromCloudinary = async function (deleteTokenOrOptions) {
+    const cloudName = "xjw59rex"; 
+
+    if (typeof deleteTokenOrOptions === "string") {
+        try {
+            const response = await fetch(`https://cloudinary.com{cloudName}/delete_by_token`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ token: deleteTokenOrOptions })
+            });
+
+            const result = await response.json();
+            if (result.result === "ok") {
+                return { ok: true, result: "ok" };
+            }
+            return { ok: false, result: result.result || result.error?.message || "unknown" };
+        } catch (error) {
+            return { ok: false, error: error.message || String(error) };
+        }
+    }
+
+    
+    const {
+        publicId,
+        resourceType = "image", 
+        apiKey,
+        apiSecret,
+        cloudName: customCloudName
+    } = deleteTokenOrOptions || {};
+
+    const targetCloud = customCloudName || cloudName;
 
     if (!publicId) {
         return { ok: false, error: "publicId مطلوب" };
     }
 
+    if (!apiKey || !apiSecret) {
+        return { ok: false, error: "apiKey و apiSecret مطلوبان للحذف عبر publicId من المتصفح" };
+    }
+
     try {
-        const result = await cloudinary.uploader.destroy(publicId);
+        const timestamp = Math.floor(Date.now() / 1000);
+        const stringToSign = `public_id=${publicId}&timestamp=${timestamp}${apiSecret}`;
+        const signature = await generateCloudinarySignature(stringToSign);
+
+        const formData = new FormData();
+        formData.append("public_id", publicId);
+        formData.append("api_key", apiKey);
+        formData.append("timestamp", timestamp);
+        formData.append("signature", signature);
+
+        const response = await fetch(`https://cloudinary.com{targetCloud}/${resourceType}/destroy`, {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.json();
 
         if (result.result === "ok") {
             return { ok: true, result: "ok" };
         }
 
-        return { ok: false, result: result.result || "unknown" };
+        return { ok: false, result: result.result || result.error?.message || "unknown" };
     } catch (error) {
         return {
             ok: false,
@@ -3180,6 +3234,7 @@ _extractCloudinaryPublicId(url) {
         };
     }
 };
+
             class PhotoManager {
                 constructor() {
                     this.init();
