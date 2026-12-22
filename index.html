@@ -2813,7 +2813,7 @@ try {
                     };
                     s();
                 }
-              createPostElement(e, t) {
+createPostElement(e, t) {
     const o = document.createElement("div");
     o.className = "post";
     o.dataset.postId = t;
@@ -2892,6 +2892,7 @@ try {
     window.postViewObserver?.observe(o);
     return o;
 }
+
 
                 createVideoEmbed(e) {
                     if (!e) return "";
