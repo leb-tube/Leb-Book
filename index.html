@@ -6827,7 +6827,7 @@ const a = document.createElement("div");
                             c();
                         }));
                 }),
-                window.executeInstantDelete = async function (e) {
+                (window.executeInstantDelete = async function (e) {
     if (e && confirm("هل أنت متأكد من حذف هذا المنشور نهائياً؟")) {
         try {
             const t = document.getElementById("confirmModal");
@@ -6840,13 +6840,11 @@ const a = document.createElement("div");
                     menu.classList.remove("show", "active");
                 });
 
-            // 1. جلب بيانات المنشور قبل الحذف لاستخراج رابط Cloudinary أو المعرّف
             const postRef = db.collection("posts").doc(e);
             const postSnap = await postRef.get();
 
             if (postSnap.exists && typeof window.deleteFromCloudinary === "function") {
                 const postData = postSnap.data();
-
                 const mediaUrl = postData.videoUrl || postData.imageUrl || postData.mediaUrl || postData.media || postData.url || "";
                 const publicId = postData.publicId || postData.cloudinaryPublicId || "";
                 const deleteToken = postData.deleteToken || "";
@@ -6856,17 +6854,13 @@ const a = document.createElement("div");
                 } else if (publicId || (typeof mediaUrl === "string" && mediaUrl.includes("cloudinary.com"))) {
                     await window.deleteFromCloudinary({
                         url: mediaUrl,
-                        publicId: publicId,
-                        apiKey: "CLOUDINARY_API_KEY",      
-                        apiSecret: "CLOUTDINARY_API_SECRE"   
+                        publicId: publicId
                     });
                 }
             }
 
-            // 2. حذف المنشور من مجموعة posts
             await postRef.delete();
 
-            // 3. حذف النسخة العامة من مجموعة publicPosts إن وجدت
             try {
                 const publicSnap = await db
                     .collection("publicPosts")
@@ -6878,7 +6872,6 @@ const a = document.createElement("div");
                 }
             } catch (err) {}
 
-            // 4. إزالة بطاقة المنشور من الواجهة مع تأثير الاختفاء
             document
                 .querySelectorAll(`[data-post-id="${e}"], #post-${e}, #public-post-${e}`)
                 .forEach((el) => {
