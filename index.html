@@ -7111,138 +7111,49 @@ window.ogCache = window.ogCache || {};
 window.__ogFailedUrls = window.__ogFailedUrls || new Map();
 
 function processPostCard(e) {
-  if (!e || e.dataset.ogDone === "true" || e.dataset.ogProcessing === "true") return;
+    if (!e || "true" === e.dataset.ogDone) return;
+    if ("true" === e.dataset.ogProcessing) return;
 
-  let t = e.querySelector(":scope > .post-og-container");
-  if (t && t.dataset.ogState === "success") {
-    e.dataset.ogDone = "true";
-    return;
-  }
+    let t = e.querySelector(":scope > .post-og-container");
+    if (t && "success" === t.dataset.ogState) return void (e.dataset.ogDone = "true");
 
-  // ✅ أولاً: linkPreview من بيانات المنشور
-  const postData = e._postData;
-  if (postData && postData.linkPreview && postData.linkPreview.url) {
-    if (!t) {
-      t = document.createElement("div");
-      t.className = "post-og-container";
-      t.style.margin = "10px 0";
-      const actions = e.querySelector(".post-actions, .public-post-actions");
-      actions ? actions.insertAdjacentElement("beforebegin", t) : e.appendChild(t);
-    }
-    t.innerHTML = window.buildOgContainerHTML(postData.linkPreview);
-    t.dataset.ogState = "success";
-    if (typeof window.bindOgImageErrors === "function") {
-      window.bindOgImageErrors(t);
-    }
-    e.dataset.ogDone = "true";
-    return;
-  }
-
-  // ثانياً: fallback — ابحث عن رابط في النص
-  const o = typeof findPostUrl === "function" ? findPostUrl(e) : null;
-  if (o) {
-    e.dataset.ogProcessing = "true";
-    if (!t) {
-      t = document.createElement("div");
-      t.className = "post-og-container";
-      t.style.margin = "10px 0";
-      const actions = e.querySelector(".post-actions, .public-post-actions");
-      actions ? actions.insertAdjacentElement("beforebegin", t) : e.appendChild(t);
-    }
-
-    renderOgInto(t, o, () => e.isConnected)
-      .then((ok) => {
-        e.dataset.ogProcessing = "false";
-        e.dataset.ogDone = "true"; // منع التكرار اللانهائي حتى لو فشل الجلب
-      })
-      .catch(() => {
-        e.dataset.ogProcessing = "false";
+    // ✅ أولاً: linkPreview من بيانات المنشور
+    const postData = e._postData;
+    if (postData && postData.linkPreview && postData.linkPreview.url) {
+        if (!t) {
+            t = document.createElement("div");
+            t.className = "post-og-container";
+            t.style.margin = "10px 0";
+            const actions = e.querySelector(".post-actions, .public-post-actions");
+            actions ? actions.insertAdjacentElement("beforebegin", t) : e.appendChild(t);
+        }
+        t.innerHTML = window.buildOgContainerHTML(postData.linkPreview);
+        t.dataset.ogState = "success";
+        window.bindOgImageErrors(t);
         e.dataset.ogDone = "true";
-      });
-  } else {
-    e.dataset.ogDone = "true";
-  }
-}
-
-window.fetchOgFromUrl = async function (rawUrl) {
-  const url = String(rawUrl || "").trim();
-  if (!url || !/^https?:\/\//i.test(url)) return null;
-
-  const failedAt = window.__ogFailedUrls.get(url);
-  if (failedAt && Date.now() - failedAt < 5 * 60 * 1000) return null;
-
-  if (window.ogCache[url]) return window.ogCache[url];
-
-  try {
-    const cached = localStorage.getItem("og_cache_" + url);
-    if (cached) {
-      const obj = JSON.parse(cached);
-      if (obj.ts && Date.now() - obj.ts < 3600000) {
-        window.ogCache[url] = obj.data;
-        return obj.data;
-      }
-    }
-  } catch {}
-
-  let domain = url;
-  try {
-    domain = new URL(url).hostname.replace(/^www\./, "");
-  } catch {}
-
-  const meta = {
-    url,
-    domain,
-    title: domain,
-    description: "",
-    image: "",
-  };
-
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8000);
-    let res;
-    try {
-      res = await fetch(
-        `https://api.microlink.io/?url=${encodeURIComponent(url)}&meta=true&image=true&logo=true`,
-        { signal: controller.signal }
-      );
-    } finally {
-      clearTimeout(timer);
+        return;
     }
 
-    if (!res.ok) throw new Error("Microlink HTTP " + res.status);
-    const json = await res.json();
-
-    if (json && json.status === "success" && json.data) {
-      const d = json.data;
-      meta.title = d.title || domain;
-      meta.description = d.description || "";
-      const img = d.image;
-      meta.image =
-        (img && (img.url || (typeof img === "string" ? img : ""))) ||
-        (d.logo && d.logo.url) ||
-        "";
-      meta.image = meta.image.replace(/^http:\/\//i, "https://");
+    // ثانياً: fallback — ابحث عن رابط في النص
+    const o = findPostUrl(e);
+    if (o) {
+        if ((e.dataset.ogProcessing = "true"), !t) {
+            t = document.createElement("div");
+            t.className = "post-og-container";
+            t.style.margin = "10px 0";
+            const actions = e.querySelector(".post-actions, .public-post-actions");
+            actions ? actions.insertAdjacentElement("beforebegin", t) : e.appendChild(t);
+        }
+        renderOgInto(t, o, () => e.isConnected)
+            .then((ok) => {
+                e.dataset.ogProcessing = "false";
+                if (ok) e.dataset.ogDone = "true";
+            })
+            .catch(() => { e.dataset.ogProcessing = "false"; });
     } else {
-      throw new Error("Microlink response not success");
+        e.dataset.ogDone = "true";
     }
-  } catch (err) {
-    console.warn("[OG] Microlink fail:", err.message);
-    window.__ogFailedUrls.set(url, Date.now());
-    return meta;
-  }
-
-  window.ogCache[url] = meta;
-  try {
-    localStorage.setItem(
-      "og_cache_" + url,
-      JSON.stringify({ ts: Date.now(), data: meta })
-    );
-  } catch {}
-
-  return meta;
-};
-
+}
                 (window.buildOgContainerHTML = function (e) {
                     if (!e) return "";
                     const t = (e) =>
