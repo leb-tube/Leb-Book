@@ -3177,7 +3177,7 @@ window.deleteFromCloudinary = async function (options) {
             resourceType: options?.resourceType
         };
 
-    // استخراج publicId ونوع الملف محلياً أيضاً كاحتياط إذا تم تمرير url فقط
+    // استخراج publicId ونوع الملف من الرابط تلقائياً
     if (payload.mediaUrl && (!payload.publicId || !payload.resourceType)) {
         const cleanUrl = payload.mediaUrl.split("?")[0];
         const typeMatch = cleanUrl.match(/\/(image|video|raw)\/upload\//);
