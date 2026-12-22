@@ -7112,164 +7112,57 @@ const a = document.createElement("div");
 window.ogCache = window.ogCache || {};
 window.__ogFailedUrls = window.__ogFailedUrls || new Map();
 
-     function processPostCard(e) {
-                if (!e || "true" === e.dataset.ogDone) return;
-                if ("true" === e.dataset.ogProcessing) return;
-                let t = e.querySelector(":scope > .post-og-container");
-                if (t && "success" === t.dataset.ogState) return void (e.dataset.ogDone = "true");
-                const o = findPostUrl(e);
-                if (o) {
-                    if (((e.dataset.ogProcessing = "true"), !t)) {
-                        ((t = document.createElement("div")),
-                            (t.className = "post-og-container"),
-                            (t.style.margin = "10px 0"));
-                        const o = e.querySelector(".post-actions, .public-post-actions");
-                        o ? o.insertAdjacentElement("beforebegin", t) : e.appendChild(t);
-                    }
-                    renderOgInto(t, o, () => e.isConnected)
-                        .then((t) => {
-                            ((e.dataset.ogProcessing = "false"), t && (e.dataset.ogDone = "true"));
-                        })
-                        .catch(() => {
-                            e.dataset.ogProcessing = "false";
-                        });
-                } else e.dataset.ogDone = "true";
-            }
-            ((window.fetchOgFromUrl = async function (e) {
-                const t = String(e || "").trim();
-                if (!t || !/^https?:\/\//i.test(t)) return null;
-                const o = window.__ogFailedUrls.get(t);
-                if (o && Date.now() - o < 3e5) return null;
-                if (window.ogCache[t]) return window.ogCache[t];
-                try {
-                    const e = localStorage.getItem("og_cache_" + t);
-                    if (e) {
-                        const o = JSON.parse(e);
-                        if (o.ts && Date.now() - o.ts < 36e5)
-                            return ((window.ogCache[t] = o.data), o.data);
-                    }
-                } catch (e) {}
-                let n = t;
-                try {
-                    n = new URL(t).hostname.replace(/^www\./, "");
-                } catch (e) {}
-                const i = {
-                    url: t,
-                    domain: n,
-                    title: n,
-                    description: "",
-                    image: "",
-                };
-                try {
-                    const e = await fetch(`${OG_PROXY_URL}/?url=${encodeURIComponent(t)}`);
-                    if (!e.ok) throw new Error("Proxy HTTP " + e.status);
-                    const o = await e.json();
-                    if (!o || "success" !== o.status || !o.data)
-                        return (window.__ogFailedUrls.set(t, Date.now()), null);
-                    {
-                        ((i.title = o.data.title || n), (i.description = o.data.description || ""));
-                        const e = o.data.image;
-                        i.image =
-                            (e && (e.url || ("string" == typeof e ? e : ""))) ||
-                            (o.data.logo && o.data.logo.url) ||
-                            "";
-                    }
-                } catch (e) {
-                    return (
-                        console.warn("OG proxy fail:", e.message),
-                        window.__ogFailedUrls.set(t, Date.now()),
-                        null
-                    );
-                }
-                window.ogCache[t] = i;
-                try {
-                    localStorage.setItem(
-                        "og_cache_" + t,
-                        JSON.stringify({
-                            ts: Date.now(),
-                            data: i,
-                        }),
-                    );
-                } catch (e) {}
-                return i;
-            }),
-                (window.buildOgContainerHTML = function (e) {
-                    if (!e) return "";
-                    const t = (e) =>
-                            String(e || "")
-                                .replace(/&/g, "&amp;")
-                                .replace(/</g, "&lt;")
-                                .replace(/>/g, "&gt;")
-                                .replace(/"/g, "&quot;")
-                                .replace(/'/g, "&#39;"),
-                        o = (e.domain || "?").trim().charAt(0).toUpperCase();
-                    let n = "";
-if (e.image) {
-    const o = buildOgImageSrc(e.image);
-    n = /* html */ `
-        <div class="og-img-holder" style="width:100%;height:210px;overflow:hidden;
-            background:linear-gradient(135deg,#f0f2f5,#e4e6eb);
-            display:flex;align-items:center;justify-content:center;position:relative;">
-            <img class="og-thumb" src="${t(o.primary)}" alt=""
-                 data-original="${t(o.fallback)}"
-                 referrerpolicy="no-referrer" loading="lazy"
-                 onerror="window.__ogImgFail && window.__ogImgFail(this)"
-                 style="max-width:100%;max-height:100%;width:auto;height:auto;
-                        object-fit:contain;display:block;margin:0 auto;">
-        </div>
-    `;
+    function processPostCard(e) {
+    if (!e || "true" === e.dataset.ogDone || "true" === e.dataset.ogProcessing) return;
+
+    let t = e.querySelector(":scope > .post-og-container");
+    if (t && "success" === t.dataset.ogState) {
+        e.dataset.ogDone = "true";
+        return;
+    }
+
+    const postData = e._postData;
+    if (postData && postData.linkPreview && postData.linkPreview.url) {
+        if (!t) {
+            t = document.createElement("div");
+            t.className = "post-og-container";
+            t.style.margin = "10px 0";
+            const actions = e.querySelector(".post-actions, .public-post-actions");
+            actions ? actions.insertAdjacentElement("beforebegin", t) : e.appendChild(t);
+        }
+        t.innerHTML = window.buildOgContainerHTML(postData.linkPreview);
+        t.dataset.ogState = "success";
+        if (typeof window.bindOgImageErrors === "function") {
+            window.bindOgImageErrors(t);
+        }
+        e.dataset.ogDone = "true";
+        return;
+    }
+
+    const o = findPostUrl(e);
+    if (o) {
+        e.dataset.ogProcessing = "true";
+        if (!t) {
+            t = document.createElement("div");
+            t.className = "post-og-container";
+            t.style.margin = "10px 0";
+            const actions = e.querySelector(".post-actions, .public-post-actions");
+            actions ? actions.insertAdjacentElement("beforebegin", t) : e.appendChild(t);
+        }
+        renderOgInto(t, o, () => e.isConnected)
+            .then((ok) => {
+                e.dataset.ogProcessing = "false";
+                if (ok) e.dataset.ogDone = "true";
+            })
+            .catch(() => {
+                e.dataset.ogProcessing = "false";
+            });
+    } else {
+        e.dataset.ogDone = "true";
+    }
 }
-return /* html */ `
-    <a href="${t(e.url)}" target="_blank" rel="noopener noreferrer"
-       class="og-card"
-       style="display:block;position:relative;border:1px solid #e4e6eb;border-radius:14px;
-              overflow:hidden;background:#fff;text-decoration:none;color:inherit;
-              margin-top:10px;box-shadow:0 1px 2px rgba(0,0,0,0.04);
-              transition:box-shadow .25s,transform .25s,border-color .25s;"
-       onmouseover="this.style.boxShadow='0 8px 24px rgba(0,0,0,0.12)';this.style.transform='translateY(-2px)';this.style.borderColor='#d0d3d8';"
-       onmouseout="this.style.boxShadow='0 1px 2px rgba(0,0,0,0.04)';this.style.transform='translateY(0)';this.style.borderColor='#e4e6eb';">
-        ${n}
-        <div style="padding:14px 16px;display:flex;align-items:flex-start;gap:12px;text-align:right;direction:rtl;">
-            <div style="width:40px;height:40px;flex-shrink:0;border-radius:10px;
-                        background:linear-gradient(135deg,#e7f3ff,#cfe4ff);color:#1877f2;
-                        display:flex;align-items:center;justify-content:center;
-                        font-weight:800;font-size:15px;
-                        box-shadow:inset 0 0 0 1px rgba(24,119,242,0.12);">
-                ${t(o)}
-            </div>
-            <div style="flex:1;min-width:0;">
-                <div style="font-size:11px;color:#8a8d91;font-weight:700;text-transform:uppercase;
-                            letter-spacing:.6px;margin-bottom:5px;">${t(e.domain)}</div>
-                <div style="font-size:15px;font-weight:700;color:#0f1419;line-height:1.35;
-                            margin-bottom:4px;display:-webkit-box;-webkit-line-clamp:2;
-                            -webkit-box-orient:vertical;overflow:hidden;">${t(e.title)}</div>
-                ${
-                    e.description
-                        ? /* html */ `
-                            <div style="font-size:13px;color:#5f6368;line-height:1.5;
-                                        display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
-                                        overflow:hidden;">${t(e.description)}</div>
-                        `
-                        : ""
-                }
-            </div>
-        </div>
-        <div style="padding:9px 16px;border-top:1px solid #f0f2f5;background:#fafbfc;
-                    display:flex;align-items:center;justify-content:space-between;
-                    font-size:12px;color:#8a8d91;">
-            <span style="display:flex;align-items:center;gap:6px;">
-                <i class="fas fa-link" style="font-size:11px;opacity:.7;"></i>
-                <span style="max-width:220px;overflow:hidden;text-overflow:ellipsis;
-                             white-space:nowrap;direction:ltr;text-align:left;">${t(e.domain)}</span>
-            </span>
-            <span style="display:flex;align-items:center;gap:5px;color:#1877f2;font-weight:600;">
-                <span>فتح الرابط</span>
-                <i class="fas fa-arrow-up-right-from-square" style="font-size:10px;"></i>
-            </span>
-        </div>
-    </a>
-`;
-}),
+((window.fetchOgFromUrl = async function (e) {
+
 (window.__ogImgFail = function (e) {
     if (!e || "done" === e.dataset.ogFail) return;
     const t = e.dataset.original || "";
