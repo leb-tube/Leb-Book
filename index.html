@@ -3238,6 +3238,36 @@ window.deleteFromCloudinary = async function (deleteTokenOrOptions) {
         };
     }
 };
+function parseCloudinaryUrl(url) {
+  if (!url || typeof url !== "string") return { publicId: null, resourceType: null };
+
+  // إزالة أي بارامترات بعد علامة الاستفهام ?
+  const cleanUrl = url.split("?")[0];
+
+  // تحديد نوع الملف (image أو video)
+  const typeMatch = cleanUrl.match(/\/(image|video|raw)\/upload\//);
+  const resourceType = typeMatch ? typeMatch[1] : null;
+
+  // استخراج الجزء بعد /upload/
+  const uploadSplit = cleanUrl.split("/upload/");
+  if (uploadSplit.length < 2) return { publicId: null, resourceType };
+
+  let afterUpload = uploadSplit[1];
+
+  // تخطي أي تحويلات (مثل w_500,q_auto/) والوصول لما بعد رقم الإصدار v1234567/
+  const versionMatch = afterUpload.match(/(?:^|\/)v\d+\/(.+)$/);
+  if (versionMatch) {
+    afterUpload = versionMatch[1];
+  } else {
+    // إذا لم يوجد رقم إصدار، احذف أول جزء إذا كان يحتوي على فواصل أو شرطة سفلية للتحويلات
+    afterUpload = afterUpload.replace(/^[^/]+,[^/]+\//, "");
+  }
+
+  // حذف امتداد الملف النهائي (.jpg, .png, .mp4, .webp)
+  const publicId = afterUpload.replace(/\.[^/.]+$/, "");
+
+  return { publicId, resourceType };
+}
 
             class PhotoManager {
                 constructor() {
@@ -3368,81 +3398,86 @@ window.deleteFromCloudinary = async function (deleteTokenOrOptions) {
                         i
                     );
                 }
-             async deletePhotoRecord(e) {
-    if (!e?.url) return;
-    const t =
-            "profile" === e.type
-                ? "الصورة الشخصية"
-                : "cover" === e.type
-                  ? "صورة الغلاف"
-                  : "هذه الصورة من المنشور",
-        o =
-            "post" === e.type
-                ? "هل تريد حذف هذه الصورة؟\nملاحظة: سيتم حذف الصورة من المنشور، وليس المنشور نفسه."
-                : `هل أنت متأكد من حذف ${t}؟`;
-    if (!confirm(o)) return;
-    const n = window.authSystem?.currentUser;
-    if (!n) return;
-    const i = window.authSystem.getUserData();
-    if (!i) return;
-    const s = this.stripTimestamp(e.url);
-    i.photos = (i.photos || []).filter((item) => {
-        const url = "string" == typeof item ? item : item.url;
-        return this.stripTimestamp(url) !== s;
-    });
-    const r = {
-        photos: i.photos,
-    };
+              async deletePhotoRecord(record) {
+        if (!record?.url) return;
 
-    if ("cover" === e.type && this.stripTimestamp(i.coverPicture) === s) {
-        r.coverPicture = "";
-        i.coverPicture = "";
-        this.resetCoverPictureUI();
-    }
+        const label =
+            record.type === 'profile' ? 'الصورة الشخصية'
+            : record.type === 'cover' ? 'صورة الغلاف'
+            : 'هذه الصورة من المنشور';
 
-    if ("profile" === e.type && this.stripTimestamp(i.profilePicture) === s) {
-        r.profilePicture = "";
-        i.profilePicture = "";
-        this.resetProfilePictureUI();
-        n.updateProfile({ photoURL: "" }).catch(() => {});
-    }
+        const msg =
+            record.type === 'post'
+                ? `هل تريد حذف هذه الصورة؟\nملاحظة: سيتم حذف الصورة من المنشور، وليس المنشور نفسه.`
+                : `هل أنت متأكد من حذف ${label}؟`;
 
-    if ("post" === e.type && e.postId) {
-        try {
-            const postRef = db.collection("posts").doc(e.postId);
-            const postSnap = await postRef.get();
-            if (postSnap.exists && postSnap.data().userId === n.uid) {
-                await postRef.update({
-                    imageUrl: null,
-                });
-            }
-        } catch (err) {
-            console.warn("تعذر حذف صورة المنشور من Firestore:", err);
+        if (!confirm(msg)) return;
+
+        const user = window.authSystem?.currentUser;
+        if (!user) return;
+
+        const userData = window.authSystem.getUserData();
+        if (!userData) return;
+
+        const cleanUrl = this.stripTimestamp(record.url);
+
+        userData.photos = (userData.photos || []).filter(p => {
+            const u = typeof p === 'string' ? p : p.url;
+            return this.stripTimestamp(u) !== cleanUrl;
+        });
+
+        const update = { photos: userData.photos };
+
+        if (record.type === 'cover' && this.stripTimestamp(userData.coverPicture) === cleanUrl) {
+            update.coverPicture = '';
+            userData.coverPicture = '';
+            this.resetCoverPictureUI();
         }
+
+        if (record.type === 'profile' && this.stripTimestamp(userData.profilePicture) === cleanUrl) {
+            update.profilePicture = '';
+            userData.profilePicture = '';
+            this.resetProfilePictureUI();
+            user.updateProfile({ photoURL: '' }).catch(() => {});
+        }
+
+        if (record.type === 'post' && record.postId) {
+            try {
+                const postRef = db.collection('posts').doc(record.postId);
+                const postSnap = await postRef.get();
+                if (postSnap.exists && postSnap.data().userId === user.uid) {
+                    await postRef.update({ imageUrl: null });
+                }
+            } catch (e) {
+                console.warn('تعذر حذف صورة المنشور من Firestore:', e);
+            }
+        }
+
+        // حذف الصورة من Cloudinary تلقائياً
+        if (cleanUrl && cleanUrl.includes('cloudinary.com') && typeof window.deleteFromCloudinary === 'function') {
+            window.deleteFromCloudinary({
+                url: cleanUrl,
+                publicId: record.publicId || '',
+                resourceType: 'image'
+            }).catch(() => {});
+        }
+
+        try {
+            await db.collection('users').doc(user.uid).update(update);
+        } catch (e) {
+            console.warn('تعذر تحديث userData في Firestore:', e);
+        }
+
+        if (typeof window.authSystem.saveUserData === 'function') {
+            window.authSystem.saveUserData(userData);
+        }
+
+        this.showMessage('تم حذف الصورة بنجاح', 'success');
+
+        this.loadAllPhotos();
+        this.loadUserPhotos();
     }
 
-    if (
-        s &&
-        typeof s === "string" &&
-        s.includes("cloudinary.com") &&
-        typeof window.deleteFromCloudinary === "function"
-    ) {
-        window.deleteFromCloudinary({ url: s, resourceType: "image" }).catch(() => {});
-    }
-
-    try {
-        await db.collection("users").doc(n.uid).update(r);
-    } catch (err) {
-        console.warn("تعذر تحديث userData في Firestore:", err);
-    }
-
-    if ("function" == typeof window.authSystem.saveUserData) {
-        window.authSystem.saveUserData(i);
-    }
-    this.showMessage("تم حذف الصورة بنجاح", "success");
-    this.loadAllPhotos();
-    this.loadUserPhotos();
-}
 
                 async loadAllPhotos() {
                     const e = document.getElementById("photosGrid");
