@@ -3399,7 +3399,8 @@ window.deleteFromCloudinary = async function (deleteTokenOrOptions) {
                             ((r.coverPicture = ""),
                             (i.coverPicture = ""),
                             this.resetCoverPictureUI()),
-                        "profile" === e.type &&
+                                         if (
+                        ("profile" === e.type &&
                             this.stripTimestamp(i.profilePicture) === s &&
                             ((r.profilePicture = ""),
                             (i.profilePicture = ""),
@@ -3410,25 +3411,43 @@ window.deleteFromCloudinary = async function (deleteTokenOrOptions) {
                                 })
                                 .catch(() => {})),
                         "post" === e.type && e.postId)
-                    )
+                    ) {
                         try {
-                            await db.collection("posts").doc(e.postId).update({
-                                imageUrl: null,
-                            });
-                        } catch (e) {
-                            console.warn("تعذر حذف صورة المنشور من Firestore:", e);
+                            const postRef = db.collection("posts").doc(e.postId);
+                            const postSnap = await postRef.get();
+                            if (postSnap.exists && postSnap.data().userId === n.uid) {
+                                await postRef.update({
+                                    imageUrl: null,
+                                });
+                            }
+                        } catch (err) {
+                            console.warn("تعذر حذف صورة المنشور من Firestore:", err);
                         }
+                    }
+
+                    if (
+                        s &&
+                        typeof s === "string" &&
+                        s.includes("cloudinary.com") &&
+                        typeof window.deleteFromCloudinary === "function"
+                    ) {
+                        window.deleteFromCloudinary({ url: s, resourceType: "image" }).catch(() => {});
+                    }
+
                     try {
                         await db.collection("users").doc(n.uid).update(r);
-                    } catch (e) {
-                        console.warn("تعذر تحديث userData في Firestore:", e);
+                    } catch (err) {
+                        console.warn("تعذر تحديث userData في Firestore:", err);
                     }
-                    ("function" == typeof window.authSystem.saveUserData &&
-                        window.authSystem.saveUserData(i),
-                        this.showMessage("تم حذف الصورة بنجاح", "success"),
-                        this.loadAllPhotos(),
-                        this.loadUserPhotos());
+
+                    if ("function" == typeof window.authSystem.saveUserData) {
+                        window.authSystem.saveUserData(i);
+                    }
+                    this.showMessage("تم حذف الصورة بنجاح", "success");
+                    this.loadAllPhotos();
+                    this.loadUserPhotos();
                 }
+
                 async loadAllPhotos() {
                     const e = document.getElementById("photosGrid");
                     if (!e) return;
