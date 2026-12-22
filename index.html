@@ -4209,11 +4209,26 @@ function getJoinDate(e) {
                               : (o.style.display = "block"))
                         : console.error(`Menu element not found for post ${e}`);
                 }),
-                (window.removePostImage = function () {
-                    window.postManager && window.postManager.removePostImage();
+               (window.removePostImage = function () {
+                    if (window.postManager && typeof window.postManager.removePostImage === "function") {
+                        window.postManager.removePostImage();
+                    } else {
+                        if (window.postManager) window.postManager.currentPostImage = null;
+                        const prev = document.getElementById("imagePreview") || document.getElementById("postImagePreview");
+                        const container = document.getElementById("imagePreviewContainer");
+                        const input = document.getElementById("postImageInput") || document.getElementById("imageInput");
+                        if (prev) { prev.src = ""; prev.style.display = "none"; }
+                        if (container) container.style.display = "none";
+                        if (input) input.value = "";
+                    }
                 }),
                 (window.removeVideoLink = function () {
-                    window.postManager && window.postManager.removeVideoLink();
+                    if (window.postManager && typeof window.postManager.removeVideoLink === "function") {
+                        window.postManager.removeVideoLink();
+                    } else if (window.postManager) {
+                        window.postManager.videoLink = null;
+                        window.postManager.currentPostVideo = null;
+                    }
                 }),
                 (window.likePost = async function (e) {
                     if (window.authSystem?.currentUser)
