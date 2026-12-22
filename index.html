@@ -7109,9 +7109,7 @@ const a = document.createElement("div");
                 return "";
             }
 
-    // تهيئة الكاش ومصفوفة الروابط الفاشلة بأمان لتجنب أخطاء undefined
-window.ogCache = window.ogCache || {};
-window.__ogFailedUrls = window.__ogFailedUrls || new Map();
+   
 
     function processPostCard(e) {
     if (!e || "true" === e.dataset.ogDone || "true" === e.dataset.ogProcessing) return;
