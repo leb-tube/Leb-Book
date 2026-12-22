@@ -3155,14 +3155,42 @@ _extractCloudinaryPublicId(url) {
                         (t.innerHTML = `\n                <div class="error-state">\n                    <i class="fas fa-exclamation-triangle"></i>\n                    <p>${e}</p>\n                    <button onclick="window.postManager.loadPosts()" class="retry-btn">\n                        <i class="fas fa-redo"></i> إعادة المحاولة\n                    </button>\n                </div>\n            `);
                 }
             }
-window.deleteFromCloudinary = async function (publicId, resourceType = "image") {
-    if (!publicId) return { ok: false, error: "missing publicId" };
+window.deleteFromCloudinary = async function (deleteTokenOrOptions) {
+    const deleteToken =
+        typeof deleteTokenOrOptions === "string"
+            ? deleteTokenOrOptions
+            : deleteTokenOrOptions?.deleteToken;
+
+    if (!deleteToken) {
+        return { ok: false, error: "deleteToken مطلوب (وليس publicId)" };
+    }
+
+    const cloudName = "xjw59rex";
+    const url = `https://api.cloudinary.com/v1_1/${cloudName}/delete_by_token`;
+
     try {
-        // ✅ v8: firebase.functions() مباشرة (بدون .app())
-        const functions = firebase.functions();
-        const callable = functions.httpsCallable("deleteFromCloudinary");
-        const result = await callable({ publicId, resourceType });
-        return result.data || { ok: true };
+        const response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ token: deleteToken })
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            return {
+                ok: false,
+                error: data?.error?.message || `HTTP ${response.status}`
+            };
+        }
+
+        if (data.result === "ok") {
+            return { ok: true, result: "ok" };
+        }
+        if (data.result === "not found") {
+            return { ok: true, result: "not found" };
+        }
+        return { ok: false, error: data?.result || "unknown" };
     } catch (e) {
         console.error("deleteFromCloudinary failed:", e);
         return { ok: false, error: e.message || String(e) };
