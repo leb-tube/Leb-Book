@@ -8332,6 +8332,29 @@ window.clearPostForm = function(manager, context) {
     publicPostContent: null
   };
 
+  // دالة مساعدة لمنع XSS
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  // fetch مع مهلة زمنية (timeout) — يمنع التعليق
+  async function fetchWithTimeout(url, options = {}, timeoutMs = 6000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, { ...options, signal: controller.signal });
+      return res;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   function setupLinkPreview(textareaId, previewBoxId) {
     const textarea = document.getElementById(textareaId);
     if (!textarea) return;
@@ -8365,43 +8388,51 @@ window.clearPostForm = function(manager, context) {
 
       typingTimer = setTimeout(async () => {
         lastUrl = currentUrl;
-        previewBox.style.display = 'block';
-        previewBox.innerHTML = '<div style="padding: 12px; color: #555; font-size: 13px;">⏳ جاري تحميل معاينة الرابط...</div>';
 
-        let hostname = '';
+        let hostname = currentUrl;
         try {
           hostname = new URL(currentUrl).hostname;
         } catch (e) {
           hostname = currentUrl;
         }
 
+        // ✅ 1) حفظ البيانات الاحتياطية فوراً — حتى لو فشل fetch، عند النشر يوجد رابط
         let meta = {
           url: currentUrl,
           title: hostname,
           description: currentUrl,
           image: ''
         };
+        window.activeLinkPreviewData[textareaId] = meta;
 
+        // 2) عرض حالة التحميل
+        previewBox.style.display = 'block';
+        previewBox.innerHTML = '<div style="padding: 12px; color: #555; font-size: 13px;">⏳ جاري تحميل معاينة الرابط...</div>';
+
+        // 3) محاولة جلب بيانات Microlink مع timeout
         try {
           const apiUrl = `https://api.microlink.io/?url=${encodeURIComponent(currentUrl)}`;
-          const res = await fetch(apiUrl);
+          const res = await fetchWithTimeout(apiUrl, {}, 6000);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
           const json = await res.json();
+
           if (json.status === 'success' && json.data) {
             meta.title = json.data.title || meta.title;
-            meta.description = json.data.description || '';
+            meta.description = json.data.description || meta.description;
             if (json.data.image && json.data.image.url) {
               meta.image = json.data.image.url.replace(/^http:\/\//i, 'https://');
             }
+            // ✅ تحديث البيانات المحفوظة بعد نجاح الجلب
+            window.activeLinkPreviewData[textareaId] = meta;
           }
         } catch (e) {
-          console.warn('فشل Microlink، جاري استخدام البطاقة الاحتياطية:', e);
+          console.warn('فشل Microlink، استخدام البطاقة الاحتياطية:', e);
+          // meta يبقى كما هو (الاحتياطي) — لا نمسحه
         }
 
-        // حفظ البيانات لإرفاقها عند الضغط على زر النشر
-        window.activeLinkPreviewData[textareaId] = meta;
-
+        // 4) بناء البطاقة — مع loading="lazy" و onerror لإخفاء الصورة المكسورة
         const imgHtml = meta.image
-          ? `<img src="${escapeHtml(meta.image)}" alt="معاينة" onerror="this.style.display='none'" style="width: 100%; max-height: 240px; object-fit: cover; display: block;" />`
+          ? `<img src="${escapeHtml(meta.image)}" alt="معاينة" loading="lazy" onerror="this.style.display='none'" style="width: 100%; max-height: 240px; object-fit: cover; display: block;" />`
           : '';
 
         const safeTitle = escapeHtml(meta.title);
@@ -8410,7 +8441,7 @@ window.clearPostForm = function(manager, context) {
 
         previewBox.innerHTML = `
           <div style="position: relative;">
-            <button type="button" onclick="window.activeLinkPreviewData['${textareaId}']=null; this.closest('#${previewBoxId}').style.display='none';" style="position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.65); color: #fff; border: none; border-radius: 50%; width: 26px; height: 26px; cursor: pointer; z-index: 2;">✕</button>
+            <button type="button" data-close style="position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.65); color: #fff; border: none; border-radius: 50%; width: 26px; height: 26px; cursor: pointer; z-index: 2;">✕</button>
             ${imgHtml}
             <div style="padding: 10px 12px;">
               <div style="font-size: 11px; color: #666; margin-bottom: 3px;">${safeHost}</div>
@@ -8419,19 +8450,19 @@ window.clearPostForm = function(manager, context) {
             </div>
           </div>
         `;
+
+        // 5) ربط زر الإغلاق برمجياً (أكثر أماناً من onclick المضمّن)
+        const closeBtn = previewBox.querySelector('button[data-close]');
+        if (closeBtn) {
+          closeBtn.addEventListener('click', () => {
+            window.activeLinkPreviewData[textareaId] = null;
+            previewBox.style.display = 'none';
+            previewBox.innerHTML = '';
+            lastUrl = '';
+          });
+        }
       }, 600);
     });
-  }
-
-  // دالة مساعدة لمنع XSS (تم تصحيح علامات التنصيص)
-  function escapeHtml(str) {
-    if (!str) return '';
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
   }
 
   // تشغيل التهيئة فوراً سواء اكتمل تحميل الصفحة أم لا
