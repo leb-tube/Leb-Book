@@ -2870,13 +2870,13 @@ try {
     `
     : "";
 return (
-    ( o.innerHTML = /* html */ `
+       o.innerHTML = /* html */ `
         <div class="post-header">...</div>
         <div class="post-content" id="postContent-${t}">${r}</div>
         ${s}
         <!-- ✅ 2) أضف حاوية OG هنا (قبل post-actions) -->
         ${e.linkPreview && e.linkPreview.url
-            ? `<div class="post-og-container" style="margin:10px 0;">
+            ? `<div class="post-og-container" data-og-state="success" style="margin:10px 0;">
                  ${window.buildOgContainerHTML({
                      ...e.linkPreview,
                      domain: e.linkPreview.domain || (() => { try { return new URL(e.linkPreview.url).hostname.replace(/^www\./,''); } catch { return ''; } })()
@@ -2888,8 +2888,7 @@ return (
     `;
 
     window.postViewObserver?.observe(o);
-    return o
-   );                 
+    return o;
 }
 
                 createVideoEmbed(e) {
