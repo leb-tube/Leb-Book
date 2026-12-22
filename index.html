@@ -7106,51 +7106,65 @@ const a = document.createElement("div");
                 return "";
             }
 
-         function processPostCard(e) {
-    if (!e || "true" === e.dataset.ogDone) return;
-    if ("true" === e.dataset.ogProcessing) return;
+    // تهيئة الكاش ومصفوفة الروابط الفاشلة بأمان لتجنب أخطاء undefined
+window.ogCache = window.ogCache || {};
+window.__ogFailedUrls = window.__ogFailedUrls || new Map();
 
-    let t = e.querySelector(":scope > .post-og-container");
-    if (t && "success" === t.dataset.ogState) return void (e.dataset.ogDone = "true");
+function processPostCard(e) {
+  if (!e || e.dataset.ogDone === "true" || e.dataset.ogProcessing === "true") return;
 
-    // ✅ أولاً: linkPreview من بيانات المنشور
-    const postData = e._postData;
-    if (postData && postData.linkPreview && postData.linkPreview.url) {
-        if (!t) {
-            t = document.createElement("div");
-            t.className = "post-og-container";
-            t.style.margin = "10px 0";
-            const actions = e.querySelector(".post-actions, .public-post-actions");
-            actions ? actions.insertAdjacentElement("beforebegin", t) : e.appendChild(t);
-        }
-        t.innerHTML = window.buildOgContainerHTML(postData.linkPreview);
-        t.dataset.ogState = "success";
-        window.bindOgImageErrors(t);
-        e.dataset.ogDone = "true";
-        return;
+  let t = e.querySelector(":scope > .post-og-container");
+  if (t && t.dataset.ogState === "success") {
+    e.dataset.ogDone = "true";
+    return;
+  }
+
+  // ✅ أولاً: linkPreview من بيانات المنشور
+  const postData = e._postData;
+  if (postData && postData.linkPreview && postData.linkPreview.url) {
+    if (!t) {
+      t = document.createElement("div");
+      t.className = "post-og-container";
+      t.style.margin = "10px 0";
+      const actions = e.querySelector(".post-actions, .public-post-actions");
+      actions ? actions.insertAdjacentElement("beforebegin", t) : e.appendChild(t);
+    }
+    t.innerHTML = window.buildOgContainerHTML(postData.linkPreview);
+    t.dataset.ogState = "success";
+    if (typeof window.bindOgImageErrors === "function") {
+      window.bindOgImageErrors(t);
+    }
+    e.dataset.ogDone = "true";
+    return;
+  }
+
+  // ثانياً: fallback — ابحث عن رابط في النص
+  const o = typeof findPostUrl === "function" ? findPostUrl(e) : null;
+  if (o) {
+    e.dataset.ogProcessing = "true";
+    if (!t) {
+      t = document.createElement("div");
+      t.className = "post-og-container";
+      t.style.margin = "10px 0";
+      const actions = e.querySelector(".post-actions, .public-post-actions");
+      actions ? actions.insertAdjacentElement("beforebegin", t) : e.appendChild(t);
     }
 
-    // ثانياً: fallback — ابحث عن رابط في النص
-    const o = findPostUrl(e);
-    if (o) {
-        if ((e.dataset.ogProcessing = "true"), !t) {
-            t = document.createElement("div");
-            t.className = "post-og-container";
-            t.style.margin = "10px 0";
-            const actions = e.querySelector(".post-actions, .public-post-actions");
-            actions ? actions.insertAdjacentElement("beforebegin", t) : e.appendChild(t);
-        }
-        renderOgInto(t, o, () => e.isConnected)
-            .then((ok) => {
-                e.dataset.ogProcessing = "false";
-                if (ok) e.dataset.ogDone = "true";
-            })
-            .catch(() => { e.dataset.ogProcessing = "false"; });
-    } else {
+    renderOgInto(t, o, () => e.isConnected)
+      .then((ok) => {
+        e.dataset.ogProcessing = "false";
+        e.dataset.ogDone = "true"; // منع التكرار اللانهائي حتى لو فشل الجلب
+      })
+      .catch(() => {
+        e.dataset.ogProcessing = "false";
         e.dataset.ogDone = "true";
-    }
+      });
+  } else {
+    e.dataset.ogDone = "true";
+  }
 }
-            }((window.fetchOgFromUrl = async function (rawUrl) {
+
+window.fetchOgFromUrl = async function (rawUrl) {
   const url = String(rawUrl || "").trim();
   if (!url || !/^https?:\/\//i.test(url)) return null;
 
@@ -7227,7 +7241,8 @@ const a = document.createElement("div");
   } catch {}
 
   return meta;
-}),
+};
+
                 (window.buildOgContainerHTML = function (e) {
                     if (!e) return "";
                     const t = (e) =>
