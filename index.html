@@ -1,4 +1,4 @@
-<!doctype html>
+ <!doctype html>
 <html lang="ar" dir="rtl">
     <head>
 <meta charset="UTF-8" />
@@ -318,6 +318,15 @@
                     pointer-events: none;
                 "
             ></div>
+<div class="back-btn">
+    <button id="backFromFriendBtn" onclick="goBackFromFriend()">
+        <span class="back-icon">&#8594;</span>
+        <span>رجوع</span>
+    </button>
+</div>
+
+
+
             <div class="lang-icon-wrapper notranslate">
                 <span class="lang-icon">🌐</span>
                 <select
@@ -328,6 +337,8 @@
                     <option value="ar">العربية</option>
                 </select>
             </div>
+
+
             <div class="user-menu" id="userMenu">
                 <img
                     src="user.svg"
@@ -349,8 +360,12 @@
                     >
                 </div>
             </div>
+
         </header>
+
+
         <div class="logged-out-content" id="loggedOutContent">
+
             <div class="logo-top">
                 <h2><i class="fas fa-play-circle"></i> LEB-BOOK</h2>
                 <p>منصة التواصل العربية الرائدة</p>
@@ -366,6 +381,7 @@
                     من حول العالم العربي
                 </p>
             </div>
+ 
             <div class="features">
                 <div class="feature-item">
                     <i class="fas fa-users"></i>
@@ -388,7 +404,10 @@
                 </div>
             </div>
         </div>
+
+
         <header class="main-header" id="mainHeader">
+ 
             <div class="cover-photo-container">
                 <div class="cover-photo" id="coverPhoto"></div>
                 <button
@@ -420,6 +439,7 @@
                     </button>
                 </div>
             </div>
+
             <div class="profile-section">
                 <div class="profile-pic-container" id="profileUploadBtn">
                     <img
@@ -429,175 +449,69 @@
                         id="mainProfilePic"
                     />
                 </div>
+
                 <div class="profile-info">
-                    <h1 class="profile-name" id="mainProfileName">زائر</h1>
+                  <h1 class="profile-name" id="mainProfileName">زائر</h1>
                 </div>
             </div>
             <nav class="nav-bar">
-                <div class="nav-container">
-                    <a
-                        href="#posts"
-                        class="nav-item active"
-                        data-page="posts"
-                        style="
-                            display: inline-flex;
-                            flex-direction: column;
-                            align-items: center;
-                            justify-content: center;
-                            gap: 4px;
-                            text-decoration: none;
-                        "
-                        ><img src="svg-bank/write-content-icon.svg" width="30" height="30" alt="" />
-                        <span class="nav-text">المنشورات</span> </a
-                    ><a
-                        href="#public"
-                        class="nav-item"
-                        data-page="public"
-                        style="
-                            display: inline-flex;
-                            flex-direction: column;
-                            align-items: center;
-                            justify-content: center;
-                            gap: 4px;
-                            text-decoration: none;
-                        "
-                        ><img src="svg-bank/Public-Post.svg" width="30" height="30" alt="" />
-                        <span class="nav-text">عامة</span> </a
-                    ><a
-                        href="flashes.html"
-                        class="nav-store"
-                        style="
-                            display: inline-flex;
-                            flex-direction: column;
-                            align-items: center;
-                            justify-content: center;
-                            gap: 4px;
-                            text-decoration: none;
-                        "
-                        ><img src="svg-bank/lightning-strike.svg" width="30" height="30" alt="" />
-                        <span class="nav-text">فلاشات</span> </a
-                    ><a
-                        href="#about"
-                        class="nav-item"
-                        data-page="about"
-                        style="
-                            display: inline-flex;
-                            flex-direction: column;
-                            align-items: center;
-                            justify-content: center;
-                            gap: 4px;
-                            text-decoration: none;
-                        "
-                        ><img src="svg-bank/info-about-icon.svg" width="30" height="30" alt="" />
-                        <span class="nav-text">حول</span> </a
-                    ><a
-                        href="friends.html"
-                        class="nav-store"
-                        style="
-                            display: inline-flex;
-                            flex-direction: column;
-                            align-items: center;
-                            justify-content: center;
-                            gap: 4px;
-                            text-decoration: none;
-                        "
-                        ><img src="svg-bank/friends-icon.svg" width="30" height="30" alt="" />
-                        <span class="nav-text">الأصدقاء</span> </a
-                    ><a
-                        href="#photos"
-                        class="nav-item"
-                        data-page="photos"
-                        style="
-                            display: inline-flex;
-                            flex-direction: column;
-                            align-items: center;
-                            justify-content: center;
-                            gap: 4px;
-                            text-decoration: none;
-                        "
-                        ><img src="svg-bank/photo-gallery-icon.svg" width="30" height="30" alt="" />
-                        <span class="nav-text">الصور</span> </a
-                    ><a
-                        href="#videos"
-                        class="nav-item"
-                        data-page="videos"
-                        style="
-                            display: inline-flex;
-                            flex-direction: column;
-                            align-items: center;
-                            justify-content: center;
-                            gap: 4px;
-                            text-decoration: none;
-                        "
-                        ><img
-                            src="svg-bank/video-icon.svg"
-                            width="30"
-                            height="30"
-                            alt=""
-                            style="
-                                filter: invert(36%) sepia(84%) saturate(2890%) hue-rotate(342deg)
-                                    brightness(96%) contrast(94%);
-                            "
-                        />
-                        <span class="nav-text">الفيديوهات</span> </a
-                    ><a
-                        href="https://leb-tube.github.io/BelaHasana404/belahasana"
-                        class="nav-store"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style="
-                            display: inline-flex;
-                            flex-direction: column;
-                            align-items: center;
-                            justify-content: center;
-                            gap: 4px;
-                            text-decoration: none;
-                        "
-                        ><img
-                            src="svg-bank/man-reading-newspaper-icon.svg"
-                            width="30"
-                            height="30"
-                            alt=""
-                        />
-                        <span class="nav-text">بلاحصانة-404</span> </a
-                    ><a
-                        href="https://leb-tube.github.io/OLFIX/"
-                        class="nav-store"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style="
-                            display: inline-flex;
-                            flex-direction: column;
-                            align-items: center;
-                            justify-content: center;
-                            gap: 4px;
-                            text-decoration: none;
-                        "
-                        ><img src="svg-bank/store-icon.svg" width="30" height="30" alt="" />
-                        <span class="nav-text">المتجر</span> </a
-                    ><a
-                        href="#more"
-                        class="nav-item"
-                        data-page="more"
-                        style="
-                            display: inline-flex;
-                            flex-direction: column;
-                            align-items: center;
-                            justify-content: center;
-                            gap: 4px;
-                            text-decoration: none;
-                        "
-                        ><img
-                            src="3-dots.svg"
-                            width="30"
-                            height="30"
-                            alt=""
-                            style="object-fit: contain"
-                        />
-                        <span class="nav-text">المزيد</span></a
-                    >
-                </div>
-            </nav>
+    <div class="nav-container" style="display: flex; align-items: center; justify-content: flex-start; gap: 16px; width: 100%; overflow-x: auto; padding: 6px 12px; box-sizing: border-box;">
+        
+        <a href="#posts" class="nav-item active" data-page="posts" style="display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; flex-shrink: 0;">
+            <img src="svg-bank/write-content-icon.svg" width="30" height="30" alt="" />
+            <span class="nav-text">المنشورات</span>
+        </a>
+
+        <a href="#public" class="nav-item" data-page="public" style="display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; flex-shrink: 0;">
+            <img src="svg-bank/Public-Post.svg" width="30" height="30" alt="" />
+            <span class="nav-text">عامة</span>
+        </a>
+
+        <a href="flashes.html" class="nav-store" style="display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; flex-shrink: 0;">
+            <img src="svg-bank/lightning-strike.svg" width="30" height="30" alt="" />
+            <span class="nav-text">فلاشات</span>
+        </a>
+
+        <a href="#about" class="nav-item" data-page="about" style="display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; flex-shrink: 0;">
+            <img src="svg-bank/info-about-icon.svg" width="30" height="30" alt="" />
+            <span class="nav-text">حول</span>
+        </a>
+
+        <a href="friends.html" class="nav-store" style="display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; flex-shrink: 0;">
+            <img src="svg-bank/friends-icon.svg" width="30" height="30" alt="" />
+            <span class="nav-text">الأصدقاء</span>
+        </a>
+
+        <a href="#photos" class="nav-item" data-page="photos" style="display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; flex-shrink: 0;">
+            <img src="svg-bank/photo-gallery-icon.svg" width="30" height="30" alt="" />
+            <span class="nav-text">الصور</span>
+        </a>
+
+        <a href="#videos" class="nav-item" data-page="videos" style="display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; flex-shrink: 0;">
+            <img src="svg-bank/video-icon.svg" width="30" height="30" alt="" style="filter: invert(36%) sepia(84%) saturate(2890%) hue-rotate(342deg) brightness(96%) contrast(94%);" />
+            <span class="nav-text">الفيديوهات</span>
+        </a>
+
+        <a href="https://leb-tube.github.io/BelaHasana404/belahasana" class="nav-store" target="_blank" rel="noopener noreferrer" style="display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; flex-shrink: 0;">
+            <img src="svg-bank/man-reading-newspaper-icon.svg" width="30" height="30" alt="" />
+            <span class="nav-text">بلاحصانة-404</span>
+        </a>
+
+        <a href="https://leb-tube.github.io/OLFIX/" class="nav-store" target="_blank" rel="noopener noreferrer" style="display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; flex-shrink: 0;">
+            <img src="svg-bank/store-icon.svg" width="30" height="30" alt="" />
+            <span class="nav-text">المتجر</span>
+        </a>
+
+        <a href="#more" class="nav-item" data-page="more" style="display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; flex-shrink: 0;">
+            <img src="3-dots.svg" width="30" height="30" alt="" style="object-fit: contain;" />
+            <span class="nav-text">المزيد</span>
+        </a>
+
+       
+
+    </div>
+</nav>
+
         </header>
         <div class="confirm-modal" id="confirmModal">
             <div class="confirm-content">
@@ -8183,6 +8097,9 @@ return /* html */ `
                         (e.async = !0),
                         document.body.appendChild(e));
                 })());
+ 
+ 
+
         </script>
         <button
             type="button"
@@ -8664,6 +8581,64 @@ window.clearPostForm = function(manager, context) {
     setupLinkPreview('publicPostContent', 'publicLinkPreview');
   }
 </script>
+<script> function updateBackButtonVisibility() {
+    console.log("🔍 updateBackButtonVisibility called");
+    const viewedUid = new URLSearchParams(window.location.search).get("uid");
+    console.log("viewedUid:", viewedUid);
 
+    const backBtn = document.getElementById("backFromFriendBtn");
+    console.log("backBtn:", backBtn);
+    if (!backBtn) return;
+
+    const currentUid =
+        window.authSystem?.currentUser?.uid ||
+        (typeof firebase !== "undefined" && typeof firebase.auth === "function"
+            ? firebase.auth().currentUser?.uid
+            : null) ||
+        null;
+    console.log("currentUid:", currentUid);
+
+    if (viewedUid && viewedUid !== currentUid) {
+        console.log("✅ showing button");
+        backBtn.style.setProperty("display", "inline-flex", "important");
+    } else {
+        console.log("❌ hiding button");
+        backBtn.style.setProperty("display", "none", "important");
+    }
+}
+
+// اعتراض pushState / replaceState
+(function () {
+    const originalPushState = history.pushState;
+    const originalReplaceState = history.replaceState;
+    history.pushState = function (...args) {
+        originalPushState.apply(this, args);
+        updateBackButtonVisibility();
+    };
+    history.replaceState = function (...args) {
+        originalReplaceState.apply(this, args);
+        updateBackButtonVisibility();
+    };
+})();
+
+window.addEventListener("popstate", updateBackButtonVisibility);
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", updateBackButtonVisibility);
+} else {
+    updateBackButtonVisibility();
+}
+
+if (typeof firebase !== "undefined" && typeof firebase.auth === "function") {
+    firebase.auth().onAuthStateChanged(() => updateBackButtonVisibility());
+}
+
+function goBackFromFriend() {
+    if (window.history.length > 1) {
+        window.history.back();
+    } else {
+        window.location.href = "index.html";
+    }
+} </script>
     </body>
 </html>
