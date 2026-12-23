@@ -6985,34 +6985,17 @@ const a = document.createElement("div");
                 (window.deletePublicPost = window.executeInstantDelete));
 
                     
-            function buildOgImageSrc(e) {
-                const t = String(e || "").trim();
-                if (!t)
-                    return {
-                        primary: "",
-                        fallback: "",
-                    };
-                if (/^data:/i.test(t))
-                    return {
-                        primary: t,
-                        fallback: "",
-                    };
-                if (/images\.weserv\.nl/i.test(t))
-                    return {
-                        primary: t,
-                        fallback: "",
-                    };
-                const o = t.replace(/^https?:\/\//i, "").replace(/^\/\//, "");
-                return o
-                    ? {
-                          primary: "https://images.weserv.nl/?url=" + encodeURIComponent(o),
-                          fallback: t,
-                      }
-                    : {
-                          primary: t,
-                          fallback: "",
-                      };
-            }
+           function buildOgImageSrc(e) {
+    const t = String(e || "").trim();
+    if (!t) return { primary: "", fallback: "" };
+    if (/^data:/i.test(t)) return { primary: t, fallback: "" };
+    if (/^blob:/i.test(t)) return { primary: "", fallback: "" };  // ✅ ارفض blob
+    if (/images\.weserv\.nl/i.test(t)) return { primary: t, fallback: "" };
+    const o = t.replace(/^https?:\/\//i, "").replace(/^\/\//, "");
+    return o
+        ? { primary: "https://images.weserv.nl/?url=" + encodeURIComponent(o), fallback: t }
+        : { primary: t, fallback: "" };
+}
 
             function extractFirstUrl(e) {
                 const t = String(e || "").match(/https?:\/\/[^\s"'<>]+/);
