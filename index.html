@@ -1,37 +1,32 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
     <head>
-        <meta charset="UTF-8" />
-        <meta name="referrer" content="no-referrer" />
-        <meta name="viewport" content="width=device-width,initial-scale=1" />
-        <title>LEB-BOOK| منصة التواصل العربية الرائدة</title>
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" content="LEB-BOOK" />
-        <meta property="og:locale" content="ar_AR" />
-        <meta property="og:title" content="LEB-BOOK | منصة التواصل العربية الرائدة" />
-        <meta
-            property="og:description"
-            content="تواصل مع الأصدقاء، وشارك قصتك، صورك، وفيديوهاتك مع مجتمع LEB-BOOK."
-        />
-        <meta property="og:url" content="https://leb-tube.github.io/Leb-Book/" />
-        <meta
-            property="og:image"
-            content="https://raw.githubusercontent.com/leb-tube/Leb-Book/refs/heads/main/leb-book.png"
-        />
-        <meta
-            property="og:image:secure_url"
-            content="https://raw.githubusercontent.com/leb-tube/Leb-Book/refs/heads/main/leb-book.png"
-        />
-        <meta property="og:image:type" content="image/png" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="LEB-BOOK | منصة التواصل العربية الرائدة" />
-        <meta
-            name="twitter:description"
-            content="تواصل مع الأصدقاء، وشارك قصتك، صورك، وفيديوهاتك مع مجتمع LEB-BOOK."
-        />
-        <meta name="twitter:image" content="https://leb-tube.github.io/Leb-Book/leb-book.png" />
+<meta charset="UTF-8" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LEB-BOOK | منصة التواصل العربية الرائدة</title>
+
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="LEB-BOOK" />
+<meta property="og:locale" content="ar_AR" />
+<meta property="og:url" content="https://leb-tube.github.io/Leb-Book/" />
+<meta property="og:title" content="LEB-BOOK | منصة التواصل العربية الرائدة" />
+<meta property="og:description" content="تواصل مع الأصدقاء، وشارك قصتك، صورك، وفيديوهاتك مع مجتمع LEB-BOOK." />
+<meta property="og:image" content="https://leb-tube.github.io/Leb-Book/leb-book.png" />
+<meta property="og:image:secure_url" content="https://leb-tube.github.io/Leb-Book/leb-book.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="LEB-BOOK - منصة التواصل العربية الرائدة" />
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content="https://leb-tube.github.io/Leb-Book/" />
+<meta name="twitter:title" content="LEB-BOOK | منصة التواصل العربية الرائدة" />
+<meta name="twitter:description" content="تواصل مع الأصدقاء، وشارك قصتك، صورك، وفيديوهاتك مع مجتمع LEB-BOOK." />
+<meta name="twitter:image" content="https://leb-tube.github.io/Leb-Book/leb-book.png" />
+
         <link rel="stylesheet" href="style.css" />
         <link rel="stylesheet" href="chatStyle.css" />
         <link rel="manifest" href="manifest.json" />
@@ -2664,18 +2659,34 @@ async createPost() {
             ? window.authSystem.getUserData() : null;
         const links = typeof this.extractLinksFromContent === 'function'
             ? this.extractLinksFromContent(content) : [];
-
-        const postData = {
-            userId: currentUser.uid,
-            userName: userData?.name || currentUser.displayName || 'مستخدم',
-            userPhoto: userData?.profilePicture || currentUser.photoURL || 'user.svg',
-            content, imageUrl, videoData, privacy,
-            timestamp: firebase.firestore.FieldValue.serverTimestamp(),
-            likes: [], comments: [], shares: 0, views: 0, viewedBy: [],
-            hasLinks: links.length > 0, links,
-            contentType: typeof this.getContentType === 'function'
-                ? this.getContentType(content, imageUrl, videoData) : 'text'
-        };
+// بعد: const links = ...
+let linkPreview = null;
+try {
+  const raw = window.activeLinkPreviewData?.postContent;  // أو publicPostContent
+  if (raw && raw.url) {
+    let img = raw.image || '';
+    if (/^blob:/i.test(img)) img = '';
+    linkPreview = {
+      url: raw.url,
+      domain: (() => { try { return new URL(raw.url).hostname.replace(/^www\./,''); } catch { return ''; } })(),
+      title: raw.title || '',
+      description: raw.description || '',
+      image: img
+    };
+  }
+} catch (e) {}
+      const postData = {
+    userId: currentUser.uid,
+    userName: userData?.name || currentUser.displayName || 'مستخدم',
+    userPhoto: userData?.profilePicture || currentUser.photoURL || 'user.svg',
+    content, imageUrl, videoData, privacy,
+    timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+    likes: [], comments: [], shares: 0, views: 0, viewedBy: [],
+    hasLinks: links.length > 0, links,
+    linkPreview,   // ✅ الحقل الجديد
+    contentType: typeof this.getContentType === 'function'
+        ? this.getContentType(content, imageUrl, videoData) : 'text'
+};
 
         const addPromise = db.collection('posts').add(postData);
         const addSettled = addPromise.then(ref => ({ ok: true, ref }), err => ({ ok: false, err }));
@@ -2714,7 +2725,7 @@ async createPost() {
             } catch (e) { console.warn('registerPhoto failed:', e); }
         }
 
-        // 🧹 تفريغ النموذج والمعاينات
+        // 1🧹 تفريغ النموذج والمعاينات
         window.clearPostForm(this, 'private');
 
         this.showMessage?.(postSavedLocally
@@ -2749,6 +2760,33 @@ async createPost() {
         if (typeof this.showLoading === 'function') this.showLoading(false);
         if (typeof this.hideUploadProgress === 'function') this.hideUploadProgress();
     }
+// ✅ امسح معاينة OG (الشخصية والعامة)
+['personalLinkPreview', 'publicLinkPreview',
+ 'mainOgPreviewContainer', 'publicOgPreviewContainer'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+        el.innerHTML = '';
+        el.style.display = 'none';
+        delete el.dataset.ogUrl;
+        delete el.dataset.ogState;
+    }
+});
+
+// ✅ امسح activeLinkPreviewData
+if (window.activeLinkPreviewData) {
+    window.activeLinkPreviewData.postContent = null;
+    window.activeLinkPreviewData.publicPostContent = null;
+}
+
+// ✅ امسح dataset.linkPreview وأعد تهيئة lastUrl
+['postContent', 'publicPostContent'].forEach(id => {
+    const ta = document.getElementById(id);
+    if (ta) {
+        delete ta.dataset.linkPreview;
+        ta.value = '';
+        if (typeof ta._resetLinkPreview === 'function') ta._resetLinkPreview();
+    }
+});
 }
                 async loadPosts(e = null) {
                     try {
@@ -2802,59 +2840,89 @@ async createPost() {
                     };
                     s();
                 }
-                createPostElement(e, t) {
-                    const o = document.createElement("div");
-                    ((o.className = "post"), (o.dataset.postId = t));
-                    const n = e.timestamp?.toDate
-                            ? e.timestamp.toDate().toLocaleDateString("ar-LB", {
-                                  year: "numeric",
-                                  month: "long",
-                                  day: "numeric",
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                              })
-                            : "الآن",
-                        i =
-                            window.authSystem.currentUser &&
-                            window.authSystem.currentUser.uid === e.userId;
-                    let s = "";
-                    e.imageUrl
-                        ? (s = /* html */ `<img src="${e.imageUrl}" alt="صورة المنشور" class="post-image" onclick="viewImage('${e.imageUrl}', '${e.userName}')">`)
-                        : e.videoData &&
-                          (s = /* html */ `<div class="public-post-media">${this.createVideoEmbed(e.videoData)}</div>`);
-                    const r = this.processPostContent(e.content || ""),
-                        a =
-                            Array.isArray(e.likes) &&
-                            e.likes.includes(window.authSystem?.currentUser?.uid),
-                        l = e.likes?.length || 0,
-                        d = e.comments?.length || 0,
-                        c = e.shares || 0,
-                        u = Array.isArray(e.viewedBy) ? e.viewedBy.length : e.views || 0,
-                        p =
-                            "public" === e.privacy
-                                ? "🌍 عام"
-                                : "friends" === e.privacy
-                                  ? "👥 الأصدقاء"
-                                  : "🔒 خاص",
-   m = i
-    ? /* html */ `
-        <button class="post-menu-btn" onclick="togglePostMenu('${t}')">
-            <img src="3-dots.svg" width="14" alt="" style="vertical-align: middle;">
-        </button>
-        <div class="post-menu" id="postMenu-${t}">
-            <a class="post-menu-item" onclick="editPost('${t}')">
-                <img src="svg-bank/write-content-icon.svg" width="15" alt="" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);">
-                <span>تعديل</span>
-            </a>
-            <a class="post-menu-item delete" onclick="confirmDeletePost('${t}')">
-                <img src="trash-FABRICA.svg" width="15" alt="" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);">
-                <span>حذف</span>
-            </a>
-        </div>
-    `
-    : "";
-return (
-    (o.innerHTML = /* html */ `
+createPostElement(e, t) {
+    const o = document.createElement("div");
+    o.className = "post";
+    o.dataset.postId = t;
+    o._postData = e;
+
+    const n = e.timestamp?.toDate
+            ? e.timestamp.toDate().toLocaleDateString("ar-LB", {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+              })
+            : "الآن",
+        i =
+            window.authSystem.currentUser &&
+            window.authSystem.currentUser.uid === e.userId;
+
+    let s = "";
+    e.imageUrl
+        ? (s = /* html */ `<img src="${e.imageUrl}" alt="صورة المنشور" class="post-image" onclick="viewImage('${e.imageUrl}', '${e.userName}')">`)
+        : e.videoData &&
+          (s = /* html */ `<div class="public-post-media">${this.createVideoEmbed(e.videoData)}</div>`);
+
+    // ✅ استخراج linkPreview من بيانات المنشور أو من المحتوى
+    let linkPreview = e.linkPreview;
+    if (!linkPreview || !linkPreview.url) {
+        const urlMatch = (e.content || '').match(/https?:\/\/[^\s"'<>]+/);
+        if (urlMatch) {
+            linkPreview = {
+                url: urlMatch[0],
+                domain: (() => { try { return new URL(urlMatch[0]).hostname.replace(/^www\./,''); } catch { return ''; } })(),
+                title: '',
+                description: '',
+                image: ''
+            };
+        }
+    }
+
+    // ✅ بناء حاوية OG
+    const ogHtml = linkPreview && linkPreview.url
+        ? `<div class="post-og-container" data-og-state="success" style="margin:10px 0; position:relative; z-index:1;">
+             ${window.buildOgContainerHTML({
+                 ...linkPreview,
+                 domain: linkPreview.domain || (() => { try { return new URL(linkPreview.url).hostname.replace(/^www\./,''); } catch { return ''; } })()
+             })}
+           </div>`
+        : '<div class="post-og-container" style="margin:10px 0;"></div>';
+
+    const r = this.processPostContent(e.content || ""),
+        a =
+            Array.isArray(e.likes) &&
+            e.likes.includes(window.authSystem?.currentUser?.uid),
+        l = e.likes?.length || 0,
+        d = e.comments?.length || 0,
+        c = e.shares || 0,
+        u = Array.isArray(e.viewedBy) ? e.viewedBy.length : e.views || 0,
+        p =
+            "public" === e.privacy
+                ? "🌍 عام"
+                : "friends" === e.privacy
+                  ? "👥 الأصدقاء"
+                  : "🔒 خاص",
+        m = i
+            ? /* html */ `
+                <button class="post-menu-btn" onclick="togglePostMenu('${t}')">
+                    <img src="3-dots.svg" width="14" alt="" style="vertical-align: middle;">
+                </button>
+                <div class="post-menu" id="postMenu-${t}">
+                    <a class="post-menu-item" onclick="editPost('${t}')">
+                        <img src="svg-bank/write-content-icon.svg" width="15" alt="" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);">
+                        <span>تعديل</span>
+                    </a>
+                    <a class="post-menu-item" onclick="deletePost('${t}')">
+                        <img src="trash-FABRICA.svg" width="15" alt="" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);">
+                        <span>حذف</span>
+                    </a>
+                </div>
+            `
+            : "";
+
+    o.innerHTML = /* html */ `
         <div class="post-header">
             <div class="post-user">
                 <img src="${e.userPhoto}" alt="صورة الملف الشخصي">
@@ -2869,8 +2937,11 @@ return (
             </div>
             ${m}
         </div>
+
         <div class="post-content" id="postContent-${t}">${r}</div>
         ${s}
+        ${ogHtml}
+
         <div class="post-actions">
             <button class="action-btn ${a ? "liked" : ""}"
                     data-like-btn="${t}"
@@ -2890,19 +2961,20 @@ return (
                      style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
                 <span>(<span data-share-count="${t}">${c}</span>)</span>
             </button>
-            <!-- ✅ عين المشاهدة (نفس النمط تماماً للعام) -->
             <span class="action-btn post-views" style="cursor:default;">
                 <img src="svg-bank/view-icon.svg" width="14" height="14" alt=""
                      style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
                 <span>(<bdi data-view-count="${t}">${u}</bdi>)</span>
             </span>
         </div>
-        ${renderPostCommentsSection(e, t)}
-    `),
-    window.postViewObserver?.observe(o),
-    o
-);
+
+        ${"function" == typeof renderPostCommentsSection ? renderPostCommentsSection(e, t) : ""}
+    `;
+
+    window.postViewObserver?.observe(o);
+    return o;
 }
+
 
                 createVideoEmbed(e) {
                     if (!e) return "";
@@ -4980,28 +5052,17 @@ document.addEventListener("DOMContentLoaded", () => {
                     }),
                         o.readAsDataURL(t));
                 }
-                removePublicPostImage() {
-                    ((this.publicPostImage = null),
-                        (document.getElementById("publicPostImagePreview").src = ""),
-                        (document.getElementById("publicImagePreviewContainer").style.display =
-                            "none"),
-                        (document.getElementById("publicPostImageUpload").value = ""));
-                }
-               showVideoLinkInput() {
-    const e = document.getElementById("publicVideoLinkWrapper");
-    e &&
-        ((e.style.display = "block"),
-        (e.innerHTML = /* html */ `
-            <div style="display:flex; gap:8px; align-items:center; padding:10px; background:#f0f2f5; border-radius:10px; border:1px solid #ccd0d5;">
-                <input type="url" id="publicVideoUrlInput" placeholder="الصق رابط YouTube أو MP4..."
-                       oninput="window.publicPostsManager.previewPublicVideoLink(this.value)"
-                       style="flex:1; padding:9px 14px; border:1px solid #ccd0d5; border-radius:8px; font-size:14px; background:#fff; outline:none;">
-                <button type="button" onclick="window.publicPostsManager.removePublicVideoLink()"
-                        style="background:#e4e6eb; border:none; width:34px; height:34px; border-radius:50%; cursor:pointer; font-weight:bold;">✕</button>
-            </div>
-            <div id="publicVideoPreviewArea" style="margin-top:8px;"></div>
-        `),
-        document.getElementById("publicVideoUrlInput")?.focus());
+  removePublicPostImage() {
+    this.publicPostImage = null;
+
+    const preview = document.getElementById("publicPostImagePreview");
+    if (preview) preview.src = "";
+
+    const container = document.getElementById("publicImagePreviewContainer");
+    if (container) container.style.display = "none";
+
+    const upload = document.getElementById("publicPostImageUpload");
+    if (upload) upload.value = "";
 }
 
 previewPublicVideoLink(e) {
@@ -5060,7 +5121,8 @@ previewPublicVideoLink(e) {
                     const e = document.getElementById("publicVideoLinkWrapper");
                     e && ((e.style.display = "none"), (e.innerHTML = ""));
                 }
-            async createPublicPost() {
+
+  async createPublicPost() {
     if (this._publicPublishController) return;
     this._publicPublishController = new AbortController();
     const signal = this._publicPublishController.signal;
@@ -5178,10 +5240,53 @@ previewPublicVideoLink(e) {
         // 🔄 تغيير نص الزر إلى "جاري النشر..." بعد انتهاء الرفع
         window.setPostButtonLoading(postBtn, true, 'جاري النشر...');
 
-        const userData = typeof window.authSystem?.getUserData === 'function'
-            ? window.authSystem.getUserData() : null;
-        const links = typeof this.extractLinksFromContent === 'function'
-            ? this.extractLinksFromContent(content) : [];
+      const userData = typeof window.authSystem?.getUserData === 'function'
+    ? window.authSystem.getUserData() : null;
+const links = typeof this.extractLinksFromContent === 'function'
+    ? this.extractLinksFromContent(content) : [];
+
+// ✅ 1) تعريف linkPreview
+let linkPreview = null;
+try {
+    const raw = window.activeLinkPreviewData?.publicPostContent;
+    if (raw && raw.url) {
+        let img = raw.image || '';
+        if (/^blob:/i.test(img)) img = '';
+        linkPreview = {
+            url: raw.url,
+            domain: (() => { try { return new URL(raw.url).hostname.replace(/^www\./,''); } catch { return ''; } })(),
+            title: raw.title || '',
+            description: raw.description || '',
+            image: img
+        };
+    }
+} catch (e) { console.warn('linkPreview read fail:', e); }
+
+// ✅ 2) إعادة جلب OG إن كانت الصورة فارغة
+if (linkPreview && linkPreview.url && !linkPreview.image) {
+    try {
+        const res = await fetch(
+            `https://api.microlink.io/?url=${encodeURIComponent(linkPreview.url)}&meta=true&image=true&logo=true`,
+            { signal: AbortSignal.timeout(8000) }
+        );
+        if (res.ok) {
+            const json = await res.json();
+            if (json.status === 'success' && json.data) {
+                const d = json.data;
+                linkPreview.title = d.title || linkPreview.title;
+                linkPreview.description = d.description || linkPreview.description;
+                const img = d.image;
+                let imgUrl = (img && (img.url || (typeof img === 'string' ? img : ''))) || (d.logo && d.logo.url) || '';
+                imgUrl = imgUrl.replace(/^http:\/\//i, 'https://');
+                if (imgUrl && !/^blob:/i.test(imgUrl)) {
+                    linkPreview.image = imgUrl;
+                }
+            }
+        }
+    } catch (e) {
+        console.warn('OG refetch fail:', e);
+    }
+}
 
         const postData = {
             userId: currentUser.uid,
@@ -5191,6 +5296,7 @@ previewPublicVideoLink(e) {
             timestamp: firebase.firestore.FieldValue.serverTimestamp(),
             likes: [], comments: [], shares: 0, views: 0, viewedBy: [],
             hasLinks: links.length > 0, links,
+            linkPreview,   // ✅ الحقل الجديد
             contentType: typeof this.getContentType === 'function'
                 ? this.getContentType(content, imageUrl, videoData) : 'text'
         };
@@ -5239,9 +5345,9 @@ previewPublicVideoLink(e) {
             } catch (e) { console.warn('registerPhoto failed:', e); }
         }
 
-        // ===== 🧹 تفريغ النموذج + المعاينات (مضمون) =====
-        window.clearPostForm(this, 'public');
-
+       if (typeof window.clearPostForm === 'function') {
+    window.clearPostForm(this, 'public');
+}
         // إعلام المستخدم
         this.showMessage?.(postSavedLocally
             ? 'تم حفظ المنشور محليًا وسيُزامن تلقائيًا ✅'
@@ -5329,9 +5435,12 @@ previewPublicVideoLink(e) {
                         )
                     );
                 }
-              createPublicPostElement(e, t) {
+createPublicPostElement(e, t) {
     const o = document.createElement("div");
-    ((o.className = "public-post-item"), (o.dataset.postId = t));
+    o.className = "public-post-item";
+    o.dataset.postId = t;
+    o._postData = e;
+
     const n = e.timestamp?.toDate ? this.formatDate(e.timestamp.toDate()) : "الآن";
     let i = "";
     e.imageUrl
@@ -5346,6 +5455,32 @@ previewPublicVideoLink(e) {
                 ${window.createPublicVideoEmbed(e.videoData)}
             </div>
         `);
+
+    // ✅ استخراج linkPreview من بيانات المنشور أو من المحتوى (نفس منطق createPostElement)
+    let linkPreview = e.linkPreview;
+    if (!linkPreview || !linkPreview.url) {
+        const urlMatch = (e.content || '').match(/https?:\/\/[^\s"'<>]+/);
+        if (urlMatch) {
+            linkPreview = {
+                url: urlMatch[0],
+                domain: (() => { try { return new URL(urlMatch[0]).hostname.replace(/^www\./,''); } catch { return ''; } })(),
+                title: '',
+                description: '',
+                image: ''
+            };
+        }
+    }
+
+    // ✅ بناء حاوية OG — نفس منطق createPostElement
+    const ogHtml = linkPreview && linkPreview.url
+        ? `<div class="post-og-container" data-og-state="success" style="margin:10px 0; position:relative; z-index:1;">
+             ${window.buildOgContainerHTML({
+                 ...linkPreview,
+                 domain: linkPreview.domain || (() => { try { return new URL(linkPreview.url).hostname.replace(/^www\./,''); } catch { return ''; } })()
+             })}
+           </div>`
+        : '<div class="post-og-container" style="margin:10px 0;"></div>';
+
     const s = window.authSystem?.currentUser?.uid === e.userId,
         r = e.likes?.includes(window.authSystem?.currentUser?.uid),
         a = this.processPostContent(e.content),
@@ -5370,57 +5505,57 @@ previewPublicVideoLink(e) {
                     إبلاغ
                 </a>
             `;
-    return (
-        (o.innerHTML = /* html */ `
-            <div class="public-post-user">
-                <img src="${e.userPhoto || "user.svg"}" onclick="viewUserProfile('${e.userId}')" style="cursor:pointer; width:40px; height:40px; border-radius:50%; object-fit:cover;">
-                <div style="flex:1; display:flex; flex-direction:column;">
-                    <div class="public-post-username" style="font-weight:bold; color:#050505;">${e.userName}</div>
-                    <div class="public-post-time" style="font-size:12px; color:#65676b;">${n}</div>
-                </div>
-                <div style="display:flex; align-items:center; gap:10px;">
-                    <span>🌍 عام</span>
-                    <div class="post-options-wrapper" style="position:relative;">
-                        <button class="public-post-options-btn" onclick="togglePublicPostMenu('${t}', event)">
-                            <img src="3-dots.svg" width="14" alt="" style="vertical-align: middle;">
-                        </button>
-                        <div class="public-post-options-menu" id="publicPostMenu-${t}">
-                            ${p}
-                        </div>
+
+    o.innerHTML = /* html */ `
+        <div class="public-post-user">
+            <img src="${e.userPhoto || "user.svg"}" onclick="viewUserProfile('${e.userId}')" style="cursor:pointer; width:40px; height:40px; border-radius:50%; object-fit:cover;">
+            <div style="flex:1; display:flex; flex-direction:column;">
+                <div class="public-post-username" style="font-weight:bold; color:#050505;">${e.userName}</div>
+                <div class="public-post-time" style="font-size:12px; color:#65676b;">${n}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <span>🌍 عام</span>
+                <div class="post-options-wrapper" style="position:relative;">
+                    <button class="public-post-options-btn" onclick="togglePublicPostMenu('${t}', event)">
+                        <img src="3-dots.svg" width="14" alt="" style="vertical-align: middle;">
+                    </button>
+                    <div class="public-post-options-menu" id="publicPostMenu-${t}">
+                        ${p}
                     </div>
                 </div>
             </div>
+        </div>
 
-            <div class="public-post-content" style="margin-bottom: 10px;">${a}</div>
+        <div class="public-post-content" style="margin-bottom: 10px;">${a}</div>
 
-            ${i}
+        ${i}
+        ${ogHtml}
 
-            <div class="public-post-actions">
-                <button class="public-post-action-btn ${r ? "liked" : ""}" data-like-btn="${t}" onclick="window.toggleUnifiedLike('${t}', this)">
-                    <img src="svg-bank/like-icon.svg" width="14" height="14" alt="" style="${r ? "filter: invert(39%) sepia(93%) saturate(1850%) hue-rotate(199deg) brightness(96%) contrast(94%); opacity: 1;" : "opacity: 0.7;"} vertical-align: middle; margin-left: 6px;">
-                    <span>(<bdi data-like-count="${t}">${d}</bdi>)</span>
-                </button>
-                <button class="public-post-action-btn" onclick="window.focusUnifiedComment('${t}')">
-                    <img src="svg-bank/comment-icon.svg" width="14" height="14" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
-                    <span>(<bdi data-comment-count="${t}">${c}</bdi>)</span>
-                </button>
-                <button class="public-post-action-btn" onclick="window.shareUnifiedPost('${t}')">
-                    <img src="svg-bank/share-icon.svg" width="14" height="14" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
-                    <span>(<bdi data-share-count="${t}">${u}</bdi>)</span>
-                </button>
-                <span class="public-post-action-btn post-views" style="cursor:default;">
-                    <img src="svg-bank/view-icon.svg" width="14" height="14" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
-                    <span>(<bdi data-view-count="${t}">${l}</bdi>)</span>
-                </span>
-            </div>
+        <div class="public-post-actions">
+            <button class="public-post-action-btn ${r ? "liked" : ""}" data-like-btn="${t}" onclick="window.toggleUnifiedLike('${t}', this)">
+                <img src="svg-bank/like-icon.svg" width="14" height="14" alt="" style="${r ? "filter: invert(39%) sepia(93%) saturate(1850%) hue-rotate(199deg) brightness(96%) contrast(94%); opacity: 1;" : "opacity: 0.7;"} vertical-align: middle; margin-left: 6px;">
+                <span>(<bdi data-like-count="${t}">${d}</bdi>)</span>
+            </button>
+            <button class="public-post-action-btn" onclick="window.focusUnifiedComment('${t}')">
+                <img src="svg-bank/comment-icon.svg" width="14" height="14" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
+                <span>(<bdi data-comment-count="${t}">${c}</bdi>)</span>
+            </button>
+            <button class="public-post-action-btn" onclick="window.shareUnifiedPost('${t}')">
+                <img src="svg-bank/share-icon.svg" width="14" height="14" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
+                <span>(<bdi data-share-count="${t}">${u}</bdi>)</span>
+            </button>
+            <span class="public-post-action-btn post-views" style="cursor:default;">
+                <img src="svg-bank/view-icon.svg" width="14" height="14" alt="" style="opacity: 0.7; vertical-align: middle; margin-left: 6px;">
+                <span>(<bdi data-view-count="${t}">${l}</bdi>)</span>
+            </span>
+        </div>
 
-            ${"function" == typeof renderPostCommentsSection ? renderPostCommentsSection(e, t) : ""}
-        `),
-        window.postViewObserver?.observe(o),
-        o
-    );
+        ${"function" == typeof renderPostCommentsSection ? renderPostCommentsSection(e, t) : ""}
+    `;
+
+    window.postViewObserver?.observe(o);
+    return o;
 }
-
                 formatDate(e) {
                     const t = new Date(),
                         o = Math.floor((t - e) / 6e4);
@@ -7102,31 +7237,51 @@ const a = document.createElement("div");
                 for (const e of n) if (!isYouTube(e) && !isTemplateUrl(e)) return e;
                 return "";
             }
+ function processPostCard(e) {
+    if (!e || "true" === e.dataset.ogDone) return;
+    if ("true" === e.dataset.ogProcessing) return;
 
-            function processPostCard(e) {
-                if (!e || "true" === e.dataset.ogDone) return;
-                if ("true" === e.dataset.ogProcessing) return;
-                let t = e.querySelector(":scope > .post-og-container");
-                if (t && "success" === t.dataset.ogState) return void (e.dataset.ogDone = "true");
-                const o = findPostUrl(e);
-                if (o) {
-                    if (((e.dataset.ogProcessing = "true"), !t)) {
-                        ((t = document.createElement("div")),
-                            (t.className = "post-og-container"),
-                            (t.style.margin = "10px 0"));
-                        const o = e.querySelector(".post-actions, .public-post-actions");
-                        o ? o.insertAdjacentElement("beforebegin", t) : e.appendChild(t);
-                    }
-                    renderOgInto(t, o, () => e.isConnected)
-                        .then((t) => {
-                            ((e.dataset.ogProcessing = "false"), t && (e.dataset.ogDone = "true"));
-                        })
-                        .catch(() => {
-                            e.dataset.ogProcessing = "false";
-                        });
-                } else e.dataset.ogDone = "true";
-            }
-            ((window.fetchOgFromUrl = async function (e) {
+    let t = e.querySelector(":scope > .post-og-container");
+    if (t && "success" === t.dataset.ogState) return void (e.dataset.ogDone = "true");
+
+    // ✅ أولاً: linkPreview من بيانات المنشور
+    const postData = e._postData;
+    if (postData && postData.linkPreview && postData.linkPreview.url) {
+        if (!t) {
+            t = document.createElement("div");
+            t.className = "post-og-container";
+            t.style.margin = "10px 0";
+            const actions = e.querySelector(".post-actions, .public-post-actions");
+            actions ? actions.insertAdjacentElement("beforebegin", t) : e.appendChild(t);
+        }
+        t.innerHTML = window.buildOgContainerHTML(postData.linkPreview);
+        t.dataset.ogState = "success";
+        window.bindOgImageErrors(t);
+        e.dataset.ogDone = "true";
+        return;
+    }
+
+    // ثانياً: fallback — ابحث عن رابط في النص
+    const o = findPostUrl(e);
+    if (o) {
+        if ((e.dataset.ogProcessing = "true"), !t) {
+            t = document.createElement("div");
+            t.className = "post-og-container";
+            t.style.margin = "10px 0";
+            const actions = e.querySelector(".post-actions, .public-post-actions");
+            actions ? actions.insertAdjacentElement("beforebegin", t) : e.appendChild(t);
+        }
+        renderOgInto(t, o, () => e.isConnected)
+            .then((ok) => {
+                e.dataset.ogProcessing = "false";
+                if (ok) e.dataset.ogDone = "true";
+            })
+            .catch(() => { e.dataset.ogProcessing = "false"; });
+    } else {
+        e.dataset.ogDone = "true";
+    }
+}
+ ((window.fetchOgFromUrl = async function (e) {
                 const t = String(e || "").trim();
                 if (!t || !/^https?:\/\//i.test(t)) return null;
                 const o = window.__ogFailedUrls.get(t);
@@ -7184,7 +7339,7 @@ const a = document.createElement("div");
                 } catch (e) {}
                 return i;
             }),
-                (window.buildOgContainerHTML = function (e) {
+  (window.buildOgContainerHTML = function (e) {
                     if (!e) return "";
                     const t = (e) =>
                             String(e || "")
@@ -7198,9 +7353,8 @@ const a = document.createElement("div");
 if (e.image) {
     const o = buildOgImageSrc(e.image);
     n = /* html */ `
-        <div class="og-img-holder" style="width:100%;height:210px;overflow:hidden;
-            background:linear-gradient(135deg,#f0f2f5,#e4e6eb);
-            display:flex;align-items:center;justify-content:center;position:relative;">
+       <div class="og-img-holder" style="width:100%; max-width:100%; box-sizing:border-box; height:210px; overflow:hidden; background:linear-gradient(135deg,#f0f2f5,#e4e6eb); display:flex; align-items:center; justify-content:center; position:relative;">
+
             <img class="og-thumb" src="${t(o.primary)}" alt=""
                  data-original="${t(o.fallback)}"
                  referrerpolicy="no-referrer" loading="lazy"
@@ -8328,7 +8482,188 @@ window.clearPostForm = function(manager, context) {
             el.innerHTML = ''; el.style.display = 'none';
         }
     }
+
+    // ✅ ===== مسح حاويات معاينة OG =====
+    const ogContainerIds = context === 'public'
+        ? ['publicOgPreviewContainer', 'publicLinkPreview']
+        : ['mainOgPreviewContainer', 'personalLinkPreview'];
+
+    ogContainerIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = '';
+        el.style.display = 'none';
+        delete el.dataset.ogUrl;
+        delete el.dataset.ogState;
+    });
+
+    // ✅ امسح activeLinkPreviewData
+    if (window.activeLinkPreviewData) {
+        if (context === 'public') {
+            window.activeLinkPreviewData.publicPostContent = null;
+        } else {
+            window.activeLinkPreviewData.postContent = null;
+        }
+    }
+
+    // ✅ امسح dataset.linkPreview وأعد تهيئة lastUrl
+    if (contentEl) {
+        delete contentEl.dataset.linkPreview;
+        if (typeof contentEl._resetLinkPreview === 'function') {
+            contentEl._resetLinkPreview();
+        }
+    }
 };
 </script>
+<script>
+  // متغير عام لحفظ بيانات آخر رابط تم جلبه لإرفاقه عند النشر
+  window.activeLinkPreviewData = {
+    postContent: null,
+    publicPostContent: null
+  };
+
+  // دالة مساعدة لمنع XSS
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  // fetch مع مهلة زمنية (timeout) — يمنع التعليق
+  async function fetchWithTimeout(url, options = {}, timeoutMs = 6000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, { ...options, signal: controller.signal });
+      return res;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function setupLinkPreview(textareaId, previewBoxId) {
+    const textarea = document.getElementById(textareaId);
+    if (!textarea) return;
+
+    let previewBox = document.getElementById(previewBoxId);
+    if (!previewBox) {
+      previewBox = document.createElement('div');
+      previewBox.id = previewBoxId;
+      previewBox.style.cssText = 'display: none; border: 1px solid #d0d7de; border-radius: 10px; overflow: hidden; margin: 10px 0; background: #fff; direction: rtl; text-align: right; box-shadow: 0 2px 6px rgba(0,0,0,0.06);';
+      textarea.parentNode.insertBefore(previewBox, textarea.nextSibling);
+    }
+
+    let lastUrl = '';
+    let typingTimer;
+
+    textarea.addEventListener('input', function () {
+      clearTimeout(typingTimer);
+      const text = this.value;
+      const urlMatch = text.match(/(https?:\/\/[^\s]+)/g);
+
+      if (!urlMatch) {
+        previewBox.style.display = 'none';
+        previewBox.innerHTML = '';
+        lastUrl = '';
+        window.activeLinkPreviewData[textareaId] = null;
+        return;
+      }
+
+      const currentUrl = urlMatch[0];
+      if (currentUrl === lastUrl) return;
+
+      typingTimer = setTimeout(async () => {
+        lastUrl = currentUrl;
+
+        let hostname = currentUrl;
+        try {
+          hostname = new URL(currentUrl).hostname;
+        } catch (e) {
+          hostname = currentUrl;
+        }
+
+        // 1) حفظ البيانات الاحتياطية فوراً
+        let meta = {
+          url: currentUrl,
+          title: hostname,
+          description: currentUrl,
+          image: ''
+        };
+        window.activeLinkPreviewData[textareaId] = meta;
+
+        // 2) عرض حالة التحميل
+        previewBox.style.display = 'block';
+        previewBox.innerHTML = '<div style="padding: 12px; color: #555; font-size: 13px;">⏳ جاري تحميل معاينة الرابط...</div>';
+
+        // 3) محاولة جلب بيانات Microlink مع timeout
+        try {
+          const apiUrl = `https://api.microlink.io/?url=${encodeURIComponent(currentUrl)}`;
+          const res = await fetchWithTimeout(apiUrl, {}, 6000);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const json = await res.json();
+
+          if (json.status === 'success' && json.data) {
+            meta.title = json.data.title || meta.title;
+            meta.description = json.data.description || meta.description;
+            if (json.data.image && json.data.image.url) {
+              meta.image = json.data.image.url.replace(/^http:\/\//i, 'https://');
+            }
+            window.activeLinkPreviewData[textareaId] = meta;
+          }
+        } catch (e) {
+          console.warn('فشل Microlink، استخدام البطاقة الاحتياطية:', e);
+        }
+
+        // 4) بناء البطاقة
+        const imgHtml = meta.image
+          ? `<img src="${escapeHtml(meta.image)}" alt="معاينة" loading="lazy" onerror="this.style.display='none'" style="width: 100%; max-height: 240px; object-fit: cover; display: block;" />`
+          : '';
+
+        const safeTitle = escapeHtml(meta.title);
+        const safeDesc = escapeHtml(meta.description);
+        const safeHost = escapeHtml(hostname);
+
+        previewBox.innerHTML = `
+          <div style="position: relative;">
+            <button type="button" data-close style="position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.65); color: #fff; border: none; border-radius: 50%; width: 26px; height: 26px; cursor: pointer; z-index: 2;">✕</button>
+            ${imgHtml}
+            <div style="padding: 10px 12px;">
+              <div style="font-size: 11px; color: #666; margin-bottom: 3px;">${safeHost}</div>
+              <div style="font-weight: bold; font-size: 15px; color: #111; margin-bottom: 4px;">${safeTitle}</div>
+              <div style="font-size: 13px; color: #555; line-height: 1.4;">${safeDesc}</div>
+            </div>
+          </div>
+        `;
+
+        // 5) ربط زر الإغلاق برمجياً
+        const closeBtn = previewBox.querySelector('button[data-close]');
+        if (closeBtn) {
+          closeBtn.addEventListener('click', () => {
+            window.activeLinkPreviewData[textareaId] = null;
+            previewBox.style.display = 'none';
+            previewBox.innerHTML = '';
+            lastUrl = '';
+          });
+        }
+      }, 600);
+    });
+  }
+
+  // تشغيل التهيئة فوراً سواء اكتمل تحميل الصفحة أم لا
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      setupLinkPreview('postContent', 'personalLinkPreview');
+      setupLinkPreview('publicPostContent', 'publicLinkPreview');
+    });
+  } else {
+    setupLinkPreview('postContent', 'personalLinkPreview');
+    setupLinkPreview('publicPostContent', 'publicLinkPreview');
+  }
+</script>
+
     </body>
 </html>
