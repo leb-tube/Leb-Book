@@ -8517,13 +8517,10 @@ window.clearPostForm = function(manager, context) {
     setupLinkPreview('publicPostContent', 'publicLinkPreview');
   }
 </script>
-<script> function updateBackButtonVisibility() {
-    console.log("🔍 updateBackButtonVisibility called");
+ <script>
+function updateBackButtonVisibility() {
     const viewedUid = new URLSearchParams(window.location.search).get("uid");
-    console.log("viewedUid:", viewedUid);
-
     const backBtn = document.getElementById("backFromFriendBtn");
-    console.log("backBtn:", backBtn);
     if (!backBtn) return;
 
     const currentUid =
@@ -8532,14 +8529,19 @@ window.clearPostForm = function(manager, context) {
             ? firebase.auth().currentUser?.uid
             : null) ||
         null;
-    console.log("currentUid:", currentUid);
 
     if (viewedUid && viewedUid !== currentUid) {
-        console.log("✅ showing button");
         backBtn.style.setProperty("display", "inline-flex", "important");
     } else {
-        console.log("❌ hiding button");
         backBtn.style.setProperty("display", "none", "important");
+    }
+}
+
+function goBackFromFriend() {
+    if (window.history.length > 1) {
+        window.history.back();
+    } else {
+        window.location.href = "index.html";
     }
 }
 
@@ -8568,13 +8570,6 @@ if (document.readyState === "loading") {
 if (typeof firebase !== "undefined" && typeof firebase.auth === "function") {
     firebase.auth().onAuthStateChanged(() => updateBackButtonVisibility());
 }
-
-function goBackFromFriend() {
-    if (window.history.length > 1) {
-        window.history.back();
-    } else {
-        window.location.href = "index.html";
-    }
-} </script>
+</script>
     </body>
 </html>
