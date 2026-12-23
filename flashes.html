@@ -4,40 +4,48 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 
-  <!-- ===== Open Graph ===== -->
-  <meta property="og:type" content="video.other" />
-  <meta property="og:site_name" content="Flashes - فلاشيز" />
-  <meta property="og:title" content="فلاشيز | Flashes - فيديوهات قصيرة ممتعة" />
-  <meta property="og:description" content="شاهد وشارك أروع الفيديوهات القصيرة واللحظات السريعة على منصة فلاشيز." />
-  <meta property="og:url" content="https://flashes-share.lifenasser85.workers.dev/?v=E3Jcb2Q6FlkQE5lf0qNi" />
-  <meta property="og:image" content="https://res.cloudinary.com/xjw59rex/image/upload/q_auto,f_jpg,w_1200,h_630,c_fill/v1796852774/never-ever.jpg" />
-  <meta property="og:image:secure_url" content="https://res.cloudinary.com/xjw59rex/image/upload/q_auto,f_jpg,w_1200,h_630,c_fill/v1796852774/never-ever.jpg" />
-  <meta property="og:image:type" content="image/jpeg" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:video" content="https://res.cloudinary.com/xjw59rex/video/upload/q_auto,f_mp4,w_1280/v1796852774/never-ever.mp4" />
-  <meta property="og:video:secure_url" content="https://res.cloudinary.com/xjw59rex/video/upload/q_auto,f_mp4,w_1280/v1796852774/never-ever.mp4" />
-  <meta property="og:video:type" content="video/mp4" />
-  <meta property="og:video:width" content="1280" />
-  <meta property="og:video:height" content="720" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="فلاشيز | Flashes - فيديوهات قصيرة ممتعة" />
-  <meta name="twitter:description" content="شاهد وشارك أروع الفيديوهات القصيرة واللحظات السريعة على منصة فلاشيز." />
-  <meta name="twitter:image" content="https://res.cloudinary.com/xjw59rex/image/upload/q_auto,f_jpg,w_1200,h_630,c_fill/v1796852774/never-ever.jpg" />
+ <!-- ===== Open Graph الصح ===== -->
+<meta property="og:type" content="video.other" />
+<meta property="og:site_name" content="Flashes - فلاشيز" />
+<meta property="og:title" content="فلاشيز | Flashes - فيديوهات قصيرة ممتعة" />
+<meta property="og:description" content="شاهد وشارك أروع الفيديوهات القصيرة واللحظات السريعة على منصة فلاشيز." />
+<meta property="og:url" content="https://flashes-share.lifenasser85.workers.dev/?v=E3Jcb2Q6FlkQE5lf0qNi" />
+
+<!-- الصورة: من Cloudinary مش من GitHub -->
+<meta property="og:image" content="https://res.cloudinary.com/xjw59rex/image/upload/q_auto,f_jpg,w_1200,h_630,c_fill/v1796852774/never-ever.jpg" />
+<meta property="og:image:secure_url" content="https://res.cloudinary.com/xjw59rex/image/upload/q_auto,f_jpg,w_1200,h_630,c_fill/v1796852774/never-ever.jpg" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+
+<!-- الفيديو -->
+<meta property="og:video" content="https://res.cloudinary.com/xjw59rex/video/upload/q_auto,f_mp4,w_1280/v1796852774/never-ever.mp4" />
+<meta property="og:video:secure_url" content="https://res.cloudinary.com/xjw59rex/video/upload/q_auto,f_mp4,w_1280/v1796852774/never-ever.mp4" />
+<meta property="og:video:type" content="video/mp4" />
+<meta property="og:video:width" content="1280" />
+<meta property="og:video:height" content="720" />
+
+<!-- تويتر -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="فلاشيز | Flashes - فيديوهات قصيرة ممتعة" />
+<meta name="twitter:description" content="شاهد وشارك أروع الفيديوهات القصيرة واللحظات السريعة على منصة فلاشيز." />
+<meta name="twitter:image" content="https://res.cloudinary.com/xjw59rex/image/upload/q_auto,f_jpg,w_1200,h_630,c_fill/v1796852774/never-ever.jpg" />
 
   <title>leb-book | Flashes</title>
 
+  <!-- تسريع الاتصال بالخوادم (Preconnect) -->
   <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
   <link rel="preconnect" href="https://www.youtube.com" crossorigin>
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 
+  <!-- Firebase v8 -->
   <script src="https://cdn.jsdelivr.net/npm/firebase@8.10.1/firebase-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@8.10.1/firebase-auth.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@8.10.1/firebase-firestore.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@8.10.1/firebase-database.js"></script>
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-</head>
+
   <style>
     :root {
       --primary: #ff2b56;
@@ -189,51 +197,42 @@
       justify-content: center;
       align-items: center;
       background: #000;
-      contain: layout style;
+      contain: layout style paint;
     }
 
-    /* ===== صندوق المشغل (مضبوط) ===== */
     .player-box {
       position: relative;
       width: 100%;
       height: 100%;
       background: #000;
       overflow: hidden;
+      transform: translateZ(0);
+      will-change: transform;
     }
 
-    /* الفيديو: يملأ الإطار مع الحفاظ على النسبة */
-    .player-box video.media {
+    /* تحسين إطار يوتيوب لإزالة الحواف السوداء بسلاسة */
+    .player-box iframe {
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      background: #000;
-      object-fit: contain; /* افتراضي: لا قص */
-    }
-
-    .player-box video.media.is-landscape {
-      object-fit: cover; /* للأفقي: ملء الإطار */
-    }
-
-    /* يوتيوب: iframe يملأ الحاوية بالكامل */
-    .player-box .yt-holder {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      background: #000;
-    }
-
-    .player-box .yt-holder iframe {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(1.02);
+      width: 100vw;
+      height: 56.25vw;
+      min-height: 100dvh;
+      min-width: 177.77dvh;
       border: none;
       pointer-events: none;
     }
 
-    /* مؤشر التحميل */
+    .player-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #000;
+      transform: translateZ(0);
+    }
+
+    /* مؤشر التحميل الدائري للفيديو */
     .video-spinner {
       position: absolute;
       top: 50%;
@@ -259,7 +258,7 @@
       to { transform: translate(-50%, -50%) rotate(360deg); }
     }
 
-    /* طبقة النقر */
+    /* طبقة النقر والإيقاف المؤقت */
     .tap-overlay {
       position: absolute;
       inset: 0;
@@ -294,6 +293,7 @@
       transform: scale(1);
     }
 
+    /* تأثير القلب عند النقر المزدوج */
     .double-tap-heart {
       position: absolute;
       font-size: 85px;
@@ -311,7 +311,7 @@
       100% { transform: translate(-50%, -50%) scale(1.3) translateY(-20px); opacity: 0; }
     }
 
-    /* شريط التقدم */
+    /* شريط التقدم التفاعلي */
     .progress-container {
       position: absolute;
       bottom: env(safe-area-inset-bottom, 0px);
@@ -344,6 +344,7 @@
       pointer-events: none;
     }
 
+    /* تدرج سفلي لوضوح النصوص */
     .bottom-gradient {
       position: absolute;
       bottom: 0;
@@ -355,6 +356,7 @@
       z-index: 4;
     }
 
+    /* المعلومات السفلية */
     .info {
       position: absolute;
       bottom: calc(20px + env(safe-area-inset-bottom, 0px));
@@ -412,6 +414,7 @@
       overflow: hidden;
     }
 
+    /* الأزرار الجانبية */
     .actions {
       display: flex;
       flex-direction: column;
@@ -495,6 +498,7 @@
       transform: scale(0.9);
     }
 
+    /* التنبيهات */
     #debug-box {
       position: fixed;
       top: 50%;
@@ -526,9 +530,9 @@
       font-size: 13px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
     }
-    .Loginbtn { display: none; }
-    .logoutBtn { display: none; }
-    @media (min-width: 700px) {
+    .Loginbtn { display: none; };
+     .logoutBtn {display: none;};
+@media (min-width: 700px) {
   body { display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, #1a1a1f, #000); }
   .feed {
     width: 420px;
@@ -544,10 +548,10 @@
 
   <div class="top-bar">
     <div class="user-menu" id="userMenu">
-      <img id="headerProfilePic" src="https://raw.githubusercontent.com/leb-tube/Leb-Book/1e6c386d00cc2a0162b98619e1aa1fb51cb38dda/user.svg" alt="" class="profile-pic-small">
+      <img id="headerProfilePic" src="https://raw.githubusercontent.com/leb-tube/Leb-Book/1e6c386d00cc2a0162b98619e1aa1fb51cb38dda/user.svg" alt="" class="profile-pic-small" id="headerProfilePic">
       <span id="headerUserName">زائر</span>
       <div class="dropdown-menu">
-        <a href="#" class="dropdown-item" id="Loginbtn">
+           <a href="#" class="dropdown-item" id="Loginbtn">
           <i class="fas fa-sign-in-alt"></i>
           <span>تسجيل دخول</span>
         </a>
@@ -622,52 +626,58 @@
       return guestId;
     }
 
-    const DEFAULT_AVATAR = 'https://raw.githubusercontent.com/leb-tube/Leb-Book/1e6c386d00cc2a0162b98619e1aa1fb51cb38dda/user.svg';
+ const DEFAULT_AVATAR = 'https://raw.githubusercontent.com/leb-tube/Leb-Book/1e6c386d00cc2a0162b98619e1aa1fb51cb38dda/user.svg' ; 
+auth.onAuthStateChanged((user) => {
+    const nameEl = document.getElementById('headerUserName');
+    const picEl = document.getElementById('headerProfilePic');
+    const loginBtn = document.getElementById('loginBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
 
-    auth.onAuthStateChanged((user) => {
-      const nameEl = document.getElementById('headerUserName');
-      const picEl = document.getElementById('headerProfilePic');
-      const loginBtn = document.getElementById('Loginbtn');
-      const logoutBtn = document.getElementById('logoutBtn');
-
-      if (user) {
+    if (user) {
+        // ===== مسجل دخول =====
         window.currentUserUid = user.uid;
-        currentUserUid = user.uid;
 
+        // 1) الاسم والصورة الأساسية
         if (nameEl) nameEl.textContent = user.displayName || 'مستخدم';
         if (picEl) picEl.src = user.photoURL || DEFAULT_AVATAR;
 
-        if (loginBtn) loginBtn.style.display = 'none';
+        // 2) إخفاء تسجيل الدخول + إظهار تسجيل الخروج
+        if (Loginbtn) Loginbtn.style.display = 'none';
         if (logoutBtn) logoutBtn.style.display = 'block';
 
+        // 3) جلب بيانات إضافية من Firestore
         db.collection('users').doc(user.uid).get().then((doc) => {
-          if (window.currentUserUid !== user.uid) return;
-          if (doc.exists) {
-            const u = doc.data();
-            const img = u.photo || u.profilePic || u.image;
-            if (img && picEl) picEl.src = img;
-            if (nameEl && (u.name || u.userName)) {
-              nameEl.textContent = u.name || u.userName;
+            // التأكد أن المستخدم لم يسجل الخروج أثناء جلب البيانات
+            if (window.currentUserUid !== user.uid) return;
+
+            if (doc.exists) {
+                const u = doc.data();
+                const img = u.photo || u.profilePic || u.image;
+                if (img && picEl) picEl.src = img;
+                if (nameEl && (u.name || u.userName)) {
+                    nameEl.textContent = u.name || u.userName;
+                }
             }
-          }
         }).catch((error) => {
-          console.error('Error fetching user data:', error);
+            console.error('Error fetching user data:', error);
         });
-      } else {
+
+    } else {
+        // ===== زائر =====
         window.currentUserUid = null;
-        currentUserUid = null;
 
         if (nameEl) nameEl.textContent = 'زائر';
-        if (picEl) picEl.src = DEFAULT_AVATAR;
-        if (loginBtn) loginBtn.style.display = 'block';
+        if (picEl) picEl.src = DEFAULT_AVATAR || user.photoURL ;
+        // إظهار تسجيل الدخول + إخفاء تسجيل الخروج
+        if (Loginbtn) Loginbtn.style.display = 'block';
         if (logoutBtn) logoutBtn.style.display = 'none';
-      }
-    });
-
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('action') === 'login') {
-      // إذا كان هناك دالة لفتح مودال الدخول، استدعها هنا
     }
+});
+// داخل الكلاس في index.html (مثلاً في نهاية constructor أو init)
+const params = new URLSearchParams(window.location.search);
+if (params.get('action') === 'login') {
+  this.openAuthModal('login');
+}
 
     document.getElementById('userMenu').onclick = function (e) {
       e.stopPropagation();
@@ -677,21 +687,24 @@
       document.getElementById('userMenu').classList.remove('active');
     });
 
-    const logoutBtn = document.getElementById('logoutBtn');
-    if (logoutBtn) {
-      logoutBtn.onclick = (e) => {
-        e.preventDefault();
-        auth.signOut().then(() => location.href = 'index.html').catch(() => {});
-      };
-    }
+// زر تسجيل الخروج
+const logoutBtn = document.getElementById('logoutBtn');
+if (logoutBtn) {
+  logoutBtn.onclick = (e) => {
+    e.preventDefault();
+    auth.signOut().then(() => location.href = 'index.html').catch(() => {});
+  };
+}
 
-    const loginBtn = document.getElementById('Loginbtn');
-    if (loginBtn) {
-      loginBtn.onclick = (e) => {
-        e.preventDefault();
-        location.href = 'index.html?action=login';
-      };
-    }
+// زر تسجيل الدخول (تأكد أن الـ id في HTML هو Login أو عدله ليطابقه)
+const loginBtn = document.getElementById('Loginbtn');
+if (Loginbtn) {
+  loginBtn.onclick = (e) => {
+    e.preventDefault();
+    location.href = 'index.html?action=login';
+  };
+}
+
 
     /* ============================================================
        3) زر الصوت العام
@@ -699,11 +712,7 @@
     function toggleGlobalMute(forceUnmute = false) {
       isMuted = forceUnmute ? false : !isMuted;
       soundBtn.innerHTML = isMuted ? iconMuted : iconUnmuted;
-
-      document.querySelectorAll('video.media').forEach(v => {
-        v.muted = isMuted;
-      });
-
+      document.querySelectorAll('video.media').forEach(v => { v.muted = isMuted; });
       Object.values(ytPlayers).forEach(p => {
         if (p && typeof p.mute === 'function') {
           isMuted ? p.mute() : p.unMute();
@@ -817,7 +826,7 @@
     };
 
     /* ============================================================
-       5) عدّاد المشاهدات (محسّن: once بدلاً من on)
+       5) عدّاد المشاهدات
     ============================================================ */
     function addViewCount(postId) {
       if (!postId) return;
@@ -828,16 +837,13 @@
       if (viewListeners.has(postId)) return;
       const spans = slide.querySelectorAll('.views-count');
       const ref = rtdb.ref('views/' + postId);
-
-      // قراءة أولية فقط (بدون فتح قناة دائمة) لتخفيف الحمل
-      ref.once('value').then((snapshot) => {
+      const cb = (snapshot) => {
         const rtdbViews = snapshot.val() || 0;
         const total = Number(initialFirestoreViews || 0) + rtdbViews;
         spans.forEach(s => { s.textContent = formatNumber(total); });
-      }).catch(() => {});
-
-      // إبقاء مرجع للتنظيف
-      viewListeners.set(postId, () => {});
+      };
+      ref.on('value', cb);
+      viewListeners.set(postId, () => ref.off('value', cb));
     }
 
     window.addEventListener('beforeunload', () => {
@@ -846,7 +852,7 @@
     });
 
     /* ============================================================
-       6) تحسين جودة الفيديو حسب الجهاز
+       6) تحسين جودة الفيديو وسرعة التحميل (Cloudinary + YouTube)
     ============================================================ */
     function extractYtId(videoData) {
       if (!videoData) return null;
@@ -861,25 +867,25 @@
       return null;
     }
 
+    // تحسين الرابط لضمان أعلى نقاوة (1080p كحد أقصى) مع بث فوري بدون تقطيع
     function optimizeVideoUrl(url) {
-      if (!url || !url.includes('cloudinary.com') || !url.includes('/upload/')) return url;
-      const isMobile = window.matchMedia('(max-width: 600px)').matches;
-      const width = isMobile ? 720 : 1080;
-      const quality = isMobile ? 'q_auto:good' : 'q_auto:best';
-      return url.replace('/upload/', `/upload/${quality},f_auto,vc_auto,c_limit,w_${width}/`);
+      if (!url) return url;
+      if (url.includes('cloudinary.com') && url.includes('/upload/')) {
+        return url.replace('/upload/', '/upload/q_auto:best,f_auto,vc_auto,c_limit,w_1080/');
+      }
+      return url;
     }
 
+    // استخراج صورة مصغرة عالية الوضوح للفيديو قبل بدء التشغيل
     function getPosterUrl(url) {
       if (!url || !url.includes('cloudinary.com')) return '';
-      const isMobile = window.matchMedia('(max-width: 600px)').matches;
-      const w = isMobile ? 320 : 640;
       return url
-        .replace(/\/upload\/[^/]+\//, `/upload/so_0,q_auto:eco,f_jpg,w_${w}/`)
+        .replace('/upload/q_auto:best,f_auto,vc_auto,c_limit,w_1080/', '/upload/so_0,q_auto:good,f_jpg,w_720/')
         .replace(/\.(mp4|mov|webm|mkv)$/i, '.jpg');
     }
 
     /* ============================================================
-       7) بناء البطاقة
+       7) بناء البطاقة وتفاعلات اللمس الاحترافية
     ============================================================ */
     function spawnHeart(container, x, y) {
       const heart = document.createElement('i');
@@ -914,7 +920,7 @@
 
       const mediaContainerHTML = ytId
         ? `<div class="yt-holder" id="yt-${id}"></div>`
-        : `<video class="media" src="${cleanCloudUrl}" ${posterUrl ? `poster="${posterUrl}"` : ''} loop ${isMuted ? 'muted' : ''} playsinline webkit-playsinline preload="metadata" onerror="this.closest('.slide').remove()"></video>`;
+        : `<video class="media" src="${cleanCloudUrl}" ${posterUrl ? `poster="${posterUrl}"` : ''} loop ${isMuted ? 'muted' : ''} playsinline webkit-playsinline preload="none" onerror="this.closest('.slide').remove()"></video>`;
 
       slide.innerHTML = `
         <div class="player-box paused">
@@ -977,7 +983,7 @@
 
       listenToViews(id, slide, initialViews);
 
-      // منطق النقر الفردي والمزدوج
+      // منطق النقر الفردي (إيقاف/تشغيل) والنقر المزدوج (إعجاب بقلب متحرك)
       let tapTimeout = null;
       let lastTapTime = 0;
 
@@ -1004,7 +1010,7 @@
         const container = slide.querySelector(`#yt-${id}`);
         if (!container) return false;
 
-        const ytParams = new URLSearchParams({
+        const params = new URLSearchParams({
           autoplay: 0,
           mute: isMuted ? 1 : 0,
           loop: 1,
@@ -1022,7 +1028,7 @@
         });
 
         const iframe = document.createElement('iframe');
-        iframe.src = `https://www.youtube.com/embed/${ytId}?${ytParams.toString()}`;
+        iframe.src = `https://www.youtube.com/embed/${ytId}?${params.toString()}`;
         iframe.referrerPolicy = 'strict-origin-when-cross-origin';
         iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
         iframe.allowFullscreen = true;
@@ -1055,7 +1061,7 @@
           if (slide.dataset.active === 'true') ytPlayers[id].playVideo();
         };
 
-        const msgHandler = (e) => {
+        window.addEventListener('message', (e) => {
           if (e.source !== iframe.contentWindow) return;
           let d;
           try { d = JSON.parse(e.data); } catch { return; }
@@ -1087,10 +1093,7 @@
               addViewCount(id);
             }
           }
-        };
-
-        window.addEventListener('message', msgHandler);
-        slide._cleanup = () => window.removeEventListener('message', msgHandler);
+        });
 
         tapOverlay.onclick = (e) => {
           handleTapInteraction(e, () => {
@@ -1110,17 +1113,12 @@
           bar.style.width = (percent * 100) + '%';
         };
 
-      /* ============ مشغل HTML5 / Cloudinary ============ */
+      /* ============ مشغل HTML5 / Cloudinary عالي السلاسة ============ */
       } else {
         const video = slide.querySelector('video.media');
         if (!video) return false;
 
-        // ضبط النسبة تلقائياً بعد معرفة أبعاد الفيديو
-        video.addEventListener('loadedmetadata', () => {
-          const isLandscape = video.videoWidth >= video.videoHeight;
-          video.classList.toggle('is-landscape', isLandscape);
-        });
-
+        // إظهار مؤشر التحميل عند التقطيع وإخفاؤه عند الجاهزية
         video.addEventListener('waiting', () => playerBox.classList.add('buffering'));
         video.addEventListener('playing', () => {
           playerBox.classList.remove('buffering');
@@ -1128,34 +1126,24 @@
         });
         video.addEventListener('canplay', () => playerBox.classList.remove('buffering'));
 
-        // تحديث شريط التقدم: requestVideoFrameCallback إن توفر، وإلا timeupdate
-        function attachProgressUpdater() {
-          if ('requestVideoFrameCallback' in HTMLVideoElement.prototype) {
-            const onFrame = () => {
-              if (video.paused || video.ended) return;
-              if (video.duration) {
-                bar.style.width = ((video.currentTime / video.duration) * 100) + '%';
-              }
-              if (video.currentTime >= 3 && !slide._viewCommitted) {
-                slide._viewCommitted = true;
-                addViewCount(id);
-              }
-              video.requestVideoFrameCallback(onFrame);
-            };
-            video.requestVideoFrameCallback(onFrame);
-          } else {
-            video.addEventListener('timeupdate', () => {
-              if (video.duration) {
-                bar.style.width = ((video.currentTime / video.duration) * 100) + '%';
-              }
-              if (video.currentTime >= 3 && !slide._viewCommitted) {
-                slide._viewCommitted = true;
-                addViewCount(id);
-              }
-            });
+        // تحديث شريط التقدم بسلاسة 60fps باستخدام requestAnimationFrame
+        let rafId = null;
+        function updateSmoothProgress() {
+          if (!video.paused && !video.ended && video.duration) {
+            bar.style.width = ((video.currentTime / video.duration) * 100) + '%';
+            if (video.currentTime >= 3 && !slide._viewCommitted) {
+              slide._viewCommitted = true;
+              addViewCount(id);
+            }
+            rafId = requestAnimationFrame(updateSmoothProgress);
           }
         }
-        attachProgressUpdater();
+
+        video.addEventListener('play', () => {
+          cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(updateSmoothProgress);
+        });
+        video.addEventListener('pause', () => cancelAnimationFrame(rafId));
 
         tapOverlay.onclick = (e) => {
           handleTapInteraction(e, () => {
@@ -1185,7 +1173,7 @@
     }
 
     /* ============================================================
-       8) إدارة الذاكرة والتحميل الذكي
+       8) إدارة الذاكرة والتحميل الذكي للفيديو الحالي والتالي فقط
     ============================================================ */
     function managePreloading(activeSlide) {
       const allSlides = Array.from(document.querySelectorAll('.slide'));
@@ -1214,7 +1202,6 @@
         if (entry.isIntersecting) {
           slide.dataset.active = 'true';
           slide._viewCommitted = false;
-          slide.style.willChange = 'transform';
           if (playerBox) playerBox.classList.remove('paused');
           managePreloading(slide);
 
@@ -1230,7 +1217,6 @@
           }
         } else {
           slide.dataset.active = 'false';
-          slide.style.willChange = 'auto';
           if (playerBox) playerBox.classList.remove('buffering');
           if (video) {
             video.pause();
@@ -1245,62 +1231,61 @@
     /* ============================================================
        9) جلب الفلاشات من Firestore
     ============================================================ */
-    async function loadFlashes(isFirst = false) {
-      if (isLoading) return;
-      if (isFirst) { hasMore = true; lastDoc = null; }
-      if (!hasMore) return;
-      isLoading = true;
+async function loadFlashes(isFirst = false) {
+  if (isLoading) return;
+  if (isFirst) { hasMore = true; lastDoc = null; }
+  if (!hasMore) return;
+  isLoading = true;
 
-      if (isFirst) {
-        debug.style.display = 'block';
-        debug.textContent = 'جاري تحميل الفلاشات...';
-      }
+  if (isFirst) {
+    debug.style.display = 'block';
+    debug.textContent = 'جاري تحميل الفلاشات...';
+  }
 
-      try {
-        const sharedId = new URLSearchParams(location.search).get('v');
-        if (isFirst && sharedId) {
-          const sDoc = await db.collection('posts').doc(sharedId).get();
-          if (sDoc.exists) {
-            const sData = sDoc.data() || {};
-            const isPublic = sData.privacy === 'public' || (sData.links && sData.links.privacy === 'public');
-            if (isPublic) renderCard(sDoc.id, sData);
-          }
-        }
-
-        let queryRef = db.collection('posts')
-          .orderBy('timestamp', 'desc')
-          .limit(20);
-        if (lastDoc) queryRef = queryRef.startAfter(lastDoc);
-
-        const snap = await queryRef.get();
-        let count = 0;
-
-        if (!snap.empty) {
-          lastDoc = snap.docs[snap.docs.length - 1];
-          snap.docs.forEach((d) => {
-            if (isFirst && d.id === sharedId) return;
-            const data = d.data() || {};
-            const isPublic = data.privacy === 'public' || (data.links && data.links.privacy === 'public');
-            if (isPublic && renderCard(d.id, data)) count++;
-          });
-          if (snap.docs.length < 20) hasMore = false;
-        } else {
-          hasMore = false;
-        }
-
-        if (count > 0 || document.querySelectorAll('.slide').length > 0) {
-          debug.style.display = 'none';
-        } else if (isFirst) {
-          debug.innerHTML = `لا توجد فيديوهات عامة متاحة حالياً.`;
-        }
-      } catch (err) {
-        debug.style.display = 'block';
-        debug.innerHTML = `❌ <b>حدث خطأ:</b><br>${err.message}`;
-      } finally {
-        isLoading = false;
+  try {
+    const sharedId = new URLSearchParams(location.search).get('v');
+    if (isFirst && sharedId) {
+      const sDoc = await db.collection('posts').doc(sharedId).get();
+      if (sDoc.exists) {
+        const sData = sDoc.data() || {};
+        const isPublic = sData.privacy === 'public' || (sData.links && sData.links.privacy === 'public');
+        if (isPublic) renderCard(sDoc.id, sData);
       }
     }
 
+    let queryRef = db.collection('posts')
+      .orderBy('timestamp', 'desc')
+      .limit(20);
+    if (lastDoc) queryRef = queryRef.startAfter(lastDoc);
+
+    const snap = await queryRef.get();
+    let count = 0;
+
+    if (!snap.empty) {
+      lastDoc = snap.docs[snap.docs.length - 1];
+      snap.docs.forEach((d) => {
+        if (isFirst && d.id === sharedId) return;
+        const data = d.data() || {};
+        const isPublic = data.privacy === 'public' || (data.links && data.links.privacy === 'public');
+        if (isPublic && renderCard(d.id, data)) count++;
+      });
+      if (snap.docs.length < 20) hasMore = false;
+    } else {
+      hasMore = false;
+    }
+
+    if (count > 0 || document.querySelectorAll('.slide').length > 0) {
+      debug.style.display = 'none';
+    } else if (isFirst) {
+      debug.innerHTML = `لا توجد فيديوهات عامة متاحة حالياً.`;
+    }
+  } catch (err) {
+    debug.style.display = 'block';
+    debug.innerHTML = `❌ <b>حدث خطأ:</b><br>${err.message}`;
+  } finally {
+    isLoading = false;
+  }
+}
     feed.addEventListener('scroll', () => {
       if (feed.scrollTop + feed.clientHeight >= feed.scrollHeight - 400) {
         loadFlashes(false);
@@ -1308,7 +1293,7 @@
     }, { passive: true });
 
     /* ============================================================
-       10) التنقل عبر لوحة المفاتيح + زر الرئيسية
+       10) التنقل عبر لوحة المفاتيح (للحواسيب) + زر الرئيسية
     ============================================================ */
     document.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowDown') {
