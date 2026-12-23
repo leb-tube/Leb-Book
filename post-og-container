@@ -2849,10 +2849,10 @@ try {
                                   : "🔒 خاص",
    m = i
     ? /* html */ `
-        <button class="post-menu-btn" onclick="togglePostMenu('${t}')">
+       <button class="post-menu-btn" onclick="togglePostMenu('${t}')" style="position:relative; z-index:10;">
             <img src="3-dots.svg" width="14" alt="" style="vertical-align: middle;">
         </button>
-        <div class="post-menu" id="postMenu-${t}">
+        <div class="post-menu" id="postMenu-${t}" style="z-index:20;">
             <a class="post-menu-item" onclick="editPost('${t}')">
                 <img src="svg-bank/write-content-icon.svg" width="15" alt="" style="filter: invert(53%) sepia(72%) saturate(2680%) hue-rotate(326deg) brightness(101%) contrast(96%);">
                 <span>تعديل</span>
