@@ -7108,18 +7108,14 @@ const a = document.createElement("div");
                 for (const e of n) if (!isYouTube(e) && !isTemplateUrl(e)) return e;
                 return "";
             }
-
-   
-
-    function processPostCard(e) {
-    if (!e || "true" === e.dataset.ogDone || "true" === e.dataset.ogProcessing) return;
+ function processPostCard(e) {
+    if (!e || "true" === e.dataset.ogDone) return;
+    if ("true" === e.dataset.ogProcessing) return;
 
     let t = e.querySelector(":scope > .post-og-container");
-    if (t && "success" === t.dataset.ogState) {
-        e.dataset.ogDone = "true";
-        return;
-    }
+    if (t && "success" === t.dataset.ogState) return void (e.dataset.ogDone = "true");
 
+    // ✅ أولاً: linkPreview من بيانات المنشور
     const postData = e._postData;
     if (postData && postData.linkPreview && postData.linkPreview.url) {
         if (!t) {
@@ -7131,17 +7127,15 @@ const a = document.createElement("div");
         }
         t.innerHTML = window.buildOgContainerHTML(postData.linkPreview);
         t.dataset.ogState = "success";
-        if (typeof window.bindOgImageErrors === "function") {
-            window.bindOgImageErrors(t);
-        }
+        window.bindOgImageErrors(t);
         e.dataset.ogDone = "true";
         return;
     }
 
+    // ثانياً: fallback — ابحث عن رابط في النص
     const o = findPostUrl(e);
     if (o) {
-        e.dataset.ogProcessing = "true";
-        if (!t) {
+        if ((e.dataset.ogProcessing = "true"), !t) {
             t = document.createElement("div");
             t.className = "post-og-container";
             t.style.margin = "10px 0";
@@ -7153,15 +7147,69 @@ const a = document.createElement("div");
                 e.dataset.ogProcessing = "false";
                 if (ok) e.dataset.ogDone = "true";
             })
-            .catch(() => {
-                e.dataset.ogProcessing = "false";
-            });
+            .catch(() => { e.dataset.ogProcessing = "false"; });
     } else {
         e.dataset.ogDone = "true";
     }
 }
-((window.fetchOgFromUrl = async function (e) {
-
+ ((window.fetchOgFromUrl = async function (e) {
+                const t = String(e || "").trim();
+                if (!t || !/^https?:\/\//i.test(t)) return null;
+                const o = window.__ogFailedUrls.get(t);
+                if (o && Date.now() - o < 3e5) return null;
+                if (window.ogCache[t]) return window.ogCache[t];
+                try {
+                    const e = localStorage.getItem("og_cache_" + t);
+                    if (e) {
+                        const o = JSON.parse(e);
+                        if (o.ts && Date.now() - o.ts < 36e5)
+                            return ((window.ogCache[t] = o.data), o.data);
+                    }
+                } catch (e) {}
+                let n = t;
+                try {
+                    n = new URL(t).hostname.replace(/^www\./, "");
+                } catch (e) {}
+                const i = {
+                    url: t,
+                    domain: n,
+                    title: n,
+                    description: "",
+                    image: "",
+                };
+                try {
+                    const e = await fetch(`${OG_PROXY_URL}/?url=${encodeURIComponent(t)}`);
+                    if (!e.ok) throw new Error("Proxy HTTP " + e.status);
+                    const o = await e.json();
+                    if (!o || "success" !== o.status || !o.data)
+                        return (window.__ogFailedUrls.set(t, Date.now()), null);
+                    {
+                        ((i.title = o.data.title || n), (i.description = o.data.description || ""));
+                        const e = o.data.image;
+                        i.image =
+                            (e && (e.url || ("string" == typeof e ? e : ""))) ||
+                            (o.data.logo && o.data.logo.url) ||
+                            "";
+                    }
+                } catch (e) {
+                    return (
+                        console.warn("OG proxy fail:", e.message),
+                        window.__ogFailedUrls.set(t, Date.now()),
+                        null
+                    );
+                }
+                window.ogCache[t] = i;
+                try {
+                    localStorage.setItem(
+                        "og_cache_" + t,
+                        JSON.stringify({
+                            ts: Date.now(),
+                            data: i,
+                        }),
+                    );
+                } catch (e) {}
+                return i;
+            }),
 (window.__ogImgFail = function (e) {
     if (!e || "done" === e.dataset.ogFail) return;
     const t = e.dataset.original || "";
