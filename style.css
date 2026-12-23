@@ -2,7 +2,61 @@
  .post-actions .action-btn { display: inline-flex;align-items: center;justify-content: center;gap: 6px;white-space: nowrap;} .post-actions .action-btn span {display: inline-flex;align-items: center;white-space: nowrap;} html[dir="ltr"] .post-actions .action-btn img {margin-left: 0 !important;margin-right: 6px !important;} .post-actions span {direction: ltr;unicode-bidi: isolate;} 
 .lang-icon-wrapper {position: relative;display: inline-flex;align-items: center;justify-content: center;width: 38px;height: 38px;border-radius: 50%; background-color: #f4f6f8; border: 1px solid #e0e4e8;cursor: pointer;transition: all 0.25s ease;user-select: none;}.lang-icon-wrapper:hover {background-color: #e9ecef;border-color: #cbd2d9;transform: translateY(-1px);}.lang-icon {font-size: 18px;line-height: 1;pointer-events: none;}#custom-lang-select {position: absolute;inset: 0;width: 100%;height: 100%;opacity: 0;cursor: pointer;appearance: none;-webkit-appearance: none;}#custom-lang-select option { background-color: #ffffff;color: #1f2937;font-size: 14px;padding: 8px 12px;}.goog-te-banner-frame.skiptranslate,.goog-te-gadget-icon,#goog-gt-tt,.goog-te-balloon-frame,.VIpgJd-ZVi9od-ORHb-OEVmcd,.VIpgJd-ZVi9od-aZ2wEe-wOHMyf { display: none !important;}body {top: 0 !important;}#google_translate_element {display: none !important;} 
 
+.back-btn {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    margin-right: auto;
+    flex-shrink: 0;
+}
 
+.top-header .back-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-inline-start: 10px;
+    flex-shrink: 0;
+}
+
+#backFromFriendBtn {
+    display: none; /* مخفي افتراضياً */
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 18px;
+    background-color: #f4f6f8;
+    border: 1px solid #e0e4e8;
+    color: #1f2937;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    user-select: none;
+    transition: all 0.25s ease;
+}
+
+#backFromFriendBtn:hover {
+    background-color: #e9ecef;
+    border-color: #cbd2d9;
+    transform: translateY(-1px);
+}
+
+#backFromFriendBtn .back-icon {
+    font-size: 15px;
+    line-height: 1;
+}
+
+@media (max-width: 480px) {
+    #backFromFriendBtn {
+        height: 32px;
+        padding: 0 9px;
+        font-size: 12px;
+        gap: 4px;
+    }
+}
 
   
   
