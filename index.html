@@ -2443,28 +2443,34 @@ handleVideoLink(e) {
         );
     }
 
-  // 2. التحقق من روابط فيسبوك (فيديوهات، ريلز، وروابط fb.watch)
-if (this.isFacebookVideo(fullUrl)) {
-    const encodedUrl = encodeURIComponent(fullUrl);
-    return (
-        (t.innerHTML = `
-            <div style="margin: 10px 0; text-align: center;">
-                <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 8px; background: #000;">
-                    <iframe src="https://www.facebook.com/plugins/video.php?href=${encodedUrl}&show_text=false&width=560&height=315" 
-                            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;"
-                            scrolling="no" frameborder="0" allowfullscreen="true"
-                            allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                            loading="lazy"></iframe>
+    // 2. التحقق من روابط فيسبوك (فيديوهات، ريلز، وروابط fb.watch)
+    if (this.isFacebookVideo(fullUrl)) {
+        const fbPlayerUrl = new URL("https://facebook.com");
+        fbPlayerUrl.pathname = "/plugins/video.php";
+        fbPlayerUrl.searchParams.set("href", fullUrl);
+        fbPlayerUrl.searchParams.set("show_text", "false");
+        fbPlayerUrl.searchParams.set("width", "560");
+
+        return (
+            (t.innerHTML = `
+                <div style="margin: 10px 0; text-align: center;">
+                    <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 8px; background: #000;">
+                        <iframe src="${fbPlayerUrl.toString()}" 
+                                style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;"
+                                scrolling="no" frameborder="0" allowfullscreen="true"
+                                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                                loading="lazy"></iframe>
+                    </div>
+                    <p style="color: #65676b; font-size: 14px; margin-top: 5px;">معاينة فيديو Facebook</p>
                 </div>
-                <p style="color: #65676b; font-size: 14px; margin-top: 5px;">معاينة فيديو Facebook</p>
-            </div>
-        `),
-        void (this.videoLink = {
-            url: fullUrl,
-            type: "facebook",
-        })
-    );
-}
+            `),
+            void (this.videoLink = {
+                url: fullUrl,
+                type: "facebook",
+            })
+        );
+    }
+
     // 3. التحقق من روابط الفيديو المباشرة
     if (fullUrl.match(/\.(mp4|webm|ogg)$/i)) {
         return (
@@ -2520,6 +2526,7 @@ extractYouTubeId(e) {
 isFacebookVideo(e) {
     return /(?:facebook\.com\/(?:.*\/videos\/|watch\/?\?v=|reel\/|share\/(?:v|r)\/)|fb\.watch\/)/i.test(e);
 }
+
 
 removeVideoLink() {
     const e = document.getElementById("videoLinkInput"),
@@ -2651,34 +2658,50 @@ async createPost() {
             ? window.authSystem.getUserData() : null;
         const links = typeof this.extractLinksFromContent === 'function'
             ? this.extractLinksFromContent(content) : [];
-// بعد: const links = ...
-let linkPreview = null;
-try {
-  const raw = window.activeLinkPreviewData?.postContent;  // أو publicPostContent
-  if (raw && raw.url) {
-    let img = raw.image || '';
-    if (/^blob:/i.test(img)) img = '';
-    linkPreview = {
-      url: raw.url,
-      domain: (() => { try { return new URL(raw.url).hostname.replace(/^www\./,''); } catch { return ''; } })(),
-      title: raw.title || '',
-      description: raw.description || '',
-      image: img
-    };
-  }
-} catch (e) {}
-      const postData = {
-    userId: currentUser.uid,
-    userName: userData?.name || currentUser.displayName || 'مستخدم',
-    userPhoto: userData?.profilePicture || currentUser.photoURL || 'user.svg',
-    content, imageUrl, videoData, privacy,
-    timestamp: firebase.firestore.FieldValue.serverTimestamp(),
-    likes: [], comments: [], shares: 0, views: 0, viewedBy: [],
-    hasLinks: links.length > 0, links,
-    linkPreview,   // ✅ الحقل الجديد
-    contentType: typeof this.getContentType === 'function'
-        ? this.getContentType(content, imageUrl, videoData) : 'text'
-};
+
+        let linkPreview = null;
+        try {
+            const raw = window.activeLinkPreviewData?.postContent;
+            if (raw && raw.url) {
+                let img = raw.image || '';
+                if (/^blob:/i.test(img)) img = '';
+                linkPreview = {
+                    url: raw.url,
+                    domain: (() => { try { return new URL(raw.url).hostname.replace(/^www\./, ''); } catch { return ''; } })(),
+                    title: raw.title || '',
+                    description: raw.description || '',
+                    image: img
+                };
+            }
+        } catch (e) {}
+
+        // ✅ بناء كود تضمين فيسبوك إذا كان الرابط من فيسبوك
+        let embeddedHtml = null;
+        if (this.videoLink && this.videoLink.type === 'facebook' && this.videoLink.url) {
+            embeddedHtml = this.buildFacebookIframe(this.videoLink.url);
+        }
+
+        const postData = {
+            userId: currentUser.uid,
+            userName: userData?.name || currentUser.displayName || 'مستخدم',
+            userPhoto: userData?.profilePicture || currentUser.photoURL || 'user.svg',
+            content,
+            imageUrl,
+            videoData,
+            embeddedHtml,   // ✅ الحقل الجديد
+            privacy,
+            timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+            likes: [],
+            comments: [],
+            shares: 0,
+            views: 0,
+            viewedBy: [],
+            hasLinks: links.length > 0,
+            links,
+            linkPreview,
+            contentType: typeof this.getContentType === 'function'
+                ? this.getContentType(content, imageUrl, videoData) : 'text'
+        };
 
         const addPromise = db.collection('posts').add(postData);
         const addSettled = addPromise.then(ref => ({ ok: true, ref }), err => ({ ok: false, err }));
@@ -2717,9 +2740,9 @@ try {
             } catch (e) { console.warn('registerPhoto failed:', e); }
         }
 
-        // 1🧹 تفريغ النموذج والمعاينات
+        // 🧹 تفريغ النموذج والمعاينات
         window.clearPostForm(this, 'private');
-        
+
         this.showMessage?.(postSavedLocally
             ? 'تم حفظ المنشور محليًا وسيُزامن تلقائيًا ✅'
             : 'تم نشر المنشور بنجاح ✅', postSavedLocally ? 'warning' : 'success');
@@ -2739,6 +2762,13 @@ try {
             try { this.closePostModal(); } catch {}
         }
 
+        // ✅ تحديث الصفحة تلقائياً عند رفع صورة أو فيديو من الجهاز
+        if (imageUrl || videoFile) {
+            setTimeout(() => {
+                window.location.reload();
+            }, 600);
+        }
+
     } catch (e) {
         if (e.name === 'AbortError') { console.log('تم إلغاء النشر'); return; }
         console.error('Error creating post:', e);
@@ -2752,35 +2782,58 @@ try {
         if (typeof this.showLoading === 'function') this.showLoading(false);
         if (typeof this.hideUploadProgress === 'function') this.hideUploadProgress();
     }
-// ✅ امسح معاينة OG (الشخصية والعامة)
-['personalLinkPreview', 'publicLinkPreview',
- 'mainOgPreviewContainer', 'publicOgPreviewContainer'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) {
-        el.innerHTML = '';
-        el.style.display = 'none';
-        delete el.dataset.ogUrl;
-        delete el.dataset.ogState;
-    }
-});
 
-// ✅ امسح activeLinkPreviewData
-if (window.activeLinkPreviewData) {
-    window.activeLinkPreviewData.postContent = null;
-    window.activeLinkPreviewData.publicPostContent = null;
+    // ✅ امسح معاينة OG (الشخصية والعامة)
+    ['personalLinkPreview', 'publicLinkPreview',
+     'mainOgPreviewContainer', 'publicOgPreviewContainer'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.innerHTML = '';
+            el.style.display = 'none';
+            delete el.dataset.ogUrl;
+            delete el.dataset.ogState;
+        }
+    });
+
+    // ✅ امسح activeLinkPreviewData
+    if (window.activeLinkPreviewData) {
+        window.activeLinkPreviewData.postContent = null;
+        window.activeLinkPreviewData.publicPostContent = null;
+    }
+
+    // ✅ امسح dataset.linkPreview وأعد تهيئة lastUrl
+    ['postContent', 'publicPostContent'].forEach(id => {
+        const ta = document.getElementById(id);
+        if (ta) {
+            delete ta.dataset.linkPreview;
+            ta.value = '';
+            if (typeof ta._resetLinkPreview === 'function') ta._resetLinkPreview();
+        }
+    });
 }
 
-// ✅ امسح dataset.linkPreview وأعد تهيئة lastUrl
-['postContent', 'publicPostContent'].forEach(id => {
-    const ta = document.getElementById(id);
-    if (ta) {
-        delete ta.dataset.linkPreview;
-        ta.value = '';
-        if (typeof ta._resetLinkPreview === 'function') ta._resetLinkPreview();
-    }
- 
-});
+// ✅ أضف هذه الدالة المساعدة بجانب createPost داخل نفس الكلاس
+buildFacebookIframe(url) {
+    const fbPlayerUrl = new URL("https://www.facebook.com");
+    fbPlayerUrl.pathname = "/plugins/video.php";
+    fbPlayerUrl.searchParams.set("href", url);
+    fbPlayerUrl.searchParams.set("height", "315");
+    fbPlayerUrl.searchParams.set("show_text", "false");
+    fbPlayerUrl.searchParams.set("width", "560");
+
+    return `
+        <div style="margin: 10px 0; text-align: center;">
+            <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 8px; background: #000;">
+                <iframe src="${fbPlayerUrl.toString()}" 
+                        style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;"
+                        scrolling="no" frameborder="0" allowfullscreen="true"
+                        allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                        loading="lazy"></iframe>
+            </div>
+        </div>
+    `;
 }
+
              async loadPosts(e = null) {
                     try {
                         const t = new URLSearchParams(window.location.search).get("uid"),
@@ -2969,52 +3022,78 @@ createPostElement(e, t) {
 }
 
 
-                createVideoEmbed(e) {
-                    if (!e) return "";
-                    let t = "";
-                    "object" == typeof e && (t = e.title || e.caption || e.name || "");
-                    const o = String(t).replace(
-                            /[<>&"']/g,
-                            (e) =>
-                                ({
-                                    "<": "&lt;",
-                                    ">": "&gt;",
-                                    "&": "&amp;",
-                                    '"': "&quot;",
-                                    "'": "&#39;",
-                                })[e],
-                        ),
-                        n = o
-                            ? /* html */ `<div class="video-title" style="padding:10px 14px;font-size:15px;font-weight:600;color:#e4e6eb;background:#242526;border-bottom:1px solid #3a3b3c;">${o}</div>`
-                            : "";
-                    if ("direct_video" === e.type && e.url) {
-                        let t = e.url;
-                        /res\.cloudinary\.com/.test(t) &&
-                            t.includes("/video/upload/") &&
-                            !t.includes("q_auto") &&
-                            (t = t.replace(
-                                "/video/upload/",
-                                "/video/upload/q_auto,f_auto,w_1280/",
-                            ));
-                        const o =
-                            /res\.cloudinary\.com/.test(t) && t.includes("/video/upload/")
-                                ? t
-                                      .replace("/video/upload/", "/video/upload/so_0/")
-                                      .replace(/\.(mp4|webm|mov|ogg)(\?.*)?$/i, ".jpg")
-                                : "";
-                             return /* html */ `
+               createVideoEmbed(e) {
+    if (!e) return "";
+    let t = "";
+    "object" == typeof e && (t = e.title || e.caption || e.name || "");
+    const o = String(t).replace(
+            /[<>&"']/g,
+            (e) =>
+                ({
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    "&": "&amp;",
+                    '"': "&quot;",
+                    "'": "&#39;",
+                })[e],
+        ),
+        n = o
+            ? `<div class="video-title" style="padding:10px 14px;font-size:15px;font-weight:600;color:#e4e6eb;background:#242526;border-bottom:1px solid #3a3b3c;">${o}</div>`
+            : "";
+
+    // 1. الفيديو المرفوع مباشرة (Cloudinary / Direct Video)
+    if ("direct_video" === e.type && e.url) {
+        let t = e.url;
+        /res\.cloudinary\.com/.test(t) &&
+            t.includes("/video/upload/") &&
+            !t.includes("q_auto") &&
+            (t = t.replace(
+                "/video/upload/",
+                "/video/upload/q_auto,f_auto,w_1280/",
+            ));
+        const o =
+            /res\.cloudinary\.com/.test(t) && t.includes("/video/upload/")
+                ? t
+                      .replace("/video/upload/", "/video/upload/so_0/")
+                      .replace(/\.(mp4|webm|mov|ogg)(\?.*)?$/i, ".jpg")
+                : "";
+        return `
             <div class="direct-video-box" style="margin:15px 0;border-radius:12px;overflow:hidden;background:#000;">
                 ${n}
                 <video controls controlsList="nodownload" preload="metadata" playsinline
-                       ${o ? `poster="${o}"/* html */ ` : ""}
+                       ${o ? `poster="${o}" ` : ""}
                        style="width:100%;max-height:480px;display:block;background:#000;">
                     <source src="${t}" type="video/mp4">
                     متصفحك لا يدعم تشغيل الفيديو.
                 </video>
             </div>`;
-                    }
-                    return "youtube" === e.type && e.id
-                        ? /* html */ `
+    }
+
+    // 2. فيديوهات و Reels فيسبوك
+    if ("facebook" === e.type && e.url) {
+        const fbPlayerUrl = new URL("https://www.facebook.com");
+        fbPlayerUrl.pathname = "/plugins/video.php";
+        fbPlayerUrl.searchParams.set("href", e.url);
+        fbPlayerUrl.searchParams.set("show_text", "false");
+        fbPlayerUrl.searchParams.set("width", "560");
+        fbPlayerUrl.searchParams.set("height", "315");
+
+        return `
+            <div class="fb-video-box" style="margin:15px 0; border-radius:12px; overflow:hidden; background:#000;">
+                ${n}
+                <div style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden;">
+                    <iframe src="${fbPlayerUrl.toString()}"
+                            style="position:absolute; top:0; left:0; width:100%; height:100%; border:0;"
+                            scrolling="no" frameborder="0" allowfullscreen="true"
+                            allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                            loading="lazy"></iframe>
+                </div>
+            </div>`;
+    }
+
+    // 3. فيديوهات YouTube و YouTube Shorts
+    return "youtube" === e.type && e.id
+        ? `
 <div class="yt-box" data-id="${e.id}" onclick="startYouTubeVideo(this)" style="margin:15px 0; position:relative; padding-bottom:56.25%; border-radius:12px; overflow:hidden; background:#18191a; cursor:pointer; background-image:url('https://img.youtube.com/vi/${e.id}/hqdefault.jpg'); background-size:cover; background-position:center;">
   <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:68px; height:48px; display:flex; align-items:center; justify-content:center;">
     <svg viewBox="0 0 68 48" style="width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 10px rgba(0,0,0,0.45));">
@@ -3024,29 +3103,30 @@ createPostElement(e, t) {
   </div>
 </div>
     `
-                        : "string" == typeof e
-                          ? /* html */ `
+        : "string" == typeof e
+          ? `
             <div class="direct-video-box" style="margin:15px 0;border-radius:12px;overflow:hidden;background:#000;">
                 <video controls preload="metadata" playsinline style="width:100%;max-height:480px;display:block;background:#000;">
                     <source src="${e}" type="video/mp4">
                 </video>
             </div>`
-                          : "";
-                }
-                formatPostDate(e) {
-                    if (!e) return "الآن";
-                    try {
-                        return (e.toDate ? e.toDate() : new Date(e)).toLocaleDateString("ar-LB", {
-                            year: "numeric",
-                            month: "long",
-                            day: "numeric",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                        });
-                    } catch (e) {
-                        return "الآن";
-                    }
-                }
+          : "";
+}
+formatPostDate(e) {
+    if (!e) return "الآن";
+    try {
+        return (e.toDate ? e.toDate() : new Date(e)).toLocaleDateString("ar-LB", {
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+        });
+    } catch (e) {
+        return "الآن";
+    }
+}
+
                 getPrivacyIcon(e) {
                     switch (e) {
                         case "public":
