@@ -57,6 +57,46 @@
         gap: 4px;
     }
 }
+.profile-pic-container {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.profile-pic-large {
+  display: block;
+  width: 120px; /* Keep your existing size */
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.camera-overlay-icon {
+  position: absolute;
+  inset: 0; /* Covers the entire profile circle */
+  background-color: rgba(0, 0, 0, 0.5);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.camera-overlay-icon svg {
+  width: 32px;
+  height: 32px;
+  fill: currentColor;
+}
+
+/* Show on hover */
+.profile-pic-container:hover .camera-overlay-icon {
+  opacity: 1;
+  visibility: visible;
+}
 
   
   
