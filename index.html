@@ -1249,8 +1249,8 @@
     const resourceType = options.resourceType || (isVideo ? "video" : "image");
 
     // ✅ تصحيح اختيار الـ Preset: للفيديو vedio-Upload وللصور upload-to-cloudy
-    const preset = options.uploadPreset || (isVideo ? "vedio-Upload" : "upload-to-cloudy");
-    const cloudName = options.cloudName || "xjw59rex"; // تأكد من وضع اسم السحابة الحقيقي هنا
+    const preset = options.uploadPreset || (isVideo ? "vedio-Upload" : "lebbook_video");
+    const cloudName = options.cloudName || "nnag6nrm"; // تأكد من وضع اسم السحابة الحقيقي هنا
 
     if (!preset) {
         throw new Error(`Upload preset مفقود للنوع ${resourceType}`);
