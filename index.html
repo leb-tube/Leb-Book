@@ -1369,7 +1369,252 @@ function compressImageBeforeUpload(file, maxWidth = 1400, quality = 0.82) {
         img.src = url;
     });
 }
+async function uploadToCloudinaryGlobal(fileOrList, onProgress, options = {}) {
+    let file = fileOrList instanceof FileList ? fileOrList[0] : fileOrList;
+    if (!file) throw new Error("لم يتم اختيار أي ملف");
 
+    const isVideo = file.type.startsWith("video/");
+    const resourceType = options.resourceType || (isVideo ? "video" : "image");
+
+    const preset = options.uploadPreset || "lebbook_video";
+    // ⚠️ استبدل هذا باسم Cloud Name الحقيقي من لوحة تحكم Cloudinary
+    const cloudName = options.cloudName || "nnag6nrm";
+
+    if (!cloudName || cloudName === "YOUR_CLOUD_NAME") {
+        throw new Error("Cloud Name غير مُعرّف. أدخله من لوحة تحكم Cloudinary");
+    }
+    if (!preset) {
+        throw new Error(`Upload preset مفقود للنوع ${resourceType}`);
+    }
+
+    // 1. ضغط الصور
+    if (!isVideo && file.type.startsWith("image/") && file.type !== "image/gif" && options.compress !== false) {
+        try {
+            file = await compressImageBeforeUpload(file, options.maxWidth || 1400, options.quality || 0.82);
+        } catch (e) {
+            console.warn("⚠️ تعذر ضغط الصورة:", e);
+        }
+    }
+
+    // 2. فحص الحجم
+    const maxBytes = isVideo ? 100 * 1024 * 1024 : 10 * 1024 * 1024;
+    if (file.size > maxBytes) {
+        throw new Error(isVideo ? "حجم الفيديو يتجاوز 100MB" : "حجم الصورة يتجاوز 10MB");
+    }
+
+    // 3. رفع الفيديو الكبير على أجزاء
+    const CHUNK_SIZE = 6 * 1024 * 1024;
+    if (isVideo && file.size > 15 * 1024 * 1024) {
+        return uploadVideoInChunks(file, cloudName, preset, CHUNK_SIZE, onProgress, options);
+    }
+
+    // 4. ✅ الرابط الصحيح
+    const endpoint = `https://api.cloudinary.com/v1_1/${cloudName}/${resourceType}/upload`;
+    const timeout = options.timeout ?? (isVideo ? 600000 : 60000);
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", preset);
+
+    return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        let settled = false;
+
+        const settle = (fn, arg) => {
+            if (settled) return;
+            settled = true;
+            fn(arg);
+        };
+
+        xhr.open("POST", endpoint);
+        xhr.timeout = timeout;
+
+        const signal = options.signal;
+        const handleAbort = () => {
+            try { xhr.abort(); } catch {}
+            settle(reject, Object.assign(new Error("تم إلغاء الرفع"), { name: "AbortError" }));
+        };
+        if (signal) {
+            if (signal.aborted) return handleAbort();
+            signal.addEventListener("abort", handleAbort, { once: true });
+        }
+
+        xhr.upload.onprogress = (e) => {
+            if (e.lengthComputable && typeof onProgress === "function") {
+                const pct = Math.min(95, Math.round((e.loaded / e.total) * 95));
+                onProgress(pct);
+            }
+        };
+
+        xhr.onload = () => {
+            if (xhr.status >= 200 && xhr.status < 300) {
+                try {
+                    const data = JSON.parse(xhr.responseText);
+                    if (!data.secure_url) throw new Error("لم يتم استلام رابط");
+                    if (typeof onProgress === "function") onProgress(100);
+                    settle(resolve, {
+                        url: data.secure_url,
+                        publicId: data.public_id || null,
+                        deleteToken: data.delete_token || null,
+                        secure_url: data.secure_url,
+                        public_id: data.public_id || null,
+                        resourceType: data.resource_type || resourceType,
+                        width: data.width,
+                        height: data.height,
+                        format: data.format,
+                        bytes: data.bytes,
+                        raw: data
+                    });
+                } catch (err) {
+                    settle(reject, new Error("استجابة غير صالحة من Cloudinary"));
+                }
+            } else {
+                let msg = `فشل الرفع (${xhr.status})`;
+                try {
+                    const errJson = JSON.parse(xhr.responseText);
+                    msg = errJson?.error?.message || msg;
+                    console.error("❌ تفاصيل خطأ Cloudinary:", xhr.status, errJson);
+                } catch {}
+                settle(reject, new Error(msg));
+            }
+        };
+
+        xhr.onerror = () => settle(reject, new Error("فشل الاتصال بالخادم"));
+        xhr.ontimeout = () => settle(reject, new Error(isVideo ? "VIDEO_UPLOAD_TIMEOUT" : "IMAGE_UPLOAD_TIMEOUT"));
+        xhr.onabort = () => settle(reject, Object.assign(new Error("تم إلغاء الرفع"), { name: "AbortError" }));
+
+        xhr.send(formData);
+    });
+}
+
+async function uploadVideoInChunks(file, cloudName, preset, chunkSize, onProgress, options = {}) {
+    // ✅ الرابط الصحيح
+    const endpoint = `https://api.cloudinary.com/v1_1/${cloudName}/video/upload`;
+    const uniqueUploadId = `uqid-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const totalSize = file.size;
+    let start = 0;
+    let lastData = null;
+
+    while (start < totalSize) {
+        if (options.signal?.aborted) {
+            throw Object.assign(new Error("تم إلغاء الرفع"), { name: "AbortError" });
+        }
+
+        const end = Math.min(start + chunkSize, totalSize);
+        const chunk = file.slice(start, end);
+        const contentRange = `bytes ${start}-${end - 1}/${totalSize}`;
+
+        const formData = new FormData();
+        formData.append("file", chunk);
+        formData.append("upload_preset", preset);
+
+        lastData = await new Promise((resolve, reject) => {
+            const xhr = new XMLHttpRequest();
+            xhr.open("POST", endpoint);
+            xhr.setRequestHeader("X-Unique-Upload-Id", uniqueUploadId);
+            xhr.setRequestHeader("Content-Range", contentRange);
+            xhr.timeout = 180000;
+
+            const handleAbort = () => {
+                try { xhr.abort(); } catch {}
+                reject(Object.assign(new Error("تم إلغاء الرفع"), { name: "AbortError" }));
+            };
+            if (options.signal) {
+                if (options.signal.aborted) return handleAbort();
+                options.signal.addEventListener("abort", handleAbort, { once: true });
+            }
+
+            xhr.upload.onprogress = (e) => {
+                if (e.lengthComputable && typeof onProgress === "function") {
+                    const uploadedSoFar = start + e.loaded;
+                    const pct = Math.min(98, Math.round((uploadedSoFar / totalSize) * 98));
+                    onProgress(pct);
+                }
+            };
+
+            xhr.onload = () => {
+                if (xhr.status >= 200 && xhr.status < 300) {
+                    try {
+                        resolve(JSON.parse(xhr.responseText));
+                    } catch {
+                        reject(new Error("استجابة غير صالحة من السيرفر"));
+                    }
+                } else {
+                    let msg = `فشل رفع جزء الفيديو (${xhr.status})`;
+                    try {
+                        const errJson = JSON.parse(xhr.responseText);
+                        msg = errJson?.error?.message || msg;
+                        console.error("❌ خطأ رفع جزء:", xhr.status, errJson);
+                    } catch {}
+                    reject(new Error(msg));
+                }
+            };
+
+            xhr.onerror = () => reject(new Error("انقطع الاتصال أثناء رفع الفيديو"));
+            xhr.ontimeout = () => reject(new Error("انتهت مهلة رفع الجزء"));
+            xhr.onabort = () => reject(Object.assign(new Error("تم إلغاء الرفع"), { name: "AbortError" }));
+            xhr.send(formData);
+        });
+
+        start = end;
+    }
+
+    if (typeof onProgress === "function") onProgress(100);
+    return {
+        url: lastData.secure_url,
+        publicId: lastData.public_id || null,
+        deleteToken: lastData.delete_token || null,
+        secure_url: lastData.secure_url,
+        public_id: lastData.public_id || null,
+        resourceType: lastData.resource_type || "video",
+        width: lastData.width,
+        height: lastData.height,
+        format: lastData.format,
+        bytes: lastData.bytes,
+        raw: lastData
+    };
+}
+
+function compressImageBeforeUpload(file, maxWidth = 1400, quality = 0.82) {
+    return new Promise((resolve, reject) => {
+        if (file.size < 400 * 1024) return resolve(file);
+
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+
+        img.onload = () => {
+            URL.revokeObjectURL(url);
+            let { width, height } = img;
+            if (width > maxWidth) {
+                height = Math.round((height * maxWidth) / width);
+                width = maxWidth;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const outputType = file.type === "image/png" ? "image/png" : "image/jpeg";
+            canvas.toBlob(
+                (blob) => {
+                    if (!blob) return reject(new Error("فشل ضغط الصورة"));
+                    if (blob.size >= file.size) return resolve(file);
+                    resolve(new File([blob], file.name, { type: outputType, lastModified: Date.now() }));
+                },
+                outputType,
+                quality
+            );
+        };
+
+        img.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error("تعذر قراءة الصورة للضغط"));
+        };
+
+        img.src = url;
+    });
+}
 
             class LazyLoader {
                 constructor() {
