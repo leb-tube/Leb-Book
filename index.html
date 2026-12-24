@@ -2443,28 +2443,28 @@ handleVideoLink(e) {
         );
     }
 
-    // 2. التحقق من روابط فيسبوك (فيديوهات، ريلز، وروابط fb.watch)
-    if (this.isFacebookVideo(fullUrl)) {
-        const encodedUrl = encodeURIComponent(fullUrl);
-        return (
-            (t.innerHTML = `
-                <div style="margin: 10px 0; text-align: center;">
-                    <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 8px; background: #000;">
-                        <iframe src="https://facebook.com{encodedUrl}&show_text=false&width=560" 
-                                style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;"
-                                scrolling="no" frameborder="0" allowfullscreen="true"
-                                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                                loading="lazy"></iframe>
-                    </div>
-                    <p style="color: #65676b; font-size: 14px; margin-top: 5px;">معاينة فيديو Facebook</p>
+  // 2. التحقق من روابط فيسبوك (فيديوهات، ريلز، وروابط fb.watch)
+if (this.isFacebookVideo(fullUrl)) {
+    const encodedUrl = encodeURIComponent(fullUrl);
+    return (
+        (t.innerHTML = `
+            <div style="margin: 10px 0; text-align: center;">
+                <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 8px; background: #000;">
+                    <iframe src="https://www.facebook.com/plugins/video.php?href=${encodedUrl}&show_text=false&width=560&height=315" 
+                            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;"
+                            scrolling="no" frameborder="0" allowfullscreen="true"
+                            allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                            loading="lazy"></iframe>
                 </div>
-            `),
-            void (this.videoLink = {
-                url: fullUrl,
-                type: "facebook",
-            })
-        );
-    }
+                <p style="color: #65676b; font-size: 14px; margin-top: 5px;">معاينة فيديو Facebook</p>
+            </div>
+        `),
+        void (this.videoLink = {
+            url: fullUrl,
+            type: "facebook",
+        })
+    );
+}
     // 3. التحقق من روابط الفيديو المباشرة
     if (fullUrl.match(/\.(mp4|webm|ogg)$/i)) {
         return (
