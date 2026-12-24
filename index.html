@@ -1241,115 +1241,260 @@
             const db = firebase.firestore(),
                 storage = firebase.storage();
            
-                async function uploadToCloudinaryGlobal(fileOrList, onProgress, options = {}) {
-            const file = fileOrList instanceof FileList ? fileOrList[0] : fileOrList;
-            if (!file) throw new Error("لم يتم اختيار أي ملف");
+       async function uploadToCloudinaryGlobal(fileOrList, onProgress, options = {}) {
+    let file = fileOrList instanceof FileList ? fileOrList[0] : fileOrList;
+    if (!file) throw new Error("لم يتم اختيار أي ملف");
 
-            const isVideo = file.type.startsWith("video/");
-            const resourceType = options.resourceType || (isVideo ? "video" : "image");
+    const isVideo = file.type.startsWith("video/");
+    const resourceType = options.resourceType || (isVideo ? "video" : "image");
 
-           
-            const preset = options.uploadPreset || (isVideo ? "vedio-Upload" : "lebbook_video");
-            const cloudName = options.cloudName || "nnag6nrm"; // تأكد من وضع اسم السحابة الحقيقي هنا
+    // ✅ اسم الـ Upload Preset الموحّد للصور والفيديوهات
+    const preset = options.uploadPreset || "lebbook_video";
+    const cloudName = options.cloudName || "nnag6nrm";  
 
-            if (!preset) {
-                throw new Error(`Upload preset مفقود للنوع ${resourceType}`);
+    if (!preset) {
+        throw new Error(`Upload preset مفقود للنوع ${resourceType}`);
+    }
+
+    // 1. ضغط الصور تلقائياً (باستثناء GIF المتحركة) لتسريع الرفع من عدة ثوانٍ إلى أقل من ثانية
+    if (!isVideo && file.type.startsWith("image/") && file.type !== "image/gif" && options.compress !== false) {
+        try {
+            file = await compressImageBeforeUpload(file, options.maxWidth || 1400, options.quality || 0.82);
+        } catch (e) {
+            console.warn("⚠️ تعذر ضغط الصورة، سيتم رفعها بحجمها الأصلي:", e);
+        }
+    }
+
+    // 2. فحص الحد الأقصى للخطة المجانية في Cloudinary (10MB للصورة، 100MB للفيديو)
+    const maxBytes = isVideo ? 100 * 1024 * 1024 : 10 * 1024 * 1024;
+    if (file.size > maxBytes) {
+        throw new Error(
+            isVideo
+                ? "حجم الفيديو يتجاوز 100 ميجابايت المسموح بها"
+                : "حجم الصورة يتجاوز 10 ميجابايت المسموح بها"
+        );
+    }
+
+    // 3. تقسيم الفيديوهات التي تتجاوز 15 ميجابايت إلى أجزاء (Chunks) لمنع انقطاع السيرفر عند 90%
+    const CHUNK_SIZE = 6 * 1024 * 1024; // 6MB لكل جزء
+    if (isVideo && file.size > 15 * 1024 * 1024) {
+        return uploadVideoInChunks(file, cloudName, preset, CHUNK_SIZE, onProgress, options);
+    }
+
+    // 4. الرفع المباشر للصور والفيديوهات الصغيرة
+    const endpoint = `https://cloudinary.com{cloudName}/${resourceType}/upload`;
+    const timeout = options.timeout ?? (isVideo ? 600000 : 60000);
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", preset);
+
+    return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        let settled = false;
+
+        const settle = (fn, arg) => {
+            if (settled) return;
+            settled = true;
+            fn(arg);
+        };
+
+        xhr.open("POST", endpoint);
+        xhr.timeout = timeout;
+
+        // دعم إلغاء الرفع
+        const signal = options.signal;
+        const handleAbort = () => {
+            try { xhr.abort(); } catch {}
+            settle(reject, Object.assign(new Error("تم إلغاء الرفع"), { name: "AbortError" }));
+        };
+        if (signal) {
+            if (signal.aborted) return handleAbort();
+            signal.addEventListener("abort", handleAbort, { once: true });
+        }
+
+        // شريط التقدم (يبقى عند 95% حتى يؤكد السيرفر استلام الملف بالكامل)
+        xhr.upload.onprogress = (e) => {
+            if (e.lengthComputable && typeof onProgress === "function") {
+                const pct = Math.min(95, Math.round((e.loaded / e.total) * 95));
+                onProgress(pct);
+            }
+        };
+
+        xhr.onload = () => {
+            if (xhr.status >= 200 && xhr.status < 300) {
+                try {
+                    const data = JSON.parse(xhr.responseText);
+                    if (!data.secure_url) {
+                        throw new Error("لم يتم استلام رابط من Cloudinary");
+                    }
+                    if (typeof onProgress === "function") onProgress(100);
+
+                    settle(resolve, {
+                        url: data.secure_url,
+                        publicId: data.public_id || null,
+                        deleteToken: data.delete_token || null,
+                        secure_url: data.secure_url,
+                        public_id: data.public_id || null,
+                        resourceType: data.resource_type || resourceType,
+                        width: data.width,
+                        height: data.height,
+                        format: data.format,
+                        bytes: data.bytes,
+                        raw: data
+                    });
+                } catch (err) {
+                    settle(reject, new Error("استجابة غير صالحة من Cloudinary"));
+                }
+            } else {
+                let msg = `فشل الرفع (${xhr.status})`;
+                try {
+                    const errJson = JSON.parse(xhr.responseText);
+                    msg = errJson?.error?.message || msg;
+                    console.error("❌ تفاصيل خطأ Cloudinary:", xhr.status, errJson);
+                } catch {}
+                settle(reject, new Error(msg));
+            }
+        };
+
+        xhr.onerror = () => settle(reject, new Error("فشل الاتصال بالخادم"));
+        xhr.ontimeout = () =>
+            settle(reject, new Error(isVideo ? "VIDEO_UPLOAD_TIMEOUT" : "IMAGE_UPLOAD_TIMEOUT"));
+        xhr.onabort = () =>
+            settle(reject, Object.assign(new Error("تم إلغاء الرفع"), { name: "AbortError" }));
+
+        xhr.send(formData);
+    });
+}
+
+// ===== دالة مساعدة 1: رفع الفيديو الكبير على دفعات (6MB) لمنع الفشل عند 90% =====
+async function uploadVideoInChunks(file, cloudName, preset, chunkSize, onProgress, options = {}) {
+    const endpoint = `https://cloudinary.com{cloudName}/video/upload`;
+    const uniqueUploadId = `uqid-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const totalSize = file.size;
+    let start = 0;
+    let lastData = null;
+
+    while (start < totalSize) {
+        if (options.signal?.aborted) {
+            throw Object.assign(new Error("تم إلغاء الرفع"), { name: "AbortError" });
+        }
+
+        const end = Math.min(start + chunkSize, totalSize);
+        const chunk = file.slice(start, end);
+        const contentRange = `bytes ${start}-${end - 1}/${totalSize}`;
+
+        const formData = new FormData();
+        formData.append("file", chunk);
+        formData.append("upload_preset", preset);
+
+        lastData = await new Promise((resolve, reject) => {
+            const xhr = new XMLHttpRequest();
+            xhr.open("POST", endpoint);
+            xhr.setRequestHeader("X-Unique-Upload-Id", uniqueUploadId);
+            xhr.setRequestHeader("Content-Range", contentRange);
+            xhr.timeout = 180000; // 3 دقائق لكل جزء
+
+            xhr.upload.onprogress = (e) => {
+                if (e.lengthComputable && typeof onProgress === "function") {
+                    const uploadedSoFar = start + e.loaded;
+                    const pct = Math.min(98, Math.round((uploadedSoFar / totalSize) * 98));
+                    onProgress(pct);
+                }
+            };
+
+            xhr.onload = () => {
+                if (xhr.status >= 200 && xhr.status < 300) {
+                    try {
+                        resolve(JSON.parse(xhr.responseText));
+                    } catch {
+                        reject(new Error("استجابة غير صالحة من السيرفر"));
+                    }
+                } else {
+                    let msg = `فشل رفع جزء الفيديو (${xhr.status})`;
+                    try {
+                        const errJson = JSON.parse(xhr.responseText);
+                        msg = errJson?.error?.message || msg;
+                        console.error("❌ خطأ رفع جزء الفيديو:", xhr.status, errJson);
+                    } catch {}
+                    reject(new Error(msg));
+                }
+            };
+
+            xhr.onerror = () => reject(new Error("انقطع الاتصال بالخادم أثناء رفع الفيديو"));
+            xhr.ontimeout = () => reject(new Error("انتهت مهلة رفع جزء الفيديو"));
+            xhr.send(formData);
+        });
+
+        start = end;
+    }
+
+    if (typeof onProgress === "function") onProgress(100);
+    return {
+        url: lastData.secure_url,
+        publicId: lastData.public_id || null,
+        deleteToken: lastData.delete_token || null,
+        secure_url: lastData.secure_url,
+        public_id: lastData.public_id || null,
+        resourceType: lastData.resource_type || "video",
+        width: lastData.width,
+        height: lastData.height,
+        format: lastData.format,
+        bytes: lastData.bytes,
+        raw: lastData
+    };
+}
+
+// ===== دالة مساعدة 2: ضغط الصور في المتصفح لتسريع الرفع =====
+function compressImageBeforeUpload(file, maxWidth = 1400, quality = 0.82) {
+    return new Promise((resolve, reject) => {
+        // تخطي الضغط إذا كانت الصورة صغيرة أصلاً (أقل من 400KB)
+        if (file.size < 400 * 1024) return resolve(file);
+
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+
+        img.onload = () => {
+            URL.revokeObjectURL(url);
+            let { width, height } = img;
+
+            if (width > maxWidth) {
+                height = Math.round((height * maxWidth) / width);
+                width = maxWidth;
             }
 
-            const endpoint = `https://api.cloudinary.com/v1_1/${cloudName}/${resourceType}/upload`;
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
 
-            // مهلة افتراضية: 10 دقائق للفيديو، دقيقة للصورة
-            const timeout = options.timeout ?? (isVideo ? 600000 : 60000);
-
-            const formData = new FormData();
-            formData.append("file", file);
-            formData.append("upload_preset", preset);
-
-            return new Promise((resolve, reject) => {
-                const xhr = new XMLHttpRequest();
-                let settled = false;
-
-                const settle = (fn, arg) => {
-                    if (settled) return;
-                    settled = true;
-                    fn(arg);
-                };
-
-                xhr.open("POST", endpoint);
-                xhr.timeout = timeout;
-
-                // ===== دعم الإلغاء =====
-                const signal = options.signal;
-                const handleAbort = () => {
-                    try {
-                        xhr.abort();
-                    } catch {}
-                    settle(reject, Object.assign(new Error("تم إلغاء الرفع"), {
-                        name: "AbortError"
-                    }));
-                };
-                if (signal) {
-                    if (signal.aborted) return handleAbort();
-                    signal.addEventListener("abort", handleAbort, {
-                        once: true
+            const outputType = file.type === "image/png" ? "image/png" : "image/jpeg";
+            canvas.toBlob(
+                (blob) => {
+                    if (!blob) return reject(new Error("فشل ضغط الصورة"));
+                    // نستخدم الصورة المضغوطة فقط إذا كانت أصغر فعلاً من الأصلية
+                    if (blob.size >= file.size) return resolve(file);
+                    const compressedFile = new File([blob], file.name, {
+                        type: outputType,
+                        lastModified: Date.now()
                     });
-                }
+                    resolve(compressedFile);
+                },
+                outputType,
+                quality
+            );
+        };
 
-                // ===== تقدم الرفع =====
-                xhr.upload.onprogress = (e) => {
-                    if (e.lengthComputable && typeof onProgress === "function") {
-                        onProgress(Math.min(100, Math.round((e.loaded / e.total) * 100)));
-                    }
-                };
+        img.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error("تعذر قراءة الصورة للضغط"));
+        };
 
-                // ===== نجاح / خطأ =====
-                xhr.onload = () => {
-                    if (xhr.status >= 200 && xhr.status < 300) {
-                        try {
-                            const data = JSON.parse(xhr.responseText);
-                            if (!data.secure_url) {
-                                throw new Error("لم يتم استلام رابط من Cloudinary");
-                            }
-                            // ✅ إعادة كائن كامل يحتوي على url و publicId و deleteToken
-                            settle(resolve, {
-                                url: data.secure_url,
-                                publicId: data.public_id || null,
-                                deleteToken: data.delete_token || null,
-                                secure_url: data.secure_url,
-                                public_id: data.public_id || null,
-                                resourceType: data.resource_type || resourceType,
-                                width: data.width,
-                                height: data.height,
-                                format: data.format,
-                                bytes: data.bytes,
-                                raw: data
-                            });
-                        } catch (err) {
-                            settle(reject, new Error("استجابة غير صالحة من Cloudinary"));
-                        }
-                    } else {
-                        let msg = `فشل الرفع (${xhr.status})`;
-                        try {
-                            msg = JSON.parse(xhr.responseText)?.error?.message || msg;
-                        } catch {}
-                        settle(reject, new Error(msg));
-                    }
-                };
+        img.src = url;
+    });
+}
 
-                xhr.onerror = () => settle(reject, new Error("فشل الاتصال بالخادم"));
-                xhr.ontimeout = () =>
-                    settle(
-                        reject,
-                        new Error(isVideo ? "VIDEO_UPLOAD_TIMEOUT" : "IMAGE_UPLOAD_TIMEOUT")
-                    );
-                xhr.onabort = () =>
-                    settle(reject, Object.assign(new Error("تم إلغاء الرفع"), {
-                        name: "AbortError"
-                    }));
-
-                xhr.send(formData);
-            });
-        }
 
             class LazyLoader {
                 constructor() {
