@@ -59,29 +59,23 @@
 }
 .profile-pic-container {
   position: relative;
-  display: inline-flex; /* يحافظ على الحجم الدقيق للصورة فقط */
-  flex-shrink: 0;      /* يمنع تمدد الحاوية أو ضغطها لباقي العناصر */
-  width: 120px;        /* نفس عرض الصورة بالضبط */
-  height: 120px;       /* نفس ارتفاع الصورة بالضبط */
+  display: inline-block;
+  cursor: pointer;
   border-radius: 50%;
   overflow: hidden;
-  cursor: pointer;
 }
-
 .profile-pic-large {
-  width: 100%;
-  height: 100%;
+  display: block;
+  width: 120px; /* Keep your existing size */
+  height: 120px;
   border-radius: 50%;
   object-fit: cover;
-  display: block;
 }
 
+
 .camera-overlay-icon {
-  position: absolute; /* يخرج الأيقونة من التدفق الطبيعي فلا تدفع أي عنصر */
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: 0; /* Covers the entire profile circle */
   background-color: rgba(0, 0, 0, 0.5);
   color: #ffffff;
   display: flex;
@@ -89,21 +83,20 @@
   justify-content: center;
   opacity: 0;
   visibility: hidden;
-  pointer-events: none; /* يمنع تداخل الماوس مع النقرات */
   transition: opacity 0.2s ease, visibility 0.2s ease;
 }
 
+.camera-overlay-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+/* Show on hover */
 .profile-pic-container:hover .camera-overlay-icon {
   opacity: 1;
   visibility: visible;
 }
-
-
-  
-  
-  
-  
-  
   
  
  
