@@ -5197,7 +5197,7 @@ previewPublicVideoLink(e) {
                     e && ((e.style.display = "none"), (e.innerHTML = ""));
                 }
 
-  async createPublicPost() {
+ async createPublicPost() {
     if (this._publicPublishController) return;
     this._publicPublishController = new AbortController();
     const signal = this._publicPublishController.signal;
@@ -5315,63 +5315,80 @@ previewPublicVideoLink(e) {
         // 🔄 تغيير نص الزر إلى "جاري النشر..." بعد انتهاء الرفع
         window.setPostButtonLoading(postBtn, true, 'جاري النشر...');
 
-      const userData = typeof window.authSystem?.getUserData === 'function'
-    ? window.authSystem.getUserData() : null;
-const links = typeof this.extractLinksFromContent === 'function'
-    ? this.extractLinksFromContent(content) : [];
+        const userData = typeof window.authSystem?.getUserData === 'function'
+            ? window.authSystem.getUserData() : null;
+        const links = typeof this.extractLinksFromContent === 'function'
+            ? this.extractLinksFromContent(content) : [];
 
-// ✅ 1) تعريف linkPreview
-let linkPreview = null;
-try {
-    const raw = window.activeLinkPreviewData?.publicPostContent;
-    if (raw && raw.url) {
-        let img = raw.image || '';
-        if (/^blob:/i.test(img)) img = '';
-        linkPreview = {
-            url: raw.url,
-            domain: (() => { try { return new URL(raw.url).hostname.replace(/^www\./,''); } catch { return ''; } })(),
-            title: raw.title || '',
-            description: raw.description || '',
-            image: img
-        };
-    }
-} catch (e) { console.warn('linkPreview read fail:', e); }
+        // ✅ 1) تعريف linkPreview
+        let linkPreview = null;
+        try {
+            const raw = window.activeLinkPreviewData?.publicPostContent;
+            if (raw && raw.url) {
+                let img = raw.image || '';
+                if (/^blob:/i.test(img)) img = '';
+                linkPreview = {
+                    url: raw.url,
+                    domain: (() => { try { return new URL(raw.url).hostname.replace(/^www\./, ''); } catch { return ''; } })(),
+                    title: raw.title || '',
+                    description: raw.description || '',
+                    image: img
+                };
+            }
+        } catch (e) { console.warn('linkPreview read fail:', e); }
 
-// ✅ 2) إعادة جلب OG إن كانت الصورة فارغة
-if (linkPreview && linkPreview.url && !linkPreview.image) {
-    try {
-        const res = await fetch(
-            `https://api.microlink.io/?url=${encodeURIComponent(linkPreview.url)}&meta=true&image=true&logo=true`,
-            { signal: AbortSignal.timeout(8000) }
-        );
-        if (res.ok) {
-            const json = await res.json();
-            if (json.status === 'success' && json.data) {
-                const d = json.data;
-                linkPreview.title = d.title || linkPreview.title;
-                linkPreview.description = d.description || linkPreview.description;
-                const img = d.image;
-                let imgUrl = (img && (img.url || (typeof img === 'string' ? img : ''))) || (d.logo && d.logo.url) || '';
-                imgUrl = imgUrl.replace(/^http:\/\//i, 'https://');
-                if (imgUrl && !/^blob:/i.test(imgUrl)) {
-                    linkPreview.image = imgUrl;
+        // ✅ 2) إعادة جلب OG إن كانت الصورة فارغة
+        if (linkPreview && linkPreview.url && !linkPreview.image) {
+            try {
+                const res = await fetch(
+                    `https://api.microlink.io/?url=${encodeURIComponent(linkPreview.url)}&meta=true&image=true&logo=true`,
+                    { signal: AbortSignal.timeout(8000) }
+                );
+                if (res.ok) {
+                    const json = await res.json();
+                    if (json.status === 'success' && json.data) {
+                        const d = json.data;
+                        linkPreview.title = d.title || linkPreview.title;
+                        linkPreview.description = d.description || linkPreview.description;
+                        const img = d.image;
+                        let imgUrl = (img && (img.url || (typeof img === 'string' ? img : ''))) || (d.logo && d.logo.url) || '';
+                        imgUrl = imgUrl.replace(/^http:\/\//i, 'https://');
+                        if (imgUrl && !/^blob:/i.test(imgUrl)) {
+                            linkPreview.image = imgUrl;
+                        }
+                    }
                 }
+            } catch (e) {
+                console.warn('OG refetch fail:', e);
             }
         }
-    } catch (e) {
-        console.warn('OG refetch fail:', e);
-    }
-}
+
+        // ✅ 3) بناء كود تضمين فيسبوك إذا كان الرابط من فيسبوك
+        let embeddedHtml = null;
+        if (this.publicVideoLink && this.publicVideoLink.type === 'facebook' && this.publicVideoLink.url) {
+            embeddedHtml = typeof this.buildFacebookIframe === 'function'
+                ? this.buildFacebookIframe(this.publicVideoLink.url)
+                : window.postManager?.buildFacebookIframe?.(this.publicVideoLink.url) || null;
+        }
 
         const postData = {
             userId: currentUser.uid,
             userName: userData?.name || currentUser.displayName || 'مستخدم',
             userPhoto: userData?.profilePicture || currentUser.photoURL || 'user.svg',
-            content, imageUrl, videoData, privacy,
+            content,
+            imageUrl,
+            videoData,
+            embeddedHtml,   // ✅ الحقل الجديد
+            privacy,
             timestamp: firebase.firestore.FieldValue.serverTimestamp(),
-            likes: [], comments: [], shares: 0, views: 0, viewedBy: [],
-            hasLinks: links.length > 0, links,
-            linkPreview,   // ✅ الحقل الجديد
+            likes: [],
+            comments: [],
+            shares: 0,
+            views: 0,
+            viewedBy: [],
+            hasLinks: links.length > 0,
+            links,
+            linkPreview,
             contentType: typeof this.getContentType === 'function'
                 ? this.getContentType(content, imageUrl, videoData) : 'text'
         };
@@ -5420,9 +5437,10 @@ if (linkPreview && linkPreview.url && !linkPreview.image) {
             } catch (e) { console.warn('registerPhoto failed:', e); }
         }
 
-       if (typeof window.clearPostForm === 'function') {
-    window.clearPostForm(this, 'public');
-}
+        if (typeof window.clearPostForm === 'function') {
+            window.clearPostForm(this, 'public');
+        }
+
         // إعلام المستخدم
         this.showMessage?.(postSavedLocally
             ? 'تم حفظ المنشور محليًا وسيُزامن تلقائيًا ✅'
@@ -5437,6 +5455,13 @@ if (linkPreview && linkPreview.url && !linkPreview.image) {
             } catch (e) { console.warn('loadPublicPosts failed:', e); }
         }
 
+        // ✅ تحديث الصفحة تلقائياً عند رفع صورة أو فيديو من الجهاز
+        if (imageUrl || videoFile) {
+            setTimeout(() => {
+                window.location.reload();
+            }, 600);
+        }
+
     } catch (e) {
         if (e.name === 'AbortError') { console.log('تم إلغاء النشر'); return; }
         console.error('Error creating public post:', e);
@@ -5449,7 +5474,36 @@ if (linkPreview && linkPreview.url && !linkPreview.image) {
         window.setPostButtonLoading(postBtn, false);
         if (typeof this.hideUploadProgress === 'function') this.hideUploadProgress();
     }
+
+    // ✅ امسح معاينة OG (الشخصية والعامة)
+    ['personalLinkPreview', 'publicLinkPreview',
+     'mainOgPreviewContainer', 'publicOgPreviewContainer'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.innerHTML = '';
+            el.style.display = 'none';
+            delete el.dataset.ogUrl;
+            delete el.dataset.ogState;
+        }
+    });
+
+    // ✅ امسح activeLinkPreviewData
+    if (window.activeLinkPreviewData) {
+        window.activeLinkPreviewData.postContent = null;
+        window.activeLinkPreviewData.publicPostContent = null;
+    }
+
+    // ✅ امسح dataset.linkPreview وأعد تهيئة lastUrl
+    ['postContent', 'publicPostContent'].forEach(id => {
+        const ta = document.getElementById(id);
+        if (ta) {
+            delete ta.dataset.linkPreview;
+            ta.value = '';
+            if (typeof ta._resetLinkPreview === 'function') ta._resetLinkPreview();
+        }
+    });
 }
+
                 async loadPublicPosts(e = !1) {
                     try {
                         const t = document.getElementById("publicPostsFeed");
