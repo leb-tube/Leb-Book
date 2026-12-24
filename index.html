@@ -444,16 +444,18 @@
             </div>
 
  <div class="profile-section">
-      <div class="profile-pic-container" id="profileUploadBtn" title="تغيير الصورة الشخصية">
-        <img src="user.svg" alt="صورة الملف الشخصي" class="profile-pic-large" id="mainProfilePic" />
-        <span class="camera-overlay-icon" aria-hidden="true">
-          <svg xmlns="http://w3.org" height="18" viewBox="0 0 24 24" width="18">
-            <path d="M14.546 2H9.454a1.5 1.5 0 00-.832.252L6 4H4a3 3 0 00-3 3v11a3 3 0 003 3h16a3 3 0 003-3V7a3 3 0 00-3-3h-2l-2.622-1.748A1.5 1.5 0 0014.546 2Zm-7.94 4 2.999-2h4.79l3 2H20a1 1 0 011 1v11a1 1 0 01-1 1H4a1 1 0 01-1-1V7a1 1 0 011-1h2.606ZM12 7a5 5 0 100 10 5 5 0 000-10Zm0 2a3 3 0 110 6 3 3 0 010-6Z"></path>
-          </svg>
-        </span>
-      </div>
-      <span id="mainProfileName" id="mainProfileName"class="profile-name"></span>
-    </div>
+  <div class="profile-pic-container" id="profileUploadBtn" title="تغيير الصورة الشخصية">
+    <img src="user.svg" alt="صورة الملف الشخصي" class="profile-pic-large" id="mainProfilePic" />
+    
+    <span class="camera-overlay-icon" aria-hidden="true">
+      <svg xmlns="http://w3.org" height="28" viewBox="0 0 24 24" width="28" focusable="false">
+        <path d="M14.546 2H9.454a1.5 1.5 0 00-.832.252L6 4H4a3 3 0 00-3 3v11a3 3 0 003 3h16a3 3 0 003-3V7a3 3 0 00-3-3h-2l-2.622-1.748A1.5 1.5 0 0014.546 2Zm-7.94 4 2.999-2h4.79l3 2H20a1 1 0 011 1v11a1 1 0 01-1 1H4a1 1 0 01-1-1V7a1 1 0 011-1h2.606ZM12 7a5 5 0 100 10 5 5 0 000-10Zm0 2a3 3 0 110 6 3 3 0 010-6Z"></path>
+      </svg>
+    </span>
+  </div>
+
+  <h2 id="mainProfileName"> </h2>
+</div>
 
             <nav class="nav-bar">
     <div class="nav-container" style="display: flex; align-items: center; justify-content: flex-start; gap: 16px; width: 100%; overflow-x: auto; padding: 6px 12px; box-sizing: border-box;">
@@ -1239,107 +1241,115 @@
             const db = firebase.firestore(),
                 storage = firebase.storage();
            
-          async function uploadToCloudinaryGlobal(fileOrList, onProgress, options = {}) {
-    const file = fileOrList instanceof FileList ? fileOrList[0] : fileOrList;
-    if (!file) throw new Error("لم يتم اختيار أي ملف");
+                async function uploadToCloudinaryGlobal(fileOrList, onProgress, options = {}) {
+            const file = fileOrList instanceof FileList ? fileOrList[0] : fileOrList;
+            if (!file) throw new Error("لم يتم اختيار أي ملف");
 
-    const isVideo = file.type.startsWith("video/");
-    const resourceType = options.resourceType || (isVideo ? "video" : "image");
+            const isVideo = file.type.startsWith("video/");
+            const resourceType = options.resourceType || (isVideo ? "video" : "image");
 
-    // ✅ تصحيح اختيار الـ Preset: للفيديو vedio-Upload وللصور upload-to-cloudy
-    const preset = options.uploadPreset || (isVideo ? "vedio-Upload" : "lebbook_video");
-    const cloudName = options.cloudName || "nnag6nrm"; // تأكد من وضع اسم السحابة الحقيقي هنا
+           
+            const preset = options.uploadPreset || (isVideo ? "vedio-Upload" : "lebbook_video");
+            const cloudName = options.cloudName || "nnag6nrm"; // تأكد من وضع اسم السحابة الحقيقي هنا
 
-    if (!preset) {
-        throw new Error(`Upload preset مفقود للنوع ${resourceType}`);
-    }
-
-    const endpoint = `https://api.cloudinary.com/v1_1/${cloudName}/${resourceType}/upload`;
-
-    // مهلة افتراضية: 10 دقائق للفيديو، دقيقة للصورة
-    const timeout = options.timeout ?? (isVideo ? 600000 : 60000);
-
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("upload_preset", preset);
-
-    return new Promise((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-        let settled = false;
-
-        const settle = (fn, arg) => {
-            if (settled) return;
-            settled = true;
-            fn(arg);
-        };
-
-        xhr.open("POST", endpoint);
-        xhr.timeout = timeout;
-
-        // ===== دعم الإلغاء =====
-        const signal = options.signal;
-        const handleAbort = () => {
-            try { xhr.abort(); } catch {}
-            settle(reject, Object.assign(new Error("تم إلغاء الرفع"), { name: "AbortError" }));
-        };
-        if (signal) {
-            if (signal.aborted) return handleAbort();
-            signal.addEventListener("abort", handleAbort, { once: true });
-        }
-
-        // ===== تقدم الرفع =====
-        xhr.upload.onprogress = (e) => {
-            if (e.lengthComputable && typeof onProgress === "function") {
-                onProgress(Math.min(100, Math.round((e.loaded / e.total) * 100)));
+            if (!preset) {
+                throw new Error(`Upload preset مفقود للنوع ${resourceType}`);
             }
-        };
 
-        // ===== نجاح / خطأ =====
-        xhr.onload = () => {
-            if (xhr.status >= 200 && xhr.status < 300) {
-                try {
-                    const data = JSON.parse(xhr.responseText);
-                    if (!data.secure_url) {
-                        throw new Error("لم يتم استلام رابط من Cloudinary");
-                    }
-                    // ✅ إعادة كائن كامل يحتوي على url و publicId و deleteToken
-                    settle(resolve, {
-                        url: data.secure_url,
-                        publicId: data.public_id || null,
-                        deleteToken: data.delete_token || null,
-                        secure_url: data.secure_url,
-                        public_id: data.public_id || null,
-                        resourceType: data.resource_type || resourceType,
-                        width: data.width,
-                        height: data.height,
-                        format: data.format,
-                        bytes: data.bytes,
-                        raw: data
+            const endpoint = `https://api.cloudinary.com/v1_1/${cloudName}/${resourceType}/upload`;
+
+            // مهلة افتراضية: 10 دقائق للفيديو، دقيقة للصورة
+            const timeout = options.timeout ?? (isVideo ? 600000 : 60000);
+
+            const formData = new FormData();
+            formData.append("file", file);
+            formData.append("upload_preset", preset);
+
+            return new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                let settled = false;
+
+                const settle = (fn, arg) => {
+                    if (settled) return;
+                    settled = true;
+                    fn(arg);
+                };
+
+                xhr.open("POST", endpoint);
+                xhr.timeout = timeout;
+
+                // ===== دعم الإلغاء =====
+                const signal = options.signal;
+                const handleAbort = () => {
+                    try {
+                        xhr.abort();
+                    } catch {}
+                    settle(reject, Object.assign(new Error("تم إلغاء الرفع"), {
+                        name: "AbortError"
+                    }));
+                };
+                if (signal) {
+                    if (signal.aborted) return handleAbort();
+                    signal.addEventListener("abort", handleAbort, {
+                        once: true
                     });
-                } catch (err) {
-                    settle(reject, new Error("استجابة غير صالحة من Cloudinary"));
                 }
-            } else {
-                let msg = `فشل الرفع (${xhr.status})`;
-                try {
-                    msg = JSON.parse(xhr.responseText)?.error?.message || msg;
-                } catch {}
-                settle(reject, new Error(msg));
-            }
-        };
 
-        xhr.onerror = () => settle(reject, new Error("فشل الاتصال بالخادم"));
-        xhr.ontimeout = () =>
-            settle(
-                reject,
-                new Error(isVideo ? "VIDEO_UPLOAD_TIMEOUT" : "IMAGE_UPLOAD_TIMEOUT")
-            );
-        xhr.onabort = () =>
-            settle(reject, Object.assign(new Error("تم إلغاء الرفع"), { name: "AbortError" }));
+                // ===== تقدم الرفع =====
+                xhr.upload.onprogress = (e) => {
+                    if (e.lengthComputable && typeof onProgress === "function") {
+                        onProgress(Math.min(100, Math.round((e.loaded / e.total) * 100)));
+                    }
+                };
 
-        xhr.send(formData);
-    });
-}
+                // ===== نجاح / خطأ =====
+                xhr.onload = () => {
+                    if (xhr.status >= 200 && xhr.status < 300) {
+                        try {
+                            const data = JSON.parse(xhr.responseText);
+                            if (!data.secure_url) {
+                                throw new Error("لم يتم استلام رابط من Cloudinary");
+                            }
+                            // ✅ إعادة كائن كامل يحتوي على url و publicId و deleteToken
+                            settle(resolve, {
+                                url: data.secure_url,
+                                publicId: data.public_id || null,
+                                deleteToken: data.delete_token || null,
+                                secure_url: data.secure_url,
+                                public_id: data.public_id || null,
+                                resourceType: data.resource_type || resourceType,
+                                width: data.width,
+                                height: data.height,
+                                format: data.format,
+                                bytes: data.bytes,
+                                raw: data
+                            });
+                        } catch (err) {
+                            settle(reject, new Error("استجابة غير صالحة من Cloudinary"));
+                        }
+                    } else {
+                        let msg = `فشل الرفع (${xhr.status})`;
+                        try {
+                            msg = JSON.parse(xhr.responseText)?.error?.message || msg;
+                        } catch {}
+                        settle(reject, new Error(msg));
+                    }
+                };
+
+                xhr.onerror = () => settle(reject, new Error("فشل الاتصال بالخادم"));
+                xhr.ontimeout = () =>
+                    settle(
+                        reject,
+                        new Error(isVideo ? "VIDEO_UPLOAD_TIMEOUT" : "IMAGE_UPLOAD_TIMEOUT")
+                    );
+                xhr.onabort = () =>
+                    settle(reject, Object.assign(new Error("تم إلغاء الرفع"), {
+                        name: "AbortError"
+                    }));
+
+                xhr.send(formData);
+            });
+        }
 
             class LazyLoader {
                 constructor() {
@@ -2075,107 +2085,120 @@
                                       "error",
                                   ));
                 }
-                async applyPhotoUpdate(e, t, o = !1) {
-                    if (!["profile", "cover"].includes(t))
-                        return void console.warn("applyPhotoUpdate: targetType غير صالح =>", t);
-                    const n = (e) =>
-                            e && "string" == typeof e
-                                ? e
-                                      .replace(/([?&])t=\d+(?=&|$)/g, "$1")
-                                      .replace(/[?&]$/, "")
-                                      .replace(/\?&/, "?")
-                                : "",
-                        i = n(e);
-                    if (!i || !this.currentUser) return;
-                    if (void 0 === db || !db)
-                        return void console.error("applyPhotoUpdate: قاعدة البيانات غير مهيأة");
-                    const s = db.collection("users").doc(this.currentUser.uid);
-                    (this.userData || (this.userData = {}),
-                        Array.isArray(this.userData.photos) || (this.userData.photos = []));
-                    const r = o ? [i, ...this.userData.photos] : this.userData.photos,
-                        a = [],
-                        l = new Set();
-                    for (const e of r) {
-                        const t = n(e);
-                        t && !l.has(t) && (l.add(t), a.push(t));
-                    }
-                    const d = a.slice(0, 12),
-                        c = {
-                            photos: d,
-                            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                        };
-                    "profile" === t ? (c.profilePicture = i) : (c.coverPicture = i);
-                    try {
-                        "profile" === t
-                            ? await Promise.all([
-                                  s.set(c, {
-                                      merge: !0,
-                                  }),
-                                  this.currentUser.updateProfile({
-                                      photoURL: i,
-                                  }),
-                              ])
-                            : await s.set(c, {
-                                  merge: !0,
-                              });
-                    } catch (e) {
-                        return (
-                            console.error("applyPhotoUpdate: فشل تحديث قاعدة البيانات", e),
-                            void (
-                                "function" == typeof this.showMessage &&
-                                this.showMessage("فشل تحديث الصورة، حاول مرة أخرى", "error")
-                            )
-                        );
-                    }
-                    if (
-                        ((this.userData.photos = d),
-                        "profile" === t
-                            ? (this.userData.profilePicture = i)
-                            : (this.userData.coverPicture = i),
-                        "function" == typeof this.saveUserData)
-                    )
-                        try {
-                            await this.saveUserData(this.userData);
-                        } catch (e) {
-                            console.warn("applyPhotoUpdate: saveUserData فشل", e);
-                        }
-                    if ("profile" === t) {
-                        "function" == typeof this.updateProfileImages &&
-                            this.updateProfileImages(i);
-                        const e = document.getElementById("mainProfilePic");
-                        (e && (e.src = i),
-                            document
-                                .querySelectorAll(".user-avatar-small, #headerProfilePic")
-                                .forEach((e) => {
-                                    e.src = i;
-                                }),
-                            "function" == typeof this.updateAllPostsProfile &&
-                                this.updateAllPostsProfile(i).catch((e) =>
-                                    console.warn("Background posts update failed:", e),
-                                ));
-                    } else {
-                        const e = document.getElementById("coverPhoto");
-                        e && (e.style.backgroundImage = `url('${i}')`);
-                        const t = document.getElementById("removeCoverBtn");
-                        t && (t.style.display = "block");
-                    }
-                    (window.photoManager &&
-                        (await window.photoManager.registerPhoto(i, t, null),
-                        window.photoManager.loadAllPhotos(),
-                        window.photoManager.loadUserPhotos()),
-                        "function" == typeof this.showMessage &&
-                            this.showMessage(
-                                "profile" === t
-                                    ? "تم تحديث الصورة الشخصية بنجاح!"
-                                    : "تم تحديث صورة الغلاف بنجاح!",
-                                "success",
-                            ));
-                }
-                hideByClass(e) {
-                    document.querySelectorAll(`.${e}`).forEach((e) => {
-                        e.style.setProperty("display", "none", "important");
-                    });
-                }
+               async applyPhotoUpdate(e, t, o = !1) {
+    if (!["profile", "cover"].includes(t))
+        return void console.warn("applyPhotoUpdate: targetType غير صالح =>", t);
+
+    // ✅ استخراج الرابط سواء كان نصاً مباشراً أو كائناً من Cloudinary
+    const rawUrl = typeof e === "string" ? e : (e?.secure_url || e?.url || "");
+
+    const n = (url) =>
+        url && "string" == typeof url
+            ? url
+                  .replace(/([?&])t=\d+(?=&|$)/g, "$1")
+                  .replace(/[?&]$/, "")
+                  .replace(/\?&/, "?")
+            : "";
+
+    const i = n(rawUrl);
+    if (!i || !this.currentUser) {
+        console.warn("applyPhotoUpdate: لم يتم استلام رابط صالح أو المستخدم غير مسجل =>", { e, user: this.currentUser });
+        return;
+    }
+
+    if (void 0 === db || !db)
+        return void console.error("applyPhotoUpdate: قاعدة البيانات غير مهيأة");
+
+    const s = db.collection("users").doc(this.currentUser.uid);
+    (this.userData || (this.userData = {}),
+        Array.isArray(this.userData.photos) || (this.userData.photos = []));
+
+    const r = o ? [i, ...this.userData.photos] : this.userData.photos,
+        a = [],
+        l = new Set();
+    for (const item of r) {
+        const clean = n(typeof item === "string" ? item : (item?.secure_url || item?.url || ""));
+        clean && !l.has(clean) && (l.add(clean), a.push(clean));
+    }
+
+    const d = a.slice(0, 12),
+        c = {
+            photos: d,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        };
+    "profile" === t ? (c.profilePicture = i) : (c.coverPicture = i);
+
+    try {
+        "profile" === t
+            ? await Promise.all([
+                  s.set(c, { merge: !0 }),
+                  this.currentUser.updateProfile({ photoURL: i }),
+              ])
+            : await s.set(c, { merge: !0 });
+    } catch (err) {
+        return (
+            console.error("applyPhotoUpdate: فشل تحديث قاعدة البيانات", err),
+            void (
+                "function" == typeof this.showMessage &&
+                this.showMessage("فشل تحديث الصورة، حاول مرة أخرى", "error")
+            )
+        );
+    }
+
+    this.userData.photos = d;
+    if ("profile" === t) {
+        this.userData.profilePicture = i;
+    } else {
+        this.userData.coverPicture = i;
+    }
+
+    if ("function" == typeof this.saveUserData) {
+        try {
+            await this.saveUserData(this.userData);
+        } catch (err) {
+            console.warn("applyPhotoUpdate: saveUserData فشل", err);
+        }
+    }
+
+    if ("profile" === t) {
+        "function" == typeof this.updateProfileImages && this.updateProfileImages(i);
+        const mainPic = document.getElementById("mainProfilePic");
+        if (mainPic) {
+            mainPic.setAttribute("data-src", i);
+            mainPic.src = i;
+        }
+        document.querySelectorAll(".user-avatar-small, #headerProfilePic, #postProfilePic").forEach((img) => {
+            img.setAttribute("data-src", i);
+            img.src = i;
+        });
+        if ("function" == typeof this.updateAllPostsProfile) {
+            this.updateAllPostsProfile(i).catch((err) =>
+                console.warn("Background posts update failed:", err)
+            );
+        }
+    } else {
+        const coverEl = document.getElementById("coverPhoto");
+        if (coverEl) coverEl.style.backgroundImage = `url('${i}')`;
+        const removeBtn = document.getElementById("removeCoverBtn");
+        if (removeBtn) removeBtn.style.display = "block";
+    }
+
+    if (window.photoManager) {
+        await window.photoManager.registerPhoto(i, t, null);
+        window.photoManager.loadAllPhotos();
+        window.photoManager.loadUserPhotos();
+    }
+
+    if ("function" == typeof this.showMessage) {
+        this.showMessage(
+            "profile" === t
+                ? "تم تحديث الصورة الشخصية بنجاح!"
+                : "تم تحديث صورة الغلاف بنجاح!",
+            "success"
+        );
+    }
+}
+
                 async logout() {
                     try {
                         (this.stopAllMedia(), await auth.signOut());
@@ -3458,7 +3481,7 @@ function parseCloudinaryUrl(url) {
     }
 
 
-                async loadAllPhotos() {
+               async loadAllPhotos() {
                     const e = document.getElementById("photosGrid");
                     if (!e) return;
                     const t = this.getAllPhotoRecords();
