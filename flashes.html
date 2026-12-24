@@ -588,7 +588,7 @@
     const toast = document.getElementById('toast');
     const soundBtn = document.getElementById('soundBtn');
 
-    let isMuted = true;
+     let isMuted = true;
     const iconMuted = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>`;
     const iconUnmuted = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>`;
 
@@ -596,7 +596,7 @@
     let isLoading = false;
     let hasMore = true;
     let currentUserUid = null;
-    const ytPlayers = {};
+   
     const viewListeners = new Map();
 
     /* ============================================================
@@ -827,7 +827,7 @@
       }).catch(() => {});
 
       // إبقاء مرجع للتنظيف
-      viewListeners.set(postId, () => {});
+     viewListeners.forEach(unsub => { try { unsub(); } catch (_) {} });
     }
 
     window.addEventListener('beforeunload', () => {
@@ -835,491 +835,666 @@
       viewListeners.clear();
     });
 
-    /* ============================================================
-       6) تحسين جودة الفيديو حسب الجهاز
-    ============================================================ */
-    function extractYtId(videoData) {
-      if (!videoData) return null;
-      const type = (videoData.type || '').toLowerCase();
-      const url = (videoData.url || '').trim();
-      const vid = (videoData.id || '').trim();
-      if (type === 'youtube' || url.includes('youtu')) {
-        if (vid && vid.length === 11) return vid;
-        const m = url.match(/^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/);
-        return m && m[2].length === 11 ? m[2] : null;
-      }
-      return null;
-    }
+ /* ============================================================
+   6) أدوات استخراج المعرفات وتحسين الجودة
+   ============================================================ */
 
-    function optimizeVideoUrl(url) {
-      if (!url || !url.includes('cloudinary.com') || !url.includes('/upload/')) return url;
-      const isMobile = window.matchMedia('(max-width: 600px)').matches;
-      const width = isMobile ? 720 : 1080;
-      const quality = isMobile ? 'q_auto:good' : 'q_auto:best';
-      return url.replace('/upload/', `/upload/${quality},f_auto,vc_auto,c_limit,w_${width}/`);
-    }
+/** استخراج معرف YouTube من بيانات الفيديو */
+function extractYtId(videoData) {
+  if (!videoData) return null;
+  const type = (videoData.type || '').toLowerCase();
+  const url = (videoData.url || '').trim();
+  const vid = (videoData.id || '').trim();
+  if (type === 'youtube' || url.includes('youtu')) {
+    if (vid && vid.length === 11) return vid;
+    const m = url.match(/^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/);
+    return m && m[2].length === 11 ? m[2] : null;
+  }
+  return null;
+}
 
-    function getPosterUrl(url) {
-      if (!url || !url.includes('cloudinary.com')) return '';
-      const isMobile = window.matchMedia('(max-width: 600px)').matches;
-      const w = isMobile ? 320 : 640;
-      return url
-        .replace(/\/upload\/[^/]+\//, `/upload/so_0,q_auto:eco,f_jpg,w_${w}/`)
-        .replace(/\.(mp4|mov|webm|mkv)$/i, '.jpg');
-    }
+/** استخراج معرف TikTok من بيانات الفيديو */
+function extractTikTokId(videoData) {
+  if (!videoData) return null;
+  const url = (videoData.url || '').trim();
+  const vid = (videoData.id || '').trim();
+  // معرف مباشر (18-20 رقماً)
+  if (vid && /^\d{18,20}$/.test(vid)) return vid;
+  // رابط كامل: tiktok.com/@user/video/ID
+  const m = url.match(/tiktok\.com\/@[^/]+\/video\/(\d{18,20})/);
+  if (m) return m[1];
+  // رابط مختصر: vm.tiktok.com/xxx أو tiktok.com/t/xxx → يتطلب حلاً خلفياً
+  if (/vm\.tiktok\.com|tiktok\.com\/t\//.test(url)) {
+    console.warn('TikTok short link detected — requires backend resolution to extract ID');
+    return null;
+  }
+  return null;
+}
 
-    /* ============================================================
-       7) بناء البطاقة
-    ============================================================ */
-    function spawnHeart(container, x, y) {
-      const heart = document.createElement('i');
-      heart.className = 'fas fa-heart double-tap-heart';
-      heart.style.left = x + 'px';
-      heart.style.top = y + 'px';
-      container.appendChild(heart);
-      setTimeout(() => heart.remove(), 800);
-    }
+/** تحسين جودة فيديو Cloudinary حسب الجهاز */
+function optimizeVideoUrl(url) {
+  if (!url || !url.includes('cloudinary.com') || !url.includes('/upload/')) return url;
+  const isMobile = window.innerWidth <= 600;
+  const width = isMobile ? 720 : 1080;
+  const quality = isMobile ? 'q_auto:good' : 'q_auto:best';
+  return url.replace('/upload/', `/upload/${quality},f_auto,vc_auto,c_limit,w_${width}/`);
+}
 
-    function renderCard(id, data) {
-      if (!data.videoData || !data.videoData.url) return false;
-      if (document.querySelector(`.slide[data-id="${id}"]`)) return false;
+/** توليد صورة غلاف لفيديو Cloudinary */
+function getPosterUrl(url) {
+  if (!url || !url.includes('cloudinary.com')) return '';
+  const isMobile = window.innerWidth <= 600;
+  const w = isMobile ? 320 : 640;
+  return url
+    .replace(/\/upload\/[^/]+\//, `/upload/so_0,q_auto:eco,f_jpg,w_${w}/`)
+    .replace(/\.(mp4|mov|webm|mkv)$/i, '.jpg');
+}
 
-      const ytId = extractYtId(data.videoData);
-      const slide = document.createElement('div');
-      slide.className = 'slide';
-      slide.dataset.id = id;
-      slide.dataset.active = 'false';
+/* ============================================================
+   7) بناء البطاقة
+   ============================================================ */
 
-      const likesArr = Array.isArray(data.likes) ? data.likes : (data.likes ? Object.keys(data.likes) : []);
-      const uid = getActiveUid();
-      const likedByMe = likesArr.includes(uid);
-      const userPhoto = data.userPhoto || 'user.svg';
-      const userName = (data.userName || 'مستخدم').toString();
-      const text = (data.text || '').toString();
-      const sharesCount = data.shares || 0;
-      const initialViews = data.views || 0;
+/** إنشاء قلب متحرك عند النقر المزدوج */
+function spawnHeart(container, x, y) {
+  const heart = document.createElement('i');
+  heart.className = 'fas fa-heart double-tap-heart';
+  heart.style.left = x + 'px';
+  heart.style.top = y + 'px';
+  container.appendChild(heart);
+  setTimeout(() => heart.remove(), 800);
+}
 
-      const cleanCloudUrl = optimizeVideoUrl(data.videoData.url);
-      const posterUrl = getPosterUrl(cleanCloudUrl);
+/* ---------- حالة عامة (تُعرَّف قبل renderCard) ---------- */
+let observer = null;
+const viewedPosts = new Set();   // منع عدّ المشاهدة أكثر من مرة لكل منشور
+const activePlayers = {};        // مرجع موحّد لكل المشغلات (YouTube/TikTok)
 
-      const mediaContainerHTML = ytId
-        ? `<div class="yt-holder" id="yt-${id}"></div>`
-        : `<video class="media" src="${cleanCloudUrl}" ${posterUrl ? `poster="${posterUrl}"` : ''} loop ${isMuted ? 'muted' : ''} playsinline webkit-playsinline preload="metadata" onerror="this.closest('.slide').remove()"></video>`;
+/** بناء بطاقة فيديو كاملة */
+function renderCard(id, data) {
+  if (!data.videoData || !data.videoData.url) return false;
+  if (document.querySelector(`.slide[data-id="${id}"]`)) return false;
 
-      slide.innerHTML = `
-        <div class="player-box paused">
-          ${mediaContainerHTML}
-          <div class="video-spinner"></div>
-          <div class="bottom-gradient"></div>
-          <div class="tap-overlay">
-            <div class="pause-indicator"><i class="fas fa-play"></i></div>
-          </div>
-          <div class="progress-container">
-            <div class="progress-track">
-              <div class="progress-bar"></div>
-            </div>
-          </div>
-          <div class="actions">
-            <button class="go-home-btn" onclick="goHome(event)" title="الرئيسية" aria-label="الرئيسية">
-              <i class="fas fa-home"></i>
-            </button>
-            <button class="btn like-btn" aria-label="إعجاب">
-              <div class="icon ${likedByMe ? 'liked' : ''}">❤️</div>
-              <span data-raw="${likesArr.length}">${formatNumber(likesArr.length)}</span>
-            </button>
-            <div class="btn" style="cursor:default;">
-              <div class="icon">👁️</div>
-              <span class="views-count">${formatNumber(initialViews)}</span>
-            </div>
-            <button class="btn share-btn" aria-label="مشاركة">
-              <div class="icon"><i class="fas fa-share"></i></div>
-              <span data-raw="${sharesCount}">${formatNumber(sharesCount)}</span>
-            </button>
-          </div>
-          <div class="info">
-            <div class="user-info">
-              <img src="${userPhoto}" alt="" loading="lazy" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23888%22><circle cx=%2212%22 cy=%228%22 r=%224%22/><path d=%22M4 22c0-4.4 3.6-8 8-8s8 3.6 8 8%22/></svg>'">
-              <h4>${userName}</h4>
-            </div>
-            <div class="video-title"></div>
-            ${text ? `<div class="video-desc">${text}</div>` : ''}
-          </div>
+  const ytId = extractYtId(data.videoData);
+  const ttId = extractTikTokId(data.videoData);
+  const isFb = data.videoData.type === 'facebook' ||
+    /(?:facebook\.com\/(?:.*\/videos\/|watch\/?\?v=|reel\/|share\/(?:v|r)\/)|fb\.watch\/)/i.test(data.videoData.url);
+  const fbUrl = isFb ? data.videoData.url : null;
+
+  const slide = document.createElement('div');
+  slide.className = 'slide';
+  slide.dataset.id = id;
+  slide.dataset.active = 'false';
+
+  const likesArr = Array.isArray(data.likes) ? data.likes : (data.likes ? Object.keys(data.likes) : []);
+  const uid = getActiveUid();
+  const likedByMe = likesArr.includes(uid);
+  const userPhoto = data.userPhoto || 'user.svg';
+  const userName = (data.userName || 'مستخدم').toString();
+  const text = (data.text || data.content || '').toString();
+  const sharesCount = data.shares || 0;
+  const initialViews = data.views || 0;
+
+  const isCloudinary = !ytId && !ttId && !fbUrl;
+  const cleanCloudUrl = isCloudinary ? optimizeVideoUrl(data.videoData.url) : '';
+  const posterUrl = isCloudinary ? getPosterUrl(cleanCloudUrl) : '';
+
+  let mediaContainerHTML;
+  if (ttId) {
+    mediaContainerHTML = `<div class="yt-holder" id="tt-${id}" style="position:absolute; inset:0; width:100%; height:100%; background:#000;"></div>`;
+  } else if (ytId) {
+    mediaContainerHTML = `<div class="yt-holder" id="yt-${id}"></div>`;
+  } else if (fbUrl) {
+    mediaContainerHTML = `<div class="yt-holder" id="fb-${id}" style="position:absolute; inset:0; width:100%; height:100%; background:#000; display:flex; align-items:center; justify-content:center;"></div>`;
+  } else {
+    mediaContainerHTML = `<video class="media" src="${cleanCloudUrl}" ${posterUrl ? `poster="${posterUrl}"` : ''} loop ${isMuted ? 'muted' : ''} playsinline webkit-playsinline preload="metadata" onerror="this.closest('.slide').remove()"></video>`;
+  }
+
+  slide.innerHTML = `
+    <div class="player-box paused">
+      ${mediaContainerHTML}
+      <div class="video-spinner"></div>
+      <div class="bottom-gradient"></div>
+      <div class="tap-overlay">
+        <div class="pause-indicator"><i class="fas fa-play"></i></div>
+      </div>
+      <div class="progress-container">
+        <div class="progress-track">
+          <div class="progress-bar"></div>
         </div>
-      `;
+      </div>
+      <div class="actions">
+        <button class="go-home-btn" onclick="goHome(event)" title="الرئيسية" aria-label="الرئيسية">
+          <i class="fas fa-home"></i>
+        </button>
+        <button class="btn like-btn" aria-label="إعجاب">
+          <div class="icon ${likedByMe ? 'liked' : ''}">❤️</div>
+          <span data-raw="${likesArr.length}">${formatNumber(likesArr.length)}</span>
+        </button>
+        <div class="btn" style="cursor:default;">
+          <div class="icon">👁️</div>
+          <span class="views-count">${formatNumber(initialViews)}</span>
+        </div>
+        <button class="btn share-btn" aria-label="مشاركة">
+          <div class="icon"><i class="fas fa-share"></i></div>
+          <span data-raw="${sharesCount}">${formatNumber(sharesCount)}</span>
+        </button>
+      </div>
+      <div class="info">
+        <div class="user-info">
+          <img src="${userPhoto}" alt="" loading="lazy" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23888%22><circle cx=%2212%22 cy=%228%22 r=%224%22/><path d=%22M4 22c0-4.4 3.6-8 8-8s8 3.6 8 8%22/></svg>'">
+          <h4>${userName}</h4>
+        </div>
+        <div class="video-title"></div>
+        ${text ? `<div class="video-desc">${text}</div>` : ''}
+      </div>
+    </div>
+  `;
 
-      feed.appendChild(slide);
+  feed.appendChild(slide);
 
-      const playerBox = slide.querySelector('.player-box');
-      const bar = slide.querySelector('.progress-bar');
-      const progContainer = slide.querySelector('.progress-container');
-      const likeBtn = slide.querySelector('.like-btn');
-      const tapOverlay = slide.querySelector('.tap-overlay');
+  const playerBox = slide.querySelector('.player-box');
+  const bar = slide.querySelector('.progress-bar');
+  const progContainer = slide.querySelector('.progress-container');
+  const likeBtn = slide.querySelector('.like-btn');
+  const tapOverlay = slide.querySelector('.tap-overlay');
 
-      likeBtn.onclick = (e) => {
-        e.stopPropagation();
-        window.toggleLike(id, e.currentTarget);
-      };
+  likeBtn.onclick = (e) => {
+    e.stopPropagation();
+    window.toggleLike(id, e.currentTarget);
+  };
 
-      slide.querySelector('.share-btn').onclick = (e) => {
-        e.stopPropagation();
-        window.sharePost(id, userName, e.currentTarget);
-      };
+  slide.querySelector('.share-btn').onclick = (e) => {
+    e.stopPropagation();
+    window.sharePost(id, userName, e.currentTarget);
+  };
 
-      listenToViews(id, slide, initialViews);
+  listenToViews(id, slide, initialViews);
 
-      // منطق النقر الفردي والمزدوج
-      let tapTimeout = null;
-      let lastTapTime = 0;
+  /* ---------- النقر الفردي والمزدوج (توقيت موحّد 300ms) ---------- */
+  let tapTimeout = null;
+  let lastTapTime = 0;
+  const DOUBLE_TAP_MS = 300;
+  const SINGLE_TAP_DELAY = 300;
 
-      function handleTapInteraction(e, togglePlayFn) {
-        const now = Date.now();
-        const rect = playerBox.getBoundingClientRect();
-        const x = (e.clientX || (e.touches && e.touches[0].clientX)) - rect.left;
-        const y = (e.clientY || (e.touches && e.touches[0].clientY)) - rect.top;
+  function handleTapInteraction(e, togglePlayFn) {
+    const point = e.touches ? e.touches[0] : e;
+    if (!point) return;
+    const rect = playerBox.getBoundingClientRect();
+    const x = point.clientX - rect.left;
+    const y = point.clientY - rect.top;
+    const now = Date.now();
 
-        if (now - lastTapTime < 280) {
-          clearTimeout(tapTimeout);
-          spawnHeart(playerBox, x, y);
-          window.toggleLike(id, likeBtn, true);
-        } else {
-          tapTimeout = setTimeout(() => {
-            togglePlayFn();
-          }, 260);
-        }
-        lastTapTime = now;
-      }
-
-      /* ============ مشغل YouTube ============ */
-      if (ytId) {
-        const container = slide.querySelector(`#yt-${id}`);
-        if (!container) return false;
-
-        const ytParams = new URLSearchParams({
-          autoplay: 0,
-          mute: isMuted ? 1 : 0,
-          loop: 1,
-          playlist: ytId,
-          controls: 0,
-          modestbranding: 1,
-          playsinline: 1,
-          rel: 0,
-          origin: window.location.origin,
-          enablejsapi: 1,
-          iv_load_policy: 3,
-          disablekb: 1,
-          fs: 0,
-          vq: 'hd1080'
-        });
-
-        const iframe = document.createElement('iframe');
-        iframe.src = `https://www.youtube.com/embed/${ytId}?${ytParams.toString()}`;
-        iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
-        iframe.allowFullscreen = true;
-
-        container.appendChild(iframe);
-
-        const sendCmd = (func, args = []) => {
-          if (iframe.contentWindow) {
-            iframe.contentWindow.postMessage(JSON.stringify({
-              event: 'command', func, args
-            }), '*');
-          }
-        };
-
-        ytPlayers[id] = {
-          playVideo: () => {
-            sendCmd('setPlaybackQuality', ['hd1080']);
-            sendCmd('playVideo');
-          },
-          pauseVideo: () => sendCmd('pauseVideo'),
-          mute: () => sendCmd('mute'),
-          unMute: () => sendCmd('unMute'),
-          seekTo: (sec) => sendCmd('seekTo', [sec, true]),
-          state: -1, currentTime: 0, duration: 0
-        };
-
-        iframe.onload = () => {
-          iframe.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), '*');
-          if (isMuted) sendCmd('mute'); else sendCmd('unMute');
-          if (slide.dataset.active === 'true') ytPlayers[id].playVideo();
-        };
-
-        const msgHandler = (e) => {
-          if (e.source !== iframe.contentWindow) return;
-          let d;
-          try { d = JSON.parse(e.data); } catch { return; }
-          if (d.event === 'infoDelivery' && d.info) {
-            if (d.info.videoData && d.info.videoData.title) {
-              const titleEl = slide.querySelector('.video-title');
-              if (titleEl && !titleEl.textContent) {
-                titleEl.textContent = d.info.videoData.title;
-              }
-            }
-
-            const p = ytPlayers[id];
-            if (d.info.playerState !== undefined) {
-              p.state = d.info.playerState;
-              playerBox.classList.toggle('buffering', p.state === 3);
-              if (p.state === 1) {
-                playerBox.classList.remove('paused');
-              } else if (p.state === 2) {
-                playerBox.classList.add('paused');
-              }
-            }
-            if (d.info.currentTime !== undefined) p.currentTime = d.info.currentTime;
-            if (d.info.duration !== undefined) p.duration = d.info.duration;
-            if (p.duration > 0) {
-              bar.style.width = ((p.currentTime / p.duration) * 100) + '%';
-            }
-            if (p.currentTime >= 3 && !slide._viewCommitted) {
-              slide._viewCommitted = true;
-              addViewCount(id);
-            }
-          }
-        };
-
-        window.addEventListener('message', msgHandler);
-        slide._cleanup = () => window.removeEventListener('message', msgHandler);
-
-        tapOverlay.onclick = (e) => {
-          handleTapInteraction(e, () => {
-            const p = ytPlayers[id];
-            if (p.state === 1) { p.pauseVideo(); playerBox.classList.add('paused'); }
-            else { p.playVideo(); playerBox.classList.remove('paused'); }
-          });
-        };
-
-        progContainer.onclick = (e) => {
-          e.stopPropagation();
-          const p = ytPlayers[id];
-          if (!p.duration) return;
-          const rect = progContainer.getBoundingClientRect();
-          const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-          p.seekTo(percent * p.duration);
-          bar.style.width = (percent * 100) + '%';
-        };
-
-      /* ============ مشغل HTML5 / Cloudinary ============ */
-      } else {
-        const video = slide.querySelector('video.media');
-        if (!video) return false;
-
-        // ضبط النسبة تلقائياً بعد معرفة أبعاد الفيديو
-        video.addEventListener('loadedmetadata', () => {
-          const isLandscape = video.videoWidth >= video.videoHeight;
-          video.classList.toggle('is-landscape', isLandscape);
-        });
-
-        video.addEventListener('waiting', () => playerBox.classList.add('buffering'));
-        video.addEventListener('playing', () => {
-          playerBox.classList.remove('buffering');
-          playerBox.classList.remove('paused');
-        });
-        video.addEventListener('canplay', () => playerBox.classList.remove('buffering'));
-
-        // تحديث شريط التقدم: requestVideoFrameCallback إن توفر، وإلا timeupdate
-        function attachProgressUpdater() {
-          if ('requestVideoFrameCallback' in HTMLVideoElement.prototype) {
-            const onFrame = () => {
-              if (video.paused || video.ended) return;
-              if (video.duration) {
-                bar.style.width = ((video.currentTime / video.duration) * 100) + '%';
-              }
-              if (video.currentTime >= 3 && !slide._viewCommitted) {
-                slide._viewCommitted = true;
-                addViewCount(id);
-              }
-              video.requestVideoFrameCallback(onFrame);
-            };
-            video.requestVideoFrameCallback(onFrame);
-          } else {
-            video.addEventListener('timeupdate', () => {
-              if (video.duration) {
-                bar.style.width = ((video.currentTime / video.duration) * 100) + '%';
-              }
-              if (video.currentTime >= 3 && !slide._viewCommitted) {
-                slide._viewCommitted = true;
-                addViewCount(id);
-              }
-            });
-          }
-        }
-        attachProgressUpdater();
-
-        tapOverlay.onclick = (e) => {
-          handleTapInteraction(e, () => {
-            if (video.paused) {
-              video.play().catch(() => {});
-              playerBox.classList.remove('paused');
-            } else {
-              video.pause();
-              playerBox.classList.add('paused');
-            }
-          });
-        };
-
-        progContainer.onclick = (e) => {
-          e.stopPropagation();
-          const rect = progContainer.getBoundingClientRect();
-          const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-          if (video.duration) {
-            video.currentTime = percent * video.duration;
-            bar.style.width = (percent * 100) + '%';
-          }
-        };
-      }
-
-      observer.observe(slide);
-      return true;
+    if (now - lastTapTime < DOUBLE_TAP_MS) {
+      clearTimeout(tapTimeout);
+      tapTimeout = null;
+      spawnHeart(playerBox, x, y);
+      window.toggleLike(id, likeBtn, true);
+    } else {
+      tapTimeout = setTimeout(() => {
+        tapTimeout = null;
+        togglePlayFn();
+      }, SINGLE_TAP_DELAY);
     }
+    lastTapTime = now;
+  }
 
-    /* ============================================================
-       8) إدارة الذاكرة والتحميل الذكي
-    ============================================================ */
-    function managePreloading(activeSlide) {
-      const allSlides = Array.from(document.querySelectorAll('.slide'));
-      const activeIdx = allSlides.indexOf(activeSlide);
-      allSlides.forEach((s, idx) => {
-        const v = s.querySelector('video.media');
-        if (!v) return;
-        if (idx === activeIdx) {
-          v.preload = 'auto';
-        } else if (idx === activeIdx + 1) {
-          v.preload = 'metadata';
-        } else {
-          v.preload = 'none';
-        }
-      });
-    }
+  /* ============ 0. مشغل TikTok ============ */
+  if (ttId) {
+    const container = slide.querySelector(`#tt-${id}`);
+    if (!container) { slide.remove(); return false; }
 
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        const slide = entry.target;
-        const id = slide.dataset.id;
-        const playerBox = slide.querySelector('.player-box');
-        const video = slide.querySelector('video.media');
-        const ytPlayer = ytPlayers[id];
-
-        if (entry.isIntersecting) {
-          slide.dataset.active = 'true';
-          slide._viewCommitted = false;
-          slide.style.willChange = 'transform';
-          if (playerBox) playerBox.classList.remove('paused');
-          managePreloading(slide);
-
-          if (video) {
-            video.muted = isMuted;
-            video.play().catch(() => {
-              video.muted = true;
-              video.play().catch(() => {});
-            });
-          } else if (ytPlayer && typeof ytPlayer.playVideo === 'function') {
-            isMuted ? ytPlayer.mute() : ytPlayer.unMute();
-            ytPlayer.playVideo();
-          }
-        } else {
-          slide.dataset.active = 'false';
-          slide.style.willChange = 'auto';
-          if (playerBox) playerBox.classList.remove('buffering');
-          if (video) {
-            video.pause();
-            video.currentTime = 0;
-          } else if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
-            ytPlayer.pauseVideo();
-          }
-        }
-      });
-    }, { threshold: 0.65 });
-
-    /* ============================================================
-       9) جلب الفلاشات من Firestore
-    ============================================================ */
-    async function loadFlashes(isFirst = false) {
-      if (isLoading) return;
-      if (isFirst) { hasMore = true; lastDoc = null; }
-      if (!hasMore) return;
-      isLoading = true;
-
-      if (isFirst) {
-        debug.style.display = 'block';
-        debug.textContent = 'جاري تحميل الفلاشات...';
-      }
-
-      try {
-        const sharedId = new URLSearchParams(location.search).get('v');
-        if (isFirst && sharedId) {
-          const sDoc = await db.collection('posts').doc(sharedId).get();
-          if (sDoc.exists) {
-            const sData = sDoc.data() || {};
-            const isPublic = sData.privacy === 'public' || (sData.links && sData.links.privacy === 'public');
-            if (isPublic) renderCard(sDoc.id, sData);
-          }
-        }
-
-        let queryRef = db.collection('posts')
-          .orderBy('timestamp', 'desc')
-          .limit(20);
-        if (lastDoc) queryRef = queryRef.startAfter(lastDoc);
-
-        const snap = await queryRef.get();
-        let count = 0;
-
-        if (!snap.empty) {
-          lastDoc = snap.docs[snap.docs.length - 1];
-          snap.docs.forEach((d) => {
-            if (isFirst && d.id === sharedId) return;
-            const data = d.data() || {};
-            const isPublic = data.privacy === 'public' || (data.links && data.links.privacy === 'public');
-            if (isPublic && renderCard(d.id, data)) count++;
-          });
-          if (snap.docs.length < 20) hasMore = false;
-        } else {
-          hasMore = false;
-        }
-
-        if (count > 0 || document.querySelectorAll('.slide').length > 0) {
-          debug.style.display = 'none';
-        } else if (isFirst) {
-          debug.innerHTML = `لا توجد فيديوهات عامة متاحة حالياً.`;
-        }
-      } catch (err) {
-        debug.style.display = 'block';
-        debug.innerHTML = `❌ <b>حدث خطأ:</b><br>${err.message}`;
-      } finally {
-        isLoading = false;
-      }
-    }
-
-    feed.addEventListener('scroll', () => {
-      if (feed.scrollTop + feed.clientHeight >= feed.scrollHeight - 400) {
-        loadFlashes(false);
-      }
-    }, { passive: true });
-
-    /* ============================================================
-       10) التنقل عبر لوحة المفاتيح + زر الرئيسية
-    ============================================================ */
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowDown') {
-        feed.scrollBy({ top: window.innerHeight, behavior: 'smooth' });
-      } else if (e.key === 'ArrowUp') {
-        feed.scrollBy({ top: -window.innerHeight, behavior: 'smooth' });
-      } else if (e.key === 'm' || e.key === 'M') {
-        toggleGlobalMute();
-      }
+    const ttParams = new URLSearchParams({
+      autoplay: 1,          // إلزامي لتفعيل المشغل الكسول
+      loop: 1,
+      controls: 0,
+      progress_bar: 0,
+      play_button: 0,
+      volume_control: 0,
+      fullscreen_button: 0,
+      music_info: 0,
+      description: 0,
+      rel: 0
     });
 
-    function goHome(e) {
-      if (e) e.preventDefault();
-      const target = 'index.html';
-      if (window.top !== window.self) window.top.location.href = target;
-      else window.location.href = target;
-      return false;
-    }
-    window.goHome = goHome;
+    const iframe = document.createElement('iframe');
+    iframe.src = `https://www.tiktok.com/player/v1/${ttId}?${ttParams.toString()}`;
+    iframe.style.cssText = 'width:100%; height:100%; border:0;';
+    iframe.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+    iframe.allowFullscreen = true;
+    iframe.loading = 'lazy';
+    container.appendChild(iframe);
 
-    loadFlashes(true);
-  </script>
+    const sendTT = (type, value) => {
+      if (iframe.contentWindow) {
+        iframe.contentWindow.postMessage({ 'x-tiktok-player': true, type, value }, '*');
+      }
+    };
+
+    activePlayers[id] = {
+      playVideo: () => sendTT('play'),
+      pauseVideo: () => sendTT('pause'),
+      mute: () => sendTT('mute'),
+      unMute: () => sendTT('unMute'),
+      seekTo: (sec) => sendTT('seekTo', sec),
+      state: -1, currentTime: 0, duration: 0
+    };
+
+    const ttMsgHandler = (e) => {
+      if (e.source !== iframe.contentWindow) return;
+      const d = e.data;
+      if (!d || !d['x-tiktok-player']) return;
+
+      const p = activePlayers[id];
+      if (!p) return;
+
+      switch (d.type) {
+        case 'onStateChange':
+          p.state = d.value;
+          playerBox.classList.toggle('buffering', d.value === 3);
+          if (d.value === 1) playerBox.classList.remove('paused');
+          if (d.value === 2) playerBox.classList.add('paused');
+          break;
+        case 'onCurrentTime':
+          p.currentTime = d.value;
+          if (p.duration > 0) bar.style.width = ((d.value / p.duration) * 100) + '%';
+          if (d.value >= 3 && !viewedPosts.has(id)) {
+            viewedPosts.add(id);
+            addViewCount(id);
+          }
+          break;
+        case 'onDuration':
+          p.duration = d.value;
+          break;
+        case 'onPlayerError':
+          console.warn('TikTok player error:', d.value);
+          break;
+      }
+    };
+
+    window.addEventListener('message', ttMsgHandler);
+    slide._cleanup = () => {
+      window.removeEventListener('message', ttMsgHandler);
+      delete activePlayers[id];
+    };
+
+    tapOverlay.onclick = (e) => {
+      handleTapInteraction(e, () => {
+        const p = activePlayers[id];
+        if (!p) return;
+        if (p.state === 1) { p.pauseVideo(); playerBox.classList.add('paused'); }
+        else { p.playVideo(); playerBox.classList.remove('paused'); }
+      });
+    };
+
+    progContainer.onclick = (e) => {
+      e.stopPropagation();
+      const p = activePlayers[id];
+      if (!p || !p.duration) return;
+      const rect = progContainer.getBoundingClientRect();
+      const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      p.seekTo(percent * p.duration);
+      bar.style.width = (percent * 100) + '%';
+    };
+
+    // إيقاف التشغيل التلقائي بعد التحميل (TikTok يبدأ بـ autoplay=1 قسرياً)
+    iframe.onload = () => {
+      setTimeout(() => {
+        const p = activePlayers[id];
+        if (p && p.state === 1) { p.pauseVideo(); playerBox.classList.add('paused'); }
+      }, 600);
+    };
+
+  /* ============ 1. مشغل YouTube ============ */
+  } else if (ytId) {
+    const container = slide.querySelector(`#yt-${id}`);
+    if (!container) { slide.remove(); return false; }
+
+    const ytParams = new URLSearchParams({
+      autoplay: 0,
+      mute: isMuted ? 1 : 0,
+      loop: 1,
+      playlist: ytId,
+      controls: 0,
+      modestbranding: 1,
+      playsinline: 1,
+      rel: 0,
+      origin: window.location.origin,
+      enablejsapi: 1,
+      iv_load_policy: 3,
+      disablekb: 1,
+      fs: 0,
+      vq: 'hd1080'
+    });
+
+    const iframe = document.createElement('iframe');
+    iframe.src = `https://www.youtube.com/embed/${ytId}?${ytParams.toString()}`;
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+    iframe.allowFullscreen = true;
+    iframe.loading = 'lazy';
+    container.appendChild(iframe);
+
+    const sendCmd = (func, args = []) => {
+      if (iframe.contentWindow) {
+        iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
+      }
+    };
+
+    activePlayers[id] = {
+      playVideo: () => {
+        sendCmd('setPlaybackQuality', ['hd1080']);
+        sendCmd('playVideo');
+      },
+      pauseVideo: () => sendCmd('pauseVideo'),
+      mute: () => sendCmd('mute'),
+      unMute: () => sendCmd('unMute'),
+      seekTo: (sec) => sendCmd('seekTo', [sec, true]),
+      state: -1, currentTime: 0, duration: 0
+    };
+
+    iframe.onload = () => {
+      iframe.contentWindow.postMessage(JSON.stringify({ event: 'listening' }), '*');
+      if (isMuted) sendCmd('mute'); else sendCmd('unMute');
+      if (slide.dataset.active === 'true') activePlayers[id].playVideo();
+    };
+
+    const ytMsgHandler = (e) => {
+      if (e.source !== iframe.contentWindow) return;
+      let d;
+      try { d = JSON.parse(e.data); } catch { return; }
+      if (d.event !== 'infoDelivery' || !d.info) return;
+
+      const p = activePlayers[id];
+      if (!p) return;
+
+      if (d.info.videoData && d.info.videoData.title) {
+        const titleEl = slide.querySelector('.video-title');
+        if (titleEl && !titleEl.textContent) titleEl.textContent = d.info.videoData.title;
+      }
+      if (d.info.playerState !== undefined) {
+        p.state = d.info.playerState;
+        playerBox.classList.toggle('buffering', p.state === 3);
+        if (p.state === 1) playerBox.classList.remove('paused');
+        else if (p.state === 2) playerBox.classList.add('paused');
+      }
+      if (d.info.currentTime !== undefined) p.currentTime = d.info.currentTime;
+      if (d.info.duration !== undefined) p.duration = d.info.duration;
+      if (p.duration > 0) bar.style.width = ((p.currentTime / p.duration) * 100) + '%';
+
+      if (p.currentTime >= 3 && !viewedPosts.has(id)) {
+        viewedPosts.add(id);
+        addViewCount(id);
+      }
+    };
+
+    window.addEventListener('message', ytMsgHandler);
+    slide._cleanup = () => {
+      window.removeEventListener('message', ytMsgHandler);
+      delete activePlayers[id];
+    };
+
+    tapOverlay.onclick = (e) => {
+      handleTapInteraction(e, () => {
+        const p = activePlayers[id];
+        if (!p) return;
+        if (p.state === 1) { p.pauseVideo(); playerBox.classList.add('paused'); }
+        else { p.playVideo(); playerBox.classList.remove('paused'); }
+      });
+    };
+
+    progContainer.onclick = (e) => {
+      e.stopPropagation();
+      const p = activePlayers[id];
+      if (!p || !p.duration) return;
+      const rect = progContainer.getBoundingClientRect();
+      const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      p.seekTo(percent * p.duration);
+      bar.style.width = (percent * 100) + '%';
+    };
+
+  /* ============ 2. مشغل Facebook / Reels ============ */
+  } else if (fbUrl) {
+    const container = slide.querySelector(`#fb-${id}`);
+    if (!container) { slide.remove(); return false; }
+
+    const fbPlayerUrl = new URL("https://www.facebook.com");
+    fbPlayerUrl.pathname = "/plugins/video.php";
+    fbPlayerUrl.searchParams.set("href", fbUrl);
+    fbPlayerUrl.searchParams.set("show_text", "false");
+
+    const iframe = document.createElement('iframe');
+    iframe.src = fbPlayerUrl.toString();
+    iframe.style.cssText = 'width:100%; height:100%; border:0;';
+    iframe.scrolling = 'no';
+    iframe.frameBorder = '0';
+    iframe.allowFullscreen = true;
+    iframe.loading = 'lazy';
+    iframe.allow = 'autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share';
+    container.appendChild(iframe);
+
+    playerBox.classList.remove('paused');
+    if (tapOverlay) tapOverlay.style.display = 'none';
+    if (progContainer) progContainer.style.display = 'none';
+    const spinner = slide.querySelector('.video-spinner');
+    if (spinner) spinner.style.display = 'none';
+
+    const viewTimer = setTimeout(() => {
+      if (slide.dataset.active === 'true' && !viewedPosts.has(id)) {
+        viewedPosts.add(id);
+        addViewCount(id);
+      }
+    }, 3000);
+    slide._cleanup = () => clearTimeout(viewTimer);
+
+  /* ============ 3. مشغل HTML5 / Cloudinary ============ */
+  } else {
+    const video = slide.querySelector('video.media');
+    if (!video) { slide.remove(); return false; }
+
+    video.addEventListener('loadedmetadata', () => {
+      video.classList.toggle('is-landscape', video.videoWidth >= video.videoHeight);
+    });
+    video.addEventListener('waiting', () => playerBox.classList.add('buffering'));
+    video.addEventListener('playing', () => {
+      playerBox.classList.remove('buffering');
+      playerBox.classList.remove('paused');
+    });
+    video.addEventListener('canplay', () => playerBox.classList.remove('buffering'));
+
+    const onTick = () => {
+      if (video.duration) bar.style.width = ((video.currentTime / video.duration) * 100) + '%';
+      if (video.currentTime >= 3 && !viewedPosts.has(id)) {
+        viewedPosts.add(id);
+        addViewCount(id);
+      }
+    };
+
+    if ('requestVideoFrameCallback' in HTMLVideoElement.prototype) {
+      const onFrame = () => {
+        if (video.paused || video.ended) return;
+        onTick();
+        video.requestVideoFrameCallback(onFrame);
+      };
+      video.requestVideoFrameCallback(onFrame);
+    } else {
+      video.addEventListener('timeupdate', onTick);
+    }
+
+    tapOverlay.onclick = (e) => {
+      handleTapInteraction(e, () => {
+        if (video.paused) {
+          video.play().catch(() => {});
+          playerBox.classList.remove('paused');
+        } else {
+          video.pause();
+          playerBox.classList.add('paused');
+        }
+      });
+    };
+
+    progContainer.onclick = (e) => {
+      e.stopPropagation();
+      const rect = progContainer.getBoundingClientRect();
+      const percent = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      if (video.duration) {
+        video.currentTime = percent * video.duration;
+        bar.style.width = (percent * 100) + '%';
+      }
+    };
+
+    slide._cleanup = () => {
+      try { video.pause(); video.removeAttribute('src'); video.load(); } catch {}
+    };
+  }
+
+  if (observer) observer.observe(slide);
+  return true;
+}
+
+/* ============================================================
+   8) إدارة الذاكرة والتحميل الذكي
+   ============================================================ */
+function managePreloading(activeSlide) {
+  const allSlides = Array.from(document.querySelectorAll('.slide'));
+  const activeIdx = allSlides.indexOf(activeSlide);
+  allSlides.forEach((s, idx) => {
+    const v = s.querySelector('video.media');
+    if (!v) return;
+    if (idx === activeIdx) v.preload = 'auto';
+    else if (idx === activeIdx + 1) v.preload = 'metadata';
+    else v.preload = 'none';
+  });
+}
+
+observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    const slide = entry.target;
+    const id = slide.dataset.id;
+    const playerBox = slide.querySelector('.player-box');
+    const video = slide.querySelector('video.media');
+    const player = activePlayers[id];
+
+    if (entry.isIntersecting) {
+      slide.dataset.active = 'true';
+      slide.style.willChange = 'transform';
+      if (playerBox) playerBox.classList.remove('paused');
+      managePreloading(slide);
+
+      if (video) {
+        video.muted = isMuted;
+        video.play().catch(() => {
+          video.muted = true;
+          video.play().catch(() => {});
+        });
+      } else if (player && typeof player.playVideo === 'function') {
+        isMuted ? player.mute() : player.unMute();
+        player.playVideo();
+      }
+    } else {
+      slide.dataset.active = 'false';
+      slide.style.willChange = 'auto';
+      if (playerBox) playerBox.classList.remove('buffering');
+      if (video) {
+        video.pause();
+        video.currentTime = 0;
+      } else if (player && typeof player.pauseVideo === 'function') {
+        player.pauseVideo();
+      }
+    }
+  });
+}, { threshold: 0.65 });
+
+/* ============================================================
+   9) جلب الفلاشات من Firestore
+   ============================================================ */
+async function loadFlashes(isFirst = false) {
+  if (isLoading) return;
+  if (isFirst) { hasMore = true; lastDoc = null; }
+  if (!hasMore) return;
+  isLoading = true;
+
+  if (isFirst && document.querySelectorAll('.slide').length === 0) {
+    debug.style.display = 'block';
+    debug.textContent = 'جاري تحميل الفلاشات...';
+  }
+
+  try {
+    const sharedId = new URLSearchParams(location.search).get('v');
+    if (isFirst && sharedId) {
+      const sDoc = await db.collection('posts').doc(sharedId).get();
+      if (sDoc.exists) {
+        const sData = sDoc.data() || {};
+        const isPublic = sData.privacy === 'public' || (sData.links && sData.links.privacy === 'public');
+        if (isPublic) renderCard(sDoc.id, sData);
+      }
+    }
+
+    let addedCount = 0;
+    let attempts = 0;
+
+    while (addedCount === 0 && hasMore && attempts < 8) {
+      attempts++;
+      let queryRef = db.collection('posts').orderBy('timestamp', 'desc').limit(20);
+      if (lastDoc) queryRef = queryRef.startAfter(lastDoc);
+
+      const snap = await queryRef.get();
+
+      if (!snap.empty) {
+        lastDoc = snap.docs[snap.docs.length - 1];
+        snap.docs.forEach((d) => {
+          if (isFirst && d.id === sharedId) return;
+          const data = d.data() || {};
+          const isPublic = data.privacy === 'public' || (data.links && data.links.privacy === 'public');
+          if (isPublic && renderCard(d.id, data)) addedCount++;
+        });
+        if (snap.docs.length < 20) hasMore = false;
+      } else {
+        hasMore = false;
+      }
+    }
+
+    if (addedCount > 0 || document.querySelectorAll('.slide').length > 0) {
+      debug.style.display = 'none';
+    } else if (isFirst) {
+      debug.innerHTML = `لا توجد فيديوهات عامة متاحة حالياً.`;
+    }
+  } catch (err) {
+    debug.style.display = 'block';
+    debug.innerHTML = `❌ <b>حدث خطأ:</b><br>${err.message}`;
+  } finally {
+    isLoading = false;
+  }
+}
+
+feed.addEventListener('scroll', () => {
+  if (feed.scrollTop + feed.clientHeight >= feed.scrollHeight - 400) {
+    loadFlashes(false);
+  }
+}, { passive: true });
+
+/* ============================================================
+   10) التنقل عبر لوحة المفاتيح + زر الرئيسية
+   ============================================================ */
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowDown') {
+    feed.scrollBy({ top: window.innerHeight, behavior: 'smooth' });
+  } else if (e.key === 'ArrowUp') {
+    feed.scrollBy({ top: -window.innerHeight, behavior: 'smooth' });
+  } else if (e.key === 'm' || e.key === 'M') {
+    toggleGlobalMute();
+  }
+});
+
+function goHome(e) {
+  if (e) e.preventDefault();
+  const target = 'index.html';
+  if (window.top !== window.self) window.top.location.href = target;
+  else window.location.href = target;
+  return false;
+}
+window.goHome = goHome;
+
+loadFlashes(true);
+</script>
 </body>
 </html>
