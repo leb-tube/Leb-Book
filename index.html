@@ -1,4 +1,4 @@
- <!doctype html>
+<!doctype html>
 <html lang="ar" dir="rtl">
     <head>
 <meta charset="UTF-8" />
@@ -310,7 +310,6 @@
   </svg>
   <span>LEB-BOOK</span>
 </a>
-
             <div
                 id="google_translate_element"
                 style="
@@ -444,9 +443,9 @@
                 </div>
             </div>
 
-          <div class="profile-section">
+ <div class="profile-section">
   <div class="profile-pic-container" id="profileUploadBtn" title="تغيير الصورة الشخصية">
-    <img src="user.svg" alt="صورة الملف الشخصي" class="profile-pic-large" id="mainProfilePic" />
+    <img src="user.svg" alt="" class="profile-pic-large" id="mainProfilePic" />
     
     <span class="camera-overlay-icon" aria-hidden="true">
       <svg xmlns="http://w3.org" height="28" viewBox="0 0 24 24" width="28" focusable="false">
@@ -1241,44 +1240,108 @@
             });
             const db = firebase.firestore(),
                 storage = firebase.storage();
-           async function uploadToCloudinaryGlobal(e, t) {
-            const o = e instanceof FileList ? e[0] : e;
-            if (!o) throw new Error("لم يتم اختيار أي ملف");
-            const n = o.type.startsWith("video/"),
-                i = n ? "video" : "image",
-                s = n ? "upload-to-cloudy" : "UP-IMG-tocloudy";
-            if (!s) throw new Error(`Upload preset مفقود للنوع ${i}`);
-            const r = new FormData();
-            (r.append("file", o), r.append("upload_preset", s));
-            const a = `https://api.cloudinary.com/v1_1/xjw59rex/${i}/upload`;
-            return new Promise((e, o) => {
-                const n = new XMLHttpRequest();
-                (n.open("POST", a),
-                    (n.upload.onprogress = (e) => {
-                        e.lengthComputable &&
-                            "function" == typeof t &&
-                            t(Math.round((e.loaded / e.total) * 100));
-                    }),
-                    (n.onload = () => {
-                        if (n.status >= 200 && n.status < 300)
-                            try {
-                                e(JSON.parse(n.responseText).secure_url);
-                            } catch {
-                                o(new Error("استجابة غير صالحة"));
-                            }
-                        else {
-                            let e = `فشل الرفع (${n.status})`;
-                            try {
-                                e = JSON.parse(n.responseText)?.error?.message || e;
-                            } catch {}
-                            o(new Error(e));
-                        }
-                    }),
-                    (n.onerror = () => o(new Error("فشل الاتصال بالخادم"))),
-                    n.send(r));
-            });
+           
+          async function uploadToCloudinaryGlobal(fileOrList, onProgress, options = {}) {
+    const file = fileOrList instanceof FileList ? fileOrList[0] : fileOrList;
+    if (!file) throw new Error("لم يتم اختيار أي ملف");
+
+    const isVideo = file.type.startsWith("video/");
+    const resourceType = options.resourceType || (isVideo ? "video" : "image");
+
+    // ✅ تصحيح اختيار الـ Preset: للفيديو vedio-Upload وللصور upload-to-cloudy
+    const preset = options.uploadPreset || (isVideo ? "vedio-Upload" : "upload-to-cloudy");
+    const cloudName = options.cloudName || "xjw59rex"; // تأكد من وضع اسم السحابة الحقيقي هنا
+
+    if (!preset) {
+        throw new Error(`Upload preset مفقود للنوع ${resourceType}`);
+    }
+
+    const endpoint = `https://api.cloudinary.com/v1_1/${cloudName}/${resourceType}/upload`;
+
+    // مهلة افتراضية: 10 دقائق للفيديو، دقيقة للصورة
+    const timeout = options.timeout ?? (isVideo ? 600000 : 60000);
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", preset);
+
+    return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        let settled = false;
+
+        const settle = (fn, arg) => {
+            if (settled) return;
+            settled = true;
+            fn(arg);
+        };
+
+        xhr.open("POST", endpoint);
+        xhr.timeout = timeout;
+
+        // ===== دعم الإلغاء =====
+        const signal = options.signal;
+        const handleAbort = () => {
+            try { xhr.abort(); } catch {}
+            settle(reject, Object.assign(new Error("تم إلغاء الرفع"), { name: "AbortError" }));
+        };
+        if (signal) {
+            if (signal.aborted) return handleAbort();
+            signal.addEventListener("abort", handleAbort, { once: true });
         }
-    
+
+        // ===== تقدم الرفع =====
+        xhr.upload.onprogress = (e) => {
+            if (e.lengthComputable && typeof onProgress === "function") {
+                onProgress(Math.min(100, Math.round((e.loaded / e.total) * 100)));
+            }
+        };
+
+        // ===== نجاح / خطأ =====
+        xhr.onload = () => {
+            if (xhr.status >= 200 && xhr.status < 300) {
+                try {
+                    const data = JSON.parse(xhr.responseText);
+                    if (!data.secure_url) {
+                        throw new Error("لم يتم استلام رابط من Cloudinary");
+                    }
+                    // ✅ إعادة كائن كامل يحتوي على url و publicId و deleteToken
+                    settle(resolve, {
+                        url: data.secure_url,
+                        publicId: data.public_id || null,
+                        deleteToken: data.delete_token || null,
+                        secure_url: data.secure_url,
+                        public_id: data.public_id || null,
+                        resourceType: data.resource_type || resourceType,
+                        width: data.width,
+                        height: data.height,
+                        format: data.format,
+                        bytes: data.bytes,
+                        raw: data
+                    });
+                } catch (err) {
+                    settle(reject, new Error("استجابة غير صالحة من Cloudinary"));
+                }
+            } else {
+                let msg = `فشل الرفع (${xhr.status})`;
+                try {
+                    msg = JSON.parse(xhr.responseText)?.error?.message || msg;
+                } catch {}
+                settle(reject, new Error(msg));
+            }
+        };
+
+        xhr.onerror = () => settle(reject, new Error("فشل الاتصال بالخادم"));
+        xhr.ontimeout = () =>
+            settle(
+                reject,
+                new Error(isVideo ? "VIDEO_UPLOAD_TIMEOUT" : "IMAGE_UPLOAD_TIMEOUT")
+            );
+        xhr.onabort = () =>
+            settle(reject, Object.assign(new Error("تم إلغاء الرفع"), { name: "AbortError" }));
+
+        xhr.send(formData);
+    });
+}
 
             class LazyLoader {
                 constructor() {
@@ -8521,10 +8584,13 @@ window.clearPostForm = function(manager, context) {
     setupLinkPreview('publicPostContent', 'publicLinkPreview');
   }
 </script>
- <script>
-function updateBackButtonVisibility() {
+<script> function updateBackButtonVisibility() {
+    console.log("🔍 updateBackButtonVisibility called");
     const viewedUid = new URLSearchParams(window.location.search).get("uid");
+    console.log("viewedUid:", viewedUid);
+
     const backBtn = document.getElementById("backFromFriendBtn");
+    console.log("backBtn:", backBtn);
     if (!backBtn) return;
 
     const currentUid =
@@ -8533,19 +8599,14 @@ function updateBackButtonVisibility() {
             ? firebase.auth().currentUser?.uid
             : null) ||
         null;
+    console.log("currentUid:", currentUid);
 
     if (viewedUid && viewedUid !== currentUid) {
+        console.log("✅ showing button");
         backBtn.style.setProperty("display", "inline-flex", "important");
     } else {
+        console.log("❌ hiding button");
         backBtn.style.setProperty("display", "none", "important");
-    }
-}
-
-function goBackFromFriend() {
-    if (window.history.length > 1) {
-        window.history.back();
-    } else {
-        window.location.href = "index.html";
     }
 }
 
@@ -8574,6 +8635,13 @@ if (document.readyState === "loading") {
 if (typeof firebase !== "undefined" && typeof firebase.auth === "function") {
     firebase.auth().onAuthStateChanged(() => updateBackButtonVisibility());
 }
-</script>
+
+function goBackFromFriend() {
+    if (window.history.length > 1) {
+        window.history.back();
+    } else {
+        window.location.href = "index.html";
+    }
+} </script>
     </body>
 </html>
