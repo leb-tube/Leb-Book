@@ -5879,38 +5879,70 @@ createPublicPostElement(e, t) {
                     window.publicPostsManager?.removePublicPostImage()),
                 (window.previewPublicPostImage = (e) =>
                     window.publicPostsManager?.previewPublicPostImage(e)),
-                (window.createPublicVideoEmbed = function (e) {
-                   return e
-    ? "direct_video" === e.type && e.url
-        ? /* html */ `
+              (window.createPublicVideoEmbed = function (e) {
+    if (!e) return "";
+
+    // 1. الفيديو المرفوع مباشرة
+    if ("direct_video" === e.type && e.url) {
+        return `
             <div style="margin:15px 0; border-radius:12px; overflow:hidden; background:#000;">
                 <video controls preload="metadata" playsinline style="width:100%; max-height:480px; display:block; border-radius:12px;">
                     <source src="${e.url}" type="video/mp4">
                 </video>
             </div>
-        `
-        : "youtube" === e.type && e.id
-          ? /* html */ `
-                <div class="yt-box" data-id="${e.id}" onclick="startYouTubeVideo(this)" style="margin:15px 0; position:relative; padding-bottom:56.25%; border-radius:12px; overflow:hidden; background:#18191a; cursor:pointer; background-image:url('https://img.youtube.com/vi/${e.id}/hqdefault.jpg'); background-size:cover; background-position:center;">
-                    <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:68px; height:48px; display:flex; align-items:center; justify-content:center;">
-                        <svg viewBox="0 0 68 48" style="width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 10px rgba(0,0,0,0.45));">
-                            <path fill="#ff0000" d="M66.52,7.74c-0.78-2.93-2.49-5.41-5.42-6.19C55.79,.13,34,0,34,0S12.21,.13,6.9,1.55 C3.97,2.33,2.27,4.81,1.48,7.74C0.06,13.05,0,24,0,24s0.06,10.95,1.48,16.26c0.78,2.93,2.49,5.41,5.42,6.19 C12.21,47.87,34,48,34,48s21.79-0.13,27.1-1.55c2.93-0.78,4.64-3.26,5.42-6.19C67.94,34.95,68,24,68,24S67.94,13.05,66.52,7.74z"></path>
-                            <path fill="#ffffff" d="M 45,24 27,14 27,34"></path>
-                        </svg>
-                    </div>
+        `;
+    }
+
+    // 2. فيديوهات و Reels فيسبوك
+    if ("facebook" === e.type && e.url) {
+        const fbPlayerUrl = new URL("https://facebook.com");
+        fbPlayerUrl.pathname = "/plugins/video.php";
+        fbPlayerUrl.searchParams.set("href", e.url);
+        fbPlayerUrl.searchParams.set("show_text", "false");
+        fbPlayerUrl.searchParams.set("width", "560");
+        fbPlayerUrl.searchParams.set("height", "315");
+
+        return `
+            <div class="fb-video-box" style="margin:15px 0; border-radius:12px; overflow:hidden; background:#000;">
+                <div style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden;">
+                    <iframe src="${fbPlayerUrl.toString()}"
+                            style="position:absolute; top:0; left:0; width:100%; height:100%; border:0;"
+                            scrolling="no" frameborder="0" allowfullscreen="true"
+                            allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                            loading="lazy"></iframe>
                 </div>
-            `
-          : "string" == typeof e
-            ? /* html */ `
-                <div style="margin:15px 0; border-radius:12px; overflow:hidden; background:#000;">
-                    <video controls preload="metadata" style="width:100%; max-height:480px; display:block;">
-                        <source src="${e}" type="video/mp4">
-                    </video>
+            </div>
+        `;
+    }
+
+    // 3. فيديوهات YouTube و YouTube Shorts
+    if ("youtube" === e.type && e.id) {
+        return `
+            <div class="yt-box" data-id="${e.id}" onclick="startYouTubeVideo(this)" style="margin:15px 0; position:relative; padding-bottom:56.25%; border-radius:12px; overflow:hidden; background:#18191a; cursor:pointer; background-image:url('https://img.youtube.com/vi/${e.id}/hqdefault.jpg'); background-size:cover; background-position:center;">
+                <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:68px; height:48px; display:flex; align-items:center; justify-content:center;">
+                    <svg viewBox="0 0 68 48" style="width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 10px rgba(0,0,0,0.45));">
+                        <path fill="#ff0000" d="M66.52,7.74c-0.78-2.93-2.49-5.41-5.42-6.19C55.79,.13,34,0,34,0S12.21,.13,6.9,1.55 C3.97,2.33,2.27,4.81,1.48,7.74C0.06,13.05,0,24,0,24s0.06,10.95,1.48,16.26c0.78,2.93,2.49,5.41,5.42,6.19 C12.21,47.87,34,48,34,48s21.79-0.13,27.1-1.55c2.93-0.78,4.64-3.26,5.42-6.19C67.94,34.95,68,24,68,24S67.94,13.05,66.52,7.74z"></path>
+                        <path fill="#ffffff" d="M 45,24 27,14 27,34"></path>
+                    </svg>
                 </div>
-            `
-            : ""
-    : "";
+            </div>
+        `;
+    }
+
+    // 4. رابط فيديو نصي مباشر
+    if ("string" == typeof e) {
+        return `
+            <div style="margin:15px 0; border-radius:12px; overflow:hidden; background:#000;">
+                <video controls preload="metadata" style="width:100%; max-height:480px; display:block;">
+                    <source src="${e}" type="video/mp4">
+                </video>
+            </div>
+        `;
+    }
+
+    return "";
 }),
+
 (window.openVideoOptions = function (e) {
     const t = document.getElementById("video-options-modal");
     t && t.remove();
