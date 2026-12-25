@@ -63,7 +63,6 @@
       overscroll-behavior-y: none;
     }
 
-    /* ===== الشريط العلوي ===== */
     .top-bar {
       position: fixed;
       top: env(safe-area-inset-top, 12px);
@@ -164,7 +163,6 @@
       background: rgba(255, 255, 255, 0.1);
     }
 
-    /* ===== حاوية الفيديوهات ===== */
     .feed {
       width: 100%;
       height: 100dvh;
@@ -192,7 +190,6 @@
       contain: layout style;
     }
 
-    /* ===== صندوق المشغل ===== */
     .player-box {
       position: relative;
       width: 100%;
@@ -525,7 +522,6 @@
     .Loginbtn { display: none; }
     .logoutBtn { display: none; }
 
-    /* حاوية فيديو Facebook (Reels) */
     .fb-video-wrapper {
       position: relative;
       width: 100%;
@@ -537,68 +533,36 @@
       justify-content: center;
     }
 
-    .fb-video-wrapper .fb-video {
+    .fb-video-wrapper .fb-video,
+    .fb-video-wrapper .fb_iframe_widget,
+    .fb-video-wrapper .fb_iframe_widget_fluid_desktop,
+    .fb-video-wrapper .fb_iframe_widget_fluid,
+    .fb-video-wrapper .fb_iframe_widget span {
+      position: absolute !important;
+      inset: 0 !important;
       width: 100% !important;
       height: 100% !important;
-      max-width: 100%;
-      max-height: 100%;
-      margin: 0 auto;
+      max-width: 100% !important;
+      max-height: 100% !important;
     }
 
-    .fb-video-wrapper .fb-video iframe,
     .fb-video-wrapper iframe {
+      position: absolute !important;
+      inset: 0 !important;
       width: 100% !important;
       height: 100% !important;
-      border: 0;
-      display: block;
-      position: absolute;
-      inset: 0;
-    }
-
-    .fb-video-wrapper .fb-video span,
-    .fb-video-wrapper .fb-video .fb_iframe_widget_fluid_desktop,
-    .fb-video-wrapper .fb-video .fb_iframe_widget_fluid {
-      width: 100% !important;
-      height: 100% !important;
+      border: 0 !important;
     }
 
     .slide.is-reel .fb-video-wrapper {
       aspect-ratio: 9 / 16;
+      max-width: 420px;
+      margin: 0 auto;
     }
 
     .slide:not(.is-reel) .fb-video-wrapper {
       aspect-ratio: 16 / 9;
     }
- .fb-video-wrapper .fb-video,
-.fb-video-wrapper .fb_iframe_widget,
-.fb-video-wrapper .fb_iframe_widget_fluid_desktop,
-.fb-video-wrapper .fb_iframe_widget_fluid,
-.fb-video-wrapper .fb_iframe_widget span {
-    position: absolute !important;
-    inset: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
-    max-width: 100% !important;
-    max-height: 100% !important;
-}
-
-.fb-video-wrapper iframe {
-    position: absolute !important;
-    inset: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
-    border: 0 !important;
-}
-
-.slide.is-reel .fb-video-wrapper {
-    aspect-ratio: 9 / 16;
-    max-width: 420px;
-    margin: 0 auto;
-}
-
-.slide:not(.is-reel) .fb-video-wrapper {
-    aspect-ratio: 16 / 9;
-}
   </style>
 </head>
 <body>
@@ -729,11 +693,6 @@
         if (logoutBtn) logoutBtn.style.display = 'none';
       }
     });
-
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('action') === 'login') {
-      // إذا كان هناك دالة لفتح مودال الدخول، استدعها هنا
-    }
 
     document.getElementById('userMenu').onclick = function (e) {
       e.stopPropagation();
@@ -910,7 +869,7 @@
     });
 
     /* ============================================================
-       6) أدوات استخراج المعرفات وتحسين الجودة
+       6) أدوات استخراج المعرفات
     ============================================================ */
     function extractYtId(videoData) {
       if (!videoData) return null;
@@ -933,8 +892,20 @@
       const m = url.match(/tiktok\.com\/@[^/]+\/video\/(\d{18,20})/);
       if (m) return m[1];
       if (/vm\.tiktok\.com|tiktok\.com\/t\//.test(url)) {
-        console.warn('TikTok short link detected — requires backend resolution to extract ID');
+        console.warn('TikTok short link detected — requires backend resolution');
         return null;
+      }
+      return null;
+    }
+
+    function extractFacebookUrl(videoData) {
+      if (!videoData) return null;
+      const type = (videoData.type || '').toLowerCase();
+      const url = (videoData.url || '').trim();
+      if (!url) return null;
+      if (type === 'facebook' ||
+          /(?:facebook\.com\/(?:.*\/videos\/|watch\/?\?v=|reel\/|share\/(?:v|r)\/)|fb\.watch\/)/i.test(url)) {
+        return url;
       }
       return null;
     }
@@ -974,9 +945,7 @@
 
       const ytId = extractYtId(data.videoData);
       const ttId = extractTikTokId(data.videoData);
-      const isFb = data.videoData.type === 'facebook' ||
-        /(?:facebook\.com\/(?:.*\/videos\/|watch\/?\?v=|reel\/|share\/(?:v|r)\/)|fb\.watch\/)/i.test(data.videoData.url);
-      const fbUrl = isFb ? data.videoData.url : null;
+      const fbUrl = extractFacebookUrl(data.videoData);
 
       const slide = document.createElement('div');
       slide.className = 'slide';
@@ -1002,7 +971,7 @@
       } else if (ytId) {
         mediaContainerHTML = `<div class="yt-holder" id="yt-${id}"></div>`;
       } else if (fbUrl) {
-        mediaContainerHTML = `<div class="yt-holder" id="fb-${id}" style="position:absolute; inset:0; width:100%; height:100%; background:#000; display:flex; align-items:center; justify-content:center;"></div>`;
+        mediaContainerHTML = `<div class="yt-holder fb-video-wrapper" id="fb-${id}" style="position:absolute; inset:0; width:100%; height:100%; background:#000; display:flex; align-items:center; justify-content:center; z-index:2;"></div>`;
       } else {
         mediaContainerHTML = `<video class="media" src="${cleanCloudUrl}" ${posterUrl ? `poster="${posterUrl}"` : ''} loop ${isMuted ? 'muted' : ''} playsinline webkit-playsinline preload="metadata" onerror="this.closest('.slide').remove()"></video>`;
       }
@@ -1068,7 +1037,6 @@
 
       listenToViews(id, slide, initialViews);
 
-      /* ---------- النقر الفردي والمزدوج ---------- */
       let tapTimeout = null;
       let lastTapTime = 0;
       const DOUBLE_TAP_MS = 300;
@@ -1096,22 +1064,15 @@
         lastTapTime = now;
       }
 
-      /* ============ 0. مشغل TikTok ============ */
+      /* ============ 0. TikTok ============ */
       if (ttId) {
         const container = slide.querySelector(`#tt-${id}`);
         if (!container) { slide.remove(); return false; }
 
         const ttParams = new URLSearchParams({
-          autoplay: 1,
-          loop: 1,
-          controls: 0,
-          progress_bar: 0,
-          play_button: 0,
-          volume_control: 0,
-          fullscreen_button: 0,
-          music_info: 0,
-          description: 0,
-          rel: 0
+          autoplay: 1, loop: 1, controls: 0, progress_bar: 0,
+          play_button: 0, volume_control: 0, fullscreen_button: 0,
+          music_info: 0, description: 0, rel: 0
         });
 
         const iframe = document.createElement('iframe');
@@ -1141,7 +1102,6 @@
           if (e.source !== iframe.contentWindow) return;
           const d = e.data;
           if (!d || !d['x-tiktok-player']) return;
-
           const p = activePlayers[id];
           if (!p) return;
 
@@ -1162,9 +1122,6 @@
               break;
             case 'onDuration':
               p.duration = d.value;
-              break;
-            case 'onPlayerError':
-              console.warn('TikTok player error:', d.value);
               break;
           }
         };
@@ -1194,33 +1151,16 @@
           bar.style.width = (percent * 100) + '%';
         };
 
-        iframe.onload = () => {
-          setTimeout(() => {
-            const p = activePlayers[id];
-            if (p && p.state === 1) { p.pauseVideo(); playerBox.classList.add('paused'); }
-          }, 600);
-        };
-
-      /* ============ 1. مشغل YouTube ============ */
+      /* ============ 1. YouTube ============ */
       } else if (ytId) {
         const container = slide.querySelector(`#yt-${id}`);
         if (!container) { slide.remove(); return false; }
 
         const ytParams = new URLSearchParams({
-          autoplay: 0,
-          mute: isMuted ? 1 : 0,
-          loop: 1,
-          playlist: ytId,
-          controls: 0,
-          modestbranding: 1,
-          playsinline: 1,
-          rel: 0,
-          origin: window.location.origin,
-          enablejsapi: 1,
-          iv_load_policy: 3,
-          disablekb: 1,
-          fs: 0,
-          vq: 'hd1080'
+          autoplay: 0, mute: isMuted ? 1 : 0, loop: 1, playlist: ytId,
+          controls: 0, modestbranding: 1, playsinline: 1, rel: 0,
+          origin: window.location.origin, enablejsapi: 1,
+          iv_load_policy: 3, disablekb: 1, fs: 0, vq: 'hd1080'
         });
 
         const iframe = document.createElement('iframe');
@@ -1238,10 +1178,7 @@
         };
 
         activePlayers[id] = {
-          playVideo: () => {
-            sendCmd('setPlaybackQuality', ['hd1080']);
-            sendCmd('playVideo');
-          },
+          playVideo: () => { sendCmd('setPlaybackQuality', ['hd1080']); sendCmd('playVideo'); },
           pauseVideo: () => sendCmd('pauseVideo'),
           mute: () => sendCmd('mute'),
           unMute: () => sendCmd('unMute'),
@@ -1260,7 +1197,6 @@
           let d;
           try { d = JSON.parse(e.data); } catch { return; }
           if (d.event !== 'infoDelivery' || !d.info) return;
-
           const p = activePlayers[id];
           if (!p) return;
 
@@ -1277,7 +1213,6 @@
           if (d.info.currentTime !== undefined) p.currentTime = d.info.currentTime;
           if (d.info.duration !== undefined) p.duration = d.info.duration;
           if (p.duration > 0) bar.style.width = ((p.currentTime / p.duration) * 100) + '%';
-
           if (p.currentTime >= 3 && !viewedPosts.has(id)) {
             viewedPosts.add(id);
             addViewCount(id);
@@ -1309,33 +1244,25 @@
           bar.style.width = (percent * 100) + '%';
         };
 
-        /* ============ 2. مشغل Facebook / Reels ============ */
-      } else if (fbUrl && fbUrl.trim() !== '') {
+      /* ============ 2. Facebook / Reels (iframe مباشر) ============ */
+      } else if (fbUrl) {
         const container = slide.querySelector(`#fb-${id}`);
         if (!container) { slide.remove(); return false; }
 
         const targetUrl = fbUrl.trim();
-        if (/\/reel\//.test(targetUrl)) {
-          slide.classList.add('is-reel');
-        }
+        if (/\/reel\//.test(targetUrl)) slide.classList.add('is-reel');
 
-        const containerWidth = Math.round(container.getBoundingClientRect().width) || Math.min(window.innerWidth, 500);
-        
-        const buildFbSrc = (shouldAutoplay, shouldMute) => {
-          const u = new URL('https://www.facebook.com');
-          u.pathname = '/plugins/video.php';
+        const buildFbSrc = (autoplay, muted) => {
+          const u = new URL('https://www.facebook.com/plugins/video.php');
           u.searchParams.set('href', targetUrl);
           u.searchParams.set('show_text', 'false');
-          u.searchParams.set('width', String(containerWidth));
-          u.searchParams.set('autoplay', shouldAutoplay ? 'true' : 'false');
-          u.searchParams.set('muted', shouldMute ? 'true' : 'false');
+          u.searchParams.set('autoplay', autoplay ? 'true' : 'false');
+          u.searchParams.set('muted', muted ? 'true' : 'false');
+          u.searchParams.set('allowfullscreen', 'true');
           return u.toString();
         };
 
         container.innerHTML = '';
-        container.classList.add('fb-video-wrapper');
-        container.style.cssText = 'position:relative; width:100%; height:100%; min-height:400px; z-index:5; background:#000; display:flex; align-items:center; justify-content:center;';
-
         const iframe = document.createElement('iframe');
         iframe.src = buildFbSrc(true, isMuted);
         iframe.style.cssText = 'position:absolute; top:0; left:0; width:100%; height:100%; border:0; overflow:hidden; z-index:6;';
@@ -1344,7 +1271,6 @@
         iframe.scrolling = 'no';
         container.appendChild(iframe);
 
-        // 1. بناء دوال التحكم لربطها بزر الصوت العام والتنقل بين الشرائح
         activePlayers[id] = {
           state: 1,
           playVideo: () => {
@@ -1361,30 +1287,23 @@
               playerBox.classList.add('paused');
             }
           },
-          mute: () => {
-            iframe.src = buildFbSrc(activePlayers[id].state === 1, true);
-          },
-          unMute: () => {
-            iframe.src = buildFbSrc(activePlayers[id].state === 1, false);
-          }
+          mute: () => { iframe.src = buildFbSrc(activePlayers[id].state === 1, true); },
+          unMute: () => { iframe.src = buildFbSrc(activePlayers[id].state === 1, false); }
         };
 
-        // 2. تفعيل النقر الفردي (إيقاف/تشغيل) والنقر المزدوج (إعجاب)
         if (tapOverlay) {
           tapOverlay.style.display = 'block';
           tapOverlay.style.zIndex = '7';
-          tapOverlay.style.bottom = '70px'; // ترك مساحة في الأسفل لأزرار فيسبوك الأصلية (التقديم والصوت)
+          tapOverlay.style.bottom = '70px';
           tapOverlay.onclick = (e) => {
             handleTapInteraction(e, () => {
               const p = activePlayers[id];
               if (!p) return;
-              if (p.state === 1) p.pauseVideo();
-              else p.playVideo();
+              if (p.state === 1) p.pauseVideo(); else p.playVideo();
             });
           };
         }
 
-        // إخفاء شريط التقدم المخصص فقط لأن فيسبوك يملك شريطاً سفلياً مدمجاً
         if (progContainer) progContainer.style.display = 'none';
         const spinner = slide.querySelector('.video-spinner');
         if (spinner) spinner.style.display = 'none';
@@ -1404,8 +1323,7 @@
           iframe.remove();
         };
 
-
-      /* ============ 3. مشغل HTML5 / Cloudinary ============ */
+      /* ============ 3. HTML5 / Cloudinary ============ */
       } else {
         const video = slide.querySelector('video.media');
         if (!video) { slide.remove(); return false; }
@@ -1524,7 +1442,7 @@
     }, { threshold: 0.65 });
 
     /* ============================================================
-       9) جلب الفلاشات من Firestore
+       9) جلب الفلاشات
     ============================================================ */
     async function loadFlashes(isFirst = false) {
       if (isLoading) return;
