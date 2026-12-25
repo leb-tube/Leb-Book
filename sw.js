@@ -15,6 +15,15 @@ const PRECACHE_URLS = [
   '/Leb-Book/icon-512.png',
   '/Leb-Book/icon-192.png',
   '/Leb-Book/manifest.json',
+  '/Leb-Book/3-dots.svg',
+'/Leb-Book/Fox-plane-icon.svg',
+'/Leb-Book/LEB.svg',
+'/Leb-Book/chevron-left.svg',
+'/Leb-Book/chevron-right.svg',
+'/Leb-Book/play-vizo.svg',
+'/Leb-Book/trash-FABRICA.svg',
+'/Leb-Book/user.svg',
+'/Leb-Book/video-off.svg',
 ];
 
 // ============ INSTALL ============
