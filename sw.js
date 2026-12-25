@@ -6,17 +6,29 @@ const PRECACHE_URLS = [
   '/Leb-Book/',
   '/Leb-Book/index.html',
   '/Leb-Book/offline.html',
-  // ضيف هون ملفات CSS/JS/الصور تبعك
-  // '/Leb-Book/style.css',
-  // '/Leb-Book/app.js',
+  '/Leb-Book/flashes.html',
+  '/Leb-Book/friends.html',
+  '/Leb-Book/chat.html',
+  '/Leb-Book/style.css',
+  '/Leb-Book/leb-book.png',
+  '/Leb-Book/icon-512.png',
+  '/Leb-Book/icon-192.png',
+  '/Leb-Book/manifest.json',
 ];
 
 // ============ INSTALL ============
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_URLS))
-      .then(() => self.skipWaiting()) // فعّل الـ SW الجديد فوراً
+    caches.open(CACHE_NAME).then((cache) =>
+      // استخدم allSettled بدل addAll حتى ما يفشل الكل بسبب ملف ناقص
+      Promise.allSettled(
+        PRECACHE_URLS.map((url) =>
+          cache.add(url).catch((err) =>
+            console.warn('[SW] فشل تخزين:', url, err)
+          )
+        )
+      )
+    ).then(() => self.skipWaiting())
   );
 });
 
@@ -28,10 +40,10 @@ self.addEventListener('activate', (event) => {
         Promise.all(
           keys
             .filter((key) => key !== CACHE_NAME)
-            .map((key) => caches.delete(key)) // احذف الكاشات القديمة
+            .map((key) => caches.delete(key))
         )
       )
-      .then(() => self.clients.claim()) // سيطر على الصفحات المفتوحة فوراً
+      .then(() => self.clients.claim())
   );
 });
 
@@ -39,18 +51,14 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
 
-  // 1) تعامل مع GET فقط (Cache API ما بيخزّن POST/PUT)
   if (req.method !== 'GET') return;
 
-  // 2) تجاهل الطلبات الخارجية (cross-origin) إلا إذا بدك تخزنها
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // 3) Network-first مع fallback للكاش
   event.respondWith(
     fetch(req)
       .then((res) => {
-        // إذا الرد سليم، خزّنه بالكاش (copy لأن الـ body يُستهلك مرة واحدة)
         if (res && res.status === 200 && res.type === 'basic') {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
@@ -58,16 +66,13 @@ self.addEventListener('fetch', (event) => {
         return res;
       })
       .catch(async () => {
-        // فشلت الشبكة → دوّر بالكاش
         const cached = await caches.match(req);
         if (cached) return cached;
 
-        // إذا طلب صفحة HTML → رجّع صفحة offline
         if (req.mode === 'navigate') {
           return caches.match(OFFLINE_URL);
         }
 
-        // وإلا رجّع رد فاضي بدل ما يرمي error
         return new Response('Offline', {
           status: 503,
           statusText: 'Service Unavailable',
@@ -89,8 +94,9 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title, {
       body: data.body,
-      icon: '/Leb-Book/icon-192.png', // عدّل المسار حسب مشروعك
-      badge: '/Leb-Book/badge.png',
+      icon: '/Leb-Book/icon-192.png',
+      // badge اختياري — احذف السطر إذا ما عندك badge.png
+      badge: '/Leb-Book/icon-192.png',
       data: data.url || '/Leb-Book/',
     })
   );
@@ -116,7 +122,6 @@ self.addEventListener('notificationclick', (event) => {
 self.addEventListener('sync', (event) => {
   if (event.tag === 'test-tag-from-devtools' || event.tag === 'sync-data') {
     event.waitUntil(
-      // ضيف هون منطق المزامنة تبعك (مثلاً إرسال بيانات معلّقة)
       Promise.resolve().then(() => console.log('[SW] Background sync done'))
     );
   }
@@ -126,7 +131,6 @@ self.addEventListener('sync', (event) => {
 self.addEventListener('periodicsync', (event) => {
   if (event.tag === 'test-tag-from-devtools' || event.tag === 'periodic-update') {
     event.waitUntil(
-      // ضيف هون منطق التحديث الدوري
       Promise.resolve().then(() => console.log('[SW] Periodic sync done'))
     );
   }
