@@ -1309,49 +1309,86 @@
           bar.style.width = (percent * 100) + '%';
         };
 
-   
-       /* ============ 2. مشغل Facebook / Reels ============ */
-      } else if (fbUrl) {
+        /* ============ 2. مشغل Facebook / Reels ============ */
+      } else if (fbUrl && fbUrl.trim() !== '') {
         const container = slide.querySelector(`#fb-${id}`);
         if (!container) { slide.remove(); return false; }
 
-        const isReel = /\/reel\//.test(fbUrl);
-        if (isReel) slide.classList.add('is-reel');
-
-        // تنظيف الرابط وتوحيد صيغة Reels ليفهمها مشغل التضمين
-        let cleanUrl = fbUrl.trim();
-        const reelMatch = cleanUrl.match(/facebook\.com\/reel\/(\d+)/);
-        if (reelMatch && reelMatch[1]) {
-          cleanUrl = `https://facebook.com{reelMatch[1]}`;
+        const targetUrl = fbUrl.trim();
+        if (/\/reel\//.test(targetUrl)) {
+          slide.classList.add('is-reel');
         }
 
-        // فرض أبعاد صريحة على الحاوية لمنع الشاشة السوداء (ارتفاع 0px)
+        const containerWidth = Math.round(container.getBoundingClientRect().width) || Math.min(window.innerWidth, 500);
+        
+        const buildFbSrc = (shouldAutoplay, shouldMute) => {
+          const u = new URL('https://www.facebook.com');
+          u.pathname = '/plugins/video.php';
+          u.searchParams.set('href', targetUrl);
+          u.searchParams.set('show_text', 'false');
+          u.searchParams.set('width', String(containerWidth));
+          u.searchParams.set('autoplay', shouldAutoplay ? 'true' : 'false');
+          u.searchParams.set('muted', shouldMute ? 'true' : 'false');
+          return u.toString();
+        };
+
         container.innerHTML = '';
         container.classList.add('fb-video-wrapper');
-        container.style.cssText = 'position:relative; width:100%; height:100%; min-height:400px; z-index:5; background:#000;';
-
-        const fbParams = new URLSearchParams({
-          href: cleanUrl,
-          show_text: 'false',
-          autoplay: 'true',
-          muted: isMuted ? 'true' : 'false',
-          allowfullscreen: 'true'
-        });
+        container.style.cssText = 'position:relative; width:100%; height:100%; min-height:400px; z-index:5; background:#000; display:flex; align-items:center; justify-content:center;';
 
         const iframe = document.createElement('iframe');
-        iframe.src = `https://facebook.com{fbParams.toString()}`;
-        iframe.style.cssText = 'position:absolute; top:0; left:0; width:100%; height:100%; border:none; overflow:hidden; z-index:6;';
+        iframe.src = buildFbSrc(true, isMuted);
+        iframe.style.cssText = 'position:absolute; top:0; left:0; width:100%; height:100%; border:0; overflow:hidden; z-index:6;';
         iframe.allow = 'autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share';
         iframe.allowFullscreen = true;
         iframe.scrolling = 'no';
         container.appendChild(iframe);
 
-        // إخفاء عناصر التحكم والطبقات التي قد تحجب المشغل
-        playerBox.classList.remove('paused');
-        if (tapOverlay) tapOverlay.style.display = 'none';
+        // 1. بناء دوال التحكم لربطها بزر الصوت العام والتنقل بين الشرائح
+        activePlayers[id] = {
+          state: 1,
+          playVideo: () => {
+            if (activePlayers[id].state !== 1) {
+              iframe.src = buildFbSrc(true, isMuted);
+              activePlayers[id].state = 1;
+              playerBox.classList.remove('paused');
+            }
+          },
+          pauseVideo: () => {
+            if (activePlayers[id].state === 1) {
+              iframe.src = buildFbSrc(false, isMuted);
+              activePlayers[id].state = 2;
+              playerBox.classList.add('paused');
+            }
+          },
+          mute: () => {
+            iframe.src = buildFbSrc(activePlayers[id].state === 1, true);
+          },
+          unMute: () => {
+            iframe.src = buildFbSrc(activePlayers[id].state === 1, false);
+          }
+        };
+
+        // 2. تفعيل النقر الفردي (إيقاف/تشغيل) والنقر المزدوج (إعجاب)
+        if (tapOverlay) {
+          tapOverlay.style.display = 'block';
+          tapOverlay.style.zIndex = '7';
+          tapOverlay.style.bottom = '70px'; // ترك مساحة في الأسفل لأزرار فيسبوك الأصلية (التقديم والصوت)
+          tapOverlay.onclick = (e) => {
+            handleTapInteraction(e, () => {
+              const p = activePlayers[id];
+              if (!p) return;
+              if (p.state === 1) p.pauseVideo();
+              else p.playVideo();
+            });
+          };
+        }
+
+        // إخفاء شريط التقدم المخصص فقط لأن فيسبوك يملك شريطاً سفلياً مدمجاً
         if (progContainer) progContainer.style.display = 'none';
         const spinner = slide.querySelector('.video-spinner');
         if (spinner) spinner.style.display = 'none';
+        playerBox.classList.remove('paused');
 
         const viewTimer = setTimeout(() => {
           if (slide.dataset.active === 'true' && !viewedPosts.has(id)) {
@@ -1362,13 +1399,10 @@
 
         slide._cleanup = () => {
           clearTimeout(viewTimer);
+          delete activePlayers[id];
           try { iframe.src = 'about:blank'; } catch (e) {}
           iframe.remove();
         };
-
-
-
- 
 
 
       /* ============ 3. مشغل HTML5 / Cloudinary ============ */
