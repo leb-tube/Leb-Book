@@ -12831,243 +12831,189 @@ window.clearPostForm = function (manager, context) {
         }
     }
 };
-// ══════════════════════════════════════════════════════════
-// Active Link Preview Data
-// ══════════════════════════════════════════════════════════
-window.activeLinkPreviewData = {
+ <script>
+  // متغير عام لحفظ بيانات آخر رابط تم جلبه لإرفاقه عند النشر
+  window.activeLinkPreviewData = {
     postContent: null,
-    publicPostContent: null,
-};
+    publicPostContent: null
+  };
 
-// ══════════════════════════════════════════════════════════
-// Escape HTML
-// ══════════════════════════════════════════════════════════
-function escapeHtml(str) {
-    if (str === null || str === undefined) return "";
-
+  // دالة مساعدة لمنع XSS
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
     return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-}
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
 
-// ══════════════════════════════════════════════════════════
-// Fetch With Timeout
-// ══════════════════════════════════════════════════════════
-async function fetchWithTimeout(url, options = {}, timeoutMs = 6000) {
+  // fetch مع مهلة زمنية (timeout) — يمنع التعليق
+  async function fetchWithTimeout(url, options = {}, timeoutMs = 6000) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
-
     try {
-        return await fetch(url, {
-            ...options,
-            signal: controller.signal,
-        });
+      const res = await fetch(url, { ...options, signal: controller.signal });
+      return res;
     } finally {
-        clearTimeout(timer);
+      clearTimeout(timer);
     }
-}
+  }
 
-// ══════════════════════════════════════════════════════════
-// Setup Link Preview
-// ══════════════════════════════════════════════════════════
-function setupLinkPreview(textareaId, previewBoxId) {
+  function setupLinkPreview(textareaId, previewBoxId) {
     const textarea = document.getElementById(textareaId);
     if (!textarea) return;
 
-    // ── إيجاد أو إنشاء حاوية المعاينة ──
     let previewBox = document.getElementById(previewBoxId);
     if (!previewBox) {
-        previewBox = document.createElement("div");
-        previewBox.id = previewBoxId;
-        previewBox.style.cssText =
-            "display:none; border:1px solid #d0d7de; border-radius:10px; " +
-            "overflow:hidden; margin:10px 0; background:#fff; direction:rtl; " +
-            "text-align:right; box-shadow:0 2px 6px rgba(0,0,0,0.06);";
-        textarea.parentNode.insertBefore(
-            previewBox,
-            textarea.nextSibling
-        );
+      previewBox = document.createElement('div');
+      previewBox.id = previewBoxId;
+      previewBox.style.cssText = 'display: none; border: 1px solid #d0d7de; border-radius: 10px; overflow: hidden; margin: 10px 0; background: #fff; direction: rtl; text-align: right; box-shadow: 0 2px 6px rgba(0,0,0,0.06);';
+      textarea.parentNode.insertBefore(previewBox, textarea.nextSibling);
     }
 
-    let lastUrl = "";
+    let lastUrl = '';
     let typingTimer;
 
-    textarea.addEventListener("input", function () {
-        clearTimeout(typingTimer);
+    textarea.addEventListener('input', function () {
+      clearTimeout(typingTimer);
+      const text = this.value;
+      const urlMatch = text.match(/(https?:\/\/[^\s]+)/g);
 
-        const text = this.value;
-        const urlMatch = text.match(/(https?:\/\/[^\s]+)/g);
+      if (!urlMatch) {
+        previewBox.style.display = 'none';
+        previewBox.innerHTML = '';
+        lastUrl = '';
+        window.activeLinkPreviewData[textareaId] = null;
+        return;
+      }
 
-        if (!urlMatch) {
-            previewBox.style.display = "none";
-            previewBox.innerHTML = "";
-            lastUrl = "";
-            window.activeLinkPreviewData[textareaId] = null;
-            return;
+      const currentUrl = urlMatch[0];
+      if (currentUrl === lastUrl) return;
+
+      typingTimer = setTimeout(async () => {
+        lastUrl = currentUrl;
+
+        let hostname = currentUrl;
+        try {
+          hostname = new URL(currentUrl).hostname;
+        } catch (e) {
+          hostname = currentUrl;
         }
 
-        const currentUrl = urlMatch[0];
-        if (currentUrl === lastUrl) return;
+        // 1) حفظ البيانات الاحتياطية فوراً
+        let meta = {
+          url: currentUrl,
+          title: hostname,
+          description: currentUrl,
+          image: ''
+        };
+        window.activeLinkPreviewData[textareaId] = meta;
 
-        typingTimer = setTimeout(async () => {
-            lastUrl = currentUrl;
+        // 2) عرض حالة التحميل
+        previewBox.style.display = 'block';
+        previewBox.innerHTML = '<div style="padding: 12px; color: #555; font-size: 13px;">⏳ جاري تحميل معاينة الرابط...</div>';
 
-            // ── استخراج hostname ──
-            let hostname = currentUrl;
-            try {
-                hostname = new URL(currentUrl).hostname;
-            } catch {}
+        // 3) محاولة جلب بيانات Microlink مع timeout
+        try {
+          const apiUrl = `https://api.microlink.io/?url=${encodeURIComponent(currentUrl)}`;
+          const res = await fetchWithTimeout(apiUrl, {}, 6000);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const json = await res.json();
 
-            // ── بيانات احتياطية ──
-            let meta = {
-                url: currentUrl,
-                title: hostname,
-                description: currentUrl,
-                image: "",
-            };
+          if (json.status === 'success' && json.data) {
+            meta.title = json.data.title || meta.title;
+            meta.description = json.data.description || meta.description;
+            if (json.data.image && json.data.image.url) {
+              meta.image = json.data.image.url.replace(/^http:\/\//i, 'https://');
+            }
             window.activeLinkPreviewData[textareaId] = meta;
+          }
+        } catch (e) {
+          console.warn('فشل Microlink، استخدام البطاقة الاحتياطية:', e);
+        }
 
-            // ── حالة التحميل ──
-            previewBox.style.display = "block";
-            previewBox.innerHTML =
-                '<div style="padding:12px; color:#555; font-size:13px;">⏳ جاري تحميل معاينة الرابط...</div>';
+        // 4) بناء البطاقة
+        const imgHtml = meta.image
+          ? `<img src="${escapeHtml(meta.image)}" alt="معاينة" loading="lazy" onerror="this.style.display='none'" style="width: 100%; max-height: 240px; object-fit: cover; display: block;" />`
+          : '';
 
-            // ── جلب Microlink ──
-            try {
-                const apiUrl = `https://api.microlink.io/?url=${encodeURIComponent(
-                    currentUrl
-                )}`;
-                const res = await fetchWithTimeout(apiUrl, {}, 6000);
-                if (!res.ok) throw new Error("HTTP " + res.status);
+        const safeTitle = escapeHtml(meta.title);
+        const safeDesc = escapeHtml(meta.description);
+        const safeHost = escapeHtml(hostname);
 
-                const json = await res.json();
+        previewBox.innerHTML = `
+          <div style="position: relative;">
+            <button type="button" data-close style="position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.65); color: #fff; border: none; border-radius: 50%; width: 26px; height: 26px; cursor: pointer; z-index: 2;">✕</button>
+            ${imgHtml}
+            <div style="padding: 10px 12px;">
+              <div style="font-size: 11px; color: #666; margin-bottom: 3px;">${safeHost}</div>
+              <div style="font-weight: bold; font-size: 15px; color: #111; margin-bottom: 4px;">${safeTitle}</div>
+              <div style="font-size: 13px; color: #555; line-height: 1.4;">${safeDesc}</div>
+            </div>
+          </div>
+        `;
 
-                if (json.status === "success" && json.data) {
-                    meta.title = json.data.title || meta.title;
-                    meta.description =
-                        json.data.description || meta.description;
-
-                    if (json.data.image?.url) {
-                        meta.image = json.data.image.url.replace(
-                            /^http:\/\//i,
-                            "https://"
-                        );
-                    }
-
-                    window.activeLinkPreviewData[textareaId] = meta;
-                }
-            } catch (err) {
-                console.warn(
-                    "فشل Microlink، استخدام البطاقة الاحتياطية:",
-                    err
-                );
-            }
-
-            // ── بناء البطاقة ──
-            const imgHtml = meta.image
-                ? `<img src="${escapeHtml(
-                      meta.image
-                  )}" alt="معاينة" loading="lazy"
-                     onerror="this.style.display='none'"
-                     style="width:100%; max-height:240px; object-fit:cover;
-                            display:block;">`
-                : "";
-
-            previewBox.innerHTML = /* html */ `
-                <div style="position:relative;">
-                    <button type="button" data-close
-                            style="position:absolute; top:8px; left:8px;
-                                   background:rgba(0,0,0,0.65); color:#fff;
-                                   border:none; border-radius:50%;
-                                   width:26px; height:26px; cursor:pointer;
-                                   z-index:2;">
-                        ✕
-                    </button>
-                    ${imgHtml}
-                    <div style="padding:10px 12px;">
-                        <div style="font-size:11px; color:#666;
-                                    margin-bottom:3px;">
-                            ${escapeHtml(hostname)}
-                        </div>
-                        <div style="font-weight:bold; font-size:15px;
-                                    color:#111; margin-bottom:4px;">
-                            ${escapeHtml(meta.title)}
-                        </div>
-                        <div style="font-size:13px; color:#555;
-                                    line-height:1.4;">
-                            ${escapeHtml(meta.description)}
-                        </div>
-                    </div>
-                </div>
-            `;
-
-            // ── ربط زر الإغلاق ──
-            const closeBtn = previewBox.querySelector("button[data-close]");
-            if (closeBtn) {
-                closeBtn.addEventListener("click", () => {
-                    window.activeLinkPreviewData[textareaId] = null;
-                    previewBox.style.display = "none";
-                    previewBox.innerHTML = "";
-                    lastUrl = "";
-                });
-            }
-        }, 600);
+        // 5) ربط زر الإغلاق برمجياً
+        const closeBtn = previewBox.querySelector('button[data-close]');
+        if (closeBtn) {
+          closeBtn.addEventListener('click', () => {
+            window.activeLinkPreviewData[textareaId] = null;
+            previewBox.style.display = 'none';
+            previewBox.innerHTML = '';
+            lastUrl = '';
+          });
+        }
+      }, 600);
     });
-}
+  }
 
-// ══════════════════════════════════════════════════════════
-// Init Link Preview
-// ══════════════════════════════════════════════════════════
-if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => {
-        setupLinkPreview("postContent", "personalLinkPreview");
-        setupLinkPreview("publicPostContent", "publicLinkPreview");
+  // تشغيل التهيئة فوراً سواء اكتمل تحميل الصفحة أم لا
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      setupLinkPreview('postContent', 'personalLinkPreview');
+      setupLinkPreview('publicPostContent', 'publicLinkPreview');
     });
-} else {
-    setupLinkPreview("postContent", "personalLinkPreview");
-    setupLinkPreview("publicPostContent", "publicLinkPreview");
-}
-// ══════════════════════════════════════════════════════════
-// Update Back Button Visibility
-// ══════════════════════════════════════════════════════════
-function updateBackButtonVisibility() {
+  } else {
+    setupLinkPreview('postContent', 'personalLinkPreview');
+    setupLinkPreview('publicPostContent', 'publicLinkPreview');
+  }
+</script>
+<script> function updateBackButtonVisibility() {
+    console.log("🔍 updateBackButtonVisibility called");
     const viewedUid = new URLSearchParams(window.location.search).get("uid");
-    const backBtn = document.getElementById("backFromFriendBtn");
+    console.log("viewedUid:", viewedUid);
 
+    const backBtn = document.getElementById("backFromFriendBtn");
+    console.log("backBtn:", backBtn);
     if (!backBtn) return;
 
-    // ── الحصول على UID الحالي ──
     const currentUid =
         window.authSystem?.currentUser?.uid ||
-        (typeof firebase !== "undefined" &&
-        typeof firebase.auth === "function"
+        (typeof firebase !== "undefined" && typeof firebase.auth === "function"
             ? firebase.auth().currentUser?.uid
             : null) ||
         null;
+    console.log("currentUid:", currentUid);
 
-    // ── إظهار/إخفاء الزر ──
     if (viewedUid && viewedUid !== currentUid) {
+        console.log("✅ showing button");
         backBtn.style.setProperty("display", "inline-flex", "important");
     } else {
+        console.log("❌ hiding button");
         backBtn.style.setProperty("display", "none", "important");
     }
 }
 
-// ══════════════════════════════════════════════════════════
-// Intercept History API
-// ══════════════════════════════════════════════════════════
+// اعتراض pushState / replaceState
 (function () {
     const originalPushState = history.pushState;
     const originalReplaceState = history.replaceState;
-
     history.pushState = function (...args) {
         originalPushState.apply(this, args);
         updateBackButtonVisibility();
     };
-
     history.replaceState = function (...args) {
         originalReplaceState.apply(this, args);
         updateBackButtonVisibility();
@@ -13076,14 +13022,8 @@ function updateBackButtonVisibility() {
 
 window.addEventListener("popstate", updateBackButtonVisibility);
 
-// ══════════════════════════════════════════════════════════
-// Init
-// ══════════════════════════════════════════════════════════
 if (document.readyState === "loading") {
-    document.addEventListener(
-        "DOMContentLoaded",
-        updateBackButtonVisibility
-    );
+    document.addEventListener("DOMContentLoaded", updateBackButtonVisibility);
 } else {
     updateBackButtonVisibility();
 }
@@ -13092,17 +13032,12 @@ if (typeof firebase !== "undefined" && typeof firebase.auth === "function") {
     firebase.auth().onAuthStateChanged(() => updateBackButtonVisibility());
 }
 
-// ══════════════════════════════════════════════════════════
-// Go Back From Friend
-// ══════════════════════════════════════════════════════════
 function goBackFromFriend() {
     if (window.history.length > 1) {
         window.history.back();
     } else {
         window.location.href = "index.html";
     }
-}
-
- </script>
+} </script>
     </body>
 </html>
