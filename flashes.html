@@ -1310,88 +1310,64 @@
         };
 
    
-     /* ============ 2. مشغل Facebook / Reels (مُصحح) ============ */
-} else if (fbUrl) {
-    const container = slide.querySelector(`#fb-${id}`);
-    if (!container) { slide.remove(); return false; }
+       /* ============ 2. مشغل Facebook / Reels ============ */
+      } else if (fbUrl) {
+        const container = slide.querySelector(`#fb-${id}`);
+        if (!container) { slide.remove(); return false; }
 
-    const isReel = /\/reel\//.test(fbUrl);
-    if (isReel) slide.classList.add('is-reel');
+        const isReel = /\/reel\//.test(fbUrl);
+        if (isReel) slide.classList.add('is-reel');
 
-    container.innerHTML = '';
-    container.classList.add('fb-video-wrapper');
-
-    const fbDiv = document.createElement('div');
-    fbDiv.className = 'fb-video';
-    fbDiv.setAttribute('data-href', fbUrl);
-    fbDiv.setAttribute('data-width', '100%');
-    fbDiv.setAttribute('data-show-text', 'false');
-    fbDiv.setAttribute('data-autoplay', 'true');
-    fbDiv.setAttribute('data-allowfullscreen', 'true');
-    fbDiv.setAttribute('data-muted', 'true');
-    container.appendChild(fbDiv);
-
-    let parseTimer = null;
-    let pollTimer = null;
-    let parsed = false;
-
-    const tryParse = () => {
-        if (parsed) return true;
-        if (!document.body.contains(container)) {
-            parsed = true;
-            return true;
+        // تنظيف الرابط وتوحيد صيغة Reels ليفهمها مشغل التضمين
+        let cleanUrl = fbUrl.trim();
+        const reelMatch = cleanUrl.match(/facebook\.com\/reel\/(\d+)/);
+        if (reelMatch && reelMatch[1]) {
+          cleanUrl = `https://facebook.com{reelMatch[1]}`;
         }
-        if (window.FB && window.FB.XFBML) {
-            parsed = true;
-            try {
-                window.FB.XFBML.parse(container);
-            } catch (e) {
-                parsed = false;
-            }
-            return true;
-        }
-        return false;
-    };
 
-    const stopWaiting = () => {
-        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-        if (parseTimer) { clearTimeout(parseTimer); parseTimer = null; }
-    };
+        // فرض أبعاد صريحة على الحاوية لمنع الشاشة السوداء (ارتفاع 0px)
+        container.innerHTML = '';
+        container.classList.add('fb-video-wrapper');
+        container.style.cssText = 'position:relative; width:100%; height:100%; min-height:400px; z-index:5; background:#000;';
 
-    if (!tryParse()) {
-        let tries = 0;
-        pollTimer = setInterval(() => {
-            tries++;
-            if (tryParse() || tries >= 16) stopWaiting();
-        }, 300);
-        parseTimer = setTimeout(stopWaiting, 6000);
-    }
+        const fbParams = new URLSearchParams({
+          href: cleanUrl,
+          show_text: 'false',
+          autoplay: 'true',
+          muted: isMuted ? 'true' : 'false',
+          allowfullscreen: 'true'
+        });
 
-    const controlsTimer = setTimeout(() => {
+        const iframe = document.createElement('iframe');
+        iframe.src = `https://facebook.com{fbParams.toString()}`;
+        iframe.style.cssText = 'position:absolute; top:0; left:0; width:100%; height:100%; border:none; overflow:hidden; z-index:6;';
+        iframe.allow = 'autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share';
+        iframe.allowFullscreen = true;
+        iframe.scrolling = 'no';
+        container.appendChild(iframe);
+
+        // إخفاء عناصر التحكم والطبقات التي قد تحجب المشغل
         playerBox.classList.remove('paused');
         if (tapOverlay) tapOverlay.style.display = 'none';
         if (progContainer) progContainer.style.display = 'none';
         const spinner = slide.querySelector('.video-spinner');
         if (spinner) spinner.style.display = 'none';
-    }, 500);
 
-    const viewTimer = setTimeout(() => {
-        if (slide.dataset.active === 'true' && !viewedPosts.has(id)) {
+        const viewTimer = setTimeout(() => {
+          if (slide.dataset.active === 'true' && !viewedPosts.has(id)) {
             viewedPosts.add(id);
             addViewCount(id);
-        }
-    }, 3000);
+          }
+        }, 3000);
 
-    slide._cleanup = () => {
-        clearTimeout(viewTimer);
-        clearTimeout(controlsTimer);
-        stopWaiting();
-        const iframe = container.querySelector('iframe');
-        if (iframe) {
-            try { iframe.src = 'about:blank'; } catch (e) {}
-            iframe.remove();
-        }
-    };
+        slide._cleanup = () => {
+          clearTimeout(viewTimer);
+          try { iframe.src = 'about:blank'; } catch (e) {}
+          iframe.remove();
+        };
+
+
+
  
 
 
