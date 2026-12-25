@@ -10,6 +10,7 @@ const PRECACHE_URLS = [
   '/Leb-Book/friends.html',
   '/Leb-Book/chat.html',
   '/Leb-Book/style.css',
+  '/Leb-Book/chatStyle.css',
   '/Leb-Book/leb-book.png',
   '/Leb-Book/icon-512.png',
   '/Leb-Book/icon-192.png',
