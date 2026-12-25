@@ -1555,39 +1555,38 @@
     // ══════════════════════════════════════════════════════
     // 6) Remove Cover
     // ══════════════════════════════════════════════════════
-    document
-        .getElementById("removeCoverBtn")
-        ?.addEventListener("click", async () => {
-            if (!confirm("هل أنت متأكد من إزالة صورة الغلاف؟")) return;
-
-            try {
-                await db
-                    .collection("users")
-                    .doc(this.currentUser.uid)
-                    .update({
-                        coverPicture: "",
-                        updatedAt:
-                            firebase.firestore.FieldValue.serverTimestamp(),
-                    });
-
-                if (this.userData) {
-                    this.userData.coverPicture = "";
-                    await this.saveUserData?.(this.userData);
+  document
+                            .getElementById("removeCoverBtn")
+                            .addEventListener("click", async () => {
+                                if (confirm("هل أنت متأكد من إزالة صورة الغلاف؟"))
+                                    try {
+                                        (await db
+                                            .collection("users")
+                                            .doc(this.currentUser.uid)
+                                            .update({
+                                                coverPicture: "",
+                                                updatedAt:
+                                                    firebase.firestore.FieldValue.serverTimestamp(),
+                                            }),
+                                            this.userData &&
+                                                ((this.userData.coverPicture = ""),
+                                                this.saveUserData(this.userData)),
+                                            (document.getElementById(
+                                                "coverPhoto",
+                                            ).style.backgroundImage = ""),
+                                            (document.getElementById(
+                                                "removeCoverBtn",
+                                            ).style.display = "none"),
+                                            this.showMessage("تم إزالة صورة الغلاف", "success"));
+                                    } catch (e) {
+                                        (console.error("Error removing cover:", e),
+                                            this.showMessage(
+                                                "حدث خطأ أثناء إزالة الغلاف",
+                                                "error",
+                                            ));
+                                    }
+                            }));
                 }
-
-                const coverEl = document.getElementById("coverPhoto");
-                if (coverEl) coverEl.style.backgroundImage = "";
-
-                const removeBtn = document.getElementById("removeCoverBtn");
-                if (removeBtn) removeBtn.style.display = "none";
-
-                this.showMessage("تم إزالة صورة الغلاف", "success");
-            } catch (err) {
-                console.error("Error removing cover:", err);
-                this.showMessage("حدث خطأ أثناء إزالة الغلاف", "error");
-            }
-        });
-}
    // ══════════════════════════════════════════════════════════
 // 1) Session Timeout
 // ══════════════════════════════════════════════════════════
