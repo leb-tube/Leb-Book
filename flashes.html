@@ -569,8 +569,7 @@
     .slide:not(.is-reel) .fb-video-wrapper {
       aspect-ratio: 16 / 9;
     }
-    /* إجبار عناصر غلاف SDK على ملء الحاوية */
-.fb-video-wrapper .fb-video,
+ .fb-video-wrapper .fb-video,
 .fb-video-wrapper .fb_iframe_widget,
 .fb-video-wrapper .fb_iframe_widget_fluid_desktop,
 .fb-video-wrapper .fb_iframe_widget_fluid,
@@ -591,14 +590,12 @@
     border: 0 !important;
 }
 
-/* Reels عمودي: 9:16 */
 .slide.is-reel .fb-video-wrapper {
     aspect-ratio: 9 / 16;
-    max-width: 420px;      /* حد أقصى للعرض على الشاشات الكبيرة */
+    max-width: 420px;
     margin: 0 auto;
 }
 
-/* فيديو عادي: 16:9 */
 .slide:not(.is-reel) .fb-video-wrapper {
     aspect-ratio: 16 / 9;
 }
@@ -1321,53 +1318,63 @@
     const isReel = /\/reel\//.test(fbUrl);
     if (isReel) slide.classList.add('is-reel');
 
+    container.innerHTML = '';
     container.classList.add('fb-video-wrapper');
- 
+
     const fbDiv = document.createElement('div');
     fbDiv.className = 'fb-video';
     fbDiv.setAttribute('data-href', fbUrl);
-    fbDiv.setAttribute('data-width', '100%');      
+    fbDiv.setAttribute('data-width', '100%');
     fbDiv.setAttribute('data-show-text', 'false');
     fbDiv.setAttribute('data-autoplay', 'true');
     fbDiv.setAttribute('data-allowfullscreen', 'true');
-    fbDiv.setAttribute('data-muted', 'true');        
+    fbDiv.setAttribute('data-muted', 'true');
     container.appendChild(fbDiv);
 
-   
-    const parseFB = () => {
+    let parseTimer = null;
+    let pollTimer = null;
+    let parsed = false;
+
+    const tryParse = () => {
+        if (parsed) return true;
+        if (!document.body.contains(container)) {
+            parsed = true;
+            return true;
+        }
         if (window.FB && window.FB.XFBML) {
+            parsed = true;
             try {
                 window.FB.XFBML.parse(container);
             } catch (e) {
-                console.warn('FB.XFBML.parse error:', e);
+                parsed = false;
             }
+            return true;
         }
+        return false;
     };
 
-  
-    if (window.FB && window.FB.XFBML) {
-        parseFB();
-    } else {
-     
-        const prevInit = window.fbAsyncInit;
-        window.fbAsyncInit = function() {
-            if (prevInit) prevInit();
-            parseFB();
-        };
- 
-        setTimeout(() => {
-            if (window.FB && window.FB.XFBML) parseFB();
-        }, 2000);
+    const stopWaiting = () => {
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+        if (parseTimer) { clearTimeout(parseTimer); parseTimer = null; }
+    };
+
+    if (!tryParse()) {
+        let tries = 0;
+        pollTimer = setInterval(() => {
+            tries++;
+            if (tryParse() || tries >= 16) stopWaiting();
+        }, 300);
+        parseTimer = setTimeout(stopWaiting, 6000);
     }
 
- 
-    playerBox.classList.remove('paused');
-    if (tapOverlay) tapOverlay.style.display = 'none';
-    if (progContainer) progContainer.style.display = 'none';
-    const spinner = slide.querySelector('.video-spinner');
-    if (spinner) spinner.style.display = 'none';
+    const controlsTimer = setTimeout(() => {
+        playerBox.classList.remove('paused');
+        if (tapOverlay) tapOverlay.style.display = 'none';
+        if (progContainer) progContainer.style.display = 'none';
+        const spinner = slide.querySelector('.video-spinner');
+        if (spinner) spinner.style.display = 'none';
+    }, 500);
 
-    
     const viewTimer = setTimeout(() => {
         if (slide.dataset.active === 'true' && !viewedPosts.has(id)) {
             viewedPosts.add(id);
@@ -1377,11 +1384,17 @@
 
     slide._cleanup = () => {
         clearTimeout(viewTimer);
-       
+        clearTimeout(controlsTimer);
+        stopWaiting();
         const iframe = container.querySelector('iframe');
-        if (iframe) iframe.remove();
+        if (iframe) {
+            try { iframe.src = 'about:blank'; } catch (e) {}
+            iframe.remove();
+        }
     };
-}
+ 
+
+
       /* ============ 3. مشغل HTML5 / Cloudinary ============ */
       } else {
         const video = slide.querySelector('video.media');
