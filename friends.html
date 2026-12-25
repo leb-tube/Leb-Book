@@ -1,559 +1,353 @@
- <!DOCTYPE html>
- <html lang="ar" dir="rtl">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>الأصدقاء</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root{--primary:#1877f2;--bg:#f0f2f5;--card:#ffffff;--text:#1c1e21;--muted:#65676b;--danger:#e41e3f;--border:#ddd}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,sans-serif}
+    body{background-color:var(--bg);color:var(--text)}
+    .top-bar{background:var(--card);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 4px rgba(0,0,0,.08);position:sticky;top:0;z-index:100}
+    .back-btn{text-decoration:none;color:var(--text);font-weight:700;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;background:var(--bg)}
+    .back-btn:hover{background:#e4e6eb}
+    .container{max-width:900px;margin:20px auto;padding:0 15px}
+    .tabs{display:flex;gap:10px;background:var(--card);padding:10px;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.1);margin-bottom:20px;overflow-x:auto}
+    .tab-btn{flex:1;padding:10px 15px;border:none;background:0 0;border-radius:8px;cursor:pointer;font-weight:600;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;transition:.2s}
+    .tab-btn.active{background:#e7f3ff;color:var(--primary)}
+    .badge{background:var(--danger);color:#fff;font-size:12px;padding:2px 7px;border-radius:12px}
+    .badge:empty{display:none}
+    .tab-content{display:none}
+    .tab-content.active{display:block}
+    .search-box{margin-bottom:15px;position:relative}
+    .search-box input{width:100%;padding:12px 40px 12px 15px;border:1px solid var(--border);border-radius:25px;outline:0;font-size:15px}
+    .search-box i{position:absolute;right:15px;top:50%;transform:translateY(-50%);color:var(--muted)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:15px}
+    .card{background:var(--card);border-radius:12px;padding:15px;box-shadow:0 1px 3px rgba(0,0,0,.1);display:flex;flex-direction:column;align-items:center;text-align:center;transition:.2s}
+    .card img{width:80px;height:80px;border-radius:50%;object-fit:cover;margin-bottom:10px;border:2px solid var(--bg)}
+    .card h4{margin-bottom:4px;font-size:17px}
+    .card p{color:var(--muted);font-size:13px;margin-bottom:12px}
+    .actions{display:flex;gap:8px;width:100%;margin-top:auto}
+    .btn{flex:1;padding:8px 12px;border:none;border-radius:8px;font-weight:600;cursor:pointer;font-size:14px;transition:.2s}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+    .btn-primary{background:var(--primary);color:#fff}
+    .btn-primary:hover{background:#166fe5}
+    .btn-secondary{background:#e4e6eb;color:var(--text)}
+    .btn-secondary:hover{background:#d8dadf}
+    .btn-danger{background:#ffebe9;color:var(--danger)}
+    .btn-danger:hover{background:#ffd6d2}
+    .empty-state{text-align:center;padding:40px 20px;color:var(--muted);background:var(--card);border-radius:12px}
+  </style>
+</head>
+<body>
+  <a href="index.html" class="back-btn" onclick="return goHome(event)">
+    <i class="fas fa-arrow-right"></i> الرئيسية
+  </a>
+  <div class="top-bar">
+    <h3>إدارة الأصدقاء</h3>
+    <div style="width:80px"></div>
+  </div>
+  <div class="container">
+    <div class="tabs">
+      <button class="tab-btn active" onclick='switchTab("friends-tab",this)'>
+        <i class="fas fa-users"></i> أصدقائي <span class="badge" id="friendsCount"></span>
+      </button>
+      <button class="tab-btn" onclick='switchTab("requests-tab",this)'>
+        <i class="fas fa-user-plus"></i> طلبات الصداقة <span class="badge" id="requestsCount"></span>
+      </button>
+      <button class="tab-btn" onclick='switchTab("suggested-tab",this)'>
+        <i class="fas fa-user-check"></i> أشخاص قد تعرفهم
+      </button>
+    </div>
+    <div id="friends-tab" class="tab-content active">
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="ابحث في قائمة أصدقائك..." onkeyup="filterFriends()">
+      </div>
+      <div class="grid" id="friendsList"></div>
+    </div>
+    <div id="requests-tab" class="tab-content">
+      <div class="grid" id="requestsList"></div>
+    </div>
+    <div id="suggested-tab" class="tab-content">
+      <div class="grid" id="suggestedList"></div>
+    </div>
+  </div>
 
- <head>
-     <meta charset="UTF-8">
-     <meta name="viewport" content="width=device-width,initial-scale=1">
-     <title>الأصدقاء</title>
-     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-     <style>
-         :root {
-             --primary: #1877f2;
-             --bg: #f0f2f5;
-             --card: #ffffff;
-             --text: #1c1e21;
-             --muted: #65676b;
-             --danger: #e41e3f;
-             --border: #ddd
-         }
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBpYsm2OBNGSP7KfLBVP1AA-2eb4wItpH0",
+      authDomain: "leb-book.firebaseapp.com",
+      databaseURL: "https://leb-book-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "leb-book",
+      storageBucket: "leb-book.appspot.com",
+      messagingSenderId: "401280361228",
+      appId: "1:401280361228:web:f9807d5f063fe9533e9f29",
+      measurementId: "G-HVTK327NFC"
+    };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    let currentUser = null, allFriendsData = [];
 
-         * {
-             box-sizing: border-box;
-             margin: 0;
-             padding: 0;
-             font-family: 'Segoe UI', Tahoma, sans-serif
-         }
-
-         body {
-             background-color: var(--bg);
-             color: var(--text)
-         }
-
-         .top-bar {
-             background: var(--card);
-             padding: 12px 20px;
-             display: flex;
-             align-items: center;
-             justify-content: space-between;
-             box-shadow: 0 2px 4px rgba(0, 0, 0, .08);
-             position: sticky;
-             top: 0;
-             z-index: 100
-         }
-
-         .back-btn {
-             text-decoration: none;
-             color: var(--text);
-             font-weight: 700;
-             display: flex;
-             align-items: center;
-             gap: 8px;
-             padding: 8px 12px;
-             border-radius: 8px;
-             background: var(--bg)
-         }
-
-         .back-btn:hover {
-             background: #e4e6eb
-         }
-
-         .container {
-             max-width: 900px;
-             margin: 20px auto;
-             padding: 0 15px
-         }
-
-         .tabs {
-             display: flex;
-             gap: 10px;
-             background: var(--card);
-             padding: 10px;
-             border-radius: 12px;
-             box-shadow: 0 1px 3px rgba(0, 0, 0, .1);
-             margin-bottom: 20px;
-             overflow-x: auto
-         }
-
-         .tab-btn {
-             flex: 1;
-             padding: 10px 15px;
-             border: none;
-             background: 0 0;
-             border-radius: 8px;
-             cursor: pointer;
-             font-weight: 600;
-             color: var(--muted);
-             display: flex;
-             align-items: center;
-             justify-content: center;
-             gap: 6px;
-             white-space: nowrap;
-             transition: .2s
-         }
-
-         .tab-btn.active {
-             background: #e7f3ff;
-             color: var(--primary)
-         }
-
-         .badge {
-             background: var(--danger);
-             color: #fff;
-             font-size: 12px;
-             padding: 2px 7px;
-             border-radius: 12px
-         }
-
-         .badge:empty {
-             display: none
-         }
-
-         .tab-content {
-             display: none
-         }
-
-         .tab-content.active {
-             display: block
-         }
-
-         .search-box {
-             margin-bottom: 15px;
-             position: relative
-         }
-
-         .search-box input {
-             width: 100%;
-             padding: 12px 40px 12px 15px;
-             border: 1px solid var(--border);
-             border-radius: 25px;
-             outline: 0;
-             font-size: 15px
-         }
-
-         .search-box i {
-             position: absolute;
-             right: 15px;
-             top: 50%;
-             transform: translateY(-50%);
-             color: var(--muted)
-         }
-
-         .grid {
-             display: grid;
-             grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-             gap: 15px
-         }
-
-         .card {
-             background: var(--card);
-             border-radius: 12px;
-             padding: 15px;
-             box-shadow: 0 1px 3px rgba(0, 0, 0, .1);
-             display: flex;
-             flex-direction: column;
-             align-items: center;
-             text-align: center;
-             transition: .2s
-         }
-
-         .card img {
-             width: 80px;
-             height: 80px;
-             border-radius: 50%;
-             object-fit: cover;
-             margin-bottom: 10px;
-             border: 2px solid var(--bg)
-         }
-
-         .card h4 {
-             margin-bottom: 4px;
-             font-size: 17px
-         }
-
-         .card p {
-             color: var(--muted);
-             font-size: 13px;
-             margin-bottom: 12px
-         }
-
-         .actions {
-             display: flex;
-             gap: 8px;
-             width: 100%;
-             margin-top: auto
-         }
-
-         .btn {
-             flex: 1;
-             padding: 8px 12px;
-             border: none;
-             border-radius: 8px;
-             font-weight: 600;
-             cursor: pointer;
-             font-size: 14px;
-             transition: .2s
-         }
-
-         .btn:disabled {
-             opacity: .6;
-             cursor: not-allowed
-         }
-
-         .btn-primary {
-             background: var(--primary);
-             color: #fff
-         }
-
-         .btn-primary:hover {
-             background: #166fe5
-         }
-
-         .btn-secondary {
-             background: #e4e6eb;
-             color: var(--text)
-         }
-
-         .btn-secondary:hover {
-             background: #d8dadf
-         }
-
-         .btn-danger {
-             background: #ffebe9;
-             color: var(--danger)
-         }
-
-         .btn-danger:hover {
-             background: #ffd6d2
-         }
-
-         .empty-state {
-             text-align: center;
-             padding: 40px 20px;
-             color: var(--muted);
-             background: var(--card);
-             border-radius: 12px
-         }
-     </style>
- </head>
-
- <body><a href="index.html" class="back-btn" onclick="return goHome(event)"><i class="fas fa-arrow-right"></i> الرئيسية</a>
-     <div class="top-bar">
-         <h3>إدارة الأصدقاء</h3>
-         <div style="width:80px"></div>
-     </div>
-     <div class="container">
-         <div class="tabs"><button class="tab-btn active" onclick='switchTab("friends-tab",this)'><i class="fas fa-users"></i> أصدقائي <span class="badge" id="friendsCount"></span></button> <button class="tab-btn" onclick='switchTab("requests-tab",this)'><i class="fas fa-user-plus"></i> طلبات الصداقة <span class="badge" id="requestsCount"></span></button> <button class="tab-btn" onclick='switchTab("suggested-tab",this)'><i class="fas fa-user-check"></i> أشخاص قد تعرفهم</button></div>
-         <div id="friends-tab" class="tab-content active">
-             <div class="search-box"><i class="fas fa-search"></i> <input type="text" id="searchInput" placeholder="ابحث في قائمة أصدقائك..." onkeyup="filterFriends()"></div>
-             <div class="grid" id="friendsList"></div>
-         </div>
-         <div id="requests-tab" class="tab-content">
-             <div class="grid" id="requestsList"></div>
-         </div>
-         <div id="suggested-tab" class="tab-content">
-             <div class="grid" id="suggestedList"></div>
-         </div>
-     </div>
-     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-     <script>
-         const firebaseConfig = {
-             apiKey: "AIzaSyBpYsm2OBNGSP7KfLBVP1AA-2eb4wItpH0",
-             authDomain: "leb-book.firebaseapp.com",
-             databaseURL: "https://leb-book-default-rtdb.europe-west1.firebasedatabase.app",
-             projectId: "leb-book",
-             storageBucket: "leb-book.appspot.com",
-             messagingSenderId: "401280361228",
-             appId: "1:401280361228:web:f9807d5f063fe9533e9f29",
-             measurementId: "G-HVTK327NFC"
-         };
-         firebase.apps.length || firebase.initializeApp(firebaseConfig);
-         const db = firebase.firestore();
-         let currentUser = null,
-             allFriendsData = [];
-
-         function switchTab(e, t) {
-             document.querySelectorAll(".tab-content").forEach(e => e.classList.remove("active")), document.querySelectorAll(".tab-btn").forEach(e => e.classList.remove("active")), document.getElementById(e).classList.add("active"), t.classList.add("active")
-         }
-
-       // 1. دالة الصورة الرمزية بالمعرّف القياسي الصحيح لـ SVG
-function getAvatar(name) {
-    const firstLetter = (name || "م").trim().charAt(0).toUpperCase();
-    const svg = `<svg xmlns="http://w3.org" width="80" height="80"><rect width="80" height="80" fill="#1877f2"/><text x="50%" y="54%" font-size="34" fill="white" text-anchor="middle" dominant-baseline="middle" font-family="Arial">${firstLetter}</text></svg>`;
-    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-}
-
-// 2. دالة رسم البطاقات بفلتر مرن يحافظ على الأصدقاء الحقيقيين ويحذف الفارغ فقط
-function drawFriendsCards(friends) {
-    const friendsListEl = document.getElementById("friendsList");
-
-    // استبعاد العناصر الفارغة تماماً أو التي لا تحتوي على بيانات مستخدم حقيقية
-    const validFriends = (friends || []).filter(f => {
-        if (!f || !f.user) return false;
-        // التأكد من أن كائن المستخدم ليس فارغاً {}
-        return Object.keys(f.user).length > 0;
-    });
-
-    if (validFriends.length === 0) {
-        friendsListEl.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;">لا توجد نتائج مطابقة</div>';
-        return;
-    }
-
-    friendsListEl.innerHTML = validFriends.map(friend => {
-        const userName = friend.user.name || "مستخدم";
-        const fallbackAvatar = getAvatar(userName);
-        return `
-            <div class="card">
-                <img src="${friend.user.profilePicture || fallbackAvatar}" alt="${userName}" onerror="this.onerror=null; this.src='${fallbackAvatar}';">
-                <h4>${userName}</h4>
-                <p>${friend.user.job || "صديق"}</p>
-                <div class="actions">
-                    <button type="button" class="btn btn-primary" onclick="openChat('${friend.chatId}', '${friend.userId}')">
-                        <i class="fas fa-comment"></i> مراسلة
-                    </button>
-                    <button type="button" class="btn btn-danger" onclick="deleteChatRelation('${friend.chatId}', this, true)">
-                        إزالة
-                    </button>
-                </div>
-            </div>
-        `;
-    }).join("");
-}
-
-
-
-         function getChatId(e, t) {
-             return [e, t].sort().join("_")
-         }
-
-         function listenToChats() {
-             db.collection("chats").where("participants", "array-contains", currentUser.uid).onSnapshot(async e => {
-                 const t = [],
-                     n = [],
-                     s = new Set([currentUser.uid]);
-                 e.forEach(e => {
-                     const a = e.data(),
-                         i = a.participants.find(e => e !== currentUser.uid);
-                     i && (s.add(i), "accepted" === a.status ? t.push({
-                         chatId: e.id,
-                         userId: i
-                     }) : "pending" === a.status && a.to === currentUser.uid && n.push({
-                         chatId: e.id,
-                         userId: i
-                     }))
-                 }), await renderFriends(t), await renderRequests(n), await loadSuggested(s)
-             }, e => {
-                 console.error("❌ خطأ في جلب البيانات:", e)
-             })
-         }
-      async function renderFriends(friendsList) {
-            const container = document.getElementById('friendsList');
-            const badge = document.getElementById('friendsCount');
-            badge.textContent = friendsList.length > 0 ? friendsList.length : '';
-
-            if (friendsList.length === 0) {
-                allFriendsData = [];
-                container.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;">لا يوجد أصدقاء حالياً</div>';
-                return;
-            }
-
-            const cardsData = await Promise.all(friendsList.map(async item => {
-                const userDoc = await db.collection('users').doc(item.userId).get();
-                return { ...item, user: userDoc.exists ? userDoc.data() : { name: 'مستخدم' } };
-            }));
-
-            allFriendsData = cardsData;
-            drawFriendsCards(cardsData);
-        }
-
-
-// دالة مساعدة لحماية النصوص من الأكواد الضارة أو كسر HTML
-function escapeHtml(text) {
-    if (!text) return "";
-    return String(text)
+    // ===== Helpers =====
+    function escapeHtml(text) {
+      if (text == null) return "";
+      return String(text)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#039;");
-}
-
-// 1. رسم بطاقات الأصدقاء
-function drawFriendsCards(friends) {
-    const friendsListEl = document.getElementById("friendsList");
-
-    if (friends.length === 0) {
-        friendsListEl.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;">لا توجد نتائج مطابقة</div>';
-        return;
     }
 
-    friendsListEl.innerHTML = friends.map(friend => {
-        const userName = escapeHtml(friend.user.name || "مستخدم");
-        const userJob = escapeHtml(friend.user.job || "صديق");
-        const fallbackAvatar = getAvatar(friend.user.name || "مستخدم");
-        const profilePic = friend.user.profilePicture || fallbackAvatar;
-
-        return `
-            <div class="card">
-                <img src="${profilePic}" alt="${userName}" onerror="this.onerror=null; this.src='${fallbackAvatar}';">
-                <h4>${userName}</h4>
-                <p>${userJob}</p>
-                <div class="actions">
-                    <button type="button" class="btn btn-primary" onclick="openChat('${friend.chatId}', '${friend.userId}')">
-                        <i class="fas fa-comment"></i> مراسلة
-                    </button>
-                    <button type="button" class="btn btn-danger" onclick="deleteChatRelation('${friend.chatId}', this, true)">
-                        إزالة
-                    </button>
-                </div>
-            </div>
-        `;
-    }).join("");
-}
-
-// 2. تصفية الأصدقاء حسب البحث
-function filterFriends() {
-    const searchTerm = document.getElementById("searchInput").value.toLowerCase();
-    const filtered = allFriendsData.filter(friend => 
-        (friend.user.name || "").toLowerCase().includes(searchTerm)
-    );
-    drawFriendsCards(filtered);
-}
-
-// 3. عرض طلبات الصداقة الواردة
-async function renderRequests(requests) {
-    const requestsListEl = document.getElementById("requestsList");
-    const requestsCountEl = document.getElementById("requestsCount");
-
-    requestsCountEl.textContent = requests.length > 0 ? requests.length : "";
-
-    if (requests.length === 0) {
-        requestsListEl.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;">لا توجد طلبات صداقة جديدة</div>';
-        return;
+    function getAvatar(name) {
+      const firstLetter = (name || "م").trim().charAt(0).toUpperCase();
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#1877f2"/><text x="50%" y="54%" font-size="34" fill="white" text-anchor="middle" dominant-baseline="middle" font-family="Arial">${firstLetter}</text></svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
     }
 
-    const cardsHtml = await Promise.all(requests.map(async (req) => {
-        const userDoc = await db.collection("users").doc(req.userId).get();
-        const userData = userDoc.exists ? userDoc.data() : { name: "مستخدم" };
-        
-        const rawName = userData.name || "مستخدم";
-        const userName = escapeHtml(rawName);
-        const fallbackAvatar = getAvatar(rawName);
-        const profilePic = userData.profilePicture || fallbackAvatar;
+    function getChatId(a, b) { return [a, b].sort().join("_"); }
 
+    // ===== Tabs =====
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    // ===== Listen to chats =====
+    function listenToChats() {
+      db.collection("chats")
+        .where("participants", "array-contains", currentUser.uid)
+        .onSnapshot(async (snapshot) => {
+          const friends = [], requests = [], seen = new Set([currentUser.uid]);
+          snapshot.forEach((doc) => {
+            const data = doc.data();
+            const other = (data.participants || []).find(id => id !== currentUser.uid);
+            if (!other) return;
+            seen.add(other);
+            if (data.status === "accepted") friends.push({ chatId: doc.id, userId: other });
+            else if (data.status === "pending" && data.to === currentUser.uid)
+              requests.push({ chatId: doc.id, userId: other });
+          });
+          await renderFriends(friends);
+          await renderRequests(requests);
+          await loadSuggested(seen);
+        }, (err) => console.error("❌ خطأ في جلب البيانات:", err));
+    }
+
+    // ===== Friends =====
+    async function renderFriends(list) {
+      const container = document.getElementById("friendsList");
+      document.getElementById("friendsCount").textContent = list.length > 0 ? list.length : "";
+
+      if (list.length === 0) {
+        allFriendsData = [];
+        localStorage.setItem("previewFriendsList", JSON.stringify([]));
+        container.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">لا يوجد أصدقاء حالياً</div>';
+        return;
+      }
+
+      const data = await Promise.all(list.map(async (f) => {
+        const doc = await db.collection("users").doc(f.userId).get();
+        return { ...f, user: doc.exists ? doc.data() : { name: "مستخدم" } };
+      }));
+      allFriendsData = data;
+
+      const preview = data.slice(0, 9).map(f => {
+        const u = f.user || {};
+        return {
+          userId: f.userId,
+          name: u.name || u.fullName || u.username || "مستخدم",
+          photoURL: u.profilePicture || u.profilePic || u.photoURL || "user.svg"
+        };
+      });
+      localStorage.setItem("previewFriendsList", JSON.stringify(preview));
+
+      drawFriendsCards(data);
+    }
+
+    function drawFriendsCards(friends) {
+      const container = document.getElementById("friendsList");
+      const valid = (friends || []).filter(f => f && f.user && Object.keys(f.user).length > 0);
+
+      if (valid.length === 0) {
+        container.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">لا توجد نتائج مطابقة</div>';
+        return;
+      }
+
+      container.innerHTML = valid.map(f => {
+        const rawName = f.user.name || "مستخدم";
+        const name = escapeHtml(rawName);
+        const job = escapeHtml(f.user.job || "صديق");
+        const fallback = getAvatar(rawName);
+        const pic = f.user.profilePicture || fallback;
         return `
-            <div class="card">
-                <img src="${profilePic}" alt="${userName}" onerror="this.onerror=null; this.src='${fallbackAvatar}';">
-                <h4>${userName}</h4>
-                <p>أرسل لك طلب صداقة</p>
-                <div class="actions">
-                    <button type="button" class="btn btn-primary" onclick="acceptRequest('${req.chatId}', this)">قبول</button>
-                    <button type="button" class="btn btn-secondary" onclick="deleteChatRelation('${req.chatId}', this, false)">رفض</button>
-                </div>
+          <div class="card">
+            <img src="${pic}" alt="${name}" onerror="this.onerror=null;this.src='${fallback}';">
+            <h4>${name}</h4>
+            <p>${job}</p>
+            <div class="actions">
+              <button type="button" class="btn btn-primary" onclick="openChat('${f.chatId}')">
+                <i class="fas fa-comment"></i> مراسلة
+              </button>
+              <button type="button" class="btn btn-danger" onclick="deleteChatRelation('${f.chatId}',this,true)">
+                إزالة
+              </button>
             </div>
-        `;
-    }));
+          </div>`;
+      }).join("");
+    }
 
-    requestsListEl.innerHTML = cardsHtml.join("");
-}
+    function filterFriends() {
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      drawFriendsCards(allFriendsData.filter(f => (f.user.name || "").toLowerCase().includes(q)));
+    }
 
-// 4. تحميل الأصدقاء المقترحين
-async function loadSuggested(excludedIds) {
-    const suggestedListEl = document.getElementById("suggestedList");
-    const snapshot = await db.collection("users").limit(30).get();
-    let cardsHtml = "";
+    // ===== Requests =====
+    async function renderRequests(list) {
+      const container = document.getElementById("requestsList");
+      document.getElementById("requestsCount").textContent = list.length > 0 ? list.length : "";
 
-    snapshot.forEach(doc => {
+      if (list.length === 0) {
+        container.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">لا توجد طلبات صداقة جديدة</div>';
+        return;
+      }
+
+      const html = await Promise.all(list.map(async (r) => {
+        const doc = await db.collection("users").doc(r.userId).get();
+        const u = doc.exists ? doc.data() : { name: "مستخدم" };
+        const rawName = u.name || "مستخدم";
+        const name = escapeHtml(rawName);
+        const fallback = getAvatar(rawName);
+        const pic = u.profilePicture || fallback;
+        return `
+          <div class="card">
+            <img src="${pic}" alt="${name}" onerror="this.onerror=null;this.src='${fallback}';">
+            <h4>${name}</h4>
+            <p>أرسل لك طلب صداقة</p>
+            <div class="actions">
+              <button type="button" class="btn btn-primary" onclick="acceptRequest('${r.chatId}',this)">قبول</button>
+              <button type="button" class="btn btn-secondary" onclick="deleteChatRelation('${r.chatId}',this,false)">رفض</button>
+            </div>
+          </div>`;
+      }));
+      container.innerHTML = html.join("");
+    }
+
+    // ===== Suggested =====
+    async function loadSuggested(excludedIds) {
+      const container = document.getElementById("suggestedList");
+      const snapshot = await db.collection("users").limit(30).get();
+      let html = "";
+
+      snapshot.forEach((doc) => {
         if (excludedIds.has(doc.id)) return;
+        const u = doc.data();
+        if (!u || typeof u.name !== "string" || u.name.trim() === "") return;
 
-        const userData = doc.data();
+        const rawName = u.name.trim();
+        const name = escapeHtml(rawName);
+        const job = escapeHtml(u.job || "مقترح لك");
+        const fallback = getAvatar(rawName);
+        const hasPic = typeof u.profilePicture === "string" && u.profilePicture.trim() !== "";
+        const pic = hasPic ? u.profilePicture.trim() : fallback;
 
-        // 1. تجاهل أي وثيقة مستخدم فارغة أو بدون اسم حقيقي
-        if (!userData || typeof userData.name !== "string" || userData.name.trim() === "") {
-            return;
-        }
-
-        const rawName = userData.name.trim();
-        const userName = escapeHtml(rawName);
-        const userJob = escapeHtml(userData.job || "مقترح لك");
-        const fallbackAvatar = getAvatar(rawName);
-        
-        // 2. التحقق من أن رابط الصورة نص صالح وليس فارغاً
-        const hasValidPic = typeof userData.profilePicture === "string" && userData.profilePicture.trim() !== "";
-        const profilePic = hasValidPic ? userData.profilePicture.trim() : fallbackAvatar;
-
-        cardsHtml += `
-            <div class="card">
-                <img src="${profilePic}" alt="${userName}" onerror="this.onerror=null; this.src='${fallbackAvatar}';">
-                <h4>${userName}</h4>
-                <p>${userJob}</p>
-                <div class="actions">
-                    <button type="button" class="btn btn-primary" onclick="sendFriendRequest('${doc.id}', this)">
-                        <i class="fas fa-user-plus"></i> إضافة صديق
-                    </button>
-                </div>
+        html += `
+          <div class="card">
+            <img src="${pic}" alt="${name}" onerror="this.onerror=null;this.src='${fallback}';">
+            <h4>${name}</h4>
+            <p>${job}</p>
+            <div class="actions">
+              <button type="button" class="btn btn-primary" onclick="sendFriendRequest('${doc.id}',this)">
+                <i class="fas fa-user-plus"></i> إضافة صديق
+              </button>
             </div>
-        `;
+          </div>`;
+      });
+
+      container.innerHTML = html || '<div class="empty-state" style="grid-column:1/-1;">لا توجد اقتراحات حالياً</div>';
+    }
+
+    // ===== Actions =====
+    async function sendFriendRequest(userId, btn) {
+      btn.disabled = true;
+      btn.innerHTML = "جاري الإرسال...";
+      try {
+        const chatId = getChatId(currentUser.uid, userId);
+        await db.collection("chats").doc(chatId).set({
+          participants: [currentUser.uid, userId],
+          from: currentUser.uid,
+          to: userId,
+          status: "pending",
+          timestamp: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      } catch (err) {
+        alert("خطأ في الإرسال: " + err.message);
+        btn.disabled = false;
+        btn.innerHTML = "إضافة صديق";
+      }
+    }
+
+    async function acceptRequest(chatId, btn) {
+      btn.disabled = true;
+      btn.innerHTML = "جاري القبول...";
+      try {
+        await db.collection("chats").doc(chatId).update({
+          status: "accepted",
+          acceptedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      } catch (err) {
+        alert("خطأ في القبول: " + err.message);
+        btn.disabled = false;
+        btn.innerHTML = "قبول";
+      }
+    }
+
+    async function deleteChatRelation(chatId, btn, confirmFirst) {
+      if (confirmFirst && !confirm("هل تريد إزالة هذا الصديق وحذف المحادثة؟")) return;
+      btn.disabled = true;
+      btn.innerHTML = "جاري...";
+      try {
+        await db.collection("chats").doc(chatId).delete();
+      } catch (err) {
+        alert("خطأ في الحذف: " + err.message);
+        btn.disabled = false;
+      }
+    }
+
+    function openChat(chatId) {
+      window.location.href = `chat.html?chatId=${chatId}`;
+    }
+
+    function goHome(e) {
+      e.preventDefault();
+      const target = "index.html";
+      if (window.top !== window.self) window.top.location.href = target;
+      else window.location.href = target;
+      return false;
+    }
+
+    // ===== Auth =====
+    firebase.auth().onAuthStateChanged((user) => {
+      if (user) {
+        currentUser = user;
+        console.log("✅ تم التعرف على المستخدم:", user.uid);
+        listenToChats();
+      } else {
+        setTimeout(() => {
+          if (!firebase.auth().currentUser) {
+            alert("انتهت الجلسة أو لم يتم تسجيل الدخول، سيتم تحويلك للرئيسية");
+            window.location.href = "chat.html";
+          }
+        }, 1000);
+      }
     });
-
-    suggestedListEl.innerHTML = cardsHtml || '<div class="empty-state" style="grid-column: 1/-1;">لا توجد اقتراحات حالياً</div>';
-}
-
-
-          
-         async function sendFriendRequest(e, t) {
-             t.disabled = !0, t.innerHTML = "جاري الإرسال...";
-             try {
-                 const t = getChatId(currentUser.uid, e);
-                 await db.collection("chats").doc(t).set({
-                     participants: [currentUser.uid, e],
-                     from: currentUser.uid,
-                     to: e,
-                     status: "pending",
-                     timestamp: firebase.firestore.FieldValue.serverTimestamp()
-                 })
-             } catch (e) {
-                 alert("خطأ في الإرسال: " + e.message), t.disabled = !1, t.innerHTML = "إضافة صديق"
-             }
-         }
-         async function acceptRequest(e, t) {
-             t.disabled = !0, t.innerHTML = "جاري القبول...";
-             try {
-                 await db.collection("chats").doc(e).update({
-                     status: "accepted",
-                     acceptedAt: firebase.firestore.FieldValue.serverTimestamp()
-                 })
-             } catch (e) {
-                 alert("خطأ في القبول: " + e.message), t.disabled = !1, t.innerHTML = "قبول"
-             }
-         }
-         async function deleteChatRelation(e, t, n) {
-             if (!n || confirm("هل تريد إزالة هذا الصديق وحذف المحادثة؟")) {
-                 t.disabled = !0, t.innerHTML = "جاري...";
-                 try {
-                     await db.collection("chats").doc(e).delete()
-                 } catch (e) {
-                     alert("خطأ في الحذف: " + e.message), t.disabled = !1
-                 }
-             }
-         }
-
-         function openChat(e) {
-             window.location.href = `chat.html?chatId=${e}`
-         }
-
-         function goHome(e) {
-             e.preventDefault(), firebase.auth().currentUser;
-             const t = "index.html";
-             return window.top !== window.self ? window.top.location.href = t : window.location.href = t, !1
-         }
-         firebase.auth().onAuthStateChanged(e => {
-             e ? (currentUser = e, console.log("✅ تم التعرف على المستخدم:", e.uid), listenToChats()) : setTimeout(() => {
-                 firebase.auth().currentUser || (alert("انتهت الجلسة أو لم يتم تسجيل الدخول، سيتم تحويلك للرئيسية"), window.location.href = "chat.html")
-             }, 1e3)
-         })
-     </script>
- </body>
-
- </html>
+  </script>
+</body>
+</html>
