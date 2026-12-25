@@ -1222,7 +1222,7 @@
         <script src="https://cdn.jsdelivr.net/npm/linkify-html@4.1.1/dist/linkify-html.min.js"></script>
         <!-- يجب أن تكون كل الإصدارات متطابقة -->
         <script>
-           const firebaseConfig = {
+            const firebaseConfig = {
                 apiKey: "AIzaSyBpYsm2OBNGSP7KfLBVP1AA-2eb4wItpH0",
                 authDomain: "leb-book.firebaseapp.com",
                 databaseURL: "https://leb-book-default-rtdb.europe-west1.firebasedatabase.app",
@@ -11345,18 +11345,16 @@ if (postTextarea) {
 // ══════════════════════════════════════════════════════════
 // Maktabti Store Config
 // ══════════════════════════════════════════════════════════
-const maktabtiConfig = {
-    apiKey: "AIzaSyC923h6jFhkIglu3k19g4ooKKgxyDEro6o",
-    authDomain: "books-aa9b5.firebaseapp.com",
-    databaseURL:
-        "https://books-aa9b5-default-rtdb.europe-west1.firebasedatabase.app",
-    projectId: "books-aa9b5",
-    storageBucket: "books-aa9b5.firebasestorage.app",
-    messagingSenderId: "792168538715",
-    appId: "1:792168538715:web:eb30aa39872afa27b5d57e",
-    measurementId: "G-GQGCQH442N",
-};
-
+   const maktabtiConfig = {
+                apiKey: "AIzaSyC923h6jFhkIglu3k19g4ooKKgxyDEro6o",
+                authDomain: "books-aa9b5.firebaseapp.com",
+                databaseURL: "https://books-aa9b5-default-rtdb.europe-west1.firebasedatabase.app",
+                projectId: "books-aa9b5",
+                storageBucket: "books-aa9b5.firebasestorage.app",
+                messagingSenderId: "792168538715",
+                appId: "1:792168538715:web:eb30aa39872afa27b5d57e",
+                measurementId: "G-GQGCQH442N",
+            };
 const maktabtiApp = firebase.apps.some((app) => app.name === "maktabtiStore")
     ? firebase.app("maktabtiStore")
     : firebase.initializeApp(maktabtiConfig, "maktabtiStore");
