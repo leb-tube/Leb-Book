@@ -12172,666 +12172,414 @@ window.postViewObserver = new IntersectionObserver(
     },
     { threshold: 0.5 }
 );
-// ══════════════════════════════════════════════════════════
-// RTL Languages
-// ══════════════════════════════════════════════════════════
-const rtlLangs = [
-    "ar",
-    "he",
-    "iw",
-    "fa",
-    "ur",
-    "ps",
-    "sd",
-    "ug",
-    "yi",
-    "ckb",
-    "dv",
-];
+        const rtlLangs = ["ar", "he", "iw", "fa", "ur", "ps", "sd", "ug", "yi", "ckb", "dv"];
+            let googleSelectElement = null;
 
-let googleSelectElement = null;
+            function getSavedLanguage() {
+                const e = document.cookie.match(/(?:^|;\s*)googtrans=\/ar\/([^;]+)/);
+                return e ? e[1] : "ar";
+            }
+            const initialLang = getSavedLanguage();
 
-// ══════════════════════════════════════════════════════════
-// Get Saved Language
-// ══════════════════════════════════════════════════════════
-function getSavedLanguage() {
-    const match = document.cookie.match(
-        /(?:^|;\s*)googtrans=\/ar\/([^;]+)/
-    );
-    return match ? match[1] : "ar";
-}
+            function googleTranslateElementInit() {
+                new google.translate.TranslateElement(
+                    {
+                        pageLanguage: "ar",
+                        autoDisplay: !1,
+                    },
+                    "google_translate_element",
+                );
+                const e = setInterval(() => {
+                    const t = document.querySelector("select.goog-te-combo");
+                    t &&
+                        t.options.length > 1 &&
+                        (clearInterval(e), (googleSelectElement = t), populateCustomSelect(t));
+                }, 200);
+            }
 
-const initialLang = getSavedLanguage();
+            function populateCustomSelect(e) {
+                const t = document.getElementById("custom-lang-select");
+                if (!t) return;
+                Array.from(e.options).forEach((e) => {
+                    if (e.value && "ar" !== e.value) {
+                        const o = document.createElement("option");
+                        ((o.value = e.value), (o.textContent = e.textContent), t.appendChild(o));
+                    }
+                });
+                const o = getSavedLanguage();
+                ((t.value = o),
+                    (document.documentElement.dir = rtlLangs.includes(o) ? "rtl" : "ltr"));
+            }
 
-// ══════════════════════════════════════════════════════════
-// Google Translate Element Init
-// ══════════════════════════════════════════════════════════
-function googleTranslateElementInit() {
-    new google.translate.TranslateElement(
-        {
-            pageLanguage: "ar",
-            autoDisplay: false,
-        },
-        "google_translate_element"
-    );
+            function changeLanguage(e) {
+                if (
+                    ((document.documentElement.dir = rtlLangs.includes(e) ? "rtl" : "ltr"),
+                    "ar" === e)
+                ) {
+                    const e = location.hostname,
+                        t = e.split(".").slice(-2).join(".");
+                    return (
+                        [
+                            "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;",
+                            `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${e};`,
+                            `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${e};`,
+                            `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${t};`,
+                        ].forEach((e) => (document.cookie = e)),
+                        void location.reload()
+                    );
+                }
+                googleSelectElement &&
+                    ((googleSelectElement.value = e),
+                    googleSelectElement.dispatchEvent(
+                        new Event("change", {
+                            bubbles: !0,
+                        }),
+                    ));
+            }
+            ((document.documentElement.dir = rtlLangs.includes(initialLang) ? "rtl" : "ltr"),
+                (function () {
+                    const e = document.createElement("script");
+                    ((e.src =
+                        "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"),
+                        (e.async = !0),
+                        document.body.appendChild(e));
+                })());
+ 
+ 
 
-    // ── انتظار ظهور القائمة ──
-    const interval = setInterval(() => {
-        const select = document.querySelector("select.goog-te-combo");
-
-        if (select && select.options.length > 1) {
-            clearInterval(interval);
-            googleSelectElement = select;
-            populateCustomSelect(select);
-        }
-    }, 200);
-}
-
-// ══════════════════════════════════════════════════════════
-// Populate Custom Select
-// ══════════════════════════════════════════════════════════
-function populateCustomSelect(select) {
-    const customSelect = document.getElementById("custom-lang-select");
-    if (!customSelect) return;
-
-    // ── إضافة الخيارات ──
-    Array.from(select.options).forEach((option) => {
-        if (option.value && option.value !== "ar") {
-            const newOption = document.createElement("option");
-            newOption.value = option.value;
-            newOption.textContent = option.textContent;
-            customSelect.appendChild(newOption);
-        }
-    });
-
-    // ── تعيين اللغة المحفوظة ──
-    const savedLang = getSavedLanguage();
-    customSelect.value = savedLang;
-
-    document.documentElement.dir = rtlLangs.includes(savedLang)
-        ? "rtl"
-        : "ltr";
-}
-
-// ══════════════════════════════════════════════════════════
-// Change Language
-// ══════════════════════════════════════════════════════════
-function changeLanguage(lang) {
-    // ── تحديث الاتجاه ──
-    document.documentElement.dir = rtlLangs.includes(lang) ? "rtl" : "ltr";
-
-    // ── العودة إلى العربية ──
-    if (lang === "ar") {
-        const hostname = location.hostname;
-        const domain = hostname.split(".").slice(-2).join(".");
-
-        [
-            "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;",
-            `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=${hostname};`,
-            `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${hostname};`,
-            `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${domain};`,
-        ].forEach((cookie) => (document.cookie = cookie));
-
-        location.reload();
-        return;
-    }
-
-    // ── تغيير اللغة عبر Google Translate ──
-    if (googleSelectElement) {
-        googleSelectElement.value = lang;
-        googleSelectElement.dispatchEvent(
-            new Event("change", { bubbles: true })
-        );
-    }
-}
-
-// ══════════════════════════════════════════════════════════
-// Init Google Translate
-// ══════════════════════════════════════════════════════════
-document.documentElement.dir = rtlLangs.includes(initialLang)
-    ? "rtl"
-    : "ltr";
-
-(function loadGoogleTranslate() {
-    const script = document.createElement("script");
-    script.src =
-        "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
-    script.async = true;
-    document.body.appendChild(script);
-})();
         </script>
-        <script>
- <!-- زر المحادثات العائم -->
-<button
-    type="button"
-    class="floating-chat-btn"
-    id="openChatBtn"
-    title="افتح المحادثات"
-    aria-label="افتح المحادثات"
->
-    💬 <span>المحادثات</span>
-</button>
-
-<!-- نافذة المحادثات -->
-<div
-    class="chat-modal-overlay"
-    id="chatModalOverlay"
-    role="dialog"
-    aria-modal="true"
-    hidden
->
-    <div class="chat-modal-box">
         <button
             type="button"
-            class="close-chat-modal"
-            id="closeChatBtn"
-            title="إغلاق"
-            aria-label="إغلاق المحادثة"
+            class="floating-chat-btn"
+            id="openChatBtn"
+            title="افتح المحادثات"
+            aria-label="افتح المحادثات"
         >
-            ✕
+            💬 <span>المحادثات</span>
         </button>
-        <iframe
-            class="chat-iframe"
-            id="chatIframe"
-            title="نافذة المحادثات"
-            sandbox="allow-scripts allow-same-origin allow-forms"
-            referrerpolicy="no-referrer"
-            loading="lazy"
-        ></iframe>
-    </div>
-</div>
+        <div
+            class="chat-modal-overlay"
+            id="chatModalOverlay"
+            role="dialog"
+            aria-modal="true"
+            hidden
+        >
+            <div class="chat-modal-box">
+                <button
+                    type="button"
+                    class="close-chat-modal"
+                    id="closeChatBtn"
+                    title="إغلاق"
+                    aria-label="إغلاق المحادثة"
+                >
+                    ✕</button
+                ><iframe
+                    class="chat-iframe"
+                    id="chatIframe"
+                    title="نافذة المحادثات"
+                    sandbox="allow-scripts allow-same-origin allow-forms"
+                    referrerpolicy="no-referrer"
+                    loading="lazy"
+                ></iframe>
+            </div>
+        </div>
+        <script>
+            document.addEventListener("DOMContentLoaded", () => {
+                const e = document.getElementById("openChatBtn"),
+                    t = document.getElementById("closeChatBtn"),
+                    n = document.getElementById("chatModalOverlay"),
+                    d = document.getElementById("chatIframe"),
+                    c = "chat.html";
 
-// ══════════════════════════════════════════════════════════
-// Chat Modal
-// ══════════════════════════════════════════════════════════
-document.addEventListener("DOMContentLoaded", () => {
-    const openBtn = document.getElementById("openChatBtn");
-    const closeBtn = document.getElementById("closeChatBtn");
-    const overlay = document.getElementById("chatModalOverlay");
-    const iframe = document.getElementById("chatIframe");
-
-    if (!openBtn || !closeBtn || !overlay || !iframe) return;
-
-    const CHAT_URL = "chat.html";
-
-    function toggleChat(forceClose = false) {
-        const isOpen = overlay.classList.contains("open");
-
-        if (!forceClose && !isOpen) {
-            // ── فتح ──
-            overlay.hidden = false;
-            overlay.classList.add("open");
-
-            if (iframe.getAttribute("src") !== CHAT_URL) {
-                iframe.setAttribute("src", CHAT_URL);
-            }
-        } else {
-            // ── إغلاق ──
-            overlay.classList.remove("open");
-            overlay.hidden = true;
-            iframe.removeAttribute("src");
-        }
-    }
-
-    openBtn.addEventListener("click", () => toggleChat());
-    closeBtn.addEventListener("click", () => toggleChat(true));
-
-    overlay.addEventListener("click", (e) => {
-        if (e.target === overlay) toggleChat(true);
-    });
-
-    document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && overlay.classList.contains("open")) {
-            toggleChat(true);
-        }
-    });
-});
-/* ══════════════════════════════════════════════════════════
-   Upload Overlay
-   ══════════════════════════════════════════════════════════ */
+                function s(e = !1) {
+                    !e && !n.classList.contains("open")
+                        ? ((n.hidden = !1),
+                          n.classList.add("open"),
+                          d.getAttribute("src") !== c && d.setAttribute("src", c))
+                        : (n.classList.remove("open"), (n.hidden = !0), d.removeAttribute("src"));
+                }
+                e &&
+                    t &&
+                    n &&
+                    d &&
+                    (e.addEventListener("click", () => s()),
+                    t.addEventListener("click", () => s(!0)),
+                    n.addEventListener("click", (e) => {
+                        e.target === n && s(!0);
+                    }),
+                    document.addEventListener("keydown", (e) => {
+                        "Escape" === e.key && n.classList.contains("open") && s(!0);
+                    }));
+            });
+        </script>
+        <!-- CSS: ضعه في ملف الأنماط أو داخل <style> -->
+<style>
 .upload-overlay {
-    position: fixed;
-    inset: 0;
+    position: fixed; inset: 0;
     background: rgba(15, 23, 42, 0.65);
     backdrop-filter: blur(4px);
     display: none;
-    align-items: center;
-    justify-content: center;
+    align-items: center; justify-content: center;
     z-index: 99999;
 }
-
-.upload-overlay.is-active {
-    display: flex;
-}
-
+.upload-overlay.is-active { display: flex; }
 .upload-overlay-card {
-    background: #fff;
-    border-radius: 16px;
-    padding: 24px 28px;
-    min-width: 300px;
-    max-width: 90vw;
+    background: #fff; border-radius: 16px;
+    padding: 24px 28px; min-width: 300px; max-width: 90vw;
     text-align: center;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
     animation: upload-pop 0.2s ease-out;
 }
-
 @keyframes upload-pop {
-    from {
-        transform: scale(0.92);
-        opacity: 0;
-    }
-    to {
-        transform: scale(1);
-        opacity: 1;
-    }
+    from { transform: scale(0.92); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
 }
-
 .upload-overlay-spinner {
-    width: 46px;
-    height: 46px;
-    margin: 0 auto 14px;
-    border: 4px solid #e5e7eb;
-    border-top-color: #3b82f6;
+    width: 46px; height: 46px; margin: 0 auto 14px;
+    border: 4px solid #e5e7eb; border-top-color: #3b82f6;
     border-radius: 50%;
     animation: upload-spin 0.8s linear infinite;
 }
-
-@keyframes upload-spin {
-    to {
-        transform: rotate(360deg);
-    }
-}
-
+@keyframes upload-spin { to { transform: rotate(360deg); } }
 .upload-overlay-title {
-    font-size: 15px;
-    font-weight: 600;
-    color: #111827;
+    font-size: 15px; font-weight: 600; color: #111827;
     margin: 0 0 12px;
 }
-
 .upload-overlay-bar {
-    height: 8px;
-    background: #e5e7eb;
-    border-radius: 4px;
-    overflow: hidden;
+    height: 8px; background: #e5e7eb;
+    border-radius: 4px; overflow: hidden;
     margin-bottom: 8px;
 }
-
 .upload-overlay-fill {
-    height: 100%;
-    width: 0%;
+    height: 100%; width: 0%;
     background: linear-gradient(90deg, #3b82f6, #8b5cf6);
     border-radius: 4px;
     transition: width 0.25s ease;
 }
-
 .upload-overlay-pct {
-    font-size: 13px;
-    font-weight: 700;
-    color: #3b82f6;
-    margin: 0;
-    font-variant-numeric: tabular-nums;
+    font-size: 13px; font-weight: 700; color: #3b82f6;
+    margin: 0; font-variant-numeric: tabular-nums;
 }
+body.upload-in-progress { overflow: hidden; }
+</style>
 
-body.upload-in-progress {
-    overflow: hidden;
-}
-// ══════════════════════════════════════════════════════════
-// Upload UI
-// ══════════════════════════════════════════════════════════
+<!-- JS: ضعه في ملف عام يُحمَّل مبكرًا (قبل دوال النشر) -->
+<script>
 window.UploadUI = {
-    _overlay: null,
-    _title: null,
-    _fill: null,
-    _pct: null,
+    _overlay: null, _title: null, _fill: null, _pct: null,
     _safetyTimer: null,
 
     _ensure() {
         if (this._overlay) return;
-
-        let ov = document.getElementById("uploadOverlay");
+        let ov = document.getElementById('uploadOverlay');
         if (!ov) {
-            ov = document.createElement("div");
-            ov.id = "uploadOverlay";
-            ov.className = "upload-overlay";
-            ov.innerHTML = /* html */ `
+            ov = document.createElement('div');
+            ov.id = 'uploadOverlay';
+            ov.className = 'upload-overlay';
+            ov.innerHTML = `
                 <div class="upload-overlay-card">
                     <div class="upload-overlay-spinner"></div>
-                    <p class="upload-overlay-title" id="uploadOverlayTitle">
-                        جاري الرفع...
-                    </p>
+                    <p class="upload-overlay-title" id="uploadOverlayTitle">جاري الرفع...</p>
                     <div class="upload-overlay-bar">
                         <div class="upload-overlay-fill" id="uploadOverlayFill"></div>
                     </div>
                     <p class="upload-overlay-pct" id="uploadOverlayPct">0%</p>
-                </div>
-            `;
+                </div>`;
             document.body.appendChild(ov);
         }
-
         this._overlay = ov;
-        this._title = ov.querySelector("#uploadOverlayTitle");
-        this._fill = ov.querySelector("#uploadOverlayFill");
-        this._pct = ov.querySelector("#uploadOverlayPct");
+        this._title = ov.querySelector('#uploadOverlayTitle');
+        this._fill  = ov.querySelector('#uploadOverlayFill');
+        this._pct   = ov.querySelector('#uploadOverlayPct');
     },
 
     start(message) {
         this._ensure();
-
-        this._title.textContent = message || "جاري الرفع...";
-        this._fill.style.width = "0%";
-        this._pct.textContent = "0%";
-
-        this._overlay.classList.add("is-active");
-        document.body.classList.add("upload-in-progress");
-
-        // ── Safety timer (15 min) ──
+        this._title.textContent = message || 'جاري الرفع...';
+        this._fill.style.width = '0%';
+        this._pct.textContent = '0%';
+        this._overlay.classList.add('is-active');
+        document.body.classList.add('upload-in-progress');
         clearTimeout(this._safetyTimer);
         this._safetyTimer = setTimeout(() => {
-            console.warn("UploadUI: auto-closed after 15 min");
+            console.warn('UploadUI: auto-closed after 15 min');
             this.end();
         }, 15 * 60 * 1000);
     },
 
     update(percent, message) {
         this._ensure();
-
         const p = Math.max(0, Math.min(100, Math.round(Number(percent) || 0)));
-        this._fill.style.width = p + "%";
-        this._pct.textContent = p + "%";
-
+        this._fill.style.width = p + '%';
+        this._pct.textContent = p + '%';
         if (message) this._title.textContent = message;
     },
 
     end() {
         clearTimeout(this._safetyTimer);
-
-        if (this._overlay) {
-            this._overlay.classList.remove("is-active");
-        }
-
-        document.body.classList.remove("upload-in-progress");
-    },
+        if (this._overlay) this._overlay.classList.remove('is-active');
+        document.body.classList.remove('upload-in-progress');
+    }
 };
-// ══════════════════════════════════════════════════════════
-// Upload With Progress
-// ══════════════════════════════════════════════════════════
-window.uploadWithProgress = async function (file, opts) {
-    const {
-        kind = "video",
-        timeout = 600000,
-        startMessage =
-            kind === "video" ? "جاري رفع الفيديو..." : "جاري رفع الصورة...",
-        uploader = null,
-        onProgress = null,
-    } = opts || {};
 
-    if (!uploader) throw new Error("uploader function is required");
+/* ===== رفع ملف مع نسبة + مهلة + محاكاة تقدم ===== */
+window.uploadWithProgress = async function(file, opts) {
+    const {
+        kind = 'video',
+        timeout = 600000,
+        startMessage = kind === 'video' ? 'جاري رفع الفيديو...' : 'جاري رفع الصورة...',
+        uploader = null,
+        onProgress = null
+    } = opts || {};
+    if (!uploader) throw new Error('uploader function is required');
 
     UploadUI.start(startMessage);
 
-    // ── محاكاة تقدم بطيء إذا لم يُرسل uploader أي تقدم ──
+    // محاكاة تقدم بطيء في حال لم يُرسل الـ uploader أي تقدم
     let gotRealProgress = false;
-
-    const simulation = setInterval(() => {
+    const sim = setInterval(() => {
         if (gotRealProgress) return;
-
-        const current =
-            parseInt(UploadUI._pct?.textContent || "0", 10) || 0;
-
-        if (current < 90) {
-            UploadUI.update(current + Math.random() * 1.5);
-        }
+        const cur = parseInt(UploadUI._pct?.textContent || '0', 10) || 0;
+        if (cur < 90) UploadUI.update(cur + Math.random() * 1.5);
     }, 600);
 
-    const handleProgress = (percent) => {
+    const onP = (p) => {
         gotRealProgress = true;
-        UploadUI.update(percent);
-        if (typeof onProgress === "function") onProgress(percent);
+        UploadUI.update(p);
+        if (typeof onProgress === 'function') onProgress(p);
     };
 
     try {
         const result = await Promise.race([
-            uploader(file, handleProgress),
-            new Promise((_, reject) =>
-                setTimeout(
-                    () =>
-                        reject(
-                            new Error(
-                                kind === "video"
-                                    ? "VIDEO_UPLOAD_TIMEOUT"
-                                    : "IMAGE_UPLOAD_TIMEOUT"
-                            )
-                        ),
-                    timeout
-                )
-            ),
+            uploader(file, onP),
+            new Promise((_, rej) =>
+                setTimeout(() => rej(new Error(kind === 'video' ? 'VIDEO_UPLOAD_TIMEOUT' : 'IMAGE_UPLOAD_TIMEOUT')), timeout)
+            )
         ]);
-
         UploadUI.update(100);
-        await new Promise((r) => setTimeout(r, 400));
-
+        await new Promise(r => setTimeout(r, 400));
         return result;
     } finally {
-        clearInterval(simulation);
+        clearInterval(sim);
         UploadUI.end();
     }
 };
-// ══════════════════════════════════════════════════════════
-// Find Post Button
-// ══════════════════════════════════════════════════════════
-window.findPostButton = function (exactText, modalSelector) {
+
+/* ===== زر النشر: إيجاد + تعطيل/تفعيل ===== */
+window.findPostButton = function(exactText, modalSelector) {
     if (modalSelector) {
-        const btn = document.querySelector(modalSelector);
-        if (btn) return btn;
+        const b = document.querySelector(modalSelector);
+        if (b) return b;
     }
-
-    const buttons = Array.from(document.querySelectorAll(".post-btn"));
-    const normalized = (exactText || "").trim();
-
-    for (const btn of buttons) {
-        if ((btn.textContent || "").trim() === normalized) {
-            return btn;
-        }
+    const buttons = Array.from(document.querySelectorAll('.post-btn'));
+    const norm = (exactText || '').trim();
+    for (const b of buttons) {
+        if ((b.textContent || '').trim() === norm) return b;
     }
-
     return buttons[0] || null;
 };
 
-// ══════════════════════════════════════════════════════════
-// Set Post Button Loading
-// ══════════════════════════════════════════════════════════
-window.setPostButtonLoading = function (
-    button,
-    loading,
-    textWhenLoading
-) {
+window.setPostButtonLoading = function(button, loading, textWhenLoading) {
     if (!button) return;
-
     if (loading) {
-        if (!button._originalHTML) {
-            button._originalHTML = button.innerHTML;
-        }
-
+        if (!button._originalHTML) button._originalHTML = button.innerHTML;
         button.disabled = true;
-        button.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${
-            textWhenLoading || "جاري النشر..."
-        }`;
+        button.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${textWhenLoading || 'جاري النشر...'}`;
     } else {
         button.disabled = false;
-        button.innerHTML =
-            button._originalHTML || button.textContent || "نشر";
+        button.innerHTML = button._originalHTML || button.textContent || 'نشر';
         button._originalHTML = null;
     }
 };
-// ══════════════════════════════════════════════════════════
-// Clear Post Form
-// ══════════════════════════════════════════════════════════
-window.clearPostForm = function (manager, context) {
-    const cfg =
-        context === "public"
-            ? {
-                  contentId: "publicPostContent",
-                  videoInputId: "publicVideoFileInput",
-                  imageInputId: "publicPostImageInput",
-                  previewIds: [
-                      "publicVideoPreview",
-                      "publicVideoContainer",
-                      "publicImagePreview",
-                      "publicImagePreviewContainer",
-                  ],
-                  resetProps: [
-                      "publicPostImage",
-                      "publicVideoFile",
-                      "publicVideoLink",
-                  ],
-                  removeMethods: [
-                      "removePublicPostImage",
-                      "removePublicVideoFile",
-                      "removePublicVideoLink",
-                      "removePublicVideoPreview",
-                  ],
-              }
-            : {
-                  contentId: "postContent",
-                  videoInputId: "videoFileInput",
-                  imageInputId: "postImageUpload",
-                  previewIds: [
-                      "videoPreview",
-                      "videoContainer",
-                      "postImagePreview",
-                      "imagePreviewContainer",
-                  ],
-                  resetProps: ["currentPostImage", "videoLink"],
-                  removeMethods: [
-                      "removePostImage",
-                      "removeVideoLink",
-                      "removePostVideoPreview",
-                      "removeVideoFile",
-                      "removePublicVideoPreview",
-                  ],
-              };
 
-    // ══════════════════════════════════════════════
-    // 1. تفريغ حقل المحتوى
-    // ══════════════════════════════════════════════
+/* ===== تفريغ نموذج النشر + إزالة المعاينات ===== */
+window.clearPostForm = function(manager, context) {
+    const cfg = context === 'public' ? {
+        contentId: 'publicPostContent',
+        videoInputId: 'publicVideoFileInput',
+        imageInputId: 'publicPostImageInput',
+        previewIds: ['publicVideoPreview', 'publicVideoContainer', 'publicImagePreview', 'publicImagePreviewContainer'],
+        resetProps: ['publicPostImage', 'publicVideoFile', 'publicVideoLink'],
+        removeMethods: ['removePublicPostImage', 'removePublicVideoFile', 'removePublicVideoLink', 'removePublicVideoPreview']
+    } : {
+        contentId: 'postContent',
+        videoInputId: 'videoFileInput',
+        imageInputId: 'postImageUpload',
+        previewIds: ['videoPreview', 'videoContainer', 'postImagePreview', 'imagePreviewContainer'],
+        resetProps: ['currentPostImage', 'videoLink'],
+        removeMethods: ['removePostImage', 'removeVideoLink', 'removePostVideoPreview', 'removeVideoFile', 'removePublicVideoPreview']
+    };
+
     const contentEl = document.getElementById(cfg.contentId);
-    if (contentEl) {
-        contentEl.value = "";
-        contentEl.style.height = "";
+    if (contentEl) { contentEl.value = ''; contentEl.style.height = ''; }
+    if (manager && manager.postContent && context !== 'public') {
+        manager.postContent.value = '';
+        manager.postContent.style.height = '';
     }
 
-    if (manager?.postContent && context !== "public") {
-        manager.postContent.value = "";
-        manager.postContent.style.height = "";
-    }
+    const vi = document.getElementById(cfg.videoInputId); if (vi) vi.value = '';
+    const ii = document.getElementById(cfg.imageInputId); if (ii) ii.value = '';
 
-    // ══════════════════════════════════════════════
-    // 2. تفريغ حقول الإدخال
-    // ══════════════════════════════════════════════
-    const videoInput = document.getElementById(cfg.videoInputId);
-    if (videoInput) videoInput.value = "";
-
-    const imageInput = document.getElementById(cfg.imageInputId);
-    if (imageInput) imageInput.value = "";
-
-    // ══════════════════════════════════════════════
-    // 3. استدعاء دوال الإزالة
-    // ══════════════════════════════════════════════
-    for (const methodName of cfg.removeMethods) {
+    for (const m of cfg.removeMethods) {
         try {
-            if (manager && typeof manager[methodName] === "function") {
-                manager[methodName]();
-            } else if (typeof window[methodName] === "function") {
-                window[methodName]();
-            }
-        } catch (err) {
-            console.warn(`remove ${methodName}:`, err);
-        }
+            if (manager && typeof manager[m] === 'function') manager[m]();
+            else if (typeof window[m] === 'function') window[m]();
+        } catch (e) { console.warn(`remove ${m}:`, e); }
     }
 
-    // ══════════════════════════════════════════════
-    // 4. إعادة تعيين الخصائص
-    // ══════════════════════════════════════════════
-    for (const prop of cfg.resetProps) {
-        if (manager) manager[prop] = null;
-    }
+    for (const p of cfg.resetProps) { if (manager) manager[p] = null; }
 
-    // ══════════════════════════════════════════════
-    // 5. إخفاء المعاينات
-    // ══════════════════════════════════════════════
     for (const id of cfg.previewIds) {
         const el = document.getElementById(id);
         if (!el) continue;
-
-        if (el.tagName === "IMG") {
-            el.src = "";
-            el.style.display = "none";
-        } else if (el.tagName === "VIDEO") {
-            try {
-                el.pause();
-            } catch {}
-            if (el.src?.startsWith("blob:")) {
-                URL.revokeObjectURL(el.src);
-            }
-            el.removeAttribute("src");
-            el.load?.();
-            el.style.display = "none";
+        if (el.tagName === 'IMG') { el.src = ''; el.style.display = 'none'; }
+        else if (el.tagName === 'VIDEO') {
+            try { el.pause(); } catch {}
+            if (el.src && el.src.startsWith('blob:')) URL.revokeObjectURL(el.src);
+            el.removeAttribute('src'); el.load?.(); el.style.display = 'none';
         } else {
-            const inner = el.querySelector("video");
+            const inner = el.querySelector('video');
             if (inner) {
-                try {
-                    inner.pause();
-                } catch {}
-                if (inner.src?.startsWith("blob:")) {
-                    URL.revokeObjectURL(inner.src);
-                }
+                try { inner.pause(); } catch {}
+                if (inner.src && inner.src.startsWith('blob:')) URL.revokeObjectURL(inner.src);
             }
-            el.innerHTML = "";
-            el.style.display = "none";
+            el.innerHTML = ''; el.style.display = 'none';
         }
     }
 
-    // ══════════════════════════════════════════════
-    // 6. مسح حاويات معاينة OG
-    // ══════════════════════════════════════════════
-    const ogContainerIds =
-        context === "public"
-            ? ["publicOgPreviewContainer", "publicLinkPreview"]
-            : ["mainOgPreviewContainer", "personalLinkPreview"];
+    // ✅ ===== مسح حاويات معاينة OG =====
+    const ogContainerIds = context === 'public'
+        ? ['publicOgPreviewContainer', 'publicLinkPreview']
+        : ['mainOgPreviewContainer', 'personalLinkPreview'];
 
-    ogContainerIds.forEach((id) => {
+    ogContainerIds.forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
-
-        el.innerHTML = "";
-        el.style.display = "none";
+        el.innerHTML = '';
+        el.style.display = 'none';
         delete el.dataset.ogUrl;
         delete el.dataset.ogState;
     });
 
-    // ══════════════════════════════════════════════
-    // 7. مسح activeLinkPreviewData
-    // ══════════════════════════════════════════════
+    // ✅ امسح activeLinkPreviewData
     if (window.activeLinkPreviewData) {
-        if (context === "public") {
+        if (context === 'public') {
             window.activeLinkPreviewData.publicPostContent = null;
         } else {
             window.activeLinkPreviewData.postContent = null;
         }
     }
 
-    // ══════════════════════════════════════════════
-    // 8. مسح dataset.linkPreview
-    // ══════════════════════════════════════════════
+    // ✅ امسح dataset.linkPreview وأعد تهيئة lastUrl
     if (contentEl) {
         delete contentEl.dataset.linkPreview;
-        if (typeof contentEl._resetLinkPreview === "function") {
+        if (typeof contentEl._resetLinkPreview === 'function') {
             contentEl._resetLinkPreview();
         }
     }
 };
- <script>
+</script>
+<script>
   // متغير عام لحفظ بيانات آخر رابط تم جلبه لإرفاقه عند النشر
   window.activeLinkPreviewData = {
     postContent: null,
