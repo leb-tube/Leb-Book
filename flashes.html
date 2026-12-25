@@ -528,6 +528,55 @@
     }
     .Loginbtn { display: none; }
     .logoutBtn { display: none; }
+/* حاوية فيديو Facebook (Reels) */
+.fb-video-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* الـ div الذي يحوّله SDK إلى iframe */
+.fb-video-wrapper .fb-video {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0 auto;
+}
+
+/* الـ iframe الناتج عن SDK */
+.fb-video-wrapper .fb-video iframe,
+.fb-video-wrapper iframe {
+  width: 100% !important;
+  height: 100% !important;
+  border: 0;
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+
+/* إخفاء أي عناصر إضافية يولّدها SDK (أزرار/نصوص) */
+.fb-video-wrapper .fb-video span,
+.fb-video-wrapper .fb-video .fb_iframe_widget_fluid_desktop,
+.fb-video-wrapper .fb-video .fb_iframe_widget_fluid {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* في وضع Reels العمودي: نسبة 9:16 */
+.slide.is-reel .fb-video-wrapper {
+  aspect-ratio: 9 / 16;
+}
+
+/* في وضع الفيديو العادي: نسبة 16:9 */
+.slide:not(.is-reel) .fb-video-wrapper {
+  aspect-ratio: 16 / 9;
+}
   </style>
 </head>
 <body>
@@ -547,7 +596,10 @@
         </a>
       </div>
     </div>
-
+<div id="fb-root"></div>
+<script async defer crossorigin="anonymous"
+  src="https://connect.facebook.net/ar_AR/sdk.js#xfbml=1&version=v19.0&autoLogAppEvents=1">
+</script>
     <button class="sound-btn" id="soundBtn" title="تشغيل / كتم الصوت" aria-label="الصوت">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
@@ -596,7 +648,9 @@
     let isLoading = false;
     let hasMore = true;
     let currentUserUid = null;
-   
+   let observer = null;
+   const viewedPosts = new Set();   // منع عدّ المشاهدة أكثر من مرة لكل منشور
+     const activePlayers = {}; 
     const viewListeners = new Map();
 
     /* ============================================================
@@ -815,20 +869,18 @@
     }
 
     function listenToViews(postId, slide, initialFirestoreViews = 0) {
-      if (viewListeners.has(postId)) return;
-      const spans = slide.querySelectorAll('.views-count');
-      const ref = rtdb.ref('views/' + postId);
+  if (viewListeners.has(postId)) return;
+  const spans = slide.querySelectorAll('.views-count');
+  const ref = rtdb.ref('views/' + postId);
 
-      // قراءة أولية فقط (بدون فتح قناة دائمة) لتخفيف الحمل
-      ref.once('value').then((snapshot) => {
-        const rtdbViews = snapshot.val() || 0;
-        const total = Number(initialFirestoreViews || 0) + rtdbViews;
-        spans.forEach(s => { s.textContent = formatNumber(total); });
-      }).catch(() => {});
+  ref.once('value').then((snapshot) => {
+    const rtdbViews = snapshot.val() || 0;
+    const total = Number(initialFirestoreViews || 0) + rtdbViews;
+    spans.forEach(s => { s.textContent = formatNumber(total); });
+  }).catch(() => {});
 
-      // إبقاء مرجع للتنظيف
-     viewListeners.forEach(unsub => { try { unsub(); } catch (_) {} });
-    }
+  viewListeners.set(postId, () => {});   // ✅ سجّل فقط
+}
 
     window.addEventListener('beforeunload', () => {
       viewListeners.forEach(unsub => { try { unsub(); } catch (_) {} });
@@ -904,10 +956,7 @@ function spawnHeart(container, x, y) {
   setTimeout(() => heart.remove(), 800);
 }
 
-/* ---------- حالة عامة (تُعرَّف قبل renderCard) ---------- */
-let observer = null;
-const viewedPosts = new Set();   // منع عدّ المشاهدة أكثر من مرة لكل منشور
-const activePlayers = {};        // مرجع موحّد لكل المشغلات (YouTube/TikTok)
+ 
 
 /** بناء بطاقة فيديو كاملة */
 function renderCard(id, data) {
@@ -938,16 +987,16 @@ function renderCard(id, data) {
   const cleanCloudUrl = isCloudinary ? optimizeVideoUrl(data.videoData.url) : '';
   const posterUrl = isCloudinary ? getPosterUrl(cleanCloudUrl) : '';
 
-  let mediaContainerHTML;
-  if (ttId) {
-    mediaContainerHTML = `<div class="yt-holder" id="tt-${id}" style="position:absolute; inset:0; width:100%; height:100%; background:#000;"></div>`;
-  } else if (ytId) {
-    mediaContainerHTML = `<div class="yt-holder" id="yt-${id}"></div>`;
-  } else if (fbUrl) {
-    mediaContainerHTML = `<div class="yt-holder" id="fb-${id}" style="position:absolute; inset:0; width:100%; height:100%; background:#000; display:flex; align-items:center; justify-content:center;"></div>`;
-  } else {
-    mediaContainerHTML = `<video class="media" src="${cleanCloudUrl}" ${posterUrl ? `poster="${posterUrl}"` : ''} loop ${isMuted ? 'muted' : ''} playsinline webkit-playsinline preload="metadata" onerror="this.closest('.slide').remove()"></video>`;
-  }
+ let mediaContainerHTML;
+if (ttId) {
+  mediaContainerHTML = `<div class="yt-holder" id="tt-${id}" style="position:absolute; inset:0; width:100%; height:100%; background:#000;"></div>`;
+} else if (ytId) {
+  mediaContainerHTML = `<div class="yt-holder" id="yt-${id}"></div>`;
+} else if (fbUrl) {
+  mediaContainerHTML = `<div class="yt-holder" id="fb-${id}" style="position:absolute; inset:0; width:100%; height:100%; background:#000; display:flex; align-items:center; justify-content:center;"></div>`;
+} else {
+  mediaContainerHTML = `<video class="media" src="${cleanCloudUrl}" ${posterUrl ? `poster="${posterUrl}"` : ''} loop ${isMuted ? 'muted' : ''} playsinline webkit-playsinline preload="metadata" onerror="this.closest('.slide').remove()"></video>`;
+}
 
   slide.innerHTML = `
     <div class="player-box paused">
@@ -1253,24 +1302,40 @@ function renderCard(id, data) {
     };
 
   /* ============ 2. مشغل Facebook / Reels ============ */
-  } else if (fbUrl) {
+} else if (fbUrl) {
     const container = slide.querySelector(`#fb-${id}`);
     if (!container) { slide.remove(); return false; }
 
-    const fbPlayerUrl = new URL("https://www.facebook.com");
-    fbPlayerUrl.pathname = "/plugins/video.php";
-    fbPlayerUrl.searchParams.set("href", fbUrl);
-    fbPlayerUrl.searchParams.set("show_text", "false");
+    // تمييز Reels عن الفيديو العادي
+    const isReel = /\/reel\//.test(fbUrl);
+    if (isReel) slide.classList.add('is-reel');
 
-    const iframe = document.createElement('iframe');
-    iframe.src = fbPlayerUrl.toString();
-    iframe.style.cssText = 'width:100%; height:100%; border:0;';
-    iframe.scrolling = 'no';
-    iframe.frameBorder = '0';
-    iframe.allowFullscreen = true;
-    iframe.loading = 'lazy';
-    iframe.allow = 'autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share';
-    container.appendChild(iframe);
+    // تجهيز الحاوية
+    container.classList.add('fb-video-wrapper');
+
+    // إنشاء عنصر XFBML — SDK سيحوّله إلى iframe
+    const fbDiv = document.createElement('div');
+    fbDiv.className = 'fb-video';
+    fbDiv.setAttribute('data-href', fbUrl);
+    fbDiv.setAttribute('data-width', '500');
+    fbDiv.setAttribute('data-show-text', 'false');
+    fbDiv.setAttribute('data-autoplay', 'true');
+    fbDiv.setAttribute('data-allowfullscreen', 'true');
+    container.appendChild(fbDiv);
+
+    // إبلاغ SDK بتحليل العنصر الجديد
+    const parseFB = () => {
+      if (window.FB && window.FB.XFBML) {
+        try { window.FB.XFBML.parse(container); } catch (e) {}
+      }
+    };
+    if (window.FB && window.FB.XFBML) {
+      parseFB();
+    } else {
+      window.addEventListener('xfbml.ready', parseFB, { once: true });
+      // مهلة احتياطية إذا تأخر SDK
+      setTimeout(parseFB, 1500);
+    }
 
     playerBox.classList.remove('paused');
     if (tapOverlay) tapOverlay.style.display = 'none';
