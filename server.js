@@ -9,22 +9,28 @@ const app = express();
 const upload = multer();
 app.use(cors());
 
-// مسار الرفع الموحد إلى Cloudinary (يدعم الصور والفيديوهات)
 app.post('/upload', upload.single('image'), async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ error: 'لم يتم إرسال أي ملف' });
     }
 
+    const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+    const uploadPreset = process.env.CLOUDINARY_UPLOAD_PRESET;
+
+    if (!cloudName || !uploadPreset) {
+      return res.status(500).json({
+        error: 'إعدادات Cloudinary ناقصة (CLOUDINARY_CLOUD_NAME / CLOUDINARY_UPLOAD_PRESET)'
+      });
+    }
+
     const form = new FormData();
     form.append('file', req.file.buffer, { filename: req.file.originalname });
-    form.append('upload_preset', process.env.CLOUDINARY_UPLOAD_PRESET);
+    form.append('upload_preset', uploadPreset);
 
-    const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
-    
-    // الرابط الصحيح لـ Cloudinary API للرفع
+    // ✅ الرابط الصحيح
     const response = await axios.post(
-      `https://cloudinary.com{cloudName}/auto/upload`,
+      `https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`,
       form,
       { headers: form.getHeaders() }
     );
@@ -32,7 +38,10 @@ app.post('/upload', upload.single('image'), async (req, res) => {
     res.json({ url: response.data.secure_url });
   } catch (error) {
     console.error('Cloudinary Error:', error.response?.data || error.message);
-    res.status(500).json({ error: 'فشل الرفع إلى Cloudinary' });
+    res.status(500).json({
+      error: 'فشل الرفع إلى Cloudinary',
+      details: error.response?.data || error.message
+    });
   }
 });
 
