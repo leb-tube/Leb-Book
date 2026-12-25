@@ -1766,6 +1766,16 @@
                         (document.getElementById("mainHeader").style.display = "block"),
                         (document.getElementById("mainContainer").style.display = "grid"));
                 }
+                  hideByClass(className) {
+    document.querySelectorAll('.' + className).forEach(el => {
+      el.style.display = 'none';
+    });
+  }
+                showByClass(className, display = 'block') {
+    document.querySelectorAll('.' + className).forEach(el => {
+        el.style.display = display;
+    });
+}
                 updateUIAfterLogin() {
                     (this.showMainUI(),
                         document.body.classList.remove("user-logged-out"),
@@ -2198,11 +2208,7 @@
         );
     }
 }
-hideByClass(className) {
-    document.querySelectorAll('.' + className).forEach(el => {
-        el.style.display = 'none';
-    });
-}
+                async 
                 async logout() {
                     try {
                         (this.stopAllMedia(), await auth.signOut());
