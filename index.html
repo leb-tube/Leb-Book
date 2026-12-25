@@ -4538,123 +4538,77 @@ function getJoinDate(e) {
                             alert("حدث خطأ في الإعجاب بالمنشور"));
                     }
                 }),
-                (window.addComment = async function (e) {
-                    try {
-                        const t = auth.currentUser;
-                        if (!t) return void alert("يجب تسجيل الدخول لإضافة تعليق");
-                        const o = document.getElementById(`comment-input-${e}`),
-                            n = o.value.trim();
-                        if (!n) return void alert("يرجى كتابة تعليق");
-                        const i = await db.collection("users").doc(t.uid).get(),
-                            s = i.exists ? i.data() : {},
-                            r = {
-                                id: Date.now().toString(),
-                                userId: t.uid,
-                                userName: s.displayName || s.name || "مستخدم",
-                                userPhoto: s.photoURL || s.profilePicture || "user.svg",
-                                text: n,
-                                timestamp: firebase.firestore.FieldValue.serverTimestamp(),
-                            },
-                            a = db.collection("posts").doc(e);
-                        (await a.update({
-                            comments: firebase.firestore.FieldValue.arrayUnion(r),
-                        }),
-                            (o.value = ""));
-                        const l = document.getElementById(`comments-${e}`);
-if (l) {
-    const t = document.createElement("div");
-    t.className = "comment";
-    t.innerHTML = /* html */ `
-        <img src="${r.userPhoto}" alt="${r.userName}"
-             onclick="viewFriendProfile('${r.userId}')" style="cursor: pointer;">
-        <div class="comment-content">
-            <div class="comment-header">
-                <strong onclick="viewFriendProfile('${r.userId}')" style="cursor: pointer;">
-                    ${r.userName}
-                </strong>
-                <span class="comment-time">الآن</span>
-            </div>
-            <p>${r.text}</p>
-        </div>
-    `;
-    l.appendChild(t);
+              window.addComment = async function (postId) {
+    try {
+        const user = auth.currentUser;
+        if (!user) return alert("يجب تسجيل الدخول لإضافة تعليق");
 
-                            const o = document.getElementById(`comment-count-${e}`);
-                            if (o) {
-                                const e = parseInt(o.textContent) || 0;
-                                o.textContent = `${e + 1} .${e + 1 !== 1 ? "ات" : ""}`;
-                            }
-                        }
-                        window.postManager &&
-                            window.postManager.refreshPosts &&
-                            setTimeout(() => window.postManager.refreshPosts(), 500);
-                    } catch (e) {
-                        (console.error("❌ خطأ في إضافة التعليق:", e),
-                            alert("حدث خطأ في إضافة التعليق"));
-                    }
-                }),
-                (window.addComment = async function (e) {
-                    try {
-                        const t = auth.currentUser;
-                        if (!t) return void alert("يجب تسجيل الدخول لإضافة تعليق");
-                        const o = document.getElementById(`comment-input-${e}`),
-                            n = o.value.trim();
-                        if (!n) return void alert("يرجى كتابة تعليق");
-                        const i = await db.collection("users").doc(t.uid).get(),
-                            s = i.exists ? i.data() : {},
-                            r = {
-                                id: Date.now().toString(),
-                                userId: t.uid,
-                                userName: s.displayName || s.name || "مستخدم",
-                                userPhoto: s.photoURL || s.profilePicture || "user.svg",
-                                text: n,
-                                timestamp: firebase.firestore.FieldValue.serverTimestamp(),
-                            },
-                            a = db.collection("posts").doc(e);
-                        (await a.update({
-                            comments: firebase.firestore.FieldValue.arrayUnion(r),
-                        }),
-                            (o.value = ""));
-                        const l = document.getElementById(`comments-${e}`);
-                        if (l) {
-                            const t = document.createElement("div");
-                        t.className = "comment";
-t.id = `comment-item-${r.id}`;
-t.innerHTML = /* html */ `
-    <img src="${r.userPhoto}" alt="${r.userName}"
-         onclick="viewFriendProfile('${r.userId}')" style="cursor: pointer;">
-    <div class="comment-content">
-        <div class="comment-header">
-            <strong onclick="viewFriendProfile('${r.userId}')" style="cursor: pointer;">
-                ${r.userName}
-            </strong>
-            <span class="comment-time">الآن</span>
-            <button onclick="deleteComment('${e}', '${r.id}')"
-                    style="color: red; border: none; background: none; cursor: pointer; margin-right: 8px;"
-                    title="حذف التعليق">
-                🗑️
-            </button>
-        </div>
-        <p>${r.text}</p>
-    </div>
-`;
-l.appendChild(t);
+        const inputEl = document.getElementById(`comment-input-${postId}`);
+        if (!inputEl) return;
 
-const o = document.getElementById(`comment-count-${e}`);
-if (o) {
-    const e = parseInt(o.textContent) || 0;
-    o.textContent = `${e + 1} تعليق${e + 1 !== 1 ? "ات" : ""}`;
-}
-}
+        const text = inputEl.value.trim();
+        if (!text) return alert("يرجى كتابة تعليق");
 
-                        window.postManager &&
-                            window.postManager.refreshPosts &&
-                            setTimeout(() => window.postManager.refreshPosts(), 500);
-                    } catch (e) {
-                        (console.error("❌ خطأ في إضافة التعليق:", e),
-                            alert("حدث خطأ في إضافة التعليق"));
-                    }
-                }),
+        const userDoc = await db.collection("users").doc(user.uid).get();
+        const userData = userDoc.exists ? userDoc.data() : {};
+
+        const comment = {
+            id: Date.now().toString(),
+            userId: user.uid,
+            userName: userData.displayName || userData.name || "مستخدم",
+            userPhoto: userData.photoURL || userData.profilePicture || "user.svg",
+            text: text,
+            timestamp: new Date().toISOString(),
+        };
+
+        await db.collection("posts").doc(postId).update({
+            comments: firebase.firestore.FieldValue.arrayUnion(comment),
+        });
+
+        inputEl.value = "";
+
+        const commentsContainer = document.getElementById(`comments-${postId}`);
+        if (commentsContainer) {
+            const commentEl = document.createElement("div");
+            commentEl.className = "comment";
+            commentEl.id = `comment-item-${comment.id}`;
+            commentEl.innerHTML = `
+                <img src="${escapeHtml(comment.userPhoto)}" alt="${escapeHtml(comment.userName)}"
+                     onclick="viewFriendProfile('${escapeHtml(comment.userId)}')" style="cursor: pointer;">
+                <div class="comment-content">
+                    <div class="comment-header">
+                        <strong onclick="viewFriendProfile('${escapeHtml(comment.userId)}')" style="cursor: pointer;">
+                            ${escapeHtml(comment.userName)}
+                        </strong>
+                        <span class="comment-time">الآن</span>
+                        <button onclick="deleteComment('${escapeHtml(postId)}', '${escapeHtml(comment.id)}')"
+                                style="color: red; border: none; background: none; cursor: pointer; margin-right: 8px;"
+                                title="حذف التعليق">
+                            🗑️
+                        </button>
+                    </div>
+                    <p>${escapeHtml(comment.text)}</p>
+                </div>
+            `;
+            commentsContainer.appendChild(commentEl);
+
+            const countEl = document.getElementById(`comment-count-${postId}`);
+            if (countEl) {
+                const currentCount = parseInt(countEl.textContent, 10) || 0;
+                const newCount = currentCount + 1;
+                countEl.textContent = `${newCount} تعليق${newCount !== 1 ? "ات" : ""}`;
+            }
+        }
+
+        if (window.postManager?.refreshPosts) {
+            setTimeout(() => window.postManager.refreshPosts(), 500);
+        }
+    } catch (err) {
+        console.error("❌ خطأ في إضافة التعليق:", err);
+        alert("حدث خطأ في إضافة التعليق");
+    }
+};
+
                 (window.deleteComment = async function (e, t) {
                     if (confirm("هل أنت متأكد من حذف هذا التعليق؟"))
                         try {
@@ -7864,17 +7818,7 @@ return /* html */ `
                           window.photoManager.loadSavedPhotosForPicker(e))
                     : console.warn("coverOptionsModal غير موجود");
             }
-// دالة مساعدة: تتحقق من وجود الصورة، وإن لم توجد ترجع الأفاتار الافتراضي
-function resolveAvatar(url, name) {
-    const fallback = getFriendAvatar(name);
-    if (!url || typeof url !== "string" || !url.trim()) return Promise.resolve(fallback);
-    return new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => resolve(url);
-        img.onerror = () => resolve(fallback);
-        img.src = url;
-    });
-}
+ 
       // ✅ الأفاتار الافتراضي: SVG المحلي (وليس ui-avatars)
 function getFriendAvatar(name) {
     return "svg-bank/user-profile.svg";
@@ -8247,11 +8191,7 @@ async function loadFriendsDirectlyFromDB(userId) {
                     console.warn("incrementUnifiedViews error:", e);
                 }
             }),
-                (window.recordPostView = function (e, t) {
-                    const o = `viewed_${t}_${e}`;
-                    sessionStorage.getItem(o) ||
-                        (sessionStorage.setItem(o, "1"), window.incrementUnifiedViews(e, t));
-                }),
+                 
                 (window.recordPostView = async function (e, t = "posts") {
                     const o = window.authSystem?.currentUser?.uid;
                     if (!o) return;
