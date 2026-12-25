@@ -6,7 +6,9 @@ const axios = require('axios');
 const FormData = require('form-data');
 
 const app = express();
-const upload = multer();
+const upload = multer({
+  limits: { fileSize: 50 * 1024 * 1024 } // 50 MB
+});
 app.use(cors());
 
 app.post('/upload', upload.single('image'), async (req, res) => {
