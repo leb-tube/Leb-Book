@@ -2198,7 +2198,11 @@
         );
     }
 }
-
+hideByClass(className) {
+    document.querySelectorAll('.' + className).forEach(el => {
+        el.style.display = 'none';
+    });
+}
                 async logout() {
                     try {
                         (this.stopAllMedia(), await auth.signOut());
