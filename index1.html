@@ -1506,14 +1506,14 @@
         .getElementById("changeProfileBtn")
         ?.addEventListener("click", (e) => {
             e.preventDefault();
-            openPhotoPicker("profile");
+            //openPhotoPicker("profile");
         });
 
     document
         .getElementById("profileUploadBtn")
         ?.addEventListener("click", (e) => {
             e.stopPropagation();
-            openPhotoPicker("profile");
+            //openPhotoPicker("profile");
         });
 
     // ── فتح Picker للغلاف ──
@@ -1521,14 +1521,14 @@
         .getElementById("changeCoverBtnDropdown")
         ?.addEventListener("click", (e) => {
             e.preventDefault();
-            openPhotoPicker("cover");
+            //openPhotoPicker("cover");
         });
 
     document
         .getElementById("changeCoverBtnMain")
         ?.addEventListener("click", (e) => {
             e.stopPropagation();
-            openPhotoPicker("cover");
+            //openPhotoPicker("cover");
         });
 
     // ── إغلاق Modal ──
@@ -11497,7 +11497,7 @@ async function loadRandomBooks() {
 // ══════════════════════════════════════════════════════════
 // Open Photo Picker
 // ══════════════════════════════════════════════════════════
-function openPhotoPicker(targetType) {
+//function openPhotoPicker(targetType) {
     window.activePhotoTarget = targetType;
 
     const modal = document.getElementById("coverOptionsModal");
@@ -11958,21 +11958,21 @@ document.getElementById("changeCoverBtnMain")?.addEventListener("click", (e) => 
     e.preventDefault();
     e.stopPropagation();
     document.getElementById("coverDropdown")?.classList.remove("show");
-    openPhotoPicker("cover");
+    //openPhotoPicker("cover");
 });
 
 document
     .getElementById("changeCoverBtnDropdown")
     ?.addEventListener("click", (e) => {
         e.preventDefault();
-        openPhotoPicker("cover");
+        //openPhotoPicker("cover");
     });
 
 document
     .getElementById("changeProfileBtn")
     ?.addEventListener("click", (e) => {
         e.preventDefault();
-        openPhotoPicker("profile");
+       //openPhotoPicker("profile");
     });
 
 document
