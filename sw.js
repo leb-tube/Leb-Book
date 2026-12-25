@@ -3,27 +3,34 @@ const OFFLINE_URL = '/Leb-Book/offline.html';
 
 // الملفات الأساسية يلي لازم تتخزن عند التثبيت
 const PRECACHE_URLS = [
+  // الصفحات
   '/Leb-Book/',
   '/Leb-Book/index.html',
   '/Leb-Book/offline.html',
   '/Leb-Book/flashes.html',
   '/Leb-Book/friends.html',
   '/Leb-Book/chat.html',
+
+  // الأنماط
   '/Leb-Book/style.css',
   '/Leb-Book/chatStyle.css',
-  '/Leb-Book/leb-book.png',
-  '/Leb-Book/icon-512.png',
-  '/Leb-Book/icon-192.png',
+
+  // PWA
   '/Leb-Book/manifest.json',
+  '/Leb-Book/icon-192.png',
+  '/Leb-Book/icon-512.png',
+  '/Leb-Book/leb-book.png',
+
+  // أيقونات UI (SVG)
   '/Leb-Book/3-dots.svg',
-'/Leb-Book/Fox-plane-icon.svg',
-'/Leb-Book/LEB.svg',
-'/Leb-Book/chevron-left.svg',
-'/Leb-Book/chevron-right.svg',
-'/Leb-Book/play-vizo.svg',
-'/Leb-Book/trash-FABRICA.svg',
-'/Leb-Book/user.svg',
-'/Leb-Book/video-off.svg',
+  '/Leb-Book/Fox-plane-icon.svg',
+  '/Leb-Book/LEB.svg',
+  '/Leb-Book/chevron-left.svg',
+  '/Leb-Book/chevron-right.svg',
+  '/Leb-Book/play-vizo.svg',
+  '/Leb-Book/trash-FABRICA.svg',
+  '/Leb-Book/user.svg',
+  '/Leb-Book/video-off.svg',
 ];
 
 // ============ INSTALL ============
