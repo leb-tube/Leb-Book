@@ -9,14 +9,22 @@ const app = express();
 const upload = multer({
   limits: { fileSize: 50 * 1024 * 1024 } // 50 MB
 });
-app.use(cors());
+app.use(cors({
+  origin: [
+    'https://leb-tube.github.io',
+    'http://localhost:3000'
+  ]
+}));
 
 app.post('/upload', upload.single('image'), async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ error: 'لم يتم إرسال أي ملف' });
     }
-
+const allowed = ['image/jpeg', 'image/png', 'image/gif', 'video/mp4', 'video/webm'];
+if (!allowed.includes(req.file.mimetype)) {
+  return res.status(400).json({ error: 'نوع الملف غير مسموح' });
+}
     const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
     const uploadPreset = process.env.CLOUDINARY_UPLOAD_PRESET;
 
