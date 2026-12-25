@@ -12244,9 +12244,36 @@ window.postViewObserver = new IntersectionObserver(
                         document.body.appendChild(e));
                 })());
  
- 
+   document.addEventListener("DOMContentLoaded", () => {
+                const e = document.getElementById("openChatBtn"),
+                    t = document.getElementById("closeChatBtn"),
+                    n = document.getElementById("chatModalOverlay"),
+                    d = document.getElementById("chatIframe"),
+                    c = "chat.html";
+
+                function s(e = !1) {
+                    !e && !n.classList.contains("open")
+                        ? ((n.hidden = !1),
+                          n.classList.add("open"),
+                          d.getAttribute("src") !== c && d.setAttribute("src", c))
+                        : (n.classList.remove("open"), (n.hidden = !0), d.removeAttribute("src"));
+                }
+                e &&
+                    t &&
+                    n &&
+                    d &&
+                    (e.addEventListener("click", () => s()),
+                    t.addEventListener("click", () => s(!0)),
+                    n.addEventListener("click", (e) => {
+                        e.target === n && s(!0);
+                    }),
+                    document.addEventListener("keydown", (e) => {
+                        "Escape" === e.key && n.classList.contains("open") && s(!0);
+                    }));
+            });
 
         </script>
+       
         <button
             type="button"
             class="floating-chat-btn"
@@ -12282,36 +12309,8 @@ window.postViewObserver = new IntersectionObserver(
                 ></iframe>
             </div>
         </div>
-        <script>
-            document.addEventListener("DOMContentLoaded", () => {
-                const e = document.getElementById("openChatBtn"),
-                    t = document.getElementById("closeChatBtn"),
-                    n = document.getElementById("chatModalOverlay"),
-                    d = document.getElementById("chatIframe"),
-                    c = "chat.html";
-
-                function s(e = !1) {
-                    !e && !n.classList.contains("open")
-                        ? ((n.hidden = !1),
-                          n.classList.add("open"),
-                          d.getAttribute("src") !== c && d.setAttribute("src", c))
-                        : (n.classList.remove("open"), (n.hidden = !0), d.removeAttribute("src"));
-                }
-                e &&
-                    t &&
-                    n &&
-                    d &&
-                    (e.addEventListener("click", () => s()),
-                    t.addEventListener("click", () => s(!0)),
-                    n.addEventListener("click", (e) => {
-                        e.target === n && s(!0);
-                    }),
-                    document.addEventListener("keydown", (e) => {
-                        "Escape" === e.key && n.classList.contains("open") && s(!0);
-                    }));
-            });
-        </script>
-        <!-- CSS: ضعه في ملف الأنماط أو داخل <style> -->
+       
+      
 <style>
 .upload-overlay {
     position: fixed; inset: 0;
