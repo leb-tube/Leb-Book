@@ -1591,42 +1591,59 @@
                         ? (this.logout(), null)
                         : ((this.userData = n), n);
                 }
-                async checkAuthState() {
-                    (sessionStorage.getItem("currentUserId") &&
-                        document.body.classList.remove("user-logged-out"),
-                        auth.onAuthStateChanged(async (e) => {
-                            const t = new URLSearchParams(window.location.search).get("uid");
-                            if (e) {
-                                ((this.currentUser = e),
-                                    sessionStorage.setItem("currentUserId", e.uid),
-                                    this.saveAuthState(!0),
-                                    this.setupSessionTimeout());
-                                if (t && t !== e.uid) {
-                                    document.body.classList.add("visiting-friend");
-                                    try {
-                                        const t = await db.collection("users").doc(e.uid).get();
-                                        if (t.exists) {
-                                            const e = t.data(),
-                                                o = document.querySelector(".profile-pic-small"),
-                                                n = document.querySelector(".user-menu span");
-                                            (o &&
-                                                (o.src =
-                                                    e.profilePicture || e.photoURL || "user.svg"),
-                                                n && (n.textContent = e.name || "حسابي"));
-                                        }
-                                    } catch (e) {}
-                                    await this.loadFriendProfile(t);
-                                } else
-                                    (document.body.classList.remove("visiting-friend"),
-                                        await this.loadUserData(),
-                                        this.updateUIAfterLogin(),
-                                        loadFriendsDirectlyFromDB(e.uid));
-                            } else
-                                (sessionStorage.removeItem("currentUserId"),
-                                    this.clearUserData(),
-                                    this.updateUIAfterLogout());
-                        }));
+            async checkAuthState() {
+    if (sessionStorage.getItem("currentUserId")) {
+        document.body.classList.remove("user-logged-out");
+    }
+
+    auth.onAuthStateChanged(async (user) => {
+        // منع التدخل أثناء عملية إنشاء حساب جديد حتى تكتمل
+        if (this.isRegistering) return;
+
+        const visitingUid = new URLSearchParams(window.location.search).get("uid");
+
+        if (user) {
+            this.currentUser = user;
+            sessionStorage.setItem("currentUserId", user.uid);
+            this.saveAuthState(true);
+            this.setupSessionTimeout();
+
+            if (visitingUid && visitingUid !== user.uid) {
+                document.body.classList.add("visiting-friend");
+                try {
+                    const doc = await db.collection("users").doc(user.uid).get();
+                    if (doc.exists) {
+                        const data = doc.data();
+                        const picEl = document.querySelector(".profile-pic-small");
+                        const nameEl = document.querySelector(".user-menu span");
+
+                        if (picEl) {
+                            picEl.src = data.profilePicture || data.photoURL || user.photoURL || "user.svg";
+                        }
+                        if (nameEl) {
+                            nameEl.textContent = data.name || user.displayName || "حسابي";
+                        }
+                    }
+                } catch (err) {
+                    console.error("Error loading visitor header info:", err);
                 }
+                await this.loadFriendProfile(visitingUid);
+            } else {
+                document.body.classList.remove("visiting-friend");
+                await this.loadUserData();
+                this.updateUIAfterLogin();
+                if (typeof loadFriendsDirectlyFromDB === "function") {
+                    loadFriendsDirectlyFromDB(user.uid);
+                }
+            }
+        } else {
+            sessionStorage.removeItem("currentUserId");
+            this.clearUserData();
+            this.updateUIAfterLogout();
+        }
+    });
+}
+
                 async loadUserData() {
                     if (this.currentUser)
                         try {
@@ -1990,76 +2007,130 @@ updateUIAfterLogin() {
                         console.error("خطأ في تحميل ملف الصديق:", e);
                     }
                 }
-                async register() {
-                    const e = document.getElementById("registerName").value.trim(),
-                        t = document.getElementById("registerEmail").value.trim(),
-                        o = document.getElementById("registerPassword").value.trim(),
-                        n = document.getElementById("profilePictureInput").files[0],
-                        i = document.getElementById("coverPictureInput").files[0],
-                        s = document.getElementById("registerBtn"),
-                        r = document.getElementById("registerError");
-                    if (e && t && o)
-                        if (o.length < 6)
-                            this.showError(r, "كلمة المرور يجب أن تكون 6 أحرف على الأقل");
-                        else
-                            try {
-                                ((s.disabled = !0), (s.textContent = "جاري إنشاء الحساب..."));
-                                let r = "user.svg",
-                                    a = "LEB.svg";
-                                (n && (r = await uploadToCloudinaryGlobal(n)),
-                                    i && (a = await uploadToCloudinaryGlobal(i)));
-                                const l = await auth.createUserWithEmailAndPassword(t, o);
-                                ((this.currentUser = l.user),
-                                    await this.currentUser.updateProfile({
-                                        displayName: e,
-                                        photoURL: r,
-                                    }));
-                                const d = {
-                                    uid: this.currentUser.uid,
-                                    name: e,
-                                    email: t,
-                                    profilePicture: r,
-                                    coverPicture: a,
-                                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-                                    friends: [],
-                                    photos: [],
-                                };
-                                (await db.collection("users").doc(this.currentUser.uid).set(d),
-                                    this.saveUserData({
-                                        uid: this.currentUser.uid,
-                                        name: e,
-                                        email: t,
-                                        profilePicture: r,
-                                        coverPicture: a,
-                                        photos: [],
-                                    }),
-                                    this.updateUIWithLocalData(this.userData),
-                                    this.updateUIAfterLogin(),
-                                    this.showSuccess(
-                                        document.getElementById("registerSuccess"),
-                                        "تم إنشاء الحساب بنجاح!",
-                                    ),
-                                    setTimeout(() => {
-                                        this.closeAuthModal();
-                                    }, 1500));
-                            } catch (e) {
-                                let t = e.message || "حدث خطأ أثناء إنشاء الحساب";
-                                switch (e.code) {
-                                    case "auth/email-already-in-use":
-                                        t = "البريد الإلكتروني مستخدم بالفعل";
-                                        break;
-                                    case "auth/invalid-email":
-                                        t = "البريد الإلكتروني غير صالح";
-                                        break;
-                                    case "auth/weak-password":
-                                        t = "كلمة المرور ضعيفة";
-                                }
-                                this.showError(r, t);
-                            } finally {
-                                ((s.disabled = !1), (s.textContent = "إنشاء حساب"));
-                            }
-                    else this.showError(r, "يرجى ملء جميع الحقول المطلوبة");
-                }
+             async register() {
+    const name = document.getElementById("registerName").value.trim();
+    const email = document.getElementById("registerEmail").value.trim();
+    const password = document.getElementById("registerPassword").value.trim();
+    const profileFile = document.getElementById("profilePictureInput").files[0];
+    const coverFile = document.getElementById("coverPictureInput").files[0];
+    const registerBtn = document.getElementById("registerBtn");
+    const errorEl = document.getElementById("registerError");
+
+    if (!name || !email || !password) {
+        return this.showError(errorEl, "يرجى ملء جميع الحقول المطلوبة");
+    }
+    if (password.length < 6) {
+        return this.showError(errorEl, "كلمة المرور يجب أن تكون 6 أحرف على الأقل");
+    }
+
+    this.isRegistering = true;
+    registerBtn.disabled = true;
+    registerBtn.textContent = "جاري إنشاء الحساب...";
+    if (errorEl) errorEl.style.display = "none";
+
+    try {
+        // 1. إنشاء الحساب في Firebase Auth أولاً
+        const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+        this.currentUser = userCredential.user;
+
+        // 2. رفع الصور واستخراج الروابط النصية بأمان
+        let profileUrl = "user.svg";
+        let coverUrl = "LEB.svg";
+
+        if (profileFile) {
+            const uploadedProfile = await uploadToCloudinaryGlobal(profileFile);
+            profileUrl = typeof uploadedProfile === "string"
+                ? uploadedProfile
+                : (uploadedProfile?.secure_url || uploadedProfile?.url || "user.svg");
+        }
+
+        if (coverFile) {
+            const uploadedCover = await uploadToCloudinaryGlobal(coverFile);
+            coverUrl = typeof uploadedCover === "string"
+                ? uploadedCover
+                : (uploadedCover?.secure_url || uploadedCover?.url || "LEB.svg");
+        }
+
+        // 3. تحديث ملف المستخدم في Auth
+        await this.currentUser.updateProfile({
+            displayName: name,
+            photoURL: profileUrl,
+        });
+
+        // 4. تجهيز وحفظ البيانات في Firestore
+        const userDoc = {
+            uid: this.currentUser.uid,
+            name: name,
+            email: email,
+            profilePicture: profileUrl,
+            coverPicture: coverUrl,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            friends: [],
+            photos: profileUrl !== "user.svg" ? [profileUrl] : [],
+        };
+
+        await db.collection("users").doc(this.currentUser.uid).set(userDoc, { merge: true });
+
+        // 5. حفظ البيانات محلياً وتحديث الواجهة فوراً
+        const localData = { ...userDoc, createdAt: Date.now() };
+        this.userData = localData;
+        sessionStorage.setItem("currentUserId", this.currentUser.uid);
+
+        if (typeof this.saveAuthState === "function") {
+            this.saveAuthState(true);
+        }
+        if (typeof this.setupSessionTimeout === "function") {
+            this.setupSessionTimeout();
+        }
+        if (typeof this.saveUserData === "function") {
+            await this.saveUserData(localData);
+        }
+
+        if (typeof this.updateUIWithLocalData === "function") {
+            this.updateUIWithLocalData(localData);
+        }
+        document.body.classList.remove("visiting-friend");
+        this.updateUIAfterLogin();
+
+        if (typeof loadFriendsDirectlyFromDB === "function") {
+            loadFriendsDirectlyFromDB(this.currentUser.uid);
+        }
+
+        const successEl = document.getElementById("registerSuccess");
+        if (successEl && typeof this.showSuccess === "function") {
+            this.showSuccess(successEl, "تم إنشاء الحساب بنجاح!");
+        }
+
+        setTimeout(() => {
+            this.closeAuthModal();
+        }, 1200);
+
+    } catch (err) {
+        console.error("Register Error:", err);
+        let msg = err.message || "حدث خطأ أثناء إنشاء الحساب";
+        switch (err.code) {
+            case "auth/email-already-in-use":
+                msg = "البريد الإلكتروني مستخدم بالفعل";
+                break;
+            case "auth/invalid-email":
+                msg = "البريد الإلكتروني غير صالح";
+                break;
+            case "auth/weak-password":
+                msg = "كلمة المرور ضعيفة";
+                break;
+            case "permission-denied":
+                msg = "صلاحيات قاعدة البيانات تمنع حفظ البيانات (تحقق من Firestore Rules)";
+                break;
+        }
+        this.showError(errorEl, msg);
+    } finally {
+        this.isRegistering = false;
+        registerBtn.disabled = false;
+        registerBtn.textContent = "إنشاء حساب";
+    }
+}
+
+
                 async compressImage(e, t = 1e3, o = 0.75) {
                     return new Promise((n, i) => {
                         const s = new FileReader();
