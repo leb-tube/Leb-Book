@@ -1761,72 +1761,88 @@
                                 : ((t.src = e), t.classList.add("lazyloaded")));
                     });
                 }
-                showMainUI() {
-                    ((document.getElementById("loggedOutContent").style.display = "none"),
-                        (document.getElementById("mainHeader").style.display = "block"),
-                        (document.getElementById("mainContainer").style.display = "grid"));
-                }
-                  hideByClass(className) {
+               showMainUI() {
+    document.getElementById("loggedOutContent")?.classList.add("is-hidden");
+    document.getElementById("mainHeader")?.classList.remove("is-hidden");
+    document.getElementById("mainContainer")?.classList.remove("is-hidden");
+}
+
+hideByClass(className) {
     document.querySelectorAll('.' + className).forEach(el => {
         el.classList.add('is-hidden');
     });
 }
+
 showByClass(className) {
     document.querySelectorAll('.' + className).forEach(el => {
         el.classList.remove('is-hidden');
     });
 }
-                updateUIAfterLogin() {
-                    (this.showMainUI(),
-                        document.body.classList.remove("user-logged-out"),
-                        document.body.classList.add("user-logged-in"),
-                        this.showByClass("top-header"),
-                        this.showByClass("main-header"),
-                        this.showByClass("main-container"),
-                        window.postManager && window.postManager.loadPosts(),
-                        window.photoManager &&
-                            (window.photoManager.loadAllPhotos(),
-                            window.photoManager.loadUserPhotos()));
-                    const e = this.getUserData?.();
-                    if (e) {
-                        if (e.coverPicture) {
-                            const t = document.getElementById("coverPhoto");
-                            t && (t.style.backgroundImage = `url('${e.coverPicture}')`);
-                            const o = document.getElementById("removeCoverBtn");
-                            o && (o.style.display = "block");
-                        }
-                        e.profilePicture &&
-                            [
-                                "headerProfilePic",
-                                "mainProfilePic",
-                                "postProfilePic",
-                                "publicPostProfilePic",
-                            ].forEach((t) => {
-                                const o = document.getElementById(t);
-                                o && (o.src = e.profilePicture);
-                            });
-                    }
-                }
-                updateUIAfterLogout() {
-                    const e = document.getElementById("mainHeader"),
-                        t = document.getElementById("maincontainer");
-                    (e && (e.style.display = "none"), t && (t.style.display = "none"));
-                    const o = document.getElementById("loggedOutContent");
-                    (o &&
-                        ((o.style.opacity = "0"),
-                        (o.style.display = "flex"),
-                        setTimeout(() => {
-                            ((o.style.display = "flex"),
-                                setTimeout(() => {
-                                    ((o.style.transition = "opacity 0.3s ease"),
-                                        (o.style.opacity = "1"));
-                                }, 2));
-                        }, 2)),
-                        this.hideByClass("main-container"),
-                        document.body.classList.remove("user-logged-in"),
-                        document.body.classList.add("user-logged-out"),
-                        this.resetAllForms());
-                }
+
+updateUIAfterLogin() {
+    this.showMainUI();
+    document.body.classList.remove("user-logged-out");
+    document.body.classList.add("user-logged-in");
+
+    this.showByClass("top-header");
+    this.showByClass("main-header");
+    this.showByClass("main-container");
+
+    window.postManager?.loadPosts();
+    if (window.photoManager) {
+        window.photoManager.loadAllPhotos();
+        window.photoManager.loadUserPhotos();
+    }
+
+    const userData = this.getUserData?.();
+    if (userData) {
+        if (userData.coverPicture) {
+            const coverEl = document.getElementById("coverPhoto");
+            if (coverEl) coverEl.style.backgroundImage = `url('${userData.coverPicture}')`;
+
+            const removeBtn = document.getElementById("removeCoverBtn");
+            if (removeBtn) removeBtn.classList.remove("is-hidden");
+        }
+
+        if (userData.profilePicture) {
+            [
+                "headerProfilePic",
+                "mainProfilePic",
+                "postProfilePic",
+                "publicPostProfilePic",
+            ].forEach((id) => {
+                const imgEl = document.getElementById(id);
+                if (imgEl) imgEl.src = userData.profilePicture;
+            });
+        }
+    }
+}
+
+               updateUIAfterLogout() {
+    // إخفاء عناصر المستخدم المسجل باستخدام الكلاس الموحد
+    document.getElementById("mainHeader")?.classList.add("is-hidden");
+    document.getElementById("mainContainer")?.classList.add("is-hidden");
+    this.hideByClass("top-header");
+    this.hideByClass("main-header");
+    this.hideByClass("main-container");
+
+    // إظهار محتوى الزوار بسلاسة دون كسر تنسيق الشاشات
+    const loggedOutEl = document.getElementById("loggedOutContent");
+    if (loggedOutEl) {
+        loggedOutEl.style.opacity = "0";
+        loggedOutEl.classList.remove("is-hidden");
+
+        requestAnimationFrame(() => {
+            loggedOutEl.style.transition = "opacity 0.3s ease";
+            loggedOutEl.style.opacity = "1";
+        });
+    }
+
+    document.body.classList.remove("user-logged-in");
+    document.body.classList.add("user-logged-out");
+    this.resetAllForms();
+}
+
                 resetAllForms() {
                     ["loginForm", "registerForm", "postForm"].forEach((e) => {
                         const t = document.getElementById(e);
