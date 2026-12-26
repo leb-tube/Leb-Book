@@ -572,197 +572,7 @@
     pointer-events: auto !important;
     cursor: pointer;
 }
-    /* خلفية نافذة المشاركة */
-.flash-share-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.65);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    z-index: 99999;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.25s ease, visibility 0.25s ease;
-}
-
-.flash-share-overlay.active {
-    opacity: 1;
-    visibility: visible;
-}
-
-/* صندوق المشاركة */
-.flash-share-sheet {
-    background: #18191a;
-    color: #e4e6eb;
-    width: 100%;
-    max-width: 460px;
-    border-radius: 22px 22px 0 0;
-    padding: 16px 20px 28px;
-    box-shadow: 0 -10px 35px rgba(0, 0, 0, 0.45);
-    transform: translateY(100%);
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-    direction: rtl;
-    font-family: inherit;
-}
-
-.flash-share-overlay.active .flash-share-sheet {
-    transform: translateY(0);
-}
-
-/* مقبض السحب العلوي */
-.flash-share-handle {
-    width: 42px;
-    height: 4px;
-    background: rgba(255, 255, 255, 0.22);
-    border-radius: 99px;
-    margin: 0 auto 14px;
-}
-
-/* رأس النافذة */
-.flash-share-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 18px;
-}
-
-.flash-share-header h3 {
-    margin: 0;
-    font-size: 17px;
-    font-weight: 700;
-    color: #ffffff;
-}
-
-.flash-share-close {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    border: none;
-    background: rgba(255, 255, 255, 0.1);
-    color: #e4e6eb;
-    font-size: 18px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.2s;
-}
-
-.flash-share-close:hover {
-    background: rgba(255, 255, 255, 0.2);
-}
-
-/* شبكة أيقونات التطبيقات */
-.flash-share-apps {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    margin-bottom: 20px;
-}
-
-.share-app-btn {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    background: transparent;
-    border: none;
-    color: #b0b3b8;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    padding: 6px 0;
-    text-decoration: none;
-    transition: transform 0.2s, color 0.2s;
-}
-
-.share-app-btn:hover {
-    transform: translateY(-3px);
-    color: #ffffff;
-}
-
-.share-app-icon {
-    width: 52px;
-    height: 52px;
-    border-radius: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 22px;
-    color: #fff;
-    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
-}
-
-.icon-whatsapp { background: linear-gradient(135deg, #25d366, #128c7e); }
-.icon-facebook { background: linear-gradient(135deg, #1877f2, #0d5ab9); }
-.icon-telegram { background: linear-gradient(135deg, #2aabee, #229ed9); }
-.icon-native   { background: linear-gradient(135deg, #8a3ab9, #e95950); }
-
-/* شريط نسخ الرابط */
-.flash-share-link-box {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: #242526;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 14px;
-    padding: 6px 10px 6px 6px;
-}
-
-.flash-share-link-box input {
-    flex: 1;
-    background: transparent;
-    border: none;
-    color: #b0b3b8;
-    font-size: 13px;
-    outline: none;
-    direction: ltr;
-    text-align: left;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.flash-copy-btn {
-    background: #1877f2;
-    color: #ffffff;
-    border: none;
-    border-radius: 10px;
-    padding: 9px 16px;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: background 0.2s, transform 0.15s;
-}
-
-.flash-copy-btn:hover {
-    background: #166fe5;
-}
-
-.flash-copy-btn.copied {
-    background: #25d366;
-}
-
-/* للشاشات الكبيرة: تظهر في المنتصف */
-@media (min-width: 600px) {
-    .flash-share-overlay {
-        align-items: center;
-    }
-    .flash-share-sheet {
-        border-radius: 22px;
-        transform: scale(0.92);
-    }
-    .flash-share-overlay.active .flash-share-sheet {
-        transform: scale(1);
-    }
-    .flash-share-handle {
-        display: none;
-    }
-}
-
+ 
   </style>
 </head>
 <body>
@@ -954,55 +764,277 @@
       return num.toString();
     }
 
-    window.sharePost = async (id, title, btnEl) => {
-      const domain = "flashes-share.lifenasser85.workers.dev";
-      const url = `https://${domain}/?v=${id}`;
-      const shareTitle = "leb-book Flashes";
+   window.sharePost = async (id, title, btnEl) => {
+  // 1. حقن الستايل العصري في الصفحة تلقائياً
+  if (!document.getElementById("flashShareStyles")) {
+    const style = document.createElement("style");
+    style.id = "flashShareStyles";
+    style.textContent = `
+      .flash-share-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.72);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        z-index: 999999;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.25s ease, visibility 0.25s ease;
+      }
+      .flash-share-overlay.active {
+        opacity: 1;
+        visibility: visible;
+      }
+      .flash-share-sheet {
+        background: #18191a;
+        color: #e4e6eb;
+        width: 100%;
+        max-width: 450px;
+        border-radius: 24px 24px 0 0;
+        padding: 14px 20px 28px;
+        box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6);
+        transform: translateY(100%);
+        transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        direction: rtl;
+        box-sizing: border-box;
+      }
+      .flash-share-overlay.active .flash-share-sheet {
+        transform: translateY(0);
+      }
+      .flash-share-handle {
+        width: 40px;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.25);
+        border-radius: 99px;
+        margin: 0 auto 14px;
+      }
+      .flash-share-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+      }
+      .flash-share-header h3 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        color: #fff;
+      }
+      .flash-share-close {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: none;
+        background: rgba(255, 255, 255, 0.12);
+        color: #fff;
+        font-size: 18px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .flash-share-apps {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      .share-app-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        background: transparent;
+        border: none;
+        color: #b0b3b8;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      .share-app-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        color: #fff;
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+      }
+      .icon-whatsapp { background: linear-gradient(135deg, #25d366, #128c7e); }
+      .icon-facebook { background: linear-gradient(135deg, #1877f2, #0d5ab9); }
+      .icon-telegram { background: linear-gradient(135deg, #2aabee, #229ed9); }
+      .icon-native   { background: linear-gradient(135deg, #f09433, #dc2743, #bc1888); }
+      .flash-share-link-box {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #242526;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 14px;
+        padding: 6px 10px 6px 6px;
+      }
+      .flash-share-link-box input {
+        flex: 1;
+        background: transparent;
+        border: none;
+        color: #b0b3b8;
+        font-size: 13px;
+        outline: none;
+        direction: ltr;
+        text-align: left;
+      }
+      .flash-copy-btn {
+        background: #1877f2;
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 9px 16px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .flash-copy-btn.copied {
+        background: #25d366;
+      }
+      @media (min-width: 600px) {
+        .flash-share-overlay { align-items: center; }
+        .flash-share-sheet { border-radius: 24px; transform: scale(0.92); }
+        .flash-share-overlay.active .flash-share-sheet { transform: scale(1); }
+        .flash-share-handle { display: none; }
+      }
+    `;
+    document.head.appendChild(style);
+  }
 
-      const bumpCounter = () => {
-        db.collection("posts").doc(id).update({
-          shares: firebase.firestore.FieldValue.increment(1)
-        }).then(() => {
-          if (btnEl) {
-            const span = btnEl.querySelector("span");
-            if (span) {
-              const cur = parseInt(span.dataset.raw || span.textContent, 10) || 0;
-              span.dataset.raw = cur + 1;
-              span.textContent = formatNumber(cur + 1);
-            }
-          }
-        }).catch(() => {});
-      };
+  const domain = "flashes-share.lifenasser85.workers.dev";
+  const url = `https://${domain}/?v=${id}`;
+  const shareTitle = "leb-book Flashes";
+  const cleanText = title ? `فلاش من ${title} - ${shareTitle}` : shareTitle;
 
-      const copyFallback = async () => {
-        try {
-          if (navigator.clipboard && window.isSecureContext) {
-            await navigator.clipboard.writeText(url);
-            showToast("تم نسخ رابط الفلاش!");
-            bumpCounter();
-            return true;
-          }
-        } catch (_) {}
-        try {
-          window.prompt("انسخ رابط الفلاش:", url);
-          bumpCounter();
-          return true;
-        } catch (_) {
-          return false;
-        }
-      };
-
-      if (navigator.share) {
-        try {
-          await navigator.share({ title: shareTitle, text: title, url });
-          bumpCounter();
-          return;
-        } catch (err) {
-          if (err && err.name === "AbortError") return;
+  const bumpCounter = () => {
+    db.collection("posts").doc(id).update({
+      shares: firebase.firestore.FieldValue.increment(1)
+    }).then(() => {
+      if (btnEl) {
+        const span = btnEl.querySelector("span");
+        if (span) {
+          const cur = parseInt(span.dataset.raw || span.textContent, 10) || 0;
+          span.dataset.raw = cur + 1;
+          span.textContent = formatNumber(cur + 1);
         }
       }
-      await copyFallback();
-    };
+    }).catch(() => {});
+  };
+
+  let overlay = document.getElementById("flashShareOverlay");
+  if (!overlay) {
+    overlay = document.createElement("div");
+    overlay.id = "flashShareOverlay";
+    overlay.className = "flash-share-overlay";
+    overlay.innerHTML = `
+      <div class="flash-share-sheet">
+        <div class="flash-share-handle"></div>
+        <div class="flash-share-header">
+          <h3>مشاركة الفلاش</h3>
+          <button type="button" class="flash-share-close" id="closeFlashShare">&times;</button>
+        </div>
+        <div class="flash-share-apps">
+          <a id="shareWhatsapp" target="_blank" rel="noopener" class="share-app-btn">
+            <div class="share-app-icon icon-whatsapp"><i class="fab fa-whatsapp"></i></div>
+            <span>واتساب</span>
+          </a>
+          <a id="shareFacebook" target="_blank" rel="noopener" class="share-app-btn">
+            <div class="share-app-icon icon-facebook"><i class="fab fa-facebook-f"></i></div>
+            <span>فيسبوك</span>
+          </a>
+          <a id="shareTelegram" target="_blank" rel="noopener" class="share-app-btn">
+            <div class="share-app-icon icon-telegram"><i class="fab fa-telegram-plane"></i></div>
+            <span>تيليغرام</span>
+          </a>
+          <button type="button" id="shareMoreBtn" class="share-app-btn">
+            <div class="share-app-icon icon-native"><i class="fas fa-share-alt"></i></div>
+            <span>المزيد</span>
+          </button>
+        </div>
+        <div class="flash-share-link-box">
+          <input type="text" id="flashShareUrlInput" readonly>
+          <button type="button" class="flash-copy-btn" id="flashCopyLinkBtn">نسخ</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+
+    const closeSheet = () => overlay.classList.remove("active");
+    overlay.querySelector("#closeFlashShare").onclick = closeSheet;
+    overlay.onclick = (e) => { if (e.target === overlay) closeSheet(); };
+  }
+
+  const encodedUrl = encodeURIComponent(url);
+  const encodedText = encodeURIComponent(cleanText);
+  let counted = false;
+  const countOnce = () => {
+    if (!counted) {
+      counted = true;
+      bumpCounter();
+    }
+  };
+
+  const waBtn = overlay.querySelector("#shareWhatsapp");
+  const fbBtn = overlay.querySelector("#shareFacebook");
+  const tgBtn = overlay.querySelector("#shareTelegram");
+  const moreBtn = overlay.querySelector("#shareMoreBtn");
+  const inputEl = overlay.querySelector("#flashShareUrlInput");
+  const copyBtn = overlay.querySelector("#flashCopyLinkBtn");
+
+  // الروابط الصحيحة والكاملة للتطبيقات
+  waBtn.href = `https://whatsapp.com{encodedText}%20${encodedUrl}`;
+  fbBtn.href = `https://facebook.com{encodedUrl}`;
+  tgBtn.href = `https://t.me{encodedUrl}&text=${encodedText}`;
+
+  waBtn.onclick = fbBtn.onclick = tgBtn.onclick = () => countOnce();
+
+  inputEl.value = url;
+  copyBtn.textContent = "نسخ";
+  copyBtn.classList.remove("copied");
+
+  copyBtn.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch (_) {
+      inputEl.select();
+      document.execCommand("copy");
+    }
+    copyBtn.textContent = "تم النسخ ✓";
+    copyBtn.classList.add("copied");
+    if (typeof showToast === "function") showToast("تم نسخ رابط الفلاش!");
+    countOnce();
+    setTimeout(() => {
+      copyBtn.textContent = "نسخ";
+      copyBtn.classList.remove("copied");
+    }, 2000);
+  };
+
+  moreBtn.onclick = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: shareTitle, text: cleanText, url });
+        countOnce();
+        overlay.classList.remove("active");
+      } catch (_) {}
+    } else {
+      copyBtn.click();
+    }
+  };
+
+  requestAnimationFrame(() => overlay.classList.add("active"));
+};
 
     window.toggleLike = async (id, btnEl, forceLike = false) => {
       const ref = db.collection('posts').doc(id);
