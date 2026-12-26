@@ -2108,8 +2108,8 @@ body {
 }
 /* السماح للهيدر بالظهور فور الدخول حتى لو كان عليه is-hidden */
 body.user-logged-in .top-header,
-body.user-logged-in #mainHeader,
-body.user-logged-in .main-header {
+body.user-logged-in #mainHeader
+ {
     display: flex !important; /* غيّر flex إلى block إذا كان الهيدر لديك block */
 }
 
