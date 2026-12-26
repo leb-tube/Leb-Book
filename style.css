@@ -98,7 +98,10 @@
   visibility: visible;
 }
   
- 
+ .is-hidden {
+    display: none !important;
+}
+
  
   
   
