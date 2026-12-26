@@ -2102,3 +2102,23 @@ body {
   opacity: 1;
   visibility: visible;
 }
+/* 1. كلاس الإخفاء العام */
+.is-hidden {
+    display: none !important;
+}
+
+/* 2. عندما يكون المستخدم مسجلاً للدخول: أخفِ شاشة الزوار وأظهر التطبيق */
+body.user-logged-in #loggedOutContent,
+body.user-logged-in .logged-out-content {
+    display: none !important;
+}
+
+/* 3. عندما يكون المستخدم خارج الحساب: أخفِ الهيدر والمحتوى الرئيسي وأظهر شاشة الزوار */
+body.user-logged-out #mainHeader,
+body.user-logged-out .main-header,
+body.user-logged-out .top-header,
+body.user-logged-out #mainContainer,
+body.user-logged-out .main-container {
+    display: none !important;
+}
+
