@@ -1761,10 +1761,14 @@
                                 : ((t.src = e), t.classList.add("lazyloaded")));
                     });
                 }
-               showMainUI() {
+              showMainUI() {
     document.getElementById("loggedOutContent")?.classList.add("is-hidden");
     document.getElementById("mainHeader")?.classList.remove("is-hidden");
     document.getElementById("mainContainer")?.classList.remove("is-hidden");
+    
+    // إزالة كلاس الإخفاء عن الهيدر العلوي فوراً
+    this.showByClass("top-header");
+    this.showByClass("main-header");
 }
 
 hideByClass(className) {
