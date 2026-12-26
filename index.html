@@ -1768,12 +1768,12 @@
                 }
                   hideByClass(className) {
     document.querySelectorAll('.' + className).forEach(el => {
-      el.style.display = 'none';
+        el.classList.add('is-hidden');
     });
-  }
-                showByClass(className, display = 'block') {
+}
+showByClass(className) {
     document.querySelectorAll('.' + className).forEach(el => {
-        el.style.display = display;
+        el.classList.remove('is-hidden');
     });
 }
                 updateUIAfterLogin() {
