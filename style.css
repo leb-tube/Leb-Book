@@ -1,1447 +1,1704 @@
 /* =========================================================
-   1. الإعدادات الأساسية والمتغيرات (Variables & Reset)
+   1. المتغيرات والإعدادات الأساسية (Variables & Reset)
    ========================================================= */
 :root {
-    --primary-color: #1877f2;
-    --primary-hover: #166fe5;
-    --secondary-color: #42b72a;
-    --secondary-hover: #36a420;
-    --bg-body: #f0f2f5;
-    --bg-card: #ffffff;
-    --bg-hover: #f2f3f5;
-    --bg-input: #f0f2f5;
-    --text-primary: #1c1e21;
-    --text-secondary: #65676b;
-    --border-color: #dddfe2;
-    --divider-color: #ced0d4;
-    --danger-color: #f02849;
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.1);
-    --shadow-md: 0 2px 12px rgba(0, 0, 0, 0.12);
-    --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.2);
-    --radius-sm: 8px;
-    --radius-md: 12px;
-    --radius-lg: 16px;
+  --primary: #1877f2;
+  --primary-hover: #166fe5;
+  --primary-light: #e7f3ff;
+  --secondary: #42b72a;
+  --secondary-hover: #36a420;
+  --bg-body: #f0f2f5;
+  --bg-card: #ffffff;
+  --bg-input: #f0f2f5;
+  --text-main: #050505;
+  --text-secondary: #65676b;
+  --border-color: #e4e6eb;
+  --border-input: #ccd0d5;
+  --danger: #e41e3f;
+  --danger-light: #ffeaea;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.2);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
 }
 
 * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, 'Cairo', sans-serif;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
+html,
 body {
-    background-color: var(--bg-body);
-    color: var(--text-primary);
-    direction: rtl;
-    text-align: right;
-    line-height: 1.5;
-    overflow-x: hidden;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  background-color: var(--bg-body);
+  color: var(--text-main);
+  overflow-x: clip;
+  top: 0px !important;
+  position: static !important;
+}
+
+header {
+  width: 100%;
+  padding: 15px 20px;
+  box-sizing: border-box;
+}
+
+.container,
+main {
+  width: 100%;
+  margin: 0 auto;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+.static-icon {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  display: inline-block;
+  flex-shrink: 0;
 }
 
 /* =========================================================
-   2. قواعد التحكم في الظهور والإخفاء (تتوافق مع دوال JS)
+   2. نظام الظهور والإخفاء المتوافق مع JavaScript
    ========================================================= */
 .is-hidden {
-    display: none !important;
+  display: none !important;
 }
 
-/* التحكم التلقائي عبر كلاسات الـ body عند تسجيل الدخول والخروج */
-body.user-logged-out .top-header,
-body.user-logged-out .main-header,
-body.user-logged-out .main-container {
-    display: none !important;
-}
-
-body.user-logged-out .logged-out-content {
-    display: flex !important;
+body.user-logged-in .top-header {
+  display: flex !important;
 }
 
 body.user-logged-in .logged-out-content {
-    display: none !important;
+  display: none !important;
+}
+
+body.user-logged-out .top-header {
+  display: flex;
+}
+
+body.user-logged-out .main-header,
+body.user-logged-out .main-container {
+  display: none !important;
 }
 
 /* =========================================================
-   3. صفحة تسجيل الخروج / الترحيب (Logged Out Content)
+   3. حالات التحميل والرسائل والتنبيهات
+   ========================================================= */
+.loading-state,
+.empty-state,
+.error-state {
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--text-secondary);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 16px;
+}
+
+.spinner {
+  width: 36px;
+  height: 36px;
+  border: 4px solid var(--border-color);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 12px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.empty-state-icon {
+  font-size: 48px;
+  color: #bcc0c4;
+  margin-bottom: 12px;
+}
+
+.retry-btn {
+  margin-top: 12px;
+  padding: 8px 18px;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.upload-status {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  padding: 12px 20px;
+  border-radius: var(--radius-sm);
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  z-index: 100000;
+  box-shadow: var(--shadow-lg);
+  animation: slideUp 0.3s ease;
+}
+
+.upload-status.success {
+  background: var(--secondary);
+}
+
+.upload-status.error {
+  background: var(--danger);
+}
+
+.upload-status.info {
+  background: var(--primary);
+}
+
+.upload-status.fade-out {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* =========================================================
+   4. الشريط العلوي الثابت (Top Header & Language & Back)
+   ========================================================= */
+.top-header {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 60px;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  z-index: 1000;
+  gap: 15px;
+}
+
+.top-header .logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+.top-header .logo-icon {
+  font-size: 26px;
+}
+
+.search-bar {
+  flex: 1;
+  min-width: 0;
+  max-width: 440px;
+  height: 40px;
+  border-radius: 20px;
+  border: none;
+  background: var(--bg-input);
+  padding: 0 18px;
+  font-size: 14px;
+  color: var(--text-main);
+  outline: none;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.search-bar:focus {
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+/* زر الرجوع من صفحة صديق */
+.back-btn,
+.top-header .back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline-start: auto;
+  flex-shrink: 0;
+}
+
+#backFromFriendBtn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 18px;
+  background-color: #f4f6f8;
+  border: 1px solid #e0e4e8;
+  color: #1f2937;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+  transition: all 0.25s ease;
+}
+
+#backFromFriendBtn:hover {
+  background-color: #e9ecef;
+  border-color: #cbd2d9;
+  transform: translateY(-1px);
+}
+
+#backFromFriendBtn .back-icon {
+  font-size: 15px;
+  line-height: 1;
+}
+
+/* زر الترجمة الموحّد وإخفاء شريط Google Translate */
+.lang-icon-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background-color: #f4f6f8;
+  border: 1px solid #e0e4e8;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.25s ease;
+  user-select: none;
+}
+
+.lang-icon-wrapper:hover {
+  background-color: #e9ecef;
+  border-color: #cbd2d9;
+  transform: translateY(-1px);
+}
+
+.lang-icon {
+  font-size: 18px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+#custom-lang-select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  text-align: center;
+  text-align-last: center;
+}
+
+#custom-lang-select option {
+  background-color: #ffffff;
+  color: #1f2937;
+  font-size: 14px;
+  padding: 8px 12px;
+  direction: ltr;
+}
+
+.goog-te-banner-frame,
+.goog-te-banner-frame.skiptranslate,
+.skiptranslate,
+.goog-te-gadget-icon,
+#goog-gt-tt,
+.goog-te-balloon-frame,
+.VIpgJd-ZVi9od-ORHb-OEVmcd,
+.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,
+#google_translate_element {
+  display: none !important;
+}
+
+/* قائمة المستخدم المنسدلة */
+.user-menu {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 4px;
+  padding-inline-start: 10px;
+  padding-inline-end: 14px;
+  border-radius: 20px;
+  background: var(--bg-input);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  transition: background 0.2s;
+}
+
+.user-menu:hover {
+  background: var(--border-color);
+}
+
+.profile-pic-small {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--border-color);
+}
+
+.dropdown-menu {
+  display: none;
+  position: absolute;
+  top: 50px;
+  inset-inline-end: 0;
+  width: 220px;
+  background: var(--bg-card);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border-color);
+  padding: 8px;
+  z-index: 1001;
+}
+
+.dropdown-menu.active {
+  display: block;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  color: var(--text-main);
+  text-align: start;
+  transition: background 0.2s;
+}
+
+.dropdown-item:hover {
+  background: var(--bg-input);
+}
+
+.dropdown-item i {
+  width: 18px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+/* =========================================================
+   5. صفحة تسجيل الخروج ونوافذ المصادقة (Auth & Logged Out)
    ========================================================= */
 .logged-out-content {
-    min-height: 100vh;
-    background: linear-gradient(135deg, #1877f2 0%, #0d47a1 50%, #1a237e 100%);
-    color: #fff;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 40px 20px;
-    text-align: center;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  text-align: center;
+  background: linear-gradient(135deg, #e7f3ff 0%, #f0f2f5 100%);
 }
 
-.logged-out-content .logo-top h2 {
-    font-size: 3rem;
-    font-weight: 800;
-    letter-spacing: 1px;
-    margin-bottom: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
+.logo-top h2 {
+  font-size: 38px;
+  color: var(--primary);
+  margin-bottom: 6px;
 }
 
-.logged-out-content .logo-top p {
-    font-size: 1.2rem;
-    opacity: 0.9;
-    margin-bottom: 30px;
+.logo-top p {
+  color: var(--text-secondary);
+  font-size: 18px;
+  margin-bottom: 24px;
 }
 
-.logged-out-content .auth-buttons {
-    display: flex;
-    gap: 16px;
-    margin-bottom: 40px;
-    flex-wrap: wrap;
-    justify-content: center;
+.auth-buttons {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 36px;
 }
 
 .login-prompt-btn {
-    padding: 14px 36px;
-    font-size: 1.1rem;
-    font-weight: 700;
-    border: none;
-    border-radius: 50px;
-    cursor: pointer;
-    transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+  padding: 12px 30px;
+  border-radius: var(--radius-sm);
+  border: none;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
 }
 
 #showLoginBtn {
-    background: #ffffff;
-    color: var(--primary-color);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  background: var(--primary);
+  color: #fff;
 }
 
 #showLoginBtn:hover {
-    transform: translateY(-2px);
-    background: #f8f9fa;
+  background: var(--primary-hover);
 }
 
 #showRegisterBtn {
-    background: var(--secondary-color);
-    color: #ffffff;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  background: var(--secondary);
+  color: #fff;
 }
 
 #showRegisterBtn:hover {
-    transform: translateY(-2px);
-    background: var(--secondary-hover);
+  background: var(--secondary-hover);
 }
 
 .logged-out-content .main-content {
-    max-width: 680px;
-    margin-bottom: 45px;
-    background: transparent;
-    box-shadow: none;
-    padding: 0;
+  max-width: 650px;
+  margin-bottom: 40px;
 }
 
 .logged-out-content .main-content h1 {
-    font-size: 2.2rem;
-    margin-bottom: 14px;
+  display: none;
+  font-size: 28px;
+  margin-bottom: 10px;
 }
 
-.logged-out-content .main-content p {
-    font-size: 1.1rem;
-    color: rgba(255, 255, 255, 0.9);
-}
-
-.logged-out-content .features {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-    max-width: 1000px;
-    width: 100%;
+.features {
+  display: none;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+  max-width: 900px;
+  width: 100%;
 }
 
 .feature-item {
-    background: rgba(255, 255, 255, 0.12);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: var(--radius-lg);
-    padding: 25px 20px;
-    transition: transform 0.3s ease;
+  background: var(--bg-card);
+  padding: 24px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
 }
 
-.feature-item:hover {
-    transform: translateY(-5px);
-    background: rgba(255, 255, 255, 0.18);
-}
-
-.feature-item i,
-.feature-item img {
-    font-size: 2rem;
-    margin-bottom: 12px;
-    color: #fff;
+.feature-item i {
+  font-size: 32px;
+  color: var(--primary);
+  margin-bottom: 12px;
 }
 
 .feature-item h3 {
-    font-size: 1.2rem;
-    margin-bottom: 8px;
+  margin-bottom: 8px;
+  font-size: 18px;
 }
 
 .feature-item p {
-    font-size: 0.95rem;
-    color: rgba(255, 255, 255, 0.85);
+  color: var(--text-secondary);
+  font-size: 14px;
 }
 
-/* =========================================================
-   4. نوافذ المصادقة والتأكيد والتعديل (Modals)
-   ========================================================= */
-.auth-modal,
-.confirm-modal,
-.edit-modal {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.65);
-    backdrop-filter: blur(4px);
-    z-index: 9999;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
+.auth-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
 }
 
-.auth-modal.active,
-.confirm-modal.active,
-.edit-modal.active {
-    display: flex;
+.auth-modal.active {
+  display: flex;
 }
 
-.auth-content,
-.confirm-content,
-.edit-content {
-    background: var(--bg-card);
-    border-radius: var(--radius-lg);
-    width: 100%;
-    max-width: 440px;
-    padding: 28px;
-    position: relative;
-    box-shadow: var(--shadow-lg);
-    animation: modalPop 0.25s ease-out;
+.auth-content {
+  position: relative;
+  background: var(--bg-card);
+  width: 100%;
+  max-width: 430px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-lg);
 }
 
-@keyframes modalPop {
-    from { opacity: 0; transform: scale(0.95); }
-    to { opacity: 1; transform: scale(1); }
-}
-
-.close-btn,
-.edit-close-btn {
-    position: absolute;
-    top: 16px;
-    left: 16px;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    border: none;
-    background: var(--bg-input);
-    color: var(--text-secondary);
-    font-size: 20px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.2s;
-}
-
-.close-btn:hover,
-.edit-close-btn:hover {
-    background: #e4e6eb;
-    color: var(--text-primary);
+.auth-content .close-btn {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  background: var(--bg-input);
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 20px;
+  cursor: pointer;
+  color: var(--text-secondary);
 }
 
 .auth-tabs {
-    display: flex;
-    border-bottom: 2px solid var(--bg-input);
-    margin-bottom: 22px;
-    margin-top: 10px;
+  display: flex;
+  border-bottom: 2px solid var(--border-color);
+  margin-bottom: 20px;
 }
 
 .auth-tab {
-    flex: 1;
-    text-align: center;
-    padding: 12px;
-    font-weight: 700;
-    color: var(--text-secondary);
-    cursor: pointer;
-    border-bottom: 3px solid transparent;
-    transition: all 0.2s;
+  flex: 1;
+  text-align: center;
+  padding: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
 }
 
 .auth-tab.active {
-    color: var(--primary-color);
-    border-bottom-color: var(--primary-color);
+  color: var(--primary);
+  border-bottom-color: var(--primary);
 }
 
 .auth-form {
-    display: none;
-    flex-direction: column;
+  display: none;
 }
 
 .auth-form.active {
-    display: flex;
+  display: block;
 }
 
 .auth-form h2 {
-    font-size: 1.4rem;
-    margin-bottom: 16px;
-    text-align: center;
+  margin-bottom: 16px;
+  font-size: 22px;
+  text-align: center;
 }
 
 .auth-input {
-    width: 100%;
-    padding: 13px 16px;
-    margin-bottom: 14px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
-    font-size: 15px;
-    background: var(--bg-input);
-    outline: none;
-    transition: border-color 0.2s, background 0.2s;
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  outline: none;
 }
 
 .auth-input:focus {
-    background: #fff;
-    border-color: var(--primary-color);
+  border-color: var(--primary);
 }
 
 .auth-btn {
-    width: 100%;
-    padding: 13px;
-    background: var(--primary-color);
-    color: #fff;
-    border: none;
-    border-radius: var(--radius-sm);
-    font-size: 16px;
-    font-weight: 700;
-    cursor: pointer;
-    margin-top: 8px;
-    transition: background 0.2s;
+  width: 100%;
+  padding: 12px;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 8px;
 }
 
 .auth-btn:hover {
-    background: var(--primary-hover);
+  background: var(--primary-hover);
 }
 
 .auth-error,
 .auth-success {
-    display: none;
-    padding: 10px 14px;
-    border-radius: var(--radius-sm);
-    margin-bottom: 14px;
-    font-size: 14px;
-    font-weight: 600;
+  display: none;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  margin-bottom: 12px;
+  text-align: center;
 }
 
-.auth-error {
-    background: #ffebe8;
-    color: var(--danger-color);
-    border: 1px solid #ffcdd2;
+.auth-error.active {
+  display: block;
+  background: var(--danger-light);
+  color: var(--danger);
 }
 
-.auth-success {
-    background: #e8f5e9;
-    color: #2e7d32;
-    border: 1px solid #c8e6c9;
-}
-
-.profile-upload,
-.cover-upload {
-    text-align: center;
-    margin-bottom: 10px;
+.auth-success.active {
+  display: block;
+  background: #e8f5e9;
+  color: #2e7d32;
 }
 
 /* =========================================================
-   5. الشريط العلوي الثابت (Top Header)
-   ========================================================= */
-.top-header {
-    position: sticky;
-    top: 0;
-    z-index: 1000;
-    height: 60px;
-    background: var(--bg-card);
-    box-shadow: var(--shadow-sm);
-    padding: 0 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.top-header .logo {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    color: var(--primary-color);
-    font-size: 1.4rem;
-    font-weight: 800;
-}
-
-.back-btn button {
-    display: none; /* يظهر عبر JS عند زيارة صديق */
-    align-items: center;
-    gap: 6px;
-    padding: 7px 14px;
-    background: var(--bg-input);
-    border: none;
-    border-radius: 20px;
-    color: var(--text-primary);
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s;
-}
-
-.back-btn button:hover {
-    background: #e4e6eb;
-}
-
-.lang-icon-wrapper {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: var(--bg-input);
-    padding: 5px 10px;
-    border-radius: 20px;
-    margin-right: auto;
-}
-
-#custom-lang-select {
-    border: none;
-    background: transparent;
-    color: var(--text-primary);
-    font-weight: 600;
-    font-size: 13px;
-    cursor: pointer;
-    outline: none;
-}
-
-.user-menu {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 5px 10px;
-    border-radius: 24px;
-    cursor: pointer;
-    transition: background 0.2s;
-}
-
-.user-menu:hover {
-    background: var(--bg-input);
-}
-
-.profile-pic-small {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 1px solid var(--border-color);
-}
-
-#headerUserName {
-    font-weight: 600;
-    font-size: 14px;
-    max-width: 120px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.dropdown-menu {
-    display: none;
-    position: absolute;
-    top: 52px;
-    left: 0;
-    width: 230px;
-    background: var(--bg-card);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-lg);
-    padding: 8px;
-    z-index: 1100;
-    border: 1px solid var(--border-color);
-}
-
-.dropdown-menu.active,
-.dropdown-menu.show {
-    display: block;
-}
-
-.dropdown-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 12px;
-    text-decoration: none;
-    color: var(--text-primary);
-    font-weight: 600;
-    font-size: 14px;
-    border-radius: var(--radius-sm);
-    transition: background 0.2s;
-}
-
-.dropdown-item:hover {
-    background: var(--bg-hover);
-}
-
-.dropdown-item i,
-.dropdown-item img {
-    width: 20px;
-    text-align: center;
-    color: var(--text-secondary);
-}
-
-/* =========================================================
-   6. ترويسة الملف الشخصي والغلاف (Main Header & Cover)
+   6. الغلاف وصورة البروفايل وشريط التنقل (Main Header)
    ========================================================= */
 .main-header {
-    background: var(--bg-card);
-    box-shadow: var(--shadow-sm);
-    margin-bottom: 20px;
+  margin-top: 60px;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
 }
 
 .cover-photo-container {
-    position: relative;
-    max-width: 1100px;
-    margin: 0 auto;
-    height: 320px;
-    background: linear-gradient(120deg, #e0c3fc 0%, #8ec5fc 100%);
-    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-    overflow: visible;
+  position: relative;
+  max-width: 1260px;
+  height: 320px;
+  margin: 0 auto;
+  background: linear-gradient(135deg, #cfd9df 0%, #e2ebf0 100%);
+  border-bottom-left-radius: var(--radius-md);
+  border-bottom-right-radius: var(--radius-md);
+  overflow: hidden;
 }
 
 .cover-photo {
-    width: 100%;
-    height: 100%;
-    background-size: cover;
-    background-position: center;
-    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+}
+
+.cover-controls {
+  position: absolute;
+  top: 10px;
+  left: 16px;
+  display: flex;
+  gap: 8px;
+  z-index: 20;
+}
+
+.cover-btn {
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  border: none;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: var(--shadow-md);
+}
+
+.cover-btn.change {
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--text-main);
+}
+
+.cover-btn.remove {
+  background: rgba(228, 30, 63, 0.9);
+  color: #fff;
 }
 
 .cover-menu-btn {
-    position: absolute;
-    bottom: 16px;
-    left: 20px;
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.92);
-    border: none;
-    box-shadow: var(--shadow-md);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.2s, background 0.2s;
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  z-index: 999;
+  background-color: rgba(0, 0, 0, 0.25);
+  color: #ffffff;
+  border: none;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cover-menu-btn img {
+  filter: brightness(0) invert(1);
+  width: 16px;
 }
 
 .cover-menu-btn:hover {
-    background: #fff;
-    transform: scale(1.05);
+  background-color: rgba(0, 0, 0, 0.45);
 }
 
 .cover-dropdown {
-    display: none;
-    position: absolute;
-    bottom: 60px;
-    left: 20px;
-    background: var(--bg-card);
-    border-radius: var(--radius-sm);
-    box-shadow: var(--shadow-lg);
-    padding: 6px;
-    min-width: 180px;
-    z-index: 50;
+  display: none;
+  position: absolute;
+  top: 55px;
+  left: 15px;
+  background-color: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  min-width: 160px;
+  overflow: hidden;
 }
 
-.cover-dropdown.active,
 .cover-dropdown.show {
-    display: block;
+  display: block;
 }
 
 .cover-dropdown-item {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 12px;
-    border: none;
-    background: transparent;
-    color: var(--text-primary);
-    font-weight: 600;
-    font-size: 14px;
-    border-radius: 6px;
-    cursor: pointer;
-    text-align: right;
+  width: 100%;
+  padding: 10px 15px;
+  border: none;
+  background: none;
+  text-align: right;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
 }
 
 .cover-dropdown-item:hover {
-    background: var(--bg-hover);
+  background-color: #f0f2f5;
 }
 
 .cover-dropdown-item.danger {
-    background: var(--danger-color);
-    color: #fff;
-    margin-top: 4px;
+  color: #e41e3f;
 }
 
 .profile-section {
-    max-width: 1050px;
-    margin: -75px auto 0;
-    padding: 0 24px 16px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    position: relative;
-    z-index: 10;
+  position: relative;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px 16px;
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
 }
 
 .profile-pic-container {
-    position: relative;
-    width: 156px;
-    height: 156px;
-    border-radius: 50%;
-    border: 5px solid var(--bg-card);
-    background: var(--bg-card);
-    box-shadow: var(--shadow-md);
-    cursor: pointer;
+  margin-top: -75px;
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+  border-radius: 50%;
+  overflow: hidden;
+  z-index: 2;
 }
 
 .profile-pic-large {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    object-fit: cover;
+  display: block;
+  width: 155px;
+  height: 155px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 5px solid var(--bg-card);
+  box-shadow: var(--shadow-md);
+  background: #fff;
 }
 
 .camera-overlay-icon {
-    position: absolute;
-    bottom: 6px;
-    left: 6px;
-    width: 38px;
-    height: 38px;
-    background: #e4e6eb;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 2px solid #fff;
-    transition: background 0.2s;
+  position: absolute;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.camera-overlay-icon svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
 }
 
 .profile-pic-container:hover .camera-overlay-icon {
-    background: #d8dadf;
+  opacity: 1;
+  visibility: visible;
 }
 
-#mainProfileName {
-    margin-top: 12px;
-    font-size: 1.75rem;
-    font-weight: 800;
-    color: var(--text-primary);
+.profile-info {
+  padding-bottom: 10px;
 }
 
-/* شريط التنقل السفلي داخل الهيدر */
+.profile-name {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
 .nav-bar {
-    max-width: 1050px;
-    margin: 0 auto;
-    border-top: 1px solid var(--divider-color);
+  max-width: 1200px;
+  margin: 0 auto;
+  border-top: 1px solid var(--border-color);
+  padding: 0 16px;
+}
+
+.nav-container {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .nav-container::-webkit-scrollbar {
-    height: 4px;
-}
-
-.nav-container::-webkit-scrollbar-thumb {
-    background: #ccc;
-    border-radius: 4px;
+  display: none;
 }
 
 .nav-item,
 .nav-store {
-    padding: 8px 14px;
-    border-radius: var(--radius-sm);
-    color: var(--text-secondary);
-    font-weight: 600;
-    font-size: 13px;
-    transition: background 0.2s, color 0.2s;
-    border-bottom: 3px solid transparent;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 16px;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--text-secondary);
+  border-bottom: 3px solid transparent;
+  white-space: nowrap;
+  transition: background 0.2s, color 0.2s;
 }
 
 .nav-item:hover,
 .nav-store:hover {
-    background: var(--bg-hover);
+  background: var(--bg-input);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
 }
 
 .nav-item.active {
-    color: var(--primary-color);
-    border-bottom-color: var(--primary-color);
-    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+.nav-item svg,
+.nav-store svg {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
 }
 
 /* =========================================================
-   7. الشبكة الرئيسية للمحتوى (Main Container Grid)
+   7. الشبكة الرئيسية والأشرطة الجانبية (Main Grid & Sidebars)
    ========================================================= */
 .main-container {
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 0 16px 40px;
-    display: grid;
-    grid-template-columns: 310px 1fr 290px;
-    gap: 20px;
-    align-items: start;
+  width: 100%;
+  max-width: 100%;
+  margin: 20px 0 0;
+  padding: 0 16px 80px;
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr) 310px;
+  gap: 20px;
+  align-items: start;
 }
 
-/* بطاقات الشريط الجانبي الأيمن والأيسر */
+.main-content {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0 auto;
+}
+
+.left-sidebar,
+.right-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  height: auto;
+  width: 100%;
+}
+
+@media (min-width: 1025px) {
+  .left-sidebar,
+  .right-sidebar {
+    position: sticky;
+    top: 76px;
+    height: calc(100vh - 90px);
+    max-height: calc(100vh - 90px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 16px;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+  .left-sidebar::-webkit-scrollbar,
+  .right-sidebar::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+}
+
 .intro-section,
 .photos-section,
 .friends-section,
 .birthdays-section,
 .leb-books-widget,
 .mini-store-box {
-    background: var(--bg-card);
-    border-radius: var(--radius-md);
-    padding: 16px;
-    margin-bottom: 16px;
-    box-shadow: var(--shadow-sm);
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.intro-section:hover,
+.photos-section:hover,
+.friends-section:hover,
+.birthdays-section:hover,
+.leb-books-widget:hover,
+.mini-store-box:hover {
+  box-shadow: var(--shadow-md);
 }
 
 .intro-section h4,
 .sidebar-title h4,
 .birthdays-section h4,
 .leb-books-header h4 {
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--text-primary);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 14px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.intro-section h4 {
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .intro-section p {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 14px;
-    color: var(--text-primary);
-    margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text-main);
+  background: var(--bg-input);
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.intro-section p:last-child {
+  margin-bottom: 0;
+}
+
+.intro-section p svg {
+  color: var(--text-secondary);
 }
 
 .sidebar-title,
 .leb-books-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-}
-
-.sidebar-title h4,
-.leb-books-header h4 {
-    margin-bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .see-all,
 .leb-books-all {
-    font-size: 13px;
-    color: var(--primary-color);
-    text-decoration: none;
-    font-weight: 600;
+  font-size: 13px;
+  color: var(--primary);
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: background 0.2s;
 }
 
 .see-all:hover,
 .leb-books-all:hover {
-    text-decoration: underline;
+  background: var(--primary-light);
 }
 
-/* شبكة الصور والأصدقاء المصغرة في الشريط الجانبي */
-.photos-grid,
+.photos-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.photos-grid > div {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+}
+
+.photos-grid img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 6px;
+  transition: transform 0.2s;
+}
+
+.photos-grid img:hover {
+  transform: scale(1.05);
+}
+
+.friends-count {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
 .friends-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px 8px;
 }
 
-.photos-grid img,
-.friends-grid img {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
-    border-radius: var(--radius-sm);
-    cursor: pointer;
+.friend-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  text-decoration: none;
 }
 
-/* =========================================================
-   8. صندوق إنشاء منشور والمنشورات (Create Post & Feed)
-   ========================================================= */
-.create-post {
-    background: var(--bg-card);
-    border-radius: var(--radius-md);
-    padding: 16px;
-    margin-bottom: 18px;
-    box-shadow: var(--shadow-sm);
+.friend-item img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  transition: transform 0.2s, box-shadow 0.2s;
 }
 
-.post-user-info {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 12px;
+.friend-item:hover img {
+  transform: scale(1.03);
+  box-shadow: var(--shadow-sm);
 }
 
-.post-user-info img {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    object-fit: cover;
+.friend-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-main);
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.create-post textarea {
-    width: 100%;
-    min-height: 85px;
-    border: none;
-    resize: none;
-    font-size: 16px;
-    color: var(--text-primary);
-    background: transparent;
-    outline: none;
-    padding: 6px 0;
+.friend-item:hover .friend-name {
+  color: var(--primary);
 }
 
-.post-options {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding-top: 12px;
-    border-top: 1px solid var(--bg-input);
-}
-
-.upload-btn {
-    flex: 1;
-    padding: 9px 12px;
-    background: transparent;
-    border: none;
-    border-radius: var(--radius-sm);
-    color: var(--text-secondary);
-    font-weight: 600;
-    font-size: 14px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.2s;
-}
-
-.upload-btn:hover {
-    background: var(--bg-hover);
-}
-
-.post-btn {
-    padding: 9px 26px;
-    background: var(--primary-color);
-    color: #fff;
-    border: none;
-    border-radius: var(--radius-sm);
-    font-weight: 700;
-    font-size: 14px;
-    cursor: pointer;
-    transition: background 0.2s;
-}
-
-.post-btn:hover {
-    background: var(--primary-hover);
-}
-
-/* بطاقات المنشورات المولدة ديناميكياً */
-.post-card,
-.post-item {
-    background: var(--bg-card);
-    border-radius: var(--radius-md);
-    padding: 16px;
-    margin-bottom: 16px;
-    box-shadow: var(--shadow-sm);
+#birthdaysList p {
+  background: var(--bg-input);
+  border-radius: var(--radius-sm);
+  padding: 14px !important;
+  margin: 0;
+  font-size: 13px;
 }
 
 /* =========================================================
-   9. الصفحات الفرعية (حول، الصور، الفيديوهات)
-   ========================================================= */
-.about-page,
-.photos-page,
-.videos-page {
-    background: var(--bg-card);
-    border-radius: var(--radius-md);
-    padding: 22px;
-    box-shadow: var(--shadow-sm);
-}
-
-.about-page h2,
-.photos-page h2,
-.videos-page h2 {
-    margin-bottom: 18px;
-    font-size: 1.35rem;
-    border-bottom: 1px solid var(--bg-input);
-    padding-bottom: 12px;
-}
-
-.info-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--bg-input);
-    font-size: 15px;
-}
-
-.edit-info-btn {
-    margin-top: 18px;
-    padding: 10px 20px;
-    background: var(--bg-input);
-    border: none;
-    border-radius: var(--radius-sm);
-    font-weight: 700;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.edit-info-btn:hover {
-    background: #e4e6eb;
-}
-
-.photos-masonry {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 10px;
-}
-
-.video-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 14px;
-}
-
-/* =========================================================
-   10. ودجت الكتب والمتجر (Right Sidebar Widgets)
+   8. ودجت الكتب والمتجر المصغر (Books & Store Widgets)
    ========================================================= */
 .leb-books-slider-wrapper {
-    position: relative;
-    display: flex;
-    align-items: center;
+  position: relative;
+  display: flex;
+  align-items: center;
 }
 
 .leb-books-grid {
-    display: flex;
-    gap: 10px;
-    overflow-x: auto;
-    scroll-behavior: smooth;
-    padding: 4px 0;
+  display: flex;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  gap: 10px;
+  scrollbar-width: none;
+  width: 100%;
+  padding: 4px 0;
 }
 
 .leb-books-grid::-webkit-scrollbar {
-    display: none;
+  display: none;
+}
+
+.leb-book-card {
+  flex: 0 0 130px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.leb-book-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.leb-book-cover {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+}
+
+.leb-book-info {
+  padding: 8px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.leb-book-price {
+  font-weight: 700;
+  color: var(--secondary);
+  font-size: 13px;
+}
+
+.leb-book-cta {
+  background: var(--primary);
+  color: #fff;
+  font-size: 11px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+
+.leb-book-cta:hover {
+  background: var(--primary-hover);
 }
 
 .leb-books-arrow {
-    position: absolute;
-    z-index: 5;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.95);
-    border: 1px solid var(--border-color);
-    box-shadow: var(--shadow-sm);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-main);
 }
 
-.leb-books-arrow.right { right: -8px; }
-.leb-books-arrow.left { left: -8px; }
-
-/* =========================================================
-   11. نوافذ التعديل والتأكيد (Confirm & Edit Modals)
-   ========================================================= */
-.edit-textarea {
-    width: 100%;
-    min-height: 120px;
-    padding: 12px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
-    font-size: 15px;
-    margin: 12px 0 6px;
-    resize: vertical;
+.leb-books-arrow.right {
+  right: -8px;
 }
 
-.char-counter {
-    font-size: 12px;
-    color: var(--text-secondary);
-    text-align: left;
-    margin-bottom: 14px;
+.leb-books-arrow.left {
+  left: -8px;
 }
 
-.confirm-buttons,
-.edit-buttons {
-    display: flex;
-    gap: 10px;
-    margin-top: 16px;
-}
-
-.confirm-btn {
-    flex: 1;
-    padding: 10px 16px;
-    border: none;
-    border-radius: var(--radius-sm);
-    font-weight: 700;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-}
-
-.confirm-btn.cancel {
-    background: var(--bg-input);
-    color: var(--text-primary);
-}
-
-.confirm-btn.delete {
-    background: var(--danger-color);
-    color: #fff;
-}
-
-.confirm-btn.save {
-    background: var(--primary-color);
-    color: #fff;
-}
-
-.static-icon {
-    width: 18px;
-    height: 18px;
-}
-
-/* =========================================================
-   12. التجاوب مع الشاشات المتوسطة والصغيرة (Responsive)
-   ========================================================= */
-@media (max-width: 1024px) {
-    .main-container {
-        grid-template-columns: 280px 1fr;
-    }
-    .right-sidebar {
-        grid-column: 1 / -1;
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 16px;
-    }
-}
-
-@media (max-width: 768px) {
-    .main-container {
-        grid-template-columns: 1fr;
-        padding: 0 10px 30px;
-    }
-    .right-sidebar {
-        grid-template-columns: 1fr;
-    }
-    .cover-photo-container {
-        height: 210px;
-    }
-    .profile-pic-container {
-        width: 126px;
-        height: 126px;
-    }
-    .profile-section {
-        margin-top: -60px;
-    }
-    .logged-out-content .features {
-        grid-template-columns: 1fr;
-    }
-    #headerUserName {
-        display: none;
-    }
-}
-/* =========================================================
-   إضافات تكميلية لـ 100% من عناصر الهيكل
-   ========================================================= */
-
-/* 1. صور معرض الأغلفة المحفوظة */
-#savedCoversGallery img {
-    width: 100%;
-    height: 85px;
-    object-fit: cover;
-    border-radius: 8px;
-    cursor: pointer;
-    border: 2px solid transparent;
-    transition: transform 0.2s, border-color 0.2s;
-}
-
-#savedCoversGallery img:hover {
-    transform: scale(1.03);
-    border-color: var(--primary-color);
-}
-
-/* 2. عناصر قائمة المتجر المصغرة */
 .mini-products-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.mini-products-list img {
-    width: 48px;
-    height: 48px;
-    object-fit: cover;
-    border-radius: 8px;
+.mini-product-card {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: #fafafa;
+  align-items: center;
+  transition: background 0.2s;
 }
 
-/* 3. عناصر شبكات الصور والفيديو في الصفحات الفرعية */
-.photos-masonry img {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
-    border-radius: var(--radius-sm);
-    cursor: pointer;
-    transition: transform 0.2s;
+.mini-product-card:hover {
+  background: var(--bg-input);
 }
 
-.photos-masonry img:hover {
-    transform: scale(1.02);
+.mini-product-img {
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
 }
 
-.video-grid video,
-.video-grid iframe {
-    width: 100%;
-    border-radius: var(--radius-sm);
-    background: #000;
+.mini-product-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
 }
 
-/* 4. حاوية المنشورات العامة */
-.posts-feed {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+.mini-product-title {
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
 }
+
+.mini-product-price {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--secondary);
+}
+
+.mini-product-cta {
+  display: inline-block;
+  font-size: 12px;
+  color: var(--primary);
+  background: var(--primary-light);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-weight: 600;
+  transition: background 0.2s, color 0.2s;
+}
+
+.mini-product-cta:hover {
+  background: var(--primary);
+  color: #fff;
+}
+
 /* =========================================================
-   13. توحيد صفحات المنشورات (Posts Page & Public Posts Page)
+   9. إنشاء المنشورات والمنشورات الموحدة (Posts & Public Posts)
    ========================================================= */
-#postsPage,
-#publicPostsPage,
-.posts-feed {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    width: 100%;
+.create-post {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  margin-bottom: 18px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: var(--shadow-sm);
 }
 
-/* حاوية المنشور الواحد (تدعم الأسماء الشائعة في JS) */
-.post-card,
-.post-item,
-.post {
-    background: var(--bg-card);
-    border-radius: var(--radius-md);
-    padding: 16px;
-    box-shadow: var(--shadow-sm);
-    border: 1px solid rgba(0, 0, 0, 0.04);
-    transition: box-shadow 0.2s ease;
+.post-user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
-.post-card:hover,
-.post-item:hover,
-.post:hover {
-    box-shadow: var(--shadow-md);
+.post-user-info img {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
-/* =========================================================
-   14. رأس المنشور (صورة الناشر، الاسم، الوقت، القائمة)
-   ========================================================= */
+.post-user-info strong {
+  display: block;
+  font-size: 15px;
+  color: var(--text-main);
+}
+
+#postContent,
+#publicPostContent {
+  width: 100%;
+  min-height: 75px;
+  border: none;
+  resize: none;
+  font-size: 16px;
+  color: var(--text-main);
+  background: transparent;
+  outline: none;
+  margin-bottom: 10px;
+}
+
+.post-options {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+}
+
+.upload-btn {
+  flex: 1;
+  padding: 9px 12px;
+  background: var(--bg-input);
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.2s;
+}
+
+.upload-btn:hover {
+  background: var(--border-color);
+}
+
+.upload-btn .fa-image {
+  color: #45bd62;
+}
+
+.upload-btn .fa-video {
+  color: #f3425f;
+}
+
+.post-btn {
+  padding: 9px 24px;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.post-btn:hover {
+  background: var(--primary-hover);
+}
+
+.post,
+.public-post-item {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  margin-bottom: 18px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+}
+
 .post-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+  position: relative;
 }
 
-.post-author-info,
-.post-user {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+.post-user,
+.public-post-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
-.post-author-pic,
-.post-avatar {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 1px solid var(--border-color);
-    cursor: pointer;
+.public-post-user {
+  margin-bottom: 12px;
 }
 
-.post-author-details {
-    display: flex;
-    flex-direction: column;
+.post-user img {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--border-color);
 }
 
-.post-author-name {
-    font-weight: 700;
-    font-size: 15px;
-    color: var(--text-primary);
-    text-decoration: none;
-    cursor: pointer;
+.post-user strong {
+  font-size: 15px;
+  color: var(--text-main);
+  display: block;
 }
 
-.post-author-name:hover {
-    text-decoration: underline;
-    color: var(--primary-color);
-}
-
-.post-time,
-.post-date {
-    font-size: 12px;
-    color: var(--text-secondary);
-}
-
-/* أزرار التعديل والحذف في زاوية المنشور */
-.post-actions-menu {
-    display: flex;
-    align-items: center;
-    gap: 6px;
+.post-meta {
+  font-size: 12px;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .post-menu-btn,
-.edit-post-btn,
-.delete-post-btn {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    border: none;
-    background: transparent;
-    color: var(--text-secondary);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.2s, color 0.2s;
+.public-post-options-btn {
+  background: transparent;
+  border: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
 }
 
 .post-menu-btn:hover,
-.edit-post-btn:hover {
-    background: var(--bg-hover);
-    color: var(--primary-color);
+.public-post-options-btn:hover {
+  background: var(--bg-input);
 }
 
-.delete-post-btn:hover {
-    background: #ffebe8;
-    color: var(--danger-color);
+.post-menu,
+.public-post-options-menu {
+  display: none;
+  position: absolute;
+  top: 38px;
+  left: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg);
+  min-width: 140px;
+  z-index: 60;
+  overflow: hidden;
 }
 
-/* =========================================================
-   15. محتوى المنشور (النصوص، الصور، الفيديو، الملفات)
-   ========================================================= */
+.post-menu.active,
+.public-post-options-menu.active {
+  display: block;
+}
+
+.post-menu-item,
+.public-post-options-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+  color: var(--text-main);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.post-menu-item:hover,
+.public-post-options-item:hover {
+  background: var(--bg-input);
+}
+
+.post-menu-item.delete,
+.public-post-options-item.delete {
+  color: var(--danger);
+}
+
 .post-content,
-.post-text {
-    font-size: 15px;
-    line-height: 1.6;
-    color: var(--text-primary);
-    margin-bottom: 12px;
-    white-space: pre-wrap;
-    word-break: break-word;
+.public-post-content {
+  font-size: 15px;
+  color: var(--text-main);
+  line-height: 1.6;
+  margin-bottom: 12px;
+  word-break: break-word;
 }
 
-.post-media {
-    margin: 10px -16px 12px;
-    background: #000;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    overflow: hidden;
+.post-content:empty {
+  display: none;
 }
 
-.post-media img,
-.post-image {
-    width: 100%;
-    max-height: 520px;
-    object-fit: contain;
-    display: block;
-    cursor: pointer;
+.post-link {
+  color: var(--primary);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
-.post-media video,
-.post-video {
-    width: 100%;
-    max-height: 520px;
-    display: block;
+.post-link:hover {
+  text-decoration: underline;
 }
 
-/* مرفقات الملفات (PDF / Docs) */
-.post-file-attachment {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 14px;
-    background: var(--bg-input);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
-    margin-bottom: 12px;
-    text-decoration: none;
-    color: var(--text-primary);
-    font-weight: 600;
+.post-image,
+.public-post-media img {
+  width: 100%;
+  max-height: 560px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  display: block;
+  margin: 10px 0;
+  cursor: pointer;
+  border: 1px solid var(--border-color);
 }
 
-.post-file-attachment:hover {
-    background: #e4e6eb;
+.public-post-media {
+  width: 100%;
+  margin: 10px 0;
 }
 
-/* =========================================================
-   16. شريط الإحصائيات وأزرار التفاعل (إعجاب، تعليق، مشاركة)
-   ========================================================= */
-.post-stats {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 8px 0;
-    font-size: 13px;
-    color: var(--text-secondary);
-    border-bottom: 1px solid var(--bg-input);
+.yt-box {
+  position: relative;
+  width: 100%;
+  padding-bottom: 56.25%;
+  height: 0;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background-color: #18191a;
+  background-size: cover;
+  background-position: center;
+  cursor: pointer;
 }
 
-.post-interactions,
-.post-footer-actions {
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    padding-top: 6px;
-    gap: 6px;
+.direct-video-box {
+  width: 100%;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #000;
 }
 
-.interaction-btn,
-.like-btn,
-.comment-btn,
-.share-btn {
-    flex: 1;
-    padding: 8px 10px;
-    border: none;
-    background: transparent;
-    border-radius: var(--radius-sm);
-    color: var(--text-secondary);
-    font-weight: 600;
-    font-size: 14px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    transition: background 0.2s, color 0.2s;
+.direct-video-box video {
+  width: 100%;
+  max-height: 520px;
+  display: block;
 }
 
-.interaction-btn:hover,
-.like-btn:hover,
-.comment-btn:hover,
-.share-btn:hover {
-    background: var(--bg-hover);
+.post-og-container {
+  margin: 10px 0;
 }
 
-.like-btn.liked,
-.like-btn.active {
-    color: var(--primary-color);
-    font-weight: 700;
+.og-card {
+  display: block;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
 }
 
-/* =========================================================
-   17. قسم التعليقات الداخلية (Comments Section)
-   ========================================================= */
-.comments-section {
-    margin-top: 10px;
-    padding-top: 10px;
-    border-top: 1px solid var(--bg-input);
+.public-post-stats {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 4px;
+  margin-top: 8px;
+  border-top: 1px solid var(--border-color);
+  font-size: 13px;
+  color: var(--text-secondary);
 }
 
-.comment-input-box,
-.add-comment {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 12px;
+.post-actions,
+.public-post-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 10px;
+  margin-top: 8px;
+  border-top: 1px solid var(--border-color);
 }
 
-.comment-input-box img {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    object-fit: cover;
+.action-btn,
+.public-post-action-btn {
+  flex: 1;
+  background: transparent;
+  border: none;
+  padding: 8px 6px;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  transition: background 0.2s, color 0.2s;
 }
 
-.comment-input {
-    flex: 1;
-    padding: 8px 14px;
-    border: none;
-    border-radius: 20px;
-    background: var(--bg-input);
-    font-size: 14px;
-    outline: none;
+.action-btn:hover,
+.public-post-action-btn:hover {
+  background: var(--bg-input);
 }
 
-.comment-input:focus {
-    background: #e4e6eb;
+.action-btn.liked,
+.public-post-action-btn.liked {
+  color: var(--primary);
+  font-weight: 700;
 }
 
-.comment-submit-btn {
-    padding: 7px 14px;
-    background: var(--primary-color);
-    color: #fff;
-    border: none;
-    border-radius: 18px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
+.post-actions .action-btn span {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
-.comments-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+html[dir="ltr"] .post-actions .action-btn img {
+  margin-left: 0 !important;
+  margin-right: 6px !important;
 }
 
-.comment-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
+.unified-comments-wrapper {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
 }
 
-.comment-avatar {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    object-fit: cover;
-    margin-top: 2px;
+.toggle-comments-btn {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.comment-bubble {
-    background: var(--bg-input);
-    padding: 8px 12px;
-    border-radius: 14px;
-    max-width: 88%;
+.toggle-comments-btn:hover {
+  text-decoration: underline;
 }
 
-.comment-author {
-    font-weight: 700;
-    font-size: 13px;
-    color: var(--text-primary);
-    display: block;
+.unified-comments-list {
+  margin-bottom: 10px;
 }
 
-.comment-text {
-    font-size: 14px;
-    color: var(--text-primary);
-    word-break: break-word;
+.unified-comment-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-bottom: 10px;
 }
+
+.submit-comment-btn {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+
+.submit-comment-btn:hover {
+  background: var(--primary-hover);
+}
+
+.comment-count {
+  unicode-bidi: isolate;
+  direction: inherit;
+}
+
+.public-page .page-header {
+  background: var(--bg-card);
+  padding: 18px 20px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 16px;
+}
+
 .load-more-btn {
   width: 100%;
   padding: 12px;
@@ -1453,9 +1710,14 @@ body.user-logged-in .logged-out-content {
   cursor: pointer;
   margin-top: 8px;
 }
+
 .load-more-btn:hover {
   background: var(--primary-light);
 }
+
+/* =========================================================
+   10. الصفحات الفرعية (حول، الصور، الفيديوهات)
+   ========================================================= */
 .about-page,
 .photos-page,
 .videos-page {
@@ -1465,6 +1727,7 @@ body.user-logged-in .logged-out-content {
   border: 1px solid rgba(0, 0, 0, 0.06);
   box-shadow: var(--shadow-sm);
 }
+
 .about-page h2,
 .photos-page h2,
 .videos-page h2 {
@@ -1473,6 +1736,7 @@ body.user-logged-in .logged-out-content {
   padding-bottom: 12px;
   border-bottom: 1px solid var(--border-color);
 }
+
 .info-item {
   display: flex;
   align-items: center;
@@ -1480,6 +1744,7 @@ body.user-logged-in .logged-out-content {
   padding: 14px 0;
   border-bottom: 1px solid #f0f2f5;
 }
+
 .info-item i {
   width: 38px;
   height: 38px;
@@ -1492,17 +1757,20 @@ body.user-logged-in .logged-out-content {
   font-size: 16px;
   flex-shrink: 0;
 }
+
 .info-item strong {
   display: inline-block;
   margin-left: 6px;
   color: var(--text-secondary);
   font-size: 14px;
 }
+
 .info-item span {
   font-size: 15px;
   font-weight: 600;
   color: var(--text-main);
 }
+
 .edit-info-btn {
   margin-top: 20px;
   padding: 10px 20px;
@@ -1516,14 +1784,17 @@ body.user-logged-in .logged-out-content {
   align-items: center;
   gap: 8px;
 }
+
 .edit-info-btn:hover {
   background: var(--primary-hover);
 }
+
 .photos-masonry {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 12px;
 }
+
 .photo-card {
   position: relative;
   border-radius: var(--radius-sm);
@@ -1531,6 +1802,7 @@ body.user-logged-in .logged-out-content {
   background: var(--bg-input);
   aspect-ratio: 1 / 1;
 }
+
 .photo-card img {
   width: 100%;
   height: 100% !important;
@@ -1538,24 +1810,30 @@ body.user-logged-in .logged-out-content {
   cursor: pointer;
   transition: transform 0.25s ease;
 }
+
 .photo-card:hover img {
   transform: scale(1.04);
 }
+
 .photo-card:hover .delete-photo-btn {
   opacity: 1 !important;
 }
+
 .video-grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: 20px;
 }
+
 .video-card {
+  position: relative;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   overflow: hidden;
   background: #fff;
   box-shadow: var(--shadow-sm);
 }
+
 .delete-video-btn {
   position: absolute;
   top: 12px;
@@ -1575,21 +1853,25 @@ body.user-logged-in .logged-out-content {
   visibility: hidden;
   transition: all 0.2s ease-in-out;
 }
+
 .video-card:hover .delete-video-btn,
 .video-container:hover .delete-video-btn {
   opacity: 1;
   visibility: visible;
 }
+
 .delete-video-btn:hover {
   background-color: #e41e3f;
   transform: scale(1.1);
 }
+
 .video-actions {
   display: flex;
   gap: 10px;
   padding-top: 12px;
   border-top: 1px solid var(--border-color);
 }
+
 .video-like-btn,
 .video-share-btn {
   flex: 1;
@@ -1606,10 +1888,15 @@ body.user-logged-in .logged-out-content {
   justify-content: center;
   gap: 6px;
 }
+
 .video-like-btn:hover,
 .video-share-btn:hover {
   background: var(--border-color);
 }
+
+/* =========================================================
+   11. نوافذ التأكيد والتعديل (Modals)
+   ========================================================= */
 .confirm-modal,
 .edit-modal,
 .photo-options-modal {
@@ -1622,11 +1909,13 @@ body.user-logged-in .logged-out-content {
   justify-content: center;
   padding: 16px;
 }
+
 .confirm-modal.active,
 .edit-modal.active,
-.photo-options-modal {
+.photo-options-modal.active {
   display: flex;
 }
+
 .confirm-content,
 .edit-content,
 .photo-options-content {
@@ -1638,6 +1927,7 @@ body.user-logged-in .logged-out-content {
   padding: 24px;
   box-shadow: var(--shadow-lg);
 }
+
 .confirm-content h3,
 .edit-content h3 {
   margin-bottom: 12px;
@@ -1646,19 +1936,23 @@ body.user-logged-in .logged-out-content {
   align-items: center;
   gap: 8px;
 }
+
 .confirm-content h3 i {
   color: var(--danger);
 }
+
 .confirm-content p {
   color: var(--text-secondary);
   margin-bottom: 20px;
 }
+
 .confirm-buttons,
 .edit-buttons {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
 }
+
 .confirm-btn {
   padding: 9px 18px;
   border-radius: var(--radius-sm);
@@ -1669,18 +1963,22 @@ body.user-logged-in .logged-out-content {
   align-items: center;
   gap: 6px;
 }
+
 .confirm-btn.cancel {
   background: var(--bg-input);
   color: var(--text-main);
 }
+
 .confirm-btn.delete {
   background: var(--danger);
   color: #fff;
 }
+
 .confirm-btn.save {
   background: var(--primary);
   color: #fff;
 }
+
 .edit-close-btn {
   position: absolute;
   top: 14px;
@@ -1692,6 +1990,7 @@ body.user-logged-in .logged-out-content {
   border-radius: 50%;
   cursor: pointer;
 }
+
 .edit-textarea {
   width: 100%;
   min-height: 120px;
@@ -1703,71 +2002,52 @@ body.user-logged-in .logged-out-content {
   outline: none;
   margin-bottom: 8px;
 }
+
 .char-counter {
   text-align: left;
   font-size: 12px;
   color: var(--text-secondary);
   margin-bottom: 14px;
 }
-.goog-te-banner-frame,
-.skiptranslate {
+
+/* =========================================================
+   12. وضع زيارة صفحة صديق (Read-Only Friend View)
+   ========================================================= */
+body.visiting-friend .create-post,
+body.visiting-friend .cover-controls,
+body.visiting-friend .cover-menu-btn,
+body.visiting-friend .edit-info-btn,
+body.visiting-friend .post-menu-btn,
+body.visiting-friend .delete-photo-btn,
+body.visiting-friend .delete-video-btn {
   display: none !important;
 }
-#google_translate_element {
-  position: fixed;
-  top: -9999px;
-  left: -9999px;
+
+body.visiting-friend .profile-pic-container,
+body.visiting-friend .cover-photo-container {
+  pointer-events: none !important;
+  cursor: default !important;
 }
-.lang-icon-wrapper {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 6px;
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  background: var(--bg-input);
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background 0.2s;
+
+#visitingFriendBanner,
+#visitingFriendBanner * {
+  pointer-events: auto !important;
 }
-.lang-icon-wrapper:hover {
-  background: var(--border-color);
-}
-.lang-icon {
-  font-size: 18px;
-  line-height: 1;
-  pointer-events: none;
-}
-#custom-lang-select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-  appearance: none;
-  -webkit-appearance: none;
-  text-align: center;
-  text-align-last: center;
-}
-#custom-lang-select option {
-  background: #1a1a1a;
-  color: #fff;
-  font-size: 14px;
-  text-align: center;
-  direction: ltr;
-}
+
+/* =========================================================
+   13. التجاوب مع الشاشات المتوسطة والصغيرة (Responsive)
+   ========================================================= */
 @media (max-width: 1024px) {
   .main-container {
     grid-template-columns: 280px minmax(0, 1fr);
-    gap: 18px;
+    gap: 16px;
     padding: 16px 16px 70px;
   }
   .left-sidebar {
     position: sticky;
     top: 76px;
+    height: auto;
+    max-height: calc(100vh - 90px);
   }
   .right-sidebar {
     grid-column: 1 / 2;
@@ -1781,18 +2061,20 @@ body.user-logged-in .logged-out-content {
     grid-row: 1 / 3;
   }
 }
+
 @media (max-width: 768px) {
   .main-container {
-    grid-template-columns: 1fr;
-    gap: 16px;
-    padding: 12px 12px 70px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 12px 10px 70px;
+    width: 100%;
   }
   .left-sidebar,
   .right-sidebar,
   .main-content {
-    grid-column: auto;
-    grid-row: auto;
     position: static;
+    width: 100%;
     height: auto;
     max-height: none;
     overflow: visible;
@@ -1809,379 +2091,70 @@ body.user-logged-in .logged-out-content {
     display: flex;
   }
   .cover-photo-container {
-    height: 200px;
+    height: 180px;
+    border-radius: 0;
   }
   .profile-section {
     flex-direction: column;
     align-items: center;
     text-align: center;
+    padding-bottom: 12px;
   }
   .profile-pic-container {
-    margin-top: -65px;
+    margin-top: -60px;
   }
   .profile-pic-large {
-    width: 130px;
-    height: 130px;
+    width: 120px;
+    height: 120px;
+  }
+  .profile-name {
+    font-size: 22px;
+  }
+  .top-header {
+    padding: 0 10px;
+    gap: 8px;
   }
   .search-bar {
-    max-width: 160px;
+    max-width: 150px;
+    height: 36px;
+    font-size: 13px;
+  }
+  .post-options {
+    flex-wrap: wrap;
+  }
+  .post-btn {
+    width: 100%;
+    margin-top: 4px;
   }
   .leb-books-arrow {
     display: none;
   }
 }
+
+@media (max-width: 480px) {
+  #backFromFriendBtn {
+    height: 32px;
+    padding: 0 9px;
+    font-size: 12px;
+    gap: 4px;
+  }
+}
+
 @media (max-width: 360px) {
   .search-bar {
-    max-width: 120px;
-    padding: 0 12px;
+    max-width: 110px;
+    padding: 0 10px;
+  }
+  .top-header .logo {
+    font-size: 18px;
   }
   .friends-grid,
   .photos-grid {
-    gap: 6px;
+    gap: 5px;
   }
   #postsFeed {
     max-width: 100%;
     padding: 0 4px;
     margin: 0 auto;
   }
-}
-@media (max-width: 1024px) {
-  .main-container {
-    grid-template-columns: 280px minmax(0, 1fr) !important;
-    padding: 16px 16px 70px !important;
-    gap: 16px !important;
-  }
-  .left-sidebar {
-    position: sticky !important;
-    top: 76px !important;
-    height: auto !important;
-    max-height: calc(100vh - 90px) !important;
-  }
-  .right-sidebar {
-    grid-column: 1 / 2 !important;
-    position: static !important;
-    height: auto !important;
-    max-height: none !important;
-  }
-  .main-content {
-    grid-column: 2 / 3 !important;
-    grid-row: 1 / 3 !important;
-  }
-}
-@media (max-width: 768px) {
-  .main-container {
-    display: flex !important;
-    flex-direction: column !important;
-    padding: 12px 10px 70px !important;
-    gap: 14px !important;
-    width: 100% !important;
-  }
-  .left-sidebar,
-  .right-sidebar,
-  .main-content {
-    position: static !important;
-    width: 100% !important;
-    height: auto !important;
-    max-height: none !important;
-    overflow: visible !important;
-    top: auto !important;
-  }
-  .left-sidebar {
-    order: 1;
-  }
-  .main-content {
-    order: 2;
-  }
-  .right-sidebar {
-    order: 3;
-  }
-  .cover-photo-container {
-    height: 180px !important;
-    border-radius: 0 !important;
-  }
-  .profile-section {
-    flex-direction: column !important;
-    align-items: center !important;
-    text-align: center !important;
-    padding-bottom: 12px !important;
-  }
-  .profile-pic-container {
-    margin-top: -60px !important;
-  }
-  .profile-pic-large {
-    width: 120px !important;
-    height: 120px !important;
-  }
-  .profile-name {
-    font-size: 22px !important;
-  }
-  .top-header {
-    padding: 0 10px !important;
-    gap: 8px !important;
-  }
-  .search-bar {
-    max-width: 150px !important;
-    height: 36px !important;
-    font-size: 13px !important;
-  }
-  .post-options {
-    flex-wrap: wrap !important;
-  }
-  .post-btn {
-    width: 100% !important;
-    margin-top: 4px;
-  }
-}
-@media (max-width: 360px) {
-  .search-bar {
-    max-width: 110px !important;
-    padding: 0 10px !important;
-  }
-  .top-header .logo {
-    font-size: 18px !important;
-  }
-  .friends-grid,
-  .photos-grid {
-    gap: 5px !important;
-  }
-} /* وضع زيارة صفحة صديق: قراءة فقط 100% */
-body.visiting-friend .create-post,
-body.visiting-friend .cover-controls,
-body.visiting-friend .cover-menu-btn,
-body.visiting-friend .edit-info-btn,
-body.visiting-friend .post-menu-btn,
-body.visiting-friend .delete-photo-btn,
-body.visiting-friend .delete-video-btn {
-  display: none !important;
-} /* منع النقر على صورة البروفايل أو الغلاف لفتحهما للتعديل */
-body.visiting-friend .profile-pic-container,
-body.visiting-friend .cover-photo-container {
-  pointer-events: none !important;
-  cursor: default !important;
-}
-#visitingFriendBanner,
-#visitingFriendBanner * {
-  pointer-events: auto !important;
-}
-.post-actions .action-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-.post-actions .action-btn span {
-  display: inline-flex;
-  align-items: center;
-  white-space: nowrap;
-}
-html[dir="ltr"] .post-actions .action-btn img {
-  margin-left: 0 !important;
-  margin-right: 6px !important;
-}
-.post-actions span {
-  direction: ltr;
-  unicode-bidi: isolate;
-}
-.leb-books-slider-wrapper {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-.leb-books-grid {
-  display: flex;
-  overflow-x: auto;
-  scroll-behavior: smooth;
-  gap: 10px;
-  scrollbar-width: none;
-  width: 100%;
-  padding: 4px 0;
-}
-.leb-books-grid::-webkit-scrollbar {
-  display: none;
-}
-.leb-book-card {
-  flex: 0 0 130px;
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  overflow: hidden;
-  background: #ffffff;
-  display: flex;
-  flex-direction: column;
-  transition:
-    transform 0.2s,
-    box-shadow 0.2s;
-}
-.leb-book-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-}
-.leb-book-cover {
-  width: 100%;
-  height: 150px;
-  object-fit: cover;
-}
-.leb-book-info {
-  padding: 8px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.leb-book-price {
-  font-weight: 700;
-  color: var(--secondary);
-  font-size: 13px;
-}
-.leb-book-cta {
-  background: var(--primary);
-  color: #fff;
-  font-size: 11px;
-  padding: 6px 8px;
-  border-radius: 6px;
-  font-weight: 600;
-  transition: background 0.2s;
-}
-.leb-book-cta:hover {
-  background: var(--primary-hover);
-}
-.leb-books-arrow {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.95);
-  border: 1px solid var(--border-color);
-  box-shadow: var(--shadow-md);
-  cursor: pointer;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-main);
-}
-.leb-books-arrow.right {
-  right: -8px;
-}
-.leb-books-arrow.left {
-  left: -8px;
-}
-.mini-products-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.mini-product-card {
-  display: flex;
-  flex-direction: row;
-  gap: 12px;
-  padding: 10px;
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  background: #fafafa;
-  align-items: center;
-  transition: background 0.2s;
-}
-.mini-product-card:hover {
-  background: var(--bg-input);
-}
-.mini-product-img {
-  width: 64px;
-  height: 64px;
-  border-radius: 8px;
-  object-fit: cover;
-  flex-shrink: 0;
-}
-.mini-product-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-}
-.mini-product-title {
-  font-size: 14px;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  width: 100%;
-}
-.mini-product-price {
-  display: block;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--secondary);
-}
-.mini-product-cta {
-  display: inline-block;
-  font-size: 12px;
-  color: var(--primary);
-  background: var(--primary-light);
-  padding: 4px 10px;
-  border-radius: 6px;
-  font-weight: 600;
-  transition:
-    background 0.2s,
-    color 0.2s;
-}
-.mini-product-cta:hover {
-  background: var(--primary);
-  color: #fff;
-}
-
-.friends-count {
-  font-size: 13px;
-  color: var(--text-secondary);
-  font-weight: 500;
-}
-.friends-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px 8px;
-}
-.friend-item {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  cursor: pointer;
-  text-decoration: none;
-}
-.friend-item img {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-color);
-  transition:
-    transform 0.2s,
-    box-shadow 0.2s;
-}
-.friend-item:hover img {
-  transform: scale(1.03);
-  box-shadow: var(--shadow-sm);
-}
-.friend-name {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-main);
-  line-height: 1.3;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.friend-item:hover .friend-name {
-  color: var(--primary);
-}
-#birthdaysList p {
-  background: var(--bg-input);
-  border-radius: var(--radius-sm);
-  padding: 14px !important;
-  margin: 0;
-  font-size: 13px;
 }
