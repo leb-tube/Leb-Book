@@ -1644,21 +1644,57 @@
     });
 }
 
-                async loadUserData() {
-                    if (this.currentUser)
-                        try {
-                            const e = await db.collection("users").doc(this.currentUser.uid).get();
-                            if (e.exists) {
-                                const t = e.data();
-                                (this.saveUserData(t),
-                                    this.updateUIWithLocalData(t),
-                                    updateIntroSection(t),
-                                    await this.updateAllPostsProfile(t.profilePicture));
-                            }
-                        } catch (e) {
-                            console.error("Error loading user data:", e);
-                        }
-                }
+               async loadUserData() {
+    if (!this.currentUser) return;
+
+    try {
+        const docRef = db.collection("users").doc(this.currentUser.uid);
+        const docSnap = await docRef.get();
+        const dbData = docSnap.exists ? docSnap.data() : {};
+
+        // دمج بيانات Firestore مع بيانات Firebase Auth كاحتياط في حال نقص الاسم أو الصورة
+        const userData = {
+            uid: this.currentUser.uid,
+            name: dbData.name || this.currentUser.displayName || "مستخدم",
+            email: dbData.email || this.currentUser.email || "",
+            profilePicture: dbData.profilePicture || this.currentUser.photoURL || "user.svg",
+            coverPicture: dbData.coverPicture || "LEB.svg",
+            friends: Array.isArray(dbData.friends) ? dbData.friends : [],
+            photos: Array.isArray(dbData.photos) ? dbData.photos : [],
+            ...dbData,
+        };
+
+        // إذا لم يكن المستند موجوداً في Firestore (مثل الحسابات القديمة المعلقة)، أنشئه الآن
+        if (!docSnap.exists) {
+            await docRef.set({
+                ...userData,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            }, { merge: true });
+        }
+
+        // حفظ البيانات محلياً وتحديث الواجهة فوراً
+        this.userData = userData;
+        if (typeof this.saveUserData === "function") {
+            this.saveUserData(userData);
+        }
+        if (typeof this.updateUIWithLocalData === "function") {
+            this.updateUIWithLocalData(userData);
+        }
+        if (typeof updateIntroSection === "function") {
+            updateIntroSection(userData);
+        }
+
+        // تحديث صور المنشورات في الخلفية دون تعطيل سرعة فتح الحساب
+        if (typeof this.updateAllPostsProfile === "function" && userData.profilePicture) {
+            this.updateAllPostsProfile(userData.profilePicture).catch((err) =>
+                console.warn("Background posts profile update skipped:", err)
+            );
+        }
+    } catch (err) {
+        console.error("Error loading user data:", err);
+    }
+}
+
                 async updateAllPostsProfile(e) {
                     firebase.auth().currentUser ||
                         (console.warn("⏳ Firebase Auth غير جاهز — في انتظار الاستعادة..."),
