@@ -1,4 +1,4 @@
-// ==================== Firebase Config ====================
+ // ==================== Firebase Config ====================
 const firebaseConfig = {
     apiKey: "AIzaSyBpYsm2OBNGSP7KfLBVP1AA-2eb4wItpH0",
     authDomain: "leb-book.firebaseapp.com",
@@ -30,6 +30,7 @@ let mediaRecorder = null;
 let audioChunks = [];
 let recordingTimer = null;
 let recordingSeconds = 0;
+let messageToForward = null;
 
 // ==================== Avatar Helper ====================
 function getAvatar(name) {
@@ -463,35 +464,35 @@ function listenToMessages() {
                         : "";
 
                     msgEl.innerHTML = `
-                        <button type="button" class="del-msg-btn" data-id="${id}" title="حذف الرسالة">
-                            <img src="trash-FABRICA.svg" width="15" alt="" style="filter: brightness(0) invert(1);">
-                        </button>
-                        ${imageHtml}
-                        ${audioHtml}
-                        ${data.text ? `<div class="msg-text">${formatContent(data.text)}</div>` : ""}
-                        <span class="msg-time">${time}</span>
-                    `;
+                 <div class="msg-actions" onclick="event.stopPropagation()">
+       <button type="button" class="forward-msg-btn" title="مشاركة مع صديق">
+    <svg xmlns="http://w3.org" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
+        <polyline points="15 17 20 12 15 7"></polyline>
+        <path d="M4 18v-2a4 4 0 0 1 4-4h12"></path>
+    </svg>
+</button>
 
-                    msgEl.addEventListener("click", () => {
-                        document.querySelectorAll(".message.selected").forEach((el) => {
-                            if (el !== msgEl) el.classList.remove("selected");
-                        });
-                        msgEl.classList.toggle("selected");
-                    });
+        <button type="button" class="del-msg-btn" data-id="${id}" title="حذف الرسالة">
+            <img src="trash-FABRICA.svg" width="15" alt="" style="filter: brightness(0) invert(1);">
+        </button>
+    </div>
+    ${imageHtml}
+    ${audioHtml}
+    ${data.text ? `<div class="msg-text">${formatContent(data.text)}</div>` : ""}
+    <span class="msg-time">${time}</span>
+`;
 
-                    const delBtn = msgEl.querySelector(".del-msg-btn");
-                    if (delBtn) {
-                        delBtn.addEventListener("click", (e) => {
-                            e.stopPropagation();
-                            deleteMessage(id);
-                        });
-                    }
-
-                    box.appendChild(msgEl);
-                });
-
-                box.scrollTop = box.scrollHeight;
-            },
+const fwdBtn = msgEl.querySelector(".forward-msg-btn");
+if (fwdBtn) {
+    fwdBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openForwardModal({
+            text: data.text || "",
+            imageData: data.imageData || null,
+            audioData: data.audioData || null
+        });
+    });
+}
             (err) => {
                 console.error("خطأ في الاستماع للرسائل:", err);
                 box.innerHTML = `<div class="empty-state">
@@ -647,4 +648,103 @@ document.addEventListener("click", (e) => {
         deleteMessage(delBtn.dataset.id);
     }
 });
+//***************forward***************//
+// ==================== Forward / Share Message ====================
+async function openForwardModal(msgData) {
+    messageToForward = msgData;
+    const modal = document.getElementById("forwardModal");
+    const list = document.getElementById("forwardFriendsList");
+    modal.style.display = "flex";
+    list.innerHTML = '<p style="text-align:center;color:#aaa;font-size:13px;">جاري تحميل الأصدقاء...</p>';
+
+    try {
+        const chatsSnap = await db
+            .collection("chats")
+            .where("participants", "array-contains", currentUser.uid)
+            .get();
+
+        let friendIds = [];
+        chatsSnap.forEach((doc) => {
+            const data = doc.data();
+            if (data.status && data.status !== "accepted" && data.status !== "friends") return;
+            const other = (data.participants || []).find((id) => id !== currentUser.uid);
+            if (other) friendIds.push(other);
+        });
+
+        friendIds = [...new Set(friendIds)];
+        if (friendIds.length === 0) {
+            list.innerHTML = '<p style="text-align:center;color:#aaa;font-size:13px;">لا يوجد أصدقاء للمشاركة معهم</p>';
+            return;
+        }
+
+        list.innerHTML = "";
+        for (const fid of friendIds) {
+            const userDoc = await db.collection("users").doc(fid).get();
+            if (!userDoc.exists) continue;
+
+            const uData = userDoc.data() || {};
+            const name = uData.name || uData.displayName || uData.username || "مستخدم";
+            const avatar = uData.profilePicture || uData.photoURL || getAvatar(name);
+
+            const row = document.createElement("div");
+            row.className = "forward-friend-row";
+            row.innerHTML = `
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <img src="${avatar}" onerror="this.onerror=null;this.src='${getAvatar(name)}'" style="width:36px;height:36px;border-radius:50%;object-fit:cover;">
+                    <span style="font-size:14px;font-weight:600;">${name}</span>
+                </div>
+                <button type="button" class="forward-send-btn">إرسال</button>
+            `;
+
+            row.querySelector(".forward-send-btn").addEventListener("click", function () {
+                forwardMessageToFriend(fid, name, this);
+            });
+
+            list.appendChild(row);
+        }
+    } catch (err) {
+        console.error("خطأ في جلب قائمة المشاركة:", err);
+        list.innerHTML = '<p style="text-align:center;color:#ef4444;font-size:13px;">تعذر تحميل القائمة</p>';
+    }
+}
+
+async function forwardMessageToFriend(friendId, friendName, btnEl) {
+    if (!messageToForward || !currentUser) return;
+
+    btnEl.disabled = true;
+    btnEl.textContent = "...";
+
+    const targetChatId = [currentUser.uid, friendId].sort().join("_");
+    const newMsg = {
+        text: messageToForward.text || "",
+        senderId: currentUser.uid,
+        timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+        forwarded: true
+    };
+    if (messageToForward.imageData) newMsg.imageData = messageToForward.imageData;
+    if (messageToForward.audioData) newMsg.audioData = messageToForward.audioData;
+
+    try {
+        await db
+            .collection("chats")
+            .doc(targetChatId)
+            .collection("messages")
+            .add(newMsg);
+
+        btnEl.textContent = "تم ✓";
+        btnEl.style.background = "#16a34a";
+        showToast(`تمت المشاركة مع ${friendName}`, "success");
+    } catch (err) {
+        console.error("فشل تحويل الرسالة:", err);
+        btnEl.disabled = false;
+        btnEl.textContent = "إرسال";
+        showToast("فشلت المشاركة: " + err.message, "error");
+    }
+}
+
+function closeForwardModal() {
+    document.getElementById("forwardModal").style.display = "none";
+    messageToForward = null;
+}
+
  
