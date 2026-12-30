@@ -10,6 +10,52 @@
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <style>
+        .mic-btn {
+            background: transparent;
+            border: none;
+            color: #aaa;
+            cursor: pointer;
+            padding: 8px 10px;
+            font-size: 17px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+        .mic-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .mic-btn.recording {
+            color: #ff4d4f;
+            background: rgba(255, 77, 79, 0.16);
+            animation: micPulse 1.2s infinite;
+        }
+        @keyframes micPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.14); }
+        }
+        .msg-video-wrap {
+            margin-top: 6px;
+            border-radius: 10px;
+            overflow: hidden;
+            max-width: 260px;
+            background: #000;
+        }
+        .msg-video-frame {
+            display: block;
+            width: 260px;
+            height: 150px;
+            border: 0;
+        }
+        .msg-audio-wrap audio {
+            max-width: 220px;
+            height: 36px;
+        }
+    </style>
 </head>
 <body>
     <div class="chat-container">
@@ -66,7 +112,7 @@
 
             <div class="preview-bar" id="previewBar">
                 <img id="previewImg" src="" alt="معاينة">
-                <button type="button" onclick="clearImageSelection()" title="إلغاء">
+                <button type="button" onclick="clearMediaSelection()" title="إلغاء">
                     <i class="fas fa-times"></i>
                 </button>
             </div>
@@ -77,12 +123,16 @@
                 </button>
                 <input type="text" id="messageInput" placeholder="اكتب رسالة أو الصق رابطاً..."
                        onkeypress='"Enter"===event.key&&sendMessage()'>
+                <button type="button" class="mic-btn" id="micBtn"
+                        onclick="toggleAudioRecording(this)" title="تسجيل صوتي">
+                    <i class="fas fa-microphone"></i>
+                </button>
                 <button type="button" class="attach-btn"
-                        onclick='document.getElementById("imagePicker").click()' title="إرسال صورة">
+                        onclick='document.getElementById("imagePicker").click()' title="إرسال صورة أو ملف صوتي">
                     <img src="svg-bank/image-icon.svg" alt="Images"
                          style="width:18px;height:18px;vertical-align:middle;margin-left:6px;flex-shrink:0">
                 </button>
-                <input type="file" id="imagePicker" accept="image/*" style="display:none"
+                <input type="file" id="imagePicker" accept="image/*,audio/*" style="display:none"
                        onchange="handleImageSelect(event)">
             </div>
         </div>
