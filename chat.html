@@ -165,5 +165,19 @@
     </div>
 
     <script src="chat.js"></script>
+    <!-- Forward / Share Modal -->
+<div id="forwardModal" onclick="if(event.target===this) closeForwardModal()"
+     style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);align-items:center;justify-content:center;z-index:99999;direction:rtl;">
+    <div style="background:#1e1e24;color:#fff;padding:18px;border-radius:14px;max-width:340px;width:90%;box-shadow:0 10px 30px rgba(0,0,0,.45);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:10px;">
+            <h4 style="margin:0;font-size:15px;">مشاركة الرسالة مع...</h4>
+            <button type="button" onclick="closeForwardModal()" style="background:none;border:none;color:#aaa;font-size:16px;cursor:pointer;">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div id="forwardFriendsList" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+</div>
+
 </body>
 </html>
