@@ -593,6 +593,38 @@ body,html{
     display: block;
 }
 
-  
+  /* ==================== جعل خلفية الرسائل شفافة ==================== */
+.message.sent,
+.message.received {
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 4px 6px;
+}
+
+/* تعديل لون النص والوقت ليناسب الخلفية الشفافة */
+.message.sent {
+    color: var(--text, #1e293b);
+}
+
+.message .msg-time {
+    color: var(--muted, #64748b);
+    opacity: 0.9;
+    margin-top: 6px;
+}
+
+/* تنسيق الرابط أسفل الفيديو */
+.message .msg-video-link {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    color: #1877f2;
+    text-decoration: none;
+    word-break: break-all;
+}
+
+.message .msg-video-link:hover {
+    text-decoration: underline;
+}
+
  
 
