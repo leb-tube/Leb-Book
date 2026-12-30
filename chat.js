@@ -65,10 +65,10 @@ function formatContent(text) {
             if (/\.(mp3|wav|m4a|aac|oga)(\?.*)?$/i.test(url)) {
                 return `<audio src="${url}" controls onclick="event.stopPropagation()" style="width: 220px; height: 36px; margin-top: 4px;"></audio>`;
             }
-          const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+         const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
 if (ytMatch && ytMatch[1]) {
     return `<div class="msg-video-wrap" onclick="event.stopPropagation()">
-                <iframe class="msg-video-frame" src="https://youtube.com{ytMatch[1]}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                <iframe class="msg-video-frame" src="https://www.youtube.com/embed/${ytMatch[1]}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
             </div>
             <a href="${url}" class="msg-video-link" target="_blank" rel="noopener" onclick="event.stopPropagation()">${url}</a>`;
 }
