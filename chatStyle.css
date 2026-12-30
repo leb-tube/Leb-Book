@@ -1,807 +1,577 @@
-/* ============================================================
-   ملف JavaScript مصحح — Leb-Book Chat
-   ملاحظة: كتلة <style> أدناه مؤقتة داخل نفس الملف.
-   انقلها إلى ملف CSS إن أردت.
-   ============================================================ */
+ :root{
+    --primary:#1877f2;
+    --primary-hover:#166fe5;
+    --bg-main:#f0f2f5;
+    --card:#ffffff;
+    --msg-sent:#1877f2;
+    --msg-received:#e4e6eb;
+    --online:#31a24c;
+    --danger:#dc2626;
+    --text:#050505;
+    --muted:#65676b;
 
-/* ==================== CSS المطلوب للأزرار العائمة ==================== */
-(function injectStyles() {
-    const css = `
-    .message{ position: relative; }
-    .message .msg-actions{
-        position:absolute;
-        top:-10px;
-        display:flex;
-        gap:6px;
-        opacity:0;
-        transition:opacity .2s ease, transform .15s ease;
-        z-index:20;
-    }
-    .message.sent .msg-actions{ left:-10px; }
-    .message.received .msg-actions{ right:-10px; }
-    .message:hover .msg-actions,
-    .message.selected .msg-actions{ opacity:1; }
-
-    .forward-msg-btn,
-    .del-msg-btn{
-        width:26px;
-        height:26px;
-        border-radius:50%;
-        border:none;
-        cursor:pointer;
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        box-shadow:0 2px 6px rgba(0,0,0,.25);
-        transition:transform .15s ease, background .2s ease;
-    }
-    .forward-msg-btn{ background:var(--accent, #2563eb); color:#fff; }
-    .del-msg-btn{ background:var(--danger, #dc2626); color:#fff; }
-    .forward-msg-btn:hover,
-    .del-msg-btn:hover{ transform:scale(1.12); }
-    `;
-    const style = document.createElement("style");
-    style.textContent = css;
-    document.head.appendChild(style);
-})();
-
-/* ==================== Firebase Init ==================== */
-if (!firebase.apps.length) {
-    firebase.initializeApp(firebaseConfig);
+    /* متغيرات جديدة للتنسيق العصري */
+    --radius-sm:10px;
+    --radius-md:14px;
+    --radius-lg:18px;
+    --radius-pill:999px;
+    --surface:#ffffff;
+    --surface-2:#f1f5f9;
+    --border-soft:rgba(15,23,42,.08);
+    --shadow-soft:0 6px 18px rgba(15,23,42,.08);
+    --accent:#2563eb;
+    --accent-soft:rgba(37,99,235,.12);
 }
 
-const db = firebase.firestore();
-const auth = firebase.auth();
-const rtdb = firebase.database();
-
-// ==================== State ====================
-let currentUser = null;
-let currentChatId = null;
-let currentFriendId = null;
-let messagesUnsub = null;
-let statusRef = null;
-let pendingImageBase64 = null;
-let pendingAudioBase64 = null;
-let mediaRecorder = null;
-let audioChunks = [];
-let recordingTimer = null;
-let recordingSeconds = 0;
-let messageToForward = null;
-
-// ==================== Avatar Helper ====================
-function getAvatar(name) {
-    const letter = (name || 'م').charAt(0).toUpperCase();
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80">
-        <rect width="80" height="80" fill="#1877f2"/>
-        <text x="50%" y="54%" font-size="34" fill="white" text-anchor="middle"
-              dominant-baseline="middle" font-family="Arial">${letter}</text>
-    </svg>`;
-    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-}
-
-// ==================== Lightbox ====================
-function openLightbox(src) {
-    document.getElementById("lightboxImg").src = src;
-    document.getElementById("lightbox").style.display = "flex";
-}
-
-// ==================== Content Formatting ====================
-function formatContent(text) {
-    if (!text) return "";
-    return String(text)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/(https?:\/\/[^\s]+)/g, (url) => {
-            if (/\.(jpeg|jpg|gif|png|webp)(\?.*)?$/i.test(url)) {
-                return `<img src="${url}" class="msg-media" onclick="event.stopPropagation(); openLightbox('${url}')" alt="صورة">`;
-            }
-            if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
-                return `<video src="${url}" class="msg-media" controls onclick="event.stopPropagation()" style="max-width: 260px; border-radius: 10px; background: #000;"></video>`;
-            }
-            if (/\.(mp3|wav|m4a|aac|oga)(\?.*)?$/i.test(url)) {
-                return `<audio src="${url}" controls onclick="event.stopPropagation()" style="width: 220px; height: 36px; margin-top: 4px;"></audio>`;
-            }
-            const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-            if (ytMatch && ytMatch[1]) {
-                return `<div class="msg-video-wrap" onclick="event.stopPropagation()">
-                            <iframe class="msg-video-frame" src="https://www.youtube.com/embed/${ytMatch[1]}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-                        </div>
-                        <a href="${url}" class="msg-video-link" target="_blank" rel="noopener" onclick="event.stopPropagation()">${url}</a>`;
-            }
-            const vimeoMatch = url.match(/vimeo\.com\/(\d+)/);
-            if (vimeoMatch && vimeoMatch[1]) {
-                return `<a href="${url}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="display:block; margin-bottom:6px; word-break:break-all;">${url}</a>
-                        <div class="msg-video-wrap" onclick="event.stopPropagation()" style="border-radius:10px; overflow:hidden; max-width:260px;">
-                            <iframe class="msg-video-frame" width="260" height="150" src="https://player.vimeo.com/video/${vimeoMatch[1]}" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
-                        </div>`;
-            }
-            return `<a href="${url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${url}</a>`;
-        })
-        .split(/\r?\n/)
-        .join("<br>");
-}
-
-// ==================== Toast ====================
-function showToast(message, type = "") {
-    const toast = document.getElementById("toast");
-    if (!toast) return;
-    toast.textContent = message;
-    toast.className = "toast show " + type;
-    clearTimeout(toast._timer);
-    toast._timer = setTimeout(() => {
-        toast.className = "toast " + type;
-    }, 2500);
-}
-
-// ==================== Mobile Sidebar ====================
-function showSidebarMobile() {
-    document.getElementById("sidebar").classList.remove("hidden-mobile");
-    document.getElementById("chatArea").classList.add("hidden-mobile");
-}
-
-// ==================== Media Selection (Image & Audio) ====================
-function handleImageSelect(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    if (file.type.startsWith("audio/")) {
-        handleAudioFile(file);
-        return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = function (e) {
-        const img = new Image();
-        img.onload = function () {
-            const canvas = document.createElement("canvas");
-            const MAX = 800;
-            let w = img.width;
-            let h = img.height;
-
-            if (w > MAX || h > MAX) {
-                if (w > h) {
-                    h = Math.round(h * MAX / w);
-                    w = MAX;
-                } else {
-                    w = Math.round(w * MAX / h);
-                    h = MAX;
-                }
-            }
-
-            canvas.width = w;
-            canvas.height = h;
-            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-
-            clearMediaSelection();
-            pendingImageBase64 = canvas.toDataURL("image/jpeg", 0.65);
-
-            const previewImg = document.getElementById("previewImg");
-            if (previewImg) {
-                previewImg.src = pendingImageBase64;
-                previewImg.style.display = "block";
-            }
-            document.getElementById("previewBar").style.display = "flex";
-        };
-        img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-}
-
-function handleAudioFile(file) {
-    if (file.size > 750 * 1024) {
-        showToast("حجم الملف الصوتي كبير جداً (الحد الأقصى 750KB)", "error");
-        return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = function (e) {
-        clearMediaSelection();
-        pendingAudioBase64 = e.target.result;
-        showAudioPreview(pendingAudioBase64);
-    };
-    reader.readAsDataURL(file);
-}
-
-async function toggleAudioRecording(btnElement) {
-    if (mediaRecorder && mediaRecorder.state === "recording") {
-        mediaRecorder.stop();
-        clearInterval(recordingTimer);
-        if (btnElement) btnElement.classList.remove("recording");
-        return;
-    }
-
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showToast("المتصفح لا يدعم تسجيل الصوت", "error");
-        return;
-    }
-
-    try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const options = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
-            ? { mimeType: "audio/webm;codecs=opus", audioBitsPerSecond: 32000 }
-            : { audioBitsPerSecond: 32000 };
-
-        mediaRecorder = new MediaRecorder(stream, options);
-        audioChunks = [];
-        recordingSeconds = 0;
-
-        mediaRecorder.ondataavailable = (e) => {
-            if (e.data && e.data.size > 0) audioChunks.push(e.data);
-        };
-
-        mediaRecorder.onstop = () => {
-            clearInterval(recordingTimer);
-            const audioBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
-            stream.getTracks().forEach((track) => track.stop());
-            handleAudioFile(audioBlob);
-        };
-
-        mediaRecorder.start();
-        if (btnElement) btnElement.classList.add("recording");
-        showToast("جاري التسجيل الصوتي... اضغط مجدداً للإيقاف");
-
-        recordingTimer = setInterval(() => {
-            recordingSeconds++;
-            if (recordingSeconds >= 60 && mediaRecorder && mediaRecorder.state === "recording") {
-                mediaRecorder.stop();
-                if (btnElement) btnElement.classList.remove("recording");
-                showToast("تم الوصول للحد الأقصى للتسجيل (60 ثانية)");
-            }
-        }, 1000);
-    } catch (err) {
-        console.error("خطأ الميكروفون:", err);
-        showToast("تعذر الوصول إلى الميكروفون", "error");
+/* ===== الوضع الداكن التلقائي ===== */
+@media (prefers-color-scheme: dark){
+    :root{
+        --bg-main:#0f1419;
+        --card:#161b22;
+        --surface:#161b22;
+        --surface-2:#1f2630;
+        --border-soft:rgba(255,255,255,.08);
+        --shadow-soft:0 6px 18px rgba(0,0,0,.35);
+        --text:#e6edf3;
+        --muted:#8b949e;
+        --msg-received:#1f2630;
+        --accent:#60a5fa;
+        --accent-soft:rgba(96,165,250,.15);
     }
 }
 
-function showAudioPreview(audioSrc) {
-    const previewBar = document.getElementById("previewBar");
-    const previewImg = document.getElementById("previewImg");
-    if (previewImg) previewImg.style.display = "none";
-
-    let previewAudio = document.getElementById("previewAudio");
-    if (!previewAudio) {
-        previewAudio = document.createElement("audio");
-        previewAudio.id = "previewAudio";
-        previewAudio.controls = true;
-        previewAudio.style.height = "36px";
-        previewAudio.style.maxWidth = "220px";
-        previewBar.prepend(previewAudio);
-    }
-    previewAudio.src = audioSrc;
-    previewAudio.style.display = "block";
-    previewBar.style.display = "flex";
+*{
+    box-sizing:border-box;
+    font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+    margin:0;
+    padding:0;
 }
 
-function clearMediaSelection() {
-    pendingImageBase64 = null;
-    pendingAudioBase64 = null;
-
-    const picker = document.getElementById("imagePicker");
-    if (picker) picker.value = "";
-
-    const previewImg = document.getElementById("previewImg");
-    if (previewImg) {
-        previewImg.src = "";
-        previewImg.style.display = "none";
-    }
-
-    const previewAudio = document.getElementById("previewAudio");
-    if (previewAudio) {
-        previewAudio.pause();
-        previewAudio.src = "";
-        previewAudio.style.display = "none";
-    }
-
-    const previewBar = document.getElementById("previewBar");
-    if (previewBar) previewBar.style.display = "none";
+body,html{
+    width:100%;
+    height:100dvh;
+    background-color:var(--bg-main);
+    overflow:hidden;
 }
 
-function clearImageSelection() {
-    clearMediaSelection();
+.chat-container{
+    width:100%;
+    height:100dvh;
+    background:var(--card);
+    display:flex;
+    overflow:hidden;
 }
 
-// ==================== Presence ====================
-function setupPresence(uid) {
-    const userStatusRef = rtdb.ref("/status/" + uid);
-    rtdb.ref(".info/connected").on("value", (snap) => {
-        if (snap.val() === false) return;
-        userStatusRef
-            .onDisconnect()
-            .set({ state: "offline", last_changed: firebase.database.ServerValue.TIMESTAMP })
-            .then(() => {
-                userStatusRef.set({
-                    state: "online",
-                    last_changed: firebase.database.ServerValue.TIMESTAMP
-                });
-            });
-    });
+/* ===== Sidebar ===== */
+.sidebar{
+    width:310px;
+    height:100%;
+    border-left:1px solid #e5e7eb;
+    display:flex;
+    flex-direction:column;
+    background:#fff;
+    flex-shrink:0;
+}
+@media (prefers-color-scheme: dark){
+    .sidebar{ background:var(--card); border-left-color:var(--border-soft); }
+    .sidebar-header{ border-bottom-color:var(--border-soft); }
+    .friend-item:hover{ background:var(--surface-2); }
+    .friend-item.active{ background:rgba(96,165,250,.15); }
 }
 
-function watchFriendStatus(friendId) {
-    if (statusRef) statusRef.off();
-
-    const dot = document.getElementById("statusDot");
-    const statusText = document.getElementById("friendStatus");
-    if (!dot || !statusText) return; // حماية من عدم وجود العناصر
-
-    statusRef = rtdb.ref("/status/" + friendId);
-    statusRef.on("value", (snap) => {
-        const data = snap.val();
-        const online = data && data.state === "online";
-        dot.classList.toggle("online", online);
-        statusText.textContent = online ? "متصل الآن" : "غير متصل";
-        statusText.classList.toggle("online-text", online);
-    });
+.sidebar-header{
+    padding:12px 16px;
+    border-bottom:1px solid #f0f2f5;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    min-height:60px;
 }
 
-// ==================== Load Friends List ====================
-async function loadFriendsList() {
-    const list = document.getElementById("friendsList");
-    if (!list) return;
+.sidebar-header h3{ font-size:19px; color:var(--text); }
 
-    try {
-        const chatsSnap = await db
-            .collection("chats")
-            .where("participants", "array-contains", currentUser.uid)
-            .get();
-
-        let friendIds = [];
-        chatsSnap.forEach((doc) => {
-            const data = doc.data();
-            if (data.status && data.status !== "accepted" && data.status !== "friends") return;
-            const other = (data.participants || []).find((id) => id !== currentUser.uid);
-            if (other) friendIds.push(other);
-        });
-
-        friendIds = [...new Set(friendIds)];
-
-        if (friendIds.length === 0) {
-            list.innerHTML = '<div class="empty-state"><p>لا يوجد أصدقاء حالياً</p></div>';
-            return;
-        }
-
-        list.innerHTML = "";
-        let loaded = 0;
-
-        for (const fid of friendIds) {
-            const userDoc = await db.collection("users").doc(fid).get();
-            if (!userDoc.exists) continue;
-
-            const data = userDoc.data() || {};
-            const name = data.name || data.displayName || data.fullName || data.username || data.firstName;
-            if (!name) continue;
-
-            loaded++;
-            const fallbackAvatar = getAvatar(name);
-            const avatar = data.profilePicture || data.profilePic || data.photoURL || fallbackAvatar;
-
-            const item = document.createElement("div");
-            item.className = "friend-item";
-            item.id = "friend-item-" + fid;
-            item.onclick = () => openChatWithFriend(fid);
-            item.innerHTML = `
-                <div class="avatar-wrap">
-                    <img src="${avatar}" onerror="this.onerror=null; this.src='${fallbackAvatar}'" alt="${name}">
-                    <span class="status-dot" id="dot-${fid}"></span>
-                </div>
-                <div class="friend-info">
-                    <h4>${name}</h4>
-                    <small id="status-text-${fid}">غير متصل</small>
-                </div>
-            `;
-            list.appendChild(item);
-
-            rtdb.ref("/status/" + fid).on("value", (snap) => {
-                const online = snap.val() && snap.val().state === "online";
-                const dotEl = document.getElementById("dot-" + fid);
-                const textEl = document.getElementById("status-text-" + fid);
-                if (dotEl) dotEl.classList.toggle("online", online);
-                if (textEl) {
-                    textEl.textContent = online ? "متصل الآن" : "غير متصل";
-                    textEl.classList.toggle("online-text", online);
-                }
-            });
-        }
-
-        if (loaded === 0) {
-            list.innerHTML = '<div class="empty-state"><p>لا يوجد أصدقاء حالياً</p></div>';
-        }
-    } catch (err) {
-        console.error("فشل تحميل الأصدقاء:", err);
-        list.innerHTML = '<div class="empty-state"><p>تعذر تحميل الأصدقاء</p></div>';
-    }
+.friends-list{
+    flex:1;
+    overflow-y:auto;
+    padding:8px;
+    display:flex;
+    flex-direction:column;
+    gap:4px;
 }
 
-// ==================== Open Chat ====================
-async function openChatWithFriend(friendId, chatId = null) {
-    currentFriendId = friendId;
-    currentChatId = chatId || [currentUser.uid, friendId].sort().join("_");
+.friend-item{
+    display:flex;
+    align-items:center;
+    padding:10px;
+    border-radius:12px;
+    cursor:pointer;
+    transition:.2s;
+    gap:10px;
+}
+.friend-item:hover{ background:#f2f3f5; }
+.friend-item.active{ background:#e7f3ff; }
 
-    document.querySelectorAll(".friend-item").forEach((el) => el.classList.remove("active"));
-    const activeItem = document.getElementById("friend-item-" + friendId);
-    if (activeItem) activeItem.classList.add("active");
-
-    document.getElementById("sidebar").classList.add("hidden-mobile");
-    document.getElementById("chatArea").classList.remove("hidden-mobile");
-    document.getElementById("inputArea").style.display = "flex";
-
-    watchFriendStatus(friendId);
-
-    try {
-        const userDoc = await db.collection("users").doc(friendId).get();
-        if (userDoc.exists) {
-            const data = userDoc.data();
-            const name = data.name || data.displayName || "مستخدم";
-            document.getElementById("friendName").textContent = name;
-            const avatarEl = document.getElementById("friendAvatar");
-            avatarEl.src = data.profilePicture || data.photoURL || getAvatar(name);
-            avatarEl.style.display = "block";
-            avatarEl.onerror = function () {
-                this.onerror = null;
-                this.src = getAvatar(name);
-            };
-        }
-    } catch (err) {
-        console.warn(err);
-    }
-
-    listenToMessages();
+/* ===== Chat Area ===== */
+.chat-area{
+    flex:1;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    background:#f8f9fa;
+    min-width:0;
+}
+@media (prefers-color-scheme: dark){
+    .chat-area{ background:var(--bg-main); }
 }
 
-// ==================== Listen to Messages ====================
-function listenToMessages() {
-    if (messagesUnsub) messagesUnsub();
-
-    const box = document.getElementById("messagesBox");
-    box.innerHTML = '<div class="empty-state"><i class="fas fa-spinner fa-spin"></i></div>';
-
-    messagesUnsub = db
-        .collection("chats")
-        .doc(currentChatId)
-        .collection("messages")
-        .orderBy("timestamp", "asc")
-        .onSnapshot(
-            (snapshot) => {
-                box.innerHTML = "";
-
-                if (snapshot.empty) {
-                    box.innerHTML = `<div class="empty-state">
-                        <img src="svg-bank/comment-icon.svg" alt="Edit"
-                             style="width:16px; height:16px; flex-shrink:0; filter: invert(22%) sepia(87%) saturate(4756%) hue-rotate(341deg) brightness(93%) contrast(93%);">
-                        <p>لا توجد رسائل بعد. ابدأ المحادثة!</p>
-                    </div>`;
-                    return;
-                }
-
-                snapshot.forEach((doc) => {
-                    const data = doc.data();
-                    const id = doc.id;
-                    const isSent = data.senderId === currentUser.uid;
-
-                    const msgEl = document.createElement("div");
-                    msgEl.className = "message " + (isSent ? "sent" : "received");
-                    msgEl.dataset.msgId = id;
-
-                    const time = data.timestamp
-                        ? new Date(data.timestamp.toDate()).toLocaleTimeString("ar-LB", {
-                              hour: "2-digit",
-                              minute: "2-digit"
-                          })
-                        : "";
-
-                    const imageHtml = data.imageData
-                        ? `<img src="${data.imageData}" class="msg-media" onclick="event.stopPropagation(); openLightbox('${data.imageData}')" alt="صورة">`
-                        : "";
-
-                    const audioHtml = data.audioData
-                        ? `<div class="msg-audio-wrap" onclick="event.stopPropagation()" style="margin-top: 4px;">
-                               <audio controls src="${data.audioData}" style="width: 220px; height: 36px;"></audio>
-                           </div>`
-                        : "";
-
-                    msgEl.innerHTML = `
-                        <div class="msg-actions" onclick="event.stopPropagation()">
-                            <button type="button" class="forward-msg-btn" title="مشاركة مع صديق">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
-                                    <polyline points="15 17 20 12 15 7"></polyline>
-                                    <path d="M4 18v-2a4 4 0 0 1 4-4h12"></path>
-                                </svg>
-                            </button>
-                            <button type="button" class="del-msg-btn" data-id="${id}" title="حذف الرسالة">
-                                <img src="trash-FABRICA.svg" width="15" alt="" style="filter: brightness(0) invert(1);">
-                            </button>
-                        </div>
-                        ${imageHtml}
-                        ${audioHtml}
-                        ${data.text ? `<div class="msg-text">${formatContent(data.text)}</div>` : ""}
-                        <span class="msg-time">${time}</span>
-                    `;
-
-                    // ربط زر المشاركة
-                    const fwdBtn = msgEl.querySelector(".forward-msg-btn");
-                    if (fwdBtn) {
-                        fwdBtn.addEventListener("click", (e) => {
-                            e.stopPropagation();
-                            openForwardModal({
-                                text: data.text || "",
-                                imageData: data.imageData || null,
-                                audioData: data.audioData || null
-                            });
-                        });
-                    }
-
-                    // ربط زر الحذف مباشرة (احتياط مع المعالج العام)
-                    const delBtn = msgEl.querySelector(".del-msg-btn");
-                    if (delBtn) {
-                        delBtn.addEventListener("click", (e) => {
-                            e.stopPropagation();
-                            deleteMessage(id);
-                        });
-                    }
-
-                    box.appendChild(msgEl);
-                }); // ✅ إغلاق forEach الصحيح
-            },
-            (err) => {
-                console.error("خطأ في الاستماع للرسائل:", err);
-                box.innerHTML = `<div class="empty-state">
-                    <img src="svg-bank/fa-exclamation.svg" alt="Exclamation icon" class="yellow-icon">
-                    <p>تعذر تحميل الرسائل</p>
-                    <small>${err.message}</small>
-                </div>`;
-            }
-        );
+.chat-header{
+    background:var(--card);
+    padding:8px 12px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    box-shadow:0 1px 4px rgba(0,0,0,.08);
+    flex-shrink:0;
+    z-index:100;
+    min-height:60px;
 }
 
-// ==================== Send Message ====================
-async function sendMessage() {
-    const input = document.getElementById("messageInput");
-    const text = input.value.trim();
-    const image = pendingImageBase64;
-    const audio = pendingAudioBase64;
+.header-right{ display:flex; align-items:center; gap:10px; min-width:0; flex:1; }
+.header-left{ display:flex; align-items:center; gap:8px; flex-shrink:0; }
 
-    if (!text && !image && !audio) return;
-    if (!currentUser || !currentChatId) return;
-
-    input.value = "";
-    clearMediaSelection();
-    input.focus();
-
-    try {
-        const msg = {
-            text: text,
-            senderId: currentUser.uid,
-            timestamp: firebase.firestore.FieldValue.serverTimestamp()
-        };
-        if (image) msg.imageData = image;
-        if (audio) msg.audioData = audio;
-
-        await db
-            .collection("chats")
-            .doc(currentChatId)
-            .collection("messages")
-            .add(msg);
-    } catch (err) {
-        console.error("فشل الإرسال:", err);
-        showToast("فشل الإرسال: " + err.message, "error");
-        input.value = text;
-    }
+.mobile-friends-btn{
+    display:none;
+    background:#f0f2f5;
+    color:var(--text);
+    border:none;
+    width:36px;
+    height:36px;
+    border-radius:50%;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    flex-shrink:0;
+    font-size:15px;
 }
 
-// ==================== Custom Confirm ====================
-function customConfirm(message) {
-    return new Promise((resolve) => {
-        const overlay = document.getElementById("customConfirmOverlay");
-        const textEl = document.getElementById("customConfirmText");
-        const yesBtn = document.getElementById("customConfirmYes");
-        const noBtn = document.getElementById("customConfirmNo");
+.close-chat-btn{
+    text-decoration:none;
+    color:var(--muted);
+    background:#f0f2f5;
+    width:34px;
+    height:34px;
+    border-radius:50%;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    font-size:14px;
+    transition:.2s;
+}
+.close-chat-btn:hover{ background:#e4e6eb; color:var(--text); }
 
-        if (!overlay || !textEl || !yesBtn || !noBtn) {
-            resolve(window.confirm(message));
-            return;
-        }
+/* ===== Avatar ===== */
+.avatar-wrap{ position:relative; flex-shrink:0; width:42px; height:42px; }
+.avatar-wrap img{ width:42px; height:42px; border-radius:50%; object-fit:cover; background:#e4e6eb; }
+.status-dot{
+    position:absolute; bottom:0; left:0;
+    width:11px; height:11px; border-radius:50%;
+    background:#9ca3af; border:2px solid var(--card);
+}
+.status-dot.online{ background:var(--online); }
 
-        textEl.textContent = message;
-        overlay.style.display = "flex";
+.friend-info{ min-width:0; flex:1; }
+.friend-info h4{
+    font-size:15px; color:var(--text);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.friend-info small{
+    display:block; color:var(--muted); font-size:12px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.friend-info small.online-text{ color:#16a34a; font-weight:600; }
 
-        const finish = (result) => {
-            overlay.style.display = "none";
-            yesBtn.onclick = null;
-            noBtn.onclick = null;
-            resolve(result);
-        };
+/* ===== Clear button ===== */
+.clear-btn{
+    background:#fee2e2; color:var(--danger);
+    border:1px solid #fecaca;
+    padding:6px 12px; border-radius:20px;
+    font-size:12.5px; font-weight:600;
+    cursor:pointer; display:inline-flex;
+    align-items:center; gap:5px; transition:.2s;
+}
+.clear-btn:hover{ background:var(--danger); color:#fff; }
 
-        yesBtn.onclick = () => finish(true);
-        noBtn.onclick = () => finish(false);
-    });
+/* ===== Messages ===== */
+.messages-box{
+    flex:1;
+    padding:16px;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
 }
 
-// ==================== Delete Message ====================
-async function deleteMessage(msgId) {
-    if (!msgId || !currentChatId) return;
-
-    const confirmed = await customConfirm("هل تريد حذف هذه الرسالة؟");
-    if (!confirmed) return;
-
-    try {
-        await db
-            .collection("chats")
-            .doc(currentChatId)
-            .collection("messages")
-            .doc(msgId)
-            .delete();
-        showToast("تم حذف الرسالة", "success");
-    } catch (err) {
-        console.error("فشل الحذف:", err);
-        showToast("تعذر الحذف: " + err.message, "error");
-    }
+.empty-state{
+    margin:auto; text-align:center;
+    color:var(--muted); padding:20px;
+}
+.empty-state i{
+    font-size:40px; margin-bottom:10px;
+    color:#cbd5e1; display:block;
 }
 
-// ==================== Clear Current Chat ====================
-async function clearCurrentChat() {
-    if (!currentChatId) {
-        showToast("اختر محادثة أولاً", "error");
-        return;
-    }
-
-    const confirmed = await customConfirm("هل أنت متأكد من مسح جميع الرسائل في هذه المحادثة؟");
-    if (!confirmed) return;
-
-    try {
-        const messagesRef = db.collection("chats").doc(currentChatId).collection("messages");
-        const snapshot = await messagesRef.get();
-
-        if (snapshot.empty) {
-            showToast("لا توجد رسائل لمسحها");
-            return;
-        }
-
-        const docs = snapshot.docs;
-        for (let i = 0; i < docs.length; i += 500) {
-            const batch = db.batch();
-            docs.slice(i, i + 500).forEach((doc) => batch.delete(doc.ref));
-            await batch.commit();
-        }
-
-        showToast(`تم مسح ${docs.length} رسالة`, "success");
-    } catch (err) {
-        console.error("فشل مسح المحادثة:", err);
-        showToast("تعذر المسح: " + err.message, "error");
-    }
+.message{
+    max-width:76%;
+    padding:10px 14px;
+    border-radius:18px;
+    font-size:14px;
+    line-height:1.45;
+    word-wrap:break-word;
+    position:relative;
 }
 
-// ==================== Auth State ====================
-auth.onAuthStateChanged(async (user) => {
-    if (!user) {
-        window.location.href = "index.html";
-        return;
-    }
-
-    currentUser = user;
-    setupPresence(user.uid);
-    await loadFriendsList();
-
-    const params = new URLSearchParams(window.location.search);
-    const chatId = params.get("chatId");
-    let userId = params.get("userId");
-
-    if (!userId && chatId) {
-        userId = chatId.split("_").find((id) => id !== currentUser.uid);
-    }
-
-    if (userId) {
-        openChatWithFriend(userId, chatId);
-    }
-});
-
-// ==================== Global Click Handler (احتياط) ====================
-document.addEventListener("click", (e) => {
-    const delBtn = e.target.closest(".del-msg-btn");
-    if (delBtn && delBtn.dataset.id) {
-        // لن يُنفذ مرتين لأن الزر يوقف الانتشار في المعالج المباشر
-        deleteMessage(delBtn.dataset.id);
-    }
-});
-
-// ==================== Forward / Share Message ====================
-async function openForwardModal(msgData) {
-    messageToForward = msgData;
-    const modal = document.getElementById("forwardModal");
-    const list = document.getElementById("forwardFriendsList");
-    if (!modal || !list) return;
-
-    modal.style.display = "flex";
-    list.innerHTML = '<p style="text-align:center;color:#aaa;font-size:13px;">جاري تحميل الأصدقاء...</p>';
-
-    try {
-        const chatsSnap = await db
-            .collection("chats")
-            .where("participants", "array-contains", currentUser.uid)
-            .get();
-
-        let friendIds = [];
-        chatsSnap.forEach((doc) => {
-            const data = doc.data();
-            if (data.status && data.status !== "accepted" && data.status !== "friends") return;
-            const other = (data.participants || []).find((id) => id !== currentUser.uid);
-            if (other) friendIds.push(other);
-        });
-
-        friendIds = [...new Set(friendIds)];
-        if (friendIds.length === 0) {
-            list.innerHTML = '<p style="text-align:center;color:#aaa;font-size:13px;">لا يوجد أصدقاء للمشاركة معهم</p>';
-            return;
-        }
-
-        list.innerHTML = "";
-        for (const fid of friendIds) {
-            const userDoc = await db.collection("users").doc(fid).get();
-            if (!userDoc.exists) continue;
-
-            const uData = userDoc.data() || {};
-            const name = uData.name || uData.displayName || uData.username || "مستخدم";
-            const avatar = uData.profilePicture || uData.photoURL || getAvatar(name);
-
-            const row = document.createElement("div");
-            row.className = "forward-friend-row";
-            row.innerHTML = `
-                <div style="display:flex;align-items:center;gap:10px;">
-                    <img src="${avatar}" onerror="this.onerror=null;this.src='${getAvatar(name)}'" style="width:36px;height:36px;border-radius:50%;object-fit:cover;">
-                    <span style="font-size:14px;font-weight:600;">${name}</span>
-                </div>
-                <button type="button" class="forward-send-btn">إرسال</button>
-            `;
-
-            row.querySelector(".forward-send-btn").addEventListener("click", function () {
-                forwardMessageToFriend(fid, name, this);
-            });
-
-            list.appendChild(row);
-        }
-    } catch (err) {
-        console.error("خطأ في جلب قائمة المشاركة:", err);
-        list.innerHTML = '<p style="text-align:center;color:#ef4444;font-size:13px;">تعذر تحميل القائمة</p>';
-    }
+.message.sent{
+    align-self:flex-start;
+    background:var(--msg-sent);
+    color:#fff;
+    border-bottom-right-radius:4px;
 }
 
-async function forwardMessageToFriend(friendId, friendName, btnEl) {
-    if (!messageToForward || !currentUser) return;
-
-    btnEl.disabled = true;
-    btnEl.textContent = "...";
-
-    const targetChatId = [currentUser.uid, friendId].sort().join("_");
-    const newMsg = {
-        text: messageToForward.text || "",
-        senderId: currentUser.uid,
-        timestamp: firebase.firestore.FieldValue.serverTimestamp(),
-        forwarded: true
-    };
-    if (messageToForward.imageData) newMsg.imageData = messageToForward.imageData;
-    if (messageToForward.audioData) newMsg.audioData = messageToForward.audioData;
-
-    try {
-        await db
-            .collection("chats")
-            .doc(targetChatId)
-            .collection("messages")
-            .add(newMsg);
-
-        btnEl.textContent = "تم ✓";
-        btnEl.style.background = "#16a34a";
-        showToast(`تمت المشاركة مع ${friendName}`, "success");
-    } catch (err) {
-        console.error("فشل تحويل الرسالة:", err);
-        btnEl.disabled = false;
-        btnEl.textContent = "إرسال";
-        showToast("فشلت المشاركة: " + err.message, "error");
-    }
+.message.received{
+    align-self:flex-end;
+    background:var(--msg-received);
+    color:var(--text);
+    border-bottom-left-radius:4px;
 }
 
-function closeForwardModal() {
-    const modal = document.getElementById("forwardModal");
-    if (modal) modal.style.display = "none";
-    messageToForward = null;
+.msg-time{
+    font-size:10px;
+    opacity:.75;
+    display:block;
+    margin-top:4px;
+    text-align:left;
+}
+
+.message .msg-media{
+    max-width:100%;
+    max-height:240px;
+    border-radius:10px;
+    margin-top:6px;
+    display:block;
+    cursor:pointer;
+}
+
+.message .msg-video-frame{
+    width:100%;
+    max-width:300px;
+    height:180px;
+    border:none;
+    border-radius:10px;
+    margin-top:6px;
+    display:block;
+}
+
+.message a{
+    color:inherit;
+    text-decoration:underline;
+    font-weight:600;
+    word-break:break-all;
+}
+
+/* ===== Delete message button ===== */
+.del-msg-btn{
+    position:absolute;
+    top:-8px;
+    width:24px; height:24px;
+    border-radius:50%;
+    border:none;
+    background:var(--danger);
+    color:#fff;
+    font-size:11px;
+    cursor:pointer;
+    opacity:0;
+    transition:opacity .2s, transform .15s;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 2px 6px rgba(0,0,0,.25);
+    z-index:10;
+}
+.message.sent .del-msg-btn{ left:-8px; }
+.message.received .del-msg-btn{ right:-8px; }
+.message.selected .del-msg-btn,
+.message:hover .del-msg-btn{ opacity:1; }
+.del-msg-btn:hover{ transform:scale(1.12); }
+
+/* ===== Preview Bar ===== */
+.preview-bar{
+    display:none;
+    align-items:center;
+    gap:10px;
+    padding:8px 14px;
+    background:#fff;
+    border-top:1px solid #e5e7eb;
+}
+@media (prefers-color-scheme: dark){
+    .preview-bar{ background:var(--card); border-top-color:var(--border-soft); }
+}
+.preview-bar img{
+    width:54px; height:54px;
+    object-fit:cover; border-radius:8px;
+    border:1px solid #ddd;
+}
+.preview-bar button{
+    background:var(--danger); color:#fff;
+    border:none; width:24px; height:24px;
+    border-radius:50%; cursor:pointer;
+}
+
+/* ===== Input Area ===== */
+.input-area{
+    padding:10px 12px;
+    background:#fff;
+    border-top:1px solid #e5e7eb;
+    display:flex;
+    gap:8px;
+    align-items:center;
+    padding-bottom:calc(10px + env(safe-area-inset-bottom));
+    flex-shrink:0;
+}
+@media (prefers-color-scheme: dark){
+    .input-area{ background:var(--card); border-top-color:var(--border-soft); }
+}
+
+.input-area input{
+    flex:1; min-width:0;
+    padding:10px 14px;
+    border:1px solid #ddd;
+    border-radius:24px;
+    outline:0;
+    font-size:14px;
+    background:#f0f2f5;
+    color:var(--text);
+}
+.input-area input:focus{
+    background:var(--card);
+    border-color:var(--primary);
+}
+@media (prefers-color-scheme: dark){
+    .input-area input{ background:var(--surface-2); border-color:var(--border-soft); }
+}
+
+.attach-btn,.send-btn{
+    width:40px; height:40px;
+    border-radius:50%;
+    border:none;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+    font-size:15px;
+}
+.send-btn{ background:var(--primary); color:#fff; }
+.attach-btn{ background:#f0f2f5; color:var(--text); }
+@media (prefers-color-scheme: dark){
+    .attach-btn{ background:var(--surface-2); }
+}
+
+/* ===== Lightbox ===== */
+.lightbox{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.88);
+    z-index:2000;
+    align-items:center;
+    justify-content:center;
+    padding:16px;
+}
+.lightbox img{ max-width:100%; max-height:90vh; border-radius:8px; }
+
+/* ===== Toast ===== */
+.toast{
+    position:fixed;
+    bottom:75px;
+    left:50%;
+    transform:translateX(-50%) translateY(15px);
+    background:#1e293b;
+    color:#fff;
+    padding:9px 18px;
+    border-radius:20px;
+    font-size:13px;
+    font-weight:600;
+    z-index:3000;
+    opacity:0;
+    pointer-events:none;
+    transition:.25s;
+}
+.toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+.toast.error{ background:var(--danger); }
+.toast.success{ background:#16a34a; }
+
+/* ===== Mobile ===== */
+@media (max-width:768px){
+    .sidebar{ width:100%; border-left:none; }
+    .sidebar.hidden-mobile{ display:none!important; }
+    .chat-area.hidden-mobile{ display:none!important; }
+    .mobile-friends-btn{ display:inline-flex; }
+}
+
+/* ==================== زر الميكروفون والتسجيل الصوتي ==================== */
+.mic-btn{
+    background:transparent;
+    border:none;
+    color:#9ca3af;
+    cursor:pointer;
+    width:36px; height:36px;
+    border-radius:50%;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    font-size:16px;
+    transition:background-color .2s ease, color .2s ease;
+    flex-shrink:0;
+}
+.mic-btn:hover{
+    color:var(--text);
+    background:var(--surface-2);
+}
+.mic-btn.recording{
+    color:#ef4444;
+    background:rgba(239,68,68,.18);
+    animation:pulseRecording 1.2s infinite ease-in-out;
+}
+@keyframes pulseRecording{
+    0%,100%{ transform:scale(1); box-shadow:0 0 0 0 rgba(239,68,68,.4); }
+    50%{ transform:scale(1.1); box-shadow:0 0 0 6px rgba(239,68,68,0); }
+}
+
+/* ==================== شريط المعاينة قبل الإرسال ==================== */
+#previewBar{
+    align-items:center;
+    gap:10px;
+}
+#previewAudio{
+    height:38px;
+    max-width:220px;
+    border-radius:var(--radius-pill);
+    outline:none;
+    background:var(--surface-2);
+    box-shadow:inset 0 0 0 1px var(--border-soft);
+    transition:box-shadow .2s ease, background .2s ease;
+}
+#previewAudio:hover{
+    background:#e9eef5;
+    box-shadow:inset 0 0 0 1px rgba(15,23,42,.12), 0 4px 12px rgba(15,23,42,.06);
+}
+@media (prefers-color-scheme: dark){
+    #previewAudio:hover{ background:#28303b; }
+}
+
+/* ==================== مشغل الصوت داخل الرسائل ==================== */
+.msg-audio-wrap{
+    margin-top:6px;
+    max-width:100%;
+    display:inline-block;
+}
+.msg-audio-wrap audio{
+    width:240px;
+    max-width:100%;
+    height:38px;
+    border-radius:var(--radius-pill);
+    display:block;
+    background:var(--surface-2);
+    box-shadow:inset 0 0 0 1px var(--border-soft);
+    transition:box-shadow .2s ease, transform .15s ease;
+}
+.msg-audio-wrap audio:hover{
+    box-shadow:inset 0 0 0 1px rgba(15,23,42,.12), 0 6px 16px rgba(15,23,42,.08);
+}
+
+/* ==================== فيديو داخل الرسائل (16:9 صحيح) ==================== */
+.message .msg-video-wrap{
+    width:100%;
+    max-width:320px;
+    aspect-ratio:16 / 9;
+    margin-top:6px;
+    border-radius:var(--radius-md);
+    overflow:hidden;
+    background:#0b0b0d;
+    border:1px solid var(--border-soft);
+    box-shadow:var(--shadow-soft);
+    position:relative;
+    display:block;
+    transition:transform .18s ease, box-shadow .18s ease;
+}
+.message .msg-video-wrap:hover{
+    transform:translateY(-1px);
+    box-shadow:0 10px 26px rgba(15,23,42,.14);
+}
+.message .msg-video-frame,
+.message .msg-video-wrap video{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    margin:0;
+    border:none;
+    display:block;
+}
+.message .msg-video-wrap::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:inherit;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);
+    pointer-events:none;
+}
+
+/* ==================== خلفية الرسائل شفافة وأنيقة ==================== */
+.message.sent,
+.message.received{
+    background:transparent !important;
+    box-shadow:none !important;
+    padding:6px 8px;
+    border-radius:var(--radius-md);
+}
+.message.sent{ color:var(--text); }
+
+.message .msg-time{
+    color:var(--muted);
+    opacity:.85;
+    font-size:11px;
+    margin-top:6px;
+    letter-spacing:.2px;
+}
+
+/* ==================== رابط الفيديو أسفل المشغل ==================== */
+.message .msg-video-link{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    margin-top:8px;
+    padding:4px 10px;
+    font-size:12px;
+    color:var(--accent);
+    background:var(--accent-soft);
+    border-radius:var(--radius-pill);
+    text-decoration:none;
+    word-break:break-all;
+    transition:background .2s ease, color .2s ease, transform .15s ease;
+}
+.message .msg-video-link:hover{
+    background:rgba(37,99,235,.18);
+    transform:translateY(-1px);
+}
+.message .msg-video-link::before{
+    content:"▶";
+    font-size:10px;
+    opacity:.8;
+}
+
+/* ==================== استجابة للشاشات الصغيرة ==================== */
+@media (max-width:480px){
+    .message .msg-video-wrap{ max-width:260px; }
+    .msg-audio-wrap audio,
+    #previewAudio{ width:200px; height:34px; }
 }
