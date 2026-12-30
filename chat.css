@@ -575,3 +575,60 @@ body,html{
     .msg-audio-wrap audio,
     #previewAudio{ width:200px; height:34px; }
 }
+/*========================forward-messages=====================*/
+/* ==================== أزرار التحكم بالرسالة (حذف ومشاركة) ==================== */
+.msg-actions {
+    display: none;
+    gap: 6px;
+    margin-bottom: 6px;
+    justify-content: flex-end;
+}
+
+.message.selected .msg-actions {
+    display: flex;
+}
+
+.forward-msg-btn,
+.del-msg-btn {
+    background: rgba(15, 23, 42, 0.75);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 5px 8px;
+    cursor: pointer;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+}
+
+.forward-msg-btn:hover {
+    background: #1877f2;
+}
+
+/* ==================== قائمة الأصدقاء داخل نافذة المشاركة ==================== */
+.forward-friend-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 8px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.forward-send-btn {
+    background: #1877f2;
+    color: #fff;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.forward-send-btn:disabled {
+    cursor: default;
+    opacity: 0.9;
+}
