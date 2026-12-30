@@ -7183,6 +7183,8 @@ async function loadFriendsDirectlyFromDB(userId) {
                         threshold: 0.5,
                     },
                 )));
+
+//*******************************googletranslation*************************//
             const rtlLangs = ["ar", "he", "iw", "fa", "ur", "ps", "sd", "ug", "yi", "ckb", "dv"];
             let googleSelectElement = null;
 
