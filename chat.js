@@ -25,6 +25,11 @@ let currentFriendId = null;
 let messagesUnsub = null;
 let statusRef = null;
 let pendingImageBase64 = null;
+let pendingAudioBase64 = null;
+let mediaRecorder = null;
+let audioChunks = [];
+let recordingTimer = null;
+let recordingSeconds = 0;
 
 // ==================== Avatar Helper ====================
 function getAvatar(name) {
@@ -55,11 +60,24 @@ function formatContent(text) {
                 return `<img src="${url}" class="msg-media" onclick="event.stopPropagation(); openLightbox('${url}')" alt="صورة">`;
             }
             if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
-                return `<video src="${url}" class="msg-media" controls onclick="event.stopPropagation()"></video>`;
+                return `<video src="${url}" class="msg-media" controls onclick="event.stopPropagation()" style="max-width: 260px; border-radius: 10px; background: #000;"></video>`;
             }
-            const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+            if (/\.(mp3|wav|m4a|aac|oga)(\?.*)?$/i.test(url)) {
+                return `<audio src="${url}" controls onclick="event.stopPropagation()" style="width: 220px; height: 36px; margin-top: 4px;"></audio>`;
+            }
+            const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
             if (ytMatch && ytMatch[1]) {
-                return `<iframe class="msg-video-frame" src="https://www.youtube.com/embed/${ytMatch[1]}" allowfullscreen onclick="event.stopPropagation()"></iframe>`;
+                return `<a href="${url}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="display:block; margin-bottom:6px; word-break:break-all;">${url}</a>
+                        <div class="msg-video-wrap" onclick="event.stopPropagation()" style="border-radius:10px; overflow:hidden; max-width:260px;">
+                            <iframe class="msg-video-frame" width="260" height="150" src="https://www.youtube.com/embed/${ytMatch[1]}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>`;
+            }
+            const vimeoMatch = url.match(/vimeo\.com\/(\d+)/);
+            if (vimeoMatch && vimeoMatch[1]) {
+                return `<a href="${url}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="display:block; margin-bottom:6px; word-break:break-all;">${url}</a>
+                        <div class="msg-video-wrap" onclick="event.stopPropagation()" style="border-radius:10px; overflow:hidden; max-width:260px;">
+                            <iframe class="msg-video-frame" width="260" height="150" src="https://player.vimeo.com/video/${vimeoMatch[1]}" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+                        </div>`;
             }
             return `<a href="${url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${url}</a>`;
         })
@@ -84,10 +102,15 @@ function showSidebarMobile() {
     document.getElementById("chatArea").classList.add("hidden-mobile");
 }
 
-// ==================== Image Selection ====================
+// ==================== Media Selection (Image & Audio) ====================
 function handleImageSelect(event) {
     const file = event.target.files[0];
     if (!file) return;
+
+    if (file.type.startsWith("audio/")) {
+        handleAudioFile(file);
+        return;
+    }
 
     const reader = new FileReader();
     reader.onload = function (e) {
@@ -111,9 +134,15 @@ function handleImageSelect(event) {
             canvas.width = w;
             canvas.height = h;
             canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+
+            clearMediaSelection();
             pendingImageBase64 = canvas.toDataURL("image/jpeg", 0.65);
 
-            document.getElementById("previewImg").src = pendingImageBase64;
+            const previewImg = document.getElementById("previewImg");
+            if (previewImg) {
+                previewImg.src = pendingImageBase64;
+                previewImg.style.display = "block";
+            }
             document.getElementById("previewBar").style.display = "flex";
         };
         img.src = e.target.result;
@@ -121,10 +150,118 @@ function handleImageSelect(event) {
     reader.readAsDataURL(file);
 }
 
-function clearImageSelection() {
+function handleAudioFile(file) {
+    if (file.size > 750 * 1024) {
+        showToast("حجم الملف الصوتي كبير جداً (الحد الأقصى 750KB)", "error");
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function (e) {
+        clearMediaSelection();
+        pendingAudioBase64 = e.target.result;
+        showAudioPreview(pendingAudioBase64);
+    };
+    reader.readAsDataURL(file);
+}
+
+async function toggleAudioRecording(btnElement) {
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+        clearInterval(recordingTimer);
+        if (btnElement) btnElement.classList.remove("recording");
+        return;
+    }
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast("المتصفح لا يدعم تسجيل الصوت", "error");
+        return;
+    }
+
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const options = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+            ? { mimeType: "audio/webm;codecs=opus", audioBitsPerSecond: 32000 }
+            : { audioBitsPerSecond: 32000 };
+
+        mediaRecorder = new MediaRecorder(stream, options);
+        audioChunks = [];
+        recordingSeconds = 0;
+
+        mediaRecorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = () => {
+            clearInterval(recordingTimer);
+            const audioBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+            stream.getTracks().forEach((track) => track.stop());
+            handleAudioFile(audioBlob);
+        };
+
+        mediaRecorder.start();
+        if (btnElement) btnElement.classList.add("recording");
+        showToast("جاري التسجيل الصوتي... اضغط مجدداً للإيقاف");
+
+        recordingTimer = setInterval(() => {
+            recordingSeconds++;
+            if (recordingSeconds >= 60 && mediaRecorder && mediaRecorder.state === "recording") {
+                mediaRecorder.stop();
+                if (btnElement) btnElement.classList.remove("recording");
+                showToast("تم الوصول للحد الأقصى للتسجيل (60 ثانية)");
+            }
+        }, 1000);
+    } catch (err) {
+        console.error("خطأ الميكروفون:", err);
+        showToast("تعذر الوصول إلى الميكروفون", "error");
+    }
+}
+
+function showAudioPreview(audioSrc) {
+    const previewBar = document.getElementById("previewBar");
+    const previewImg = document.getElementById("previewImg");
+    if (previewImg) previewImg.style.display = "none";
+
+    let previewAudio = document.getElementById("previewAudio");
+    if (!previewAudio) {
+        previewAudio = document.createElement("audio");
+        previewAudio.id = "previewAudio";
+        previewAudio.controls = true;
+        previewAudio.style.height = "36px";
+        previewAudio.style.maxWidth = "220px";
+        previewBar.prepend(previewAudio);
+    }
+    previewAudio.src = audioSrc;
+    previewAudio.style.display = "block";
+    previewBar.style.display = "flex";
+}
+
+function clearMediaSelection() {
     pendingImageBase64 = null;
-    document.getElementById("imagePicker").value = "";
-    document.getElementById("previewBar").style.display = "none";
+    pendingAudioBase64 = null;
+
+    const picker = document.getElementById("imagePicker");
+    if (picker) picker.value = "";
+
+    const previewImg = document.getElementById("previewImg");
+    if (previewImg) {
+        previewImg.src = "";
+        previewImg.style.display = "none";
+    }
+
+    const previewAudio = document.getElementById("previewAudio");
+    if (previewAudio) {
+        previewAudio.pause();
+        previewAudio.src = "";
+        previewAudio.style.display = "none";
+    }
+
+    const previewBar = document.getElementById("previewBar");
+    if (previewBar) previewBar.style.display = "none";
+}
+
+function clearImageSelection() {
+    clearMediaSelection();
 }
 
 // ==================== Presence ====================
@@ -318,11 +455,18 @@ function listenToMessages() {
                         ? `<img src="${data.imageData}" class="msg-media" onclick="event.stopPropagation(); openLightbox('${data.imageData}')" alt="صورة">`
                         : "";
 
+                    const audioHtml = data.audioData
+                        ? `<div class="msg-audio-wrap" onclick="event.stopPropagation()" style="margin-top: 4px;">
+                               <audio controls src="${data.audioData}" style="width: 220px; height: 36px;"></audio>
+                           </div>`
+                        : "";
+
                     msgEl.innerHTML = `
-                        <button type="button" class="del-msg-btn" title="حذف الرسالة">
+                        <button type="button" class="del-msg-btn" data-id="${id}" title="حذف الرسالة">
                             <img src="trash-FABRICA.svg" width="15" alt="" style="filter: brightness(0) invert(1);">
                         </button>
                         ${imageHtml}
+                        ${audioHtml}
                         ${data.text ? `<div class="msg-text">${formatContent(data.text)}</div>` : ""}
                         <span class="msg-time">${time}</span>
                     `;
@@ -363,12 +507,13 @@ async function sendMessage() {
     const input = document.getElementById("messageInput");
     const text = input.value.trim();
     const image = pendingImageBase64;
+    const audio = pendingAudioBase64;
 
-    if (!text && !image) return;
+    if (!text && !image && !audio) return;
     if (!currentUser || !currentChatId) return;
 
     input.value = "";
-    clearImageSelection();
+    clearMediaSelection();
     input.focus();
 
     try {
@@ -378,6 +523,7 @@ async function sendMessage() {
             timestamp: firebase.firestore.FieldValue.serverTimestamp()
         };
         if (image) msg.imageData = image;
+        if (audio) msg.audioData = audio;
 
         await db
             .collection("chats")
@@ -496,7 +642,8 @@ auth.onAuthStateChanged(async (user) => {
 // ==================== Global Click Handler ====================
 document.addEventListener("click", (e) => {
     const delBtn = e.target.closest(".del-msg-btn");
-    if (delBtn) {
+    if (delBtn && delBtn.dataset.id) {
         deleteMessage(delBtn.dataset.id);
     }
 });
+ 
