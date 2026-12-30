@@ -466,7 +466,7 @@ function listenToMessages() {
                     msgEl.innerHTML = `
                  <div class="msg-actions" onclick="event.stopPropagation()">
        <button type="button" class="forward-msg-btn" title="مشاركة مع صديق">
-    <svg xmlns="http://w3.org" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
+    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
         <polyline points="15 17 20 12 15 7"></polyline>
         <path d="M4 18v-2a4 4 0 0 1 4-4h12"></path>
     </svg>
