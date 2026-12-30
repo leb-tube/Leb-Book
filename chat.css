@@ -568,16 +568,20 @@ body,html{
     border-radius: 18px;
     display: block;
 }
-.message .msg-video-wrap {
-    width: 280px;
+ 
+
+ .message .msg-video-wrap {
+    width: 280px !important;
+    min-width: 260px !important;
     max-width: 100%;
-    aspect-ratio: 16 / 9;
-    margin-top: 8px;
+    height: 158px !important; /* ارتفاع متناسب 16:9 يضمن عدم الاختفاء */
+    margin-top: 4px;
     border-radius: 12px;
     overflow: hidden;
-    background: transparent !important; /* يلغي الخلفية السوداء تماماً */
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: #000000 !important;
+    border: 1px solid rgba(0, 0, 0, 0.12);
     position: relative;
+    display: block !important;
 }
 
 .message .msg-video-frame,
@@ -589,9 +593,9 @@ body,html{
     height: 100% !important;
     margin: 0 !important;
     border: none;
-    border-radius: 0;
-    display: block;
+    display: block !important;
 }
+
 
   /* ==================== جعل خلفية الرسائل شفافة ==================== */
 .message.sent,
