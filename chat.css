@@ -569,34 +569,37 @@ body,html{
     display: block;
 }
 
-/* ==================== مشغل الفيديو المصغر داخل الرسائل ==================== */
+/* ==================== مشغل الفيديو المصغر (عرض كامل دون قص) ==================== */
 .msg-video-wrap {
     margin-top: 6px;
-    width: 260px;
-    max-width: 100%;
+    width: 100%;
+    min-width: 240px;
+    max-width: 300px;
     aspect-ratio: 16 / 9;
     border-radius: 10px;
     overflow: hidden;
     background: #000000;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    position: relative;
 }
 
 .msg-video-frame,
-.msg-video-wrap video {
-    width: 100%;
-    height: 100%;
+.msg-video-wrap video,
+video.msg-media {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: none !important;
     border: 0;
     display: block;
-    object-fit: cover;
+    object-fit: contain !important; /* يمنع قص أطراف الفيديو ويعرضه كاملاً */
 }
 
-/* ==================== تحسين العرض على الشاشات الصغيرة ==================== */
-@media (max-width: 480px) {
-    .msg-video-wrap {
-        width: 220px;
-    }
-
-    .msg-audio-wrap audio {
-        width: 190px;
-    }
+/* للفيديوهات المباشرة (MP4) لتأخذ ارتفاعها الطبيعي دون فراغ أسود */
+video.msg-media {
+    height: auto !important;
+    max-height: 240px !important;
+    width: 100% !important;
+    max-width: 280px;
+    border-radius: 10px;
+    background: #000000;
 }
+
