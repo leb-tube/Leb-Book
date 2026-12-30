@@ -503,3 +503,100 @@ body,html{
         display:inline-flex;
     }
 }
+/* ==================== زر الميكروفون والتسجيل الصوتي ==================== */
+.mic-btn {
+    background: transparent;
+    border: none;
+    color: #9ca3af;
+    cursor: pointer;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    flex-shrink: 0;
+}
+
+.mic-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.mic-btn.recording {
+    color: #ef4444;
+    background: rgba(239, 68, 68, 0.18);
+    animation: pulseRecording 1.2s infinite ease-in-out;
+}
+
+@keyframes pulseRecording {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+    }
+    50% {
+        transform: scale(1.1);
+        box-shadow: 0 0 0 6px rgba(239, 68, 68, 0);
+    }
+}
+
+/* ==================== شريط المعاينة قبل الإرسال ==================== */
+#previewBar {
+    align-items: center;
+    gap: 10px;
+}
+
+#previewAudio {
+    height: 36px;
+    max-width: 220px;
+    border-radius: 18px;
+    outline: none;
+}
+
+/* ==================== مشغل الصوت داخل الرسائل ==================== */
+.msg-audio-wrap {
+    margin-top: 6px;
+    max-width: 100%;
+}
+
+.msg-audio-wrap audio {
+    width: 220px;
+    max-width: 100%;
+    height: 36px;
+    border-radius: 18px;
+    display: block;
+}
+
+/* ==================== مشغل الفيديو المصغر داخل الرسائل ==================== */
+.msg-video-wrap {
+    margin-top: 6px;
+    width: 260px;
+    max-width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #000000;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.msg-video-frame,
+.msg-video-wrap video {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    object-fit: cover;
+}
+
+/* ==================== تحسين العرض على الشاشات الصغيرة ==================== */
+@media (max-width: 480px) {
+    .msg-video-wrap {
+        width: 220px;
+    }
+
+    .msg-audio-wrap audio {
+        width: 190px;
+    }
+}
