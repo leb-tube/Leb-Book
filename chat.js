@@ -17,14 +17,77 @@ if (!firebase.apps.length) {
 const db = firebase.firestore();
 const auth = firebase.auth();
 const rtdb = firebase.database();
-// ==================== Global State ====================
+
+// ==================== State ====================
+let currentUser = null;
+let currentChatId = null;
+let currentFriendId = null;
+let messagesUnsub = null;
+let statusRef = null;
 let pendingImageBase64 = null;
 let pendingAudioBase64 = null;
 let mediaRecorder = null;
 let audioChunks = [];
+let recordingTimer = null;
+let recordingSeconds = 0;
 let messageToForward = null;
 
-// ==================== Helpers ====================
+// ==================== Avatar Helper ====================
+function getAvatar(name) {
+    const letter = (name || 'م').charAt(0).toUpperCase();
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80">
+        <rect width="80" height="80" fill="#1877f2"/>
+        <text x="50%" y="54%" font-size="34" fill="white" text-anchor="middle"
+              dominant-baseline="middle" font-family="Arial">${letter}</text>
+    </svg>`;
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+// ==================== Lightbox ====================
+function openLightbox(src) {
+    document.getElementById("lightboxImg").src = src;
+    document.getElementById("lightbox").style.display = "flex";
+}
+
+// ==================== Content Formatting ====================
+function formatContent(text) {
+    if (!text) return "";
+    return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/(https?:\/\/[^\s]+)/g, (url) => {
+            if (/\.(jpeg|jpg|gif|png|webp)(\?.*)?$/i.test(url)) {
+                return `<img src="${url}" class="msg-media" onclick="event.stopPropagation(); openLightbox('${url}')" alt="صورة">`;
+            }
+            if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
+                return `<video src="${url}" class="msg-media" controls onclick="event.stopPropagation()" style="max-width: 260px; border-radius: 10px; background: #000;"></video>`;
+            }
+            if (/\.(mp3|wav|m4a|aac|oga)(\?.*)?$/i.test(url)) {
+                return `<audio src="${url}" controls onclick="event.stopPropagation()" style="width: 220px; height: 36px; margin-top: 4px;"></audio>`;
+            }
+         const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+if (ytMatch && ytMatch[1]) {
+    return `<div class="msg-video-wrap" onclick="event.stopPropagation()">
+                <iframe class="msg-video-frame" src="https://www.youtube.com/embed/${ytMatch[1]}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <a href="${url}" class="msg-video-link" target="_blank" rel="noopener" onclick="event.stopPropagation()">${url}</a>`;
+}
+
+            const vimeoMatch = url.match(/vimeo\.com\/(\d+)/);
+            if (vimeoMatch && vimeoMatch[1]) {
+                return `<a href="${url}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="display:block; margin-bottom:6px; word-break:break-all;">${url}</a>
+                        <div class="msg-video-wrap" onclick="event.stopPropagation()" style="border-radius:10px; overflow:hidden; max-width:260px;">
+                            <iframe class="msg-video-frame" width="260" height="150" src="https://player.vimeo.com/video/${vimeoMatch[1]}" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+                        </div>`;
+            }
+            return `<a href="${url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${url}</a>`;
+        })
+        .split(/\r?\n/)
+        .join("<br>");
+}
+
+// ==================== Toast ====================
 function showToast(message, type = "") {
     const toast = document.getElementById("toast");
     toast.textContent = message;
@@ -33,65 +96,6 @@ function showToast(message, type = "") {
     toast._timer = setTimeout(() => {
         toast.className = "toast " + type;
     }, 2500);
-}
-
-function escapeHtml(text) {
-    return String(text)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-}
-
-function formatContent(text) {
-    if (!text) return "";
-    const urlRegex = /(https?:\/\/[^\s]+)/g;
-    const parts = text.split(urlRegex);
-
-    return parts.map((part) => {
-        if (/^https?:\/\/[^\s]+$/.test(part)) {
-            const url = part;
-
-            // YouTube (watch, shorts, embed, youtu.be)
-            const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-            if (ytMatch && ytMatch[1]) {
-                return `<div class="msg-video-wrap" onclick="event.stopPropagation()">
-                            <iframe class="msg-video-frame" src="https://www.youtube.com/embed/${ytMatch[1]}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-                        </div>
-                        <a href="${escapeHtml(url)}" class="msg-video-link" target="_blank" rel="noopener" onclick="event.stopPropagation()">${escapeHtml(url)}</a>`;
-            }
-
-            // Vimeo
-            const vimeoMatch = url.match(/vimeo\.com\/(\d+)/);
-            if (vimeoMatch && vimeoMatch[1]) {
-                return `<div class="msg-video-wrap" onclick="event.stopPropagation()">
-                            <iframe class="msg-video-frame" src="https://player.vimeo.com/video/${vimeoMatch[1]}" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
-                        </div>
-                        <a href="${escapeHtml(url)}" class="msg-video-link" target="_blank" rel="noopener" onclick="event.stopPropagation()">${escapeHtml(url)}</a>`;
-            }
-
-            // Direct video links (.mp4, .webm, .ogg)
-            if (/\.(mp4|webm|ogg)(?:\?[^\s]*)?$/i.test(url)) {
-                return `<div class="msg-video-wrap" onclick="event.stopPropagation()">
-                            <video controls src="${escapeHtml(url)}"></video>
-                        </div>
-                        <a href="${escapeHtml(url)}" class="msg-video-link" target="_blank" rel="noopener" onclick="event.stopPropagation()">${escapeHtml(url)}</a>`;
-            }
-
-            // Direct audio links (.mp3, .wav, .m4a)
-            if (/\.(mp3|wav|m4a|aac)(?:\?[^\s]*)?$/i.test(url)) {
-                return `<div class="msg-audio-wrap" onclick="event.stopPropagation()">
-                            <audio controls src="${escapeHtml(url)}"></audio>
-                        </div>
-                        <a href="${escapeHtml(url)}" class="msg-video-link" target="_blank" rel="noopener" onclick="event.stopPropagation()">${escapeHtml(url)}</a>`;
-            }
-
-            // Regular link
-            return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${escapeHtml(url)}</a>`;
-        }
-        return escapeHtml(part).replace(/\n/g, "<br>");
-    }).join("");
 }
 
 // ==================== Mobile Sidebar ====================
@@ -137,8 +141,10 @@ function handleImageSelect(event) {
             pendingImageBase64 = canvas.toDataURL("image/jpeg", 0.65);
 
             const previewImg = document.getElementById("previewImg");
-            previewImg.src = pendingImageBase64;
-            previewImg.style.display = "block";
+            if (previewImg) {
+                previewImg.src = pendingImageBase64;
+                previewImg.style.display = "block";
+            }
             document.getElementById("previewBar").style.display = "flex";
         };
         img.src = e.target.result;
@@ -151,6 +157,7 @@ function handleAudioFile(file) {
         showToast("حجم الملف الصوتي كبير جداً (الحد الأقصى 750KB)", "error");
         return;
     }
+
     const reader = new FileReader();
     reader.onload = function (e) {
         clearMediaSelection();
@@ -163,20 +170,33 @@ function handleAudioFile(file) {
 async function toggleAudioRecording(btnElement) {
     if (mediaRecorder && mediaRecorder.state === "recording") {
         mediaRecorder.stop();
+        clearInterval(recordingTimer);
         if (btnElement) btnElement.classList.remove("recording");
+        return;
+    }
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast("المتصفح لا يدعم تسجيل الصوت", "error");
         return;
     }
 
     try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        mediaRecorder = new MediaRecorder(stream, { audioBitsPerSecond: 32000 });
+        const options = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+            ? { mimeType: "audio/webm;codecs=opus", audioBitsPerSecond: 32000 }
+            : { audioBitsPerSecond: 32000 };
+
+        mediaRecorder = new MediaRecorder(stream, options);
         audioChunks = [];
+        recordingSeconds = 0;
 
         mediaRecorder.ondataavailable = (e) => {
-            if (e.data.size > 0) audioChunks.push(e.data);
+            if (e.data && e.data.size > 0) audioChunks.push(e.data);
         };
+
         mediaRecorder.onstop = () => {
-            const audioBlob = new Blob(audioChunks, { type: "audio/webm" });
+            clearInterval(recordingTimer);
+            const audioBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
             stream.getTracks().forEach((track) => track.stop());
             handleAudioFile(audioBlob);
         };
@@ -184,7 +204,17 @@ async function toggleAudioRecording(btnElement) {
         mediaRecorder.start();
         if (btnElement) btnElement.classList.add("recording");
         showToast("جاري التسجيل الصوتي... اضغط مجدداً للإيقاف");
+
+        recordingTimer = setInterval(() => {
+            recordingSeconds++;
+            if (recordingSeconds >= 60 && mediaRecorder && mediaRecorder.state === "recording") {
+                mediaRecorder.stop();
+                if (btnElement) btnElement.classList.remove("recording");
+                showToast("تم الوصول للحد الأقصى للتسجيل (60 ثانية)");
+            }
+        }, 1000);
     } catch (err) {
+        console.error("خطأ الميكروفون:", err);
         showToast("تعذر الوصول إلى الميكروفون", "error");
     }
 }
@@ -199,6 +229,8 @@ function showAudioPreview(audioSrc) {
         previewAudio = document.createElement("audio");
         previewAudio.id = "previewAudio";
         previewAudio.controls = true;
+        previewAudio.style.height = "36px";
+        previewAudio.style.maxWidth = "220px";
         previewBar.prepend(previewAudio);
     }
     previewAudio.src = audioSrc;
@@ -209,6 +241,7 @@ function showAudioPreview(audioSrc) {
 function clearMediaSelection() {
     pendingImageBase64 = null;
     pendingAudioBase64 = null;
+
     const picker = document.getElementById("imagePicker");
     if (picker) picker.value = "";
 
@@ -225,7 +258,8 @@ function clearMediaSelection() {
         previewAudio.style.display = "none";
     }
 
-    document.getElementById("previewBar").style.display = "none";
+    const previewBar = document.getElementById("previewBar");
+    if (previewBar) previewBar.style.display = "none";
 }
 
 function clearImageSelection() {
@@ -249,12 +283,141 @@ function setupPresence(uid) {
     });
 }
 
+function watchFriendStatus(friendId) {
+    if (statusRef) statusRef.off();
+
+    const dot = document.getElementById("statusDot");
+    const statusText = document.getElementById("friendStatus");
+
+    statusRef = rtdb.ref("/status/" + friendId);
+    statusRef.on("value", (snap) => {
+        const data = snap.val();
+        const online = data && data.state === "online";
+        dot.classList.toggle("online", online);
+        statusText.textContent = online ? "متصل الآن" : "غير متصل";
+        statusText.classList.toggle("online-text", online);
+    });
+}
+
+// ==================== Load Friends List ====================
+async function loadFriendsList() {
+    const list = document.getElementById("friendsList");
+
+    try {
+        const chatsSnap = await db
+            .collection("chats")
+            .where("participants", "array-contains", currentUser.uid)
+            .get();
+
+        let friendIds = [];
+        chatsSnap.forEach((doc) => {
+            const data = doc.data();
+            if (data.status && data.status !== "accepted" && data.status !== "friends") return;
+            const other = (data.participants || []).find((id) => id !== currentUser.uid);
+            if (other) friendIds.push(other);
+        });
+
+        friendIds = [...new Set(friendIds)];
+
+        if (friendIds.length === 0) {
+            list.innerHTML = '<div class="empty-state"><p>لا يوجد أصدقاء حالياً</p></div>';
+            return;
+        }
+
+        list.innerHTML = "";
+        let loaded = 0;
+
+        for (const fid of friendIds) {
+            const userDoc = await db.collection("users").doc(fid).get();
+            if (!userDoc.exists) continue;
+
+            const data = userDoc.data() || {};
+            const name = data.name || data.displayName || data.fullName || data.username || data.firstName;
+            if (!name) continue;
+
+            loaded++;
+            const fallbackAvatar = getAvatar(name);
+            const avatar = data.profilePicture || data.profilePic || data.photoURL || fallbackAvatar;
+
+            const item = document.createElement("div");
+            item.className = "friend-item";
+            item.id = "friend-item-" + fid;
+            item.onclick = () => openChatWithFriend(fid);
+            item.innerHTML = `
+                <div class="avatar-wrap">
+                    <img src="${avatar}" onerror="this.onerror=null; this.src='${fallbackAvatar}'" alt="${name}">
+                    <span class="status-dot" id="dot-${fid}"></span>
+                </div>
+                <div class="friend-info">
+                    <h4>${name}</h4>
+                    <small id="status-text-${fid}">غير متصل</small>
+                </div>
+            `;
+            list.appendChild(item);
+
+            rtdb.ref("/status/" + fid).on("value", (snap) => {
+                const online = snap.val() && snap.val().state === "online";
+                const dotEl = document.getElementById("dot-" + fid);
+                const textEl = document.getElementById("status-text-" + fid);
+                if (dotEl) dotEl.classList.toggle("online", online);
+                if (textEl) {
+                    textEl.textContent = online ? "متصل الآن" : "غير متصل";
+                    textEl.classList.toggle("online-text", online);
+                }
+            });
+        }
+
+        if (loaded === 0) {
+            list.innerHTML = '<div class="empty-state"><p>لا يوجد أصدقاء حالياً</p></div>';
+        }
+    } catch (err) {
+        console.error("فشل تحميل الأصدقاء:", err);
+        list.innerHTML = '<div class="empty-state"><p>تعذر تحميل الأصدقاء</p></div>';
+    }
+}
+
+// ==================== Open Chat ====================
+async function openChatWithFriend(friendId, chatId = null) {
+    currentFriendId = friendId;
+    currentChatId = chatId || [currentUser.uid, friendId].sort().join("_");
+
+    document.querySelectorAll(".friend-item").forEach((el) => el.classList.remove("active"));
+    const activeItem = document.getElementById("friend-item-" + friendId);
+    if (activeItem) activeItem.classList.add("active");
+
+    document.getElementById("sidebar").classList.add("hidden-mobile");
+    document.getElementById("chatArea").classList.remove("hidden-mobile");
+    document.getElementById("inputArea").style.display = "flex";
+
+    watchFriendStatus(friendId);
+
+    try {
+        const userDoc = await db.collection("users").doc(friendId).get();
+        if (userDoc.exists) {
+            const data = userDoc.data();
+            const name = data.name || data.displayName || "مستخدم";
+            document.getElementById("friendName").textContent = name;
+            const avatarEl = document.getElementById("friendAvatar");
+            avatarEl.src = data.profilePicture || data.photoURL || getAvatar(name);
+            avatarEl.style.display = "block";
+            avatarEl.onerror = function () {
+                this.onerror = null;
+                this.src = getAvatar(name);
+            };
+        }
+    } catch (err) {
+        console.warn(err);
+    }
+
+    listenToMessages();
+}
+
 // ==================== Listen to Messages ====================
 function listenToMessages() {
     if (messagesUnsub) messagesUnsub();
 
     const box = document.getElementById("messagesBox");
-    box.innerHTML = '<div class="empty-state"><img src="svg-bank/spinner.svg" width="20" alt=""></div>';
+    box.innerHTML = '<div class="empty-state"><i class="fas fa-spinner fa-spin"></i></div>';
 
     messagesUnsub = db
         .collection("chats")
@@ -295,61 +458,41 @@ function listenToMessages() {
                         : "";
 
                     const audioHtml = data.audioData
-                        ? `<div class="msg-audio-wrap" onclick="event.stopPropagation()">
-                               <audio controls src="${data.audioData}"></audio>
+                        ? `<div class="msg-audio-wrap" onclick="event.stopPropagation()" style="margin-top: 4px;">
+                               <audio controls src="${data.audioData}" style="width: 220px; height: 36px;"></audio>
                            </div>`
                         : "";
 
                     msgEl.innerHTML = `
-                        <div class="msg-actions" onclick="event.stopPropagation()">
-                            <button type="button" class="forward-msg-btn" title="مشاركة مع صديق">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
-                                    <polyline points="15 17 20 12 15 7"></polyline>
-                                    <path d="M4 18v-2a4 4 0 0 1 4-4h12"></path>
-                                </svg>
-                            </button>
-                            <button type="button" class="del-msg-btn" title="حذف الرسالة">
-                                <img src="trash-FABRICA.svg" width="15" alt="" style="filter: brightness(0) invert(1);">
-                            </button>
-                        </div>
-                        ${imageHtml}
-                        ${audioHtml}
-                        ${data.text ? `<div class="msg-text">${formatContent(data.text)}</div>` : ""}
-                        <span class="msg-time">${time}</span>
-                    `;
+                 <div class="msg-actions" onclick="event.stopPropagation()">
+       <button type="button" class="forward-msg-btn" title="مشاركة مع صديق">
+    <svg xmlns="http://w3.org" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
+        <polyline points="15 17 20 12 15 7"></polyline>
+        <path d="M4 18v-2a4 4 0 0 1 4-4h12"></path>
+    </svg>
+</button>
 
-                    msgEl.addEventListener("click", () => {
-                        document.querySelectorAll(".message.selected").forEach((el) => {
-                            if (el !== msgEl) el.classList.remove("selected");
-                        });
-                        msgEl.classList.toggle("selected");
-                    });
+        <button type="button" class="del-msg-btn" data-id="${id}" title="حذف الرسالة">
+            <img src="trash-FABRICA.svg" width="15" alt="" style="filter: brightness(0) invert(1);">
+        </button>
+    </div>
+    ${imageHtml}
+    ${audioHtml}
+    ${data.text ? `<div class="msg-text">${formatContent(data.text)}</div>` : ""}
+    <span class="msg-time">${time}</span>
+`;
 
-                    const fwdBtn = msgEl.querySelector(".forward-msg-btn");
-                    if (fwdBtn) {
-                        fwdBtn.addEventListener("click", (e) => {
-                            e.stopPropagation();
-                            openForwardModal({
-                                text: data.text || "",
-                                imageData: data.imageData || null,
-                                audioData: data.audioData || null
-                            });
-                        });
-                    }
-
-                    const delBtn = msgEl.querySelector(".del-msg-btn");
-                    if (delBtn) {
-                        delBtn.addEventListener("click", (e) => {
-                            e.stopPropagation();
-                            deleteMessage(id);
-                        });
-                    }
-
-                    box.appendChild(msgEl);
-                });
-
-                box.scrollTop = box.scrollHeight;
-            },
+const fwdBtn = msgEl.querySelector(".forward-msg-btn");
+if (fwdBtn) {
+    fwdBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openForwardModal({
+            text: data.text || "",
+            imageData: data.imageData || null,
+            audioData: data.audioData || null
+        });
+    });
+}
             (err) => {
                 console.error("خطأ في الاستماع للرسائل:", err);
                 box.innerHTML = `<div class="empty-state">
@@ -396,6 +539,116 @@ async function sendMessage() {
     }
 }
 
+// ==================== Custom Confirm ====================
+function customConfirm(message) {
+    return new Promise((resolve) => {
+        const overlay = document.getElementById("customConfirmOverlay");
+        const textEl = document.getElementById("customConfirmText");
+        const yesBtn = document.getElementById("customConfirmYes");
+        const noBtn = document.getElementById("customConfirmNo");
+
+        textEl.textContent = message;
+        overlay.style.display = "flex";
+
+        const finish = (result) => {
+            overlay.style.display = "none";
+            yesBtn.onclick = null;
+            noBtn.onclick = null;
+            resolve(result);
+        };
+
+        yesBtn.onclick = () => finish(true);
+        noBtn.onclick = () => finish(false);
+    });
+}
+
+// ==================== Delete Message ====================
+async function deleteMessage(msgId) {
+    if (!msgId || !currentChatId) return;
+
+    const confirmed = await customConfirm("هل تريد حذف هذه الرسالة؟");
+    if (!confirmed) return;
+
+    try {
+        await db
+            .collection("chats")
+            .doc(currentChatId)
+            .collection("messages")
+            .doc(msgId)
+            .delete();
+        showToast("تم حذف الرسالة", "success");
+    } catch (err) {
+        console.error("فشل الحذف:", err);
+        showToast("تعذر الحذف: " + err.message, "error");
+    }
+}
+
+// ==================== Clear Current Chat ====================
+async function clearCurrentChat() {
+    if (!currentChatId) {
+        showToast("اختر محادثة أولاً", "error");
+        return;
+    }
+
+    const confirmed = await customConfirm("هل أنت متأكد من مسح جميع الرسائل في هذه المحادثة؟");
+    if (!confirmed) return;
+
+    try {
+        const messagesRef = db.collection("chats").doc(currentChatId).collection("messages");
+        const snapshot = await messagesRef.get();
+
+        if (snapshot.empty) {
+            showToast("لا توجد رسائل لمسحها");
+            return;
+        }
+
+        const docs = snapshot.docs;
+        for (let i = 0; i < docs.length; i += 500) {
+            const batch = db.batch();
+            docs.slice(i, i + 500).forEach((doc) => batch.delete(doc.ref));
+            await batch.commit();
+        }
+
+        showToast(`تم مسح ${docs.length} رسالة`, "success");
+    } catch (err) {
+        console.error("فشل مسح المحادثة:", err);
+        showToast("تعذر المسح: " + err.message, "error");
+    }
+}
+
+// ==================== Auth State ====================
+auth.onAuthStateChanged(async (user) => {
+    if (!user) {
+        window.location.href = "index.html";
+        return;
+    }
+
+    currentUser = user;
+    setupPresence(user.uid);
+    await loadFriendsList();
+
+    // Auto-open chat if URL params exist
+    const params = new URLSearchParams(window.location.search);
+    const chatId = params.get("chatId");
+    let userId = params.get("userId");
+
+    if (!userId && chatId) {
+        userId = chatId.split("_").find((id) => id !== currentUser.uid);
+    }
+
+    if (userId) {
+        openChatWithFriend(userId, chatId);
+    }
+});
+
+// ==================== Global Click Handler ====================
+document.addEventListener("click", (e) => {
+    const delBtn = e.target.closest(".del-msg-btn");
+    if (delBtn && delBtn.dataset.id) {
+        deleteMessage(delBtn.dataset.id);
+    }
+});
+//***************forward***************//
 // ==================== Forward / Share Message ====================
 async function openForwardModal(msgData) {
     messageToForward = msgData;
@@ -431,15 +684,14 @@ async function openForwardModal(msgData) {
 
             const uData = userDoc.data() || {};
             const name = uData.name || uData.displayName || uData.username || "مستخدم";
-            const fallbackAvatar = typeof getAvatar === "function" ? getAvatar(name) : "";
-            const avatar = uData.profilePicture || uData.photoURL || fallbackAvatar;
+            const avatar = uData.profilePicture || uData.photoURL || getAvatar(name);
 
             const row = document.createElement("div");
             row.className = "forward-friend-row";
             row.innerHTML = `
                 <div style="display:flex;align-items:center;gap:10px;">
-                    <img src="${avatar}" onerror="this.onerror=null;this.src='${fallbackAvatar}'" style="width:36px;height:36px;border-radius:50%;object-fit:cover;">
-                    <span style="font-size:14px;font-weight:600;">${escapeHtml(name)}</span>
+                    <img src="${avatar}" onerror="this.onerror=null;this.src='${getAvatar(name)}'" style="width:36px;height:36px;border-radius:50%;object-fit:cover;">
+                    <span style="font-size:14px;font-weight:600;">${name}</span>
                 </div>
                 <button type="button" class="forward-send-btn">إرسال</button>
             `;
@@ -494,3 +746,5 @@ function closeForwardModal() {
     document.getElementById("forwardModal").style.display = "none";
     messageToForward = null;
 }
+
+ 
