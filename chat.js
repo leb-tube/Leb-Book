@@ -845,28 +845,19 @@ auth.onAuthStateChanged(async (user) => {
         openChatWithFriend(userId, chatId);
     }
 });
-// 1. تجهيز مشغل صوت الرسائل بالرابط الخام الصحيح
-const chatMsgSound = new Audio("https://githubusercontent.com");
-chatMsgSound.preload = "auto";
-chatMsgSound.volume = 1.0;
-
-// 2. قراءة حالة الكتم المحفوظة من المتصفح
-let isChatMuted = localStorage.getItem("ytube_chat_muted") === "true";
-
-// تحديث شكل زر الكتم وربط النقرة
 function setupChatMuteButton() {
     const muteBtn = document.getElementById("toggleChatMuteBtn");
     if (!muteBtn) return;
 
     const soundOnSVG = `
-        <svg xmlns="http://w3.org" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
             <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
             <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
         </svg>`;
 
     const soundMutedSVG = `
-        <svg xmlns="http://w3.org" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ff4d4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff4d4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
             <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
             <line x1="22" y1="9" x2="16" y2="15"></line>
             <line x1="16" y1="9" x2="22" y2="15"></line>
