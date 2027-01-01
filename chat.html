@@ -45,6 +45,21 @@
                     </div>
                 </div>
 
+                           <div class="chat-header">
+                <div class="header-right">
+                    <button type="button" class="mobile-friends-btn" onclick="showSidebarMobile()" title="الأصدقاء">
+                        <img src="chevron-right.svg" alt="chevron-right" width="16" height="16">
+                    </button>
+                    <div class="avatar-wrap">
+                        <img id="friendAvatar" src="" alt="" style="display:none">
+                        <span class="status-dot" id="statusDot"></span>
+                    </div>
+                    <div class="friend-info">
+                        <h4 id="friendName">اختر صديقاً للمحادثة</h4>
+                        <small id="friendStatus">...</small>
+                    </div>
+                </div>
+
                 <div class="header-left">
                     <button type="button" id="toggleChatMuteBtn" class="clear-btn" title="كتم صوت الرسائل" style="color:#ffffff">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
@@ -63,6 +78,7 @@
                     </a>
                 </div>
             </div>
+
 
 
             <div class="messages-box" id="messagesBox">
