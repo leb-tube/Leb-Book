@@ -845,3 +845,178 @@ auth.onAuthStateChanged(async (user) => {
         openChatWithFriend(userId, chatId);
     }
 });
+// 1. تجهيز مشغل صوت الرسائل بالرابط الخام الصحيح
+const chatMsgSound = new Audio("https://githubusercontent.com");
+chatMsgSound.preload = "auto";
+chatMsgSound.volume = 1.0;
+
+// 2. قراءة حالة الكتم المحفوظة من المتصفح
+let isChatMuted = localStorage.getItem("ytube_chat_muted") === "true";
+
+// تحديث شكل زر الكتم وربط النقرة
+function setupChatMuteButton() {
+    const muteBtn = document.getElementById("toggleChatMuteBtn");
+    if (!muteBtn) return;
+
+    const updateBtnUI = () => {
+        muteBtn.textContent = isChatMuted ? "🔕" : "🔔";
+        muteBtn.title = isChatMuted ? "تفعيل صوت الرسائل" : "كتم صوت الرسائل";
+    };
+
+    updateBtnUI();
+
+    muteBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        isChatMuted = !isChatMuted;
+        localStorage.setItem("ytube_chat_muted", isChatMuted);
+        updateBtnUI();
+
+        // تشغيل نغمة تجريبية خفيفة عند إلغاء الكتم للتأكيد
+        if (!isChatMuted) {
+            chatMsgSound.currentTime = 0;
+            chatMsgSound.play().catch(() => {});
+        }
+    });
+}
+setupChatMuteButton();
+
+// 3. فك حظر الصوت عند أول تفاعل للمستخدم في الموقع
+const unlockChatMsgSound = () => {
+    chatMsgSound.play().then(() => {
+        chatMsgSound.pause();
+        chatMsgSound.currentTime = 0;
+    }).catch(() => {});
+    document.removeEventListener("click", unlockChatMsgSound);
+    document.removeEventListener("touchstart", unlockChatMsgSound);
+};
+document.addEventListener("click", unlockChatMsgSound);
+document.addEventListener("touchstart", unlockChatMsgSound);
+
+// 4. دالة الاستماع للرسائل مع احترام حالة الكتم (isChatMuted)
+function listenToMessages() {
+    if (messagesUnsub) messagesUnsub();
+
+    const box = document.getElementById("messagesBox");
+    if (!box) return;
+
+    box.innerHTML = '<div class="empty-state"><img src="svg-bank/spinner.svg" width="20" alt=""></div>';
+
+    const chatOpenedAt = Date.now();
+    const playedMsgIds = new Set();
+
+    messagesUnsub = db
+        .collection("chats")
+        .doc(currentChatId)
+        .collection("messages")
+        .orderBy("timestamp", "asc")
+        .onSnapshot(
+            (snapshot) => {
+                box.innerHTML = "";
+
+                if (snapshot.empty) {
+                    box.innerHTML = `<div class="empty-state">
+                        <img src="svg-bank/comment-icon.svg" alt="Edit"
+                             style="width:16px; height:16px; flex-shrink:0; filter: invert(22%) sepia(87%) saturate(4756%) hue-rotate(341deg) brightness(93%) contrast(93%);">
+                        <p>لا توجد رسائل بعد. ابدأ المحادثة!</p>
+                    </div>`;
+                    return;
+                }
+
+                snapshot.forEach((doc) => {
+                    const data = doc.data();
+                    const id = doc.id;
+                    const isSent = data.senderId === currentUser.uid;
+
+                    // تشغيل الصوت فقط للرسائل الواردة الجديدة وإذا لم يكن الصوت مكتوماً
+                    const msgTimeMs = data.timestamp ? data.timestamp.toMillis() : Date.now();
+                    if (!isSent && !playedMsgIds.has(id) && msgTimeMs >= (chatOpenedAt - 3000)) {
+                        playedMsgIds.add(id);
+                        if (!isChatMuted) {
+                            chatMsgSound.currentTime = 0;
+                            chatMsgSound.play().catch(() => {});
+                        }
+                    } else {
+                        playedMsgIds.add(id);
+                    }
+
+                    const msgEl = document.createElement("div");
+                    msgEl.className = "message " + (isSent ? "sent" : "received");
+                    msgEl.dataset.msgId = id;
+
+                    const time = data.timestamp
+                        ? new Date(data.timestamp.toDate()).toLocaleTimeString("ar-LB", {
+                              hour: "2-digit",
+                              minute: "2-digit"
+                          })
+                        : "";
+
+                    const imageHtml = data.imageData
+                        ? `<img src="${data.imageData}" class="msg-media" onclick="event.stopPropagation(); openLightbox('${data.imageData}')" alt="صورة">`
+                        : "";
+
+                    const audioHtml = data.audioData
+                        ? `<div class="msg-audio-wrap" onclick="event.stopPropagation()">
+                               <audio controls src="${data.audioData}"></audio>
+                           </div>`
+                        : "";
+
+                    msgEl.innerHTML = `
+                        <div class="msg-actions" onclick="event.stopPropagation()">
+                            <button type="button" class="forward-msg-btn" title="مشاركة مع صديق">
+                                <svg xmlns="http://w3.org" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
+                                    <polyline points="15 17 20 12 15 7"></polyline>
+                                    <path d="M4 18v-2a4 4 0 0 1 4-4h12"></path>
+                                </svg>
+                            </button>
+                            <button type="button" class="del-msg-btn" title="حذف الرسالة">
+                                <img src="trash-FABRICA.svg" width="15" alt="" style="filter: brightness(0) invert(1);">
+                            </button>
+                        </div>
+                        ${imageHtml}
+                        ${audioHtml}
+                        ${data.text ? `<div class="msg-text">${formatContent(data.text)}</div>` : ""}
+                        <span class="msg-time">${time}</span>
+                    `;
+
+                    msgEl.addEventListener("click", () => {
+                        document.querySelectorAll(".message.selected").forEach((el) => {
+                            if (el !== msgEl) el.classList.remove("selected");
+                        });
+                        msgEl.classList.toggle("selected");
+                    });
+
+                    const fwdBtn = msgEl.querySelector(".forward-msg-btn");
+                    if (fwdBtn) {
+                        fwdBtn.addEventListener("click", (e) => {
+                            e.stopPropagation();
+                            openForwardModal({
+                                text: data.text || "",
+                                imageData: data.imageData || null,
+                                audioData: data.audioData || null
+                            });
+                        });
+                    }
+
+                    const delBtn = msgEl.querySelector(".del-msg-btn");
+                    if (delBtn) {
+                        delBtn.addEventListener("click", (e) => {
+                            e.stopPropagation();
+                            deleteMessage(id);
+                        });
+                    }
+
+                    box.appendChild(msgEl);
+                });
+
+                box.scrollTop = box.scrollHeight;
+            },
+            (err) => {
+                console.error("خطأ في الاستماع للرسائل:", err);
+                box.innerHTML = `<div class="empty-state">
+                    <img src="svg-bank/fa-exclamation.svg" alt="Exclamation icon" class="yellow-icon">
+                    <p>تعذر تحميل الرسائل</p>
+                    <small>${err.message}</small>
+                </div>`;
+            }
+        );
+}
