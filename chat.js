@@ -819,7 +819,7 @@ auth.onAuthStateChanged(async (user) => {
     }
 });
  // تجهيز مشغل صوت الرسائل الواردة (باستخدام رابط الصوت الخام الخاص بك)
-const chatMsgSound = new Audio("https://github.com/leb-tube/BelaHasana404/blob/main/NOT-3.wav");
+const chatMsgSound = new Audio("https://github.com/leb-tube/Leb-Book/blob/main/Quik.wav");
 chatMsgSound.preload = "auto";
 chatMsgSound.volume = 1.0;
 
