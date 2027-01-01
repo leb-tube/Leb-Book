@@ -456,10 +456,50 @@ async function openChatWithFriend(friendId, chatId = null) {
 }
 
 // ==================== Listen to Messages ====================
-// تجهيز مشغل صوت الرسائل الواردة (باستخدام رابط الصوت الخام الخاص بك)
+// تجهيز مشغل صوت الرسائل الواردة (رابطك الناجح)
 const chatMsgSound = new Audio("https://github.com/leb-tube/Leb-Book/raw/refs/heads/main/Quik.wav");
 chatMsgSound.preload = "auto";
 chatMsgSound.volume = 1.0;
+
+// حالة الكتم المحفوظة في المتصفح
+window.isChatMuted = localStorage.getItem("ytube_chat_muted") === "true";
+
+const iconSoundOn = "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpolygon%20points%3D%2711%205%206%209%202%209%202%2015%206%2015%2011%2019%2011%205%27%2F%3E%3Cpath%20d%3D%27M19.07%204.93a10%2010%200%200%201%200%2014.14%27%2F%3E%3Cpath%20d%3D%27M15.54%208.46a5%205%200%200%201%200%207.07%27%2F%3E%3C%2Fsvg%3E";
+const iconSoundMuted = "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23ff4d4d%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M11%205L6%209H2v6h4l5%204V5z%27%2F%3E%3Cline%20x1%3D%2722%27%20y1%3D%279%27%20x2%3D%2716%27%20y2%3D%2715%27%2F%3E%3Cline%20x1%3D%2716%27%20y1%3D%279%27%20x2%3D%2722%27%20y2%3D%2715%27%2F%3E%3Cline%20x1%3D%272%27%20y1%3D%272%27%20x2%3D%2722%27%20y2%3D%2722%27%2F%3E%3C%2Fsvg%3E";
+
+function updateMuteButtonUI() {
+    const btn = document.getElementById("toggleChatMuteBtn");
+    const img = document.getElementById("muteBtnIcon");
+    if (!btn || !img) return;
+    img.src = window.isChatMuted ? iconSoundMuted : iconSoundOn;
+    btn.title = window.isChatMuted ? "تفعيل صوت الرسائل" : "كتم صوت الرسائل";
+}
+
+window.toggleChatMute = function () {
+    window.isChatMuted = !window.isChatMuted;
+    localStorage.setItem("ytube_chat_muted", window.isChatMuted);
+    updateMuteButtonUI();
+
+    if (!window.isChatMuted) {
+        chatMsgSound.currentTime = 0;
+        chatMsgSound.play().catch(() => {});
+    }
+};
+
+// فك قفل الصوت في المتصفح عند أول نقرة
+document.addEventListener("click", function unlock() {
+    chatMsgSound.play().then(() => {
+        chatMsgSound.pause();
+        chatMsgSound.currentTime = 0;
+    }).catch(() => {});
+    document.removeEventListener("click", unlock);
+});
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", updateMuteButtonUI);
+} else {
+    updateMuteButtonUI();
+}
 
 function listenToMessages() {
     if (messagesUnsub) messagesUnsub();
@@ -469,7 +509,7 @@ function listenToMessages() {
 
     box.innerHTML = '<div class="empty-state"><img src="svg-bank/spinner.svg" width="20" alt=""></div>';
 
-    let isFirstBatch = true; // لتجاهل صوت الرسائل المحملة مسبقاً عند فتح الشات
+    let isFirstBatch = true;
 
     messagesUnsub = db
         .collection("chats")
@@ -478,7 +518,7 @@ function listenToMessages() {
         .orderBy("timestamp", "asc")
         .onSnapshot(
             (snapshot) => {
-                // 1. فحص الرسائل الجديدة الواردة لتشغيل الصوت
+                // 1. فحص الرسائل الجديدة الواردة لتشغيل الصوت (إذا لم يكن مكتوماً)
                 if (!isFirstBatch) {
                     let hasNewIncoming = false;
                     snapshot.docChanges().forEach((change) => {
@@ -490,7 +530,7 @@ function listenToMessages() {
                         }
                     });
 
-                    if (hasNewIncoming) {
+                    if (hasNewIncoming && !window.isChatMuted) {
                         chatMsgSound.currentTime = 0;
                         chatMsgSound.play().catch(() => {});
                     }
@@ -846,3 +886,4 @@ auth.onAuthStateChanged(async (user) => {
     }
 });
  
+//===============================================//
