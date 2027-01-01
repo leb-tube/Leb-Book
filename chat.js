@@ -457,7 +457,7 @@ async function openChatWithFriend(friendId, chatId = null) {
 
 // ==================== Listen to Messages ====================
 // تجهيز مشغل صوت الرسائل الواردة (باستخدام رابط الصوت الخام الخاص بك)
-const chatMsgSound = new Audio("https://github.com/leb-tube/Leb-Book/blob/main/Quik.wav");
+const chatMsgSound = new Audio("https://github.com/leb-tube/Leb-Book/raw/refs/heads/main/Quik.wav");
 chatMsgSound.preload = "auto";
 chatMsgSound.volume = 1.0;
 
