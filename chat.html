@@ -30,7 +30,7 @@
 
         <!-- Chat Area -->
         <div class="chat-area hidden-mobile" id="chatArea">
-                       <div class="chat-header">
+            <div class="chat-header">
                 <div class="header-right">
                     <button type="button" class="mobile-friends-btn" onclick="showSidebarMobile()" title="الأصدقاء">
                         <img src="chevron-right.svg" alt="chevron-right" width="16" height="16">
@@ -45,21 +45,21 @@
                     </div>
                 </div>
 
-                       <div class="header-left">
-    <button type="button" id="toggleChatMuteBtn" class="clear-btn" onclick="toggleChatMute()" title="كتم صوت الرسائل">
-        <img id="muteBtnIcon" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polygon points='11 5 6 9 2 9 2 15 6 15 11 19 11 5'/><path d='M19.07 4.93a10 10 0 0 1 0 14.14'/><path d='M15.54 8.46a5 5 0 0 1 0 7.07'/></svg>" width="15" alt="">
-    </button>
+                <div class="header-left">
+                    <button type="button" id="toggleChatMuteBtn" class="clear-btn" onclick="toggleChatMute()" title="كتم صوت الرسائل">
+                        <img id="muteBtnIcon" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpolygon%20points%3D%2711%205%206%209%202%209%202%2015%206%2015%2011%2019%2011%205%27%2F%3E%3Cpath%20d%3D%27M19.07%204.93a10%2010%200%200%201%200%2014.14%27%2F%3E%3Cpath%20d%3D%27M15.54%208.46a5%205%200%200%201%200%207.07%27%2F%3E%3C%2Fsvg%3E" width="15" alt="">
+                    </button>
 
-    <button type="button" class="clear-btn" onclick="clearCurrentChat()" title="حذف جميع الرسائل">
-        <img src="trash-FABRICA.svg" width="15" alt="" style="filter: invert(27%) sepia(91%) saturate(2352%) hue-rotate(341deg) brightness(95%) contrast(98%);">
-    </button>
+                    <button type="button" class="clear-btn" onclick="clearCurrentChat()" title="حذف جميع الرسائل">
+                        <img src="trash-FABRICA.svg" width="15" alt="" style="filter: invert(27%) sepia(91%) saturate(2352%) hue-rotate(341deg) brightness(95%) contrast(98%);">
+                    </button>
 
-    <a href="friends.html" class="close-chat-btn" title="إغلاق">
-        <img src="svg-bank/times.svg" width="15" alt="" style="filter:brightness(0) invert(1)">
-    </a>
-</div>
+                    <a href="friends.html" class="close-chat-btn" title="إغلاق">
+                        <img src="svg-bank/times.svg" width="15" alt="" style="filter:brightness(0) invert(1)">
+                    </a>
+                </div>
+            </div> <!-- <-- هذا الوسم هو الذي كان ناقصاً ويسبب التشوه -->
 
-               
             <div class="messages-box" id="messagesBox">
                 <div class="empty-state">
                     <img src="svg-bank/comment-icon.svg" alt="Edit"
