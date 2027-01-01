@@ -45,19 +45,20 @@
                     </div>
                 </div>
 
-                           <div class="chat-header">
-                <div class="header-right">
-                    <button type="button" class="mobile-friends-btn" onclick="showSidebarMobile()" title="الأصدقاء">
-                        <img src="chevron-right.svg" alt="chevron-right" width="16" height="16">
-                    </button>
-                    <div class="avatar-wrap">
-                        <img id="friendAvatar" src="" alt="" style="display:none">
-                        <span class="status-dot" id="statusDot"></span>
-                    </div>
-                    <div class="friend-info">
-                        <h4 id="friendName">اختر صديقاً للمحادثة</h4>
-                        <small id="friendStatus">...</small>
-                    </div>
+                       <div class="header-left">
+    <button type="button" id="toggleChatMuteBtn" class="clear-btn" onclick="toggleChatMute()" title="كتم صوت الرسائل">
+        <img id="muteBtnIcon" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polygon points='11 5 6 9 2 9 2 15 6 15 11 19 11 5'/><path d='M19.07 4.93a10 10 0 0 1 0 14.14'/><path d='M15.54 8.46a5 5 0 0 1 0 7.07'/></svg>" width="15" alt="">
+    </button>
+
+    <button type="button" class="clear-btn" onclick="clearCurrentChat()" title="حذف جميع الرسائل">
+        <img src="trash-FABRICA.svg" width="15" alt="" style="filter: invert(27%) sepia(91%) saturate(2352%) hue-rotate(341deg) brightness(95%) contrast(98%);">
+    </button>
+
+    <a href="friends.html" class="close-chat-btn" title="إغلاق">
+        <img src="svg-bank/times.svg" width="15" alt="" style="filter:brightness(0) invert(1)">
+    </a>
+</div>
+
                 </div>
 
                 <div class="header-left">
