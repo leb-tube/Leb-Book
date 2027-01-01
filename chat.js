@@ -845,38 +845,4 @@ auth.onAuthStateChanged(async (user) => {
         openChatWithFriend(userId, chatId);
     }
 });
-// ضع رابطك الخام الكامل هنا
-const chatMsgSound = new Audio("https://githubusercontent.com");
-chatMsgSound.preload = "auto";
-chatMsgSound.volume = 1.0;
-
-let isChatMuted = localStorage.getItem("ytube_chat_muted") === "true";
-
-const iconSoundOn = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polygon points='11 5 6 9 2 9 2 15 6 15 11 19 11 5'/><path d='M19.07 4.93a10 10 0 0 1 0 14.14'/><path d='M15.54 8.46a5 5 0 0 1 0 7.07'/></svg>";
-
-const iconSoundMuted = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff4d4d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M11 5L6 9H2v6h4l5 4V5z'/><line x1='22' y1='9' x2='16' y2='15'/><line x1='16' y1='9' x2='22' y2='15'/><line x1='2' y1='2' x2='22' y2='22'/></svg>";
-
-function updateMuteButtonUI() {
-    const btn = document.getElementById("toggleChatMuteBtn");
-    const img = document.getElementById("muteBtnIcon");
-    if (!btn || !img) return;
-    img.src = isChatMuted ? iconSoundMuted : iconSoundOn;
-    btn.title = isChatMuted ? "تفعيل صوت الرسائل" : "كتم صوت الرسائل";
-}
-
-window.toggleChatMute = function () {
-    isChatMuted = !isChatMuted;
-    localStorage.setItem("ytube_chat_muted", isChatMuted);
-    updateMuteButtonUI();
-
-    if (!isChatMuted) {
-        chatMsgSound.currentTime = 0;
-        chatMsgSound.play().catch(() => {});
-    }
-};
-
-if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", updateMuteButtonUI);
-} else {
-    updateMuteButtonUI();
-}
+ 
